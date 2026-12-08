@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.08.02",
- "label": "Jadwal CL Jabodetabek update 7 Des 2026 · nomor sarana CLI-225 baru",
- "updated": "2026-12-08T14:30:00+07:00",
+ "version": "2026.12.08.03",
+ "label": "Loop L6 & L26 Cikarang Line diperbarui (R6070A-1, KA 6077 & 5774)",
+ "updated": "2026-12-08T21:00:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 688541
+   "bytes": 688762
   },
   "sarana.json": {
    "bytes": 154160
