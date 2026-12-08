@@ -1,0 +1,18 @@
+{
+ "format": 1,
+ "version": "2026.12.08.01",
+ "label": "Jadwal CL Jabodetabek update 7 Des 2026",
+ "updated": "2026-12-08T10:00:00+07:00",
+ "minApp": "7.1",
+ "files": {
+  "trips.json": {
+   "bytes": 688541
+  },
+  "sarana.json": {
+   "bytes": 152792
+  },
+  "tt_jbd.json": {
+   "bytes": 124854
+  }
+ }
+}
