@@ -1,0 +1,31 @@
+name: Olah jadwal upload
+# Dijalankan otomatis setiap ada PDF baru di folder uploads/ (diupload dari aplikasi Jadwal per Loop).
+on:
+  push:
+    branches: [main]
+    paths: ['uploads/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: olah-jadwal
+  cancel-in-progress: false
+jobs:
+  olah:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pdfplumber==0.11.4
+      - run: python scripts/olah.py
+      - name: Simpan hasil
+        run: |
+          git config user.name "jadwal-loop-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tt_jbd.json manifest.json upload_status.json
+          if git diff --cached --quiet; then echo "tidak ada perubahan"; exit 0; fi
+          git commit -m "Olah jadwal dari upload"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
