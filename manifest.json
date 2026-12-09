@@ -1,18 +1,35 @@
 {
  "format": 1,
- "version": "2026.12.09.01",
- "label": "Status CLI-225: TS8 uji coba, TS9–TS16 dalam produksi",
- "updated": "2026-12-09T08:45:00+07:00",
+ "version": "2026.12.09.02",
+ "label": "Nomor CLI-225 dikunci (tidak ditimpa GM-MarKA) + paket tampilan 7.4.0",
+ "updated": "2026-12-09T09:35:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
    "bytes": 688762
   },
   "sarana.json": {
-   "bytes": 154344
+   "bytes": 154648
   },
   "tt_jbd.json": {
    "bytes": 124854
+  }
+ },
+ "web": {
+  "version": "7.4.0",
+  "minNative": 5,
+  "label": "Tampilan bawaan v7.4",
+  "files": {
+   "android": {
+    "path": "web/android.html",
+    "sha256": "e200873ffa54844341c91117bee9a95f535d6999a860fab33236eee0c9af9e72",
+    "bytes": 585778
+   },
+   "pc": {
+    "path": "web/pc.html",
+    "sha256": "aedf0cfc5fad165220b9fcab7a8e158b1df5efb4f6819f3ea05bd4a05960410d",
+    "bytes": 586268
+   }
   }
  }
 }

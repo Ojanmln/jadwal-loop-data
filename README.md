@@ -10,6 +10,7 @@ dan dipakai saat aplikasi dibuka lagi, tanpa install ulang.
 | `trips.json` | semua perka per loop (Commuter Line, LRT, MRT, Whoosh, KA Lokal) |
 | `sarana.json` | alokasi sarana per loop / daftar rangkaian |
 | `tt_jbd.json` | tabel jadwal resmi Commuter Line Jabodetabek per stasiun (menu Jadwal) |
+| `web/android.html`, `web/pc.html` | halaman aplikasi (tampilan, menu, fitur) untuk pembaruan tampilan tanpa install ulang (mulai v7.4) |
 
 Setiap file dicek formatnya oleh aplikasi sebelum dipakai; data yang rusak diabaikan.
 
@@ -26,3 +27,19 @@ menjalankan `scripts/olah.py`:
 
 Aplikasi lalu mengunduh data baru otomatis. PDF dengan format lain tetap disimpan tapi belum diolah otomatis.
 Penentuan loop untuk KA baru tetap dikerjakan lewat chat dengan Claude.
+
+## Pembaruan tampilan tanpa install ulang (mulai v7.4)
+
+Bagian `web` di `manifest.json` menunjuk halaman aplikasi terbaru:
+
+```json
+"web": {"version": "7.4.1", "minNative": 5, "label": "…",
+        "files": {"android": {"path": "web/android.html", "sha256": "…", "bytes": 0},
+                  "pc": {"path": "web/pc.html", "sha256": "…", "bytes": 0}}}
+```
+
+Aplikasi mengunduh halaman itu kalau `version` lebih baru dari tampilan yang sedang dipakai, mengecek
+ukuran dan SHA-256-nya, lalu memakainya saat aplikasi dibuka lagi (atau tombol **Pakai sekarang** di panel
+Upload jadwal). `minNative` = versi bagian dalam aplikasi yang dibutuhkan; kalau aplikasi lebih lama,
+halaman tidak dipasang dan pengguna diminta update APK/PC. Kalau halaman baru gagal menyala dalam 12 detik,
+aplikasi kembali ke tampilan bawaan dan versi itu dilewati. Pengguna juga bisa memilih **Pakai versi bawaan**.
