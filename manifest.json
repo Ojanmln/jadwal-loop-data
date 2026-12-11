@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.5.1",
+  "version": "7.5.2",
   "minNative": 5,
-  "label": "PIDS: nama stasiun panjang jadi 2 baris · PIDS selalu mulai dari CLI-125 (plus isi 7.5.0)",
+  "label": "PIDS: nama stasiun 3 kotak lebih kecil · Antrean sensus menampilkan hari & tanggal (plus isi 7.5.1)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "a44c9af45eec70a28f41f3f22dcc3bf0655b6654447a8dd91a735dcfa975045d",
-    "bytes": 594016
+    "sha256": "bcbbba8d98b594f6dfcd2158ad6d30a4cfc106148ccdd82675fd9620adb132ba",
+    "bytes": 594566
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "702d7418533bf1e2a63f910fad130cf801baf85158f53b4b12f42a07d93de9fc",
-    "bytes": 594506
+    "sha256": "a3ea77650a5081f0e2dd3092e14d8bf7d0812860daa0b5de1c56f68fda5789fa",
+    "bytes": 595056
    }
   }
  }

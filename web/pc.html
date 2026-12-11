@@ -1775,7 +1775,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.5.1',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.5.2',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -2085,11 +2085,13 @@ function qStatus(x){const n=Date.now();
   if(x.status==='failed')return ['failed','Gagal'];
   if(x.status==='expired')return ['expired','Kedaluwarsa'];
   return ['waiting',x.dep-n<=WIN?'Siap dikirim':'Kirim ±'+hm(x.dep-WIN)];}
+/* v7.5.2: hari + tanggal di tiap item antrean */
+const qDay=t=>{try{const P=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'numeric'}).formatToParts(new Date(t)).map(p=>[p.type,p.value]));return ({Sun:'Min',Mon:'Sen',Tue:'Sel',Wed:'Rab',Thu:'Kam',Fri:'Jum',Sat:'Sab'}[P.weekday]||P.weekday)+', '+P.day+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+P.month-1];}catch(e){return '';}};
 function paintQueue(){const el=$('qPane');if(el.hidden)return;
   const L=[...Q].sort((a,b)=>(a.status==='waiting'?0:1)-(b.status==='waiting'?0:1)||a.dep-b.dep);
   if(!L.length){el.innerHTML='<div class="pg-msg">Antrean kosong. Sensus 1 Loop untuk KA yang berangkat lebih dari 6 jam lagi akan muncul di sini.</div>';return;}
   el.innerHTML=`<div class="lh" style="display:flex;justify-content:space-between;font-weight:900"><span>${Q.filter(x=>x.status==='waiting').length} menunggu</span><span style="display:flex;gap:4px"><button class="lnk" type="button" id="qNow">Kirim yang siap</button><button class="lnk" type="button" id="qClr">Hapus riwayat</button></span></div>`+
-   L.map(x=>{const [c,t]=qStatus(x);return `<div class="qi"><div><b>KA ${esc(x.ka)}</b> · ${esc(hm(x.dep))}<div class="s">${esc(x.loco)}${x.loop?' · '+esc((x.lintas?x.lintas+' ':'')+x.loop):''}${x.succ?' · dari loop':''}</div>${x.msg?`<div class="s" style="color:var(--red)">${esc(x.msg)}</div>`:''}</div><div style="display:grid;gap:6px;justify-items:end"><span class="st2 ${c}">${esc(t)}</span>${x.status==='waiting'||x.status==='failed'?`<button class="x" type="button" data-qx="${esc(x.id)}">Batalkan</button>`:''}${x.status==='failed'?`<button class="x" style="color:var(--blue)" type="button" data-qr="${esc(x.id)}">Coba lagi</button>`:''}</div></div>`;}).join('');}
+   L.map(x=>{const [c,t]=qStatus(x);return `<div class="qi"><div><b>KA ${esc(x.ka)}</b> · ${esc(qDay(x.dep))} · ${esc(hm(x.dep))}<div class="s">${esc(x.loco)}${x.loop?' · '+esc((x.lintas?x.lintas+' ':'')+x.loop):''}${x.succ?' · dari loop':''}</div>${x.msg?`<div class="s" style="color:var(--red)">${esc(x.msg)}</div>`:''}</div><div style="display:grid;gap:6px;justify-items:end"><span class="st2 ${c}">${esc(t)}</span>${x.status==='waiting'||x.status==='failed'?`<button class="x" type="button" data-qx="${esc(x.id)}">Batalkan</button>`:''}${x.status==='failed'?`<button class="x" style="color:var(--blue)" type="button" data-qr="${esc(x.id)}">Coba lagi</button>`:''}</div></div>`;}).join('');}
 $('qPane').addEventListener('click',e=>{const x=e.target.closest('[data-qx]'),r=e.target.closest('[data-qr]');
   if(x){Q=Q.filter(q=>q.id!==x.dataset.qx);saveQ();paintQueue();return;}
   if(r){const q=Q.find(q=>q.id===r.dataset.qr);if(q){q.status='waiting';q.msg='';q.next=0;saveQ();processQueue();paintQueue();}return;}
@@ -3566,7 +3568,7 @@ function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=n
   /* kotak stasiun (digambar di atas kereta): ukuran huruf seragam antar kotak */
   const SL=slots.filter(s=>s[0]!=null),fL=Math.min(10,...SL.map(([i,ty])=>10*(BW-14)/npTW(LAB[ty],700,10)));
   /* v7.5.1: nama stasiun panjang dipecah 2 baris (tidak dikecilkan sampai mungil / tidak keluar kotak); ukuran huruf diseragamkan antar kotak */
-  const NW=BW-14,N2=Math.min(15,(BH-5)/2.12),nmL=nm=>{const r=p2Fit(nm,NW,15,800,6.5);if(r.l.length>1&&r.fs>N2){const r2=p2Fit(nm,NW,N2,800,6.5);return r2;}return r;},
+  const NW=BW-14,N2=Math.min(11,(BH-5)/3.15),nmL=nm=>{const r=p2Fit(nm,NW,11,800,6.5);/* v7.5.2: maks 11 (sebelumnya 15) agar tidak oversize */if(r.l.length>1&&r.fs>N2){const r2=p2Fit(nm,NW,N2,800,6.5);return r2;}return r;},
     LY=SL.map(([i])=>nmL(npShort(S[i].nm))),fN=Math.max(9,Math.min(...LY.map(r=>r.fs)));
   slots.forEach(([i,ty],q)=>{if(i==null)return;const x=xs[q],c=COL[ty],L=x-BW/2,s=S[i];
     o+=`<g><rect x="${(L+1.5).toFixed(1)}" y="${BT+2.5}" width="${BW}" height="${LH+BH}" rx="8" fill="#000" opacity=".13"/>`;
