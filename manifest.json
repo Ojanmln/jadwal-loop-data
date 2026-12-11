@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.5.3",
+  "version": "7.5.4",
   "minNative": 5,
-  "label": "Antrean sensus: terbaru di atas, riwayat lebih dari 7 hari dihapus otomatis (plus isi 7.5.2)",
+  "label": "Pilih Lokomotif: jumlah SF tiap rangkaian KRL/LRT/MRT/KRD (plus isi 7.5.3)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "a47885269cb7e9480037e42480b87a52e724ebeb67a5e22510c7d33e0498bcfd",
-    "bytes": 594919
+    "sha256": "fde51b2cb7211472c9b471c8de51aa66d9db0c45037cabb55170b3aeaa931392",
+    "bytes": 595977
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "1dc45c302f1511d41d39cfeb92cde9689089d0b8974f7ea038cce0d4306042c3",
-    "bytes": 595409
+    "sha256": "489caf6e4e6aa64bddb9ee3a43a7f6d2f85a677a47126bd90c46abb0f5d6a7da",
+    "bytes": 596467
    }
   }
  }

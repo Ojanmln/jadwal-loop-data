@@ -314,6 +314,7 @@ textarea.note2:focus{outline:none;border-color:var(--blue)}
 .mx tbody tr:last-child td,.mx tbody tr:last-child th{border-bottom:0}
 .lcard.sel{border-color:var(--green)}.lcard.sel .lname{background:var(--green-bg);color:var(--green)}.lcard.sel .chev{background:var(--green);color:#fff}
 .lname{display:inline-block;background:var(--blue-bg);color:#1cb0f6;font:900 13.5px var(--sans);padding:5px 10px;border-radius:10px;overflow-wrap:anywhere}
+.lsf{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;background:#1cb0f6;color:#fff;font:900 11.5px var(--sans);vertical-align:1px;white-space:nowrap}.lcard.sel .lsf{background:var(--green)}
 .lnow{display:inline-flex;align-items:center;gap:6px;background:var(--amber-bg);color:var(--amber);font:800 12.5px var(--sans);padding:5px 10px;border-radius:10px}
 .pg-msg{text-align:center;color:var(--mut);font-weight:700;padding:24px 10px;display:grid;gap:12px;justify-items:center}
 .more2{all:unset;cursor:pointer;justify-self:center;color:#1cb0f6;font-weight:900;padding:10px}
@@ -1775,7 +1776,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.5.3',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.5.4',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -1911,18 +1912,26 @@ async function loadUnits(m){LC.model=m;LC.units=null;LC.err=null;LC.loading=true
   const r=await getJ('/api/mobile/assignments/locomotives',{per_page:200,model:m});if(seq!==LC.seq)return;LC.loading=false;LC.fresh=true;
   if(r.err){LC.err=r.err;paintLoco();return;}
   const d=(r.j.data&&r.j.data.data)||r.j.data||[];const sid=String((DIN.loco&&DIN.loco.id)||'');LC.units=(Array.isArray(d)?d:[]).slice().sort((a,b)=>(String(b.id)===sid)-(String(a.id)===sid)||(b.active_assignment?1:0)-(a.active_assignment?1:0));paintLoco();}
+/* v7.5.4: jumlah SF (kereta) per rangkaian di daftar Pilih Lokomotif: KRL/LRT/MRT dari data Sarana, KRD dari GM-MarKA/168, cadangan dari rentang nomor [1001-1012] */
+const SFC={};function unitSF(nm){nm=String(nm||'');if(nm in SFC)return SFC[nm];let n=0;
+  try{n=sfOf(nm);}catch(e){}
+  if(!n){const m=/\[\s*(\d+)(?:\.(\d+))?\s*-\s*(\d+)(?:\.(\d+))?\s*\]/.exec(nm);if(m){const a=m[2]!=null?+m[2]:+m[1],b=m[4]!=null?+m[4]:+m[3];if(b>=a&&b-a<20)n=b-a+1;}}
+  if(!n){try{if(DMU&&DMU.data){const x=dmuMerge().find(y=>y.nm168&&norm(y.nm168)===norm(nm));if(x&&x.kereta&&x.kereta.length)n=x.kereta.length;}}catch(e){}}
+  if(!n){try{const c=krdCars(nm);if(c.length>1)n=c.length;}catch(e){}}
+  if(n)SFC[nm]=n;return n;}
+const sfTag=nm=>{const n=unitSF(nm);return n?`<span class="lsf">${n} SF</span>`:'';};
 function paintLoco(){
   const L=$('lList'),q=norm($('lq').value),fr=LC.fresh;LC.fresh=false;
   if(LC.err){L.innerHTML=errBox(LC.err,'retryL');return;}
   if(LC.loading){L.classList.remove('stag');L.innerHTML=(LC.model?modelChip():'')+'<div class="pg-msg">Memuat…</div>';return;}
   if(!LC.model){const ms=(LC.models||[]).filter(m=>!q||locoKw(m.model_name).includes(q)||locoKw(m.model_name).replace(/\s/g,'').includes(q.replace(/\s/g,'')));
     if(q&&q.length>=2)locoFind(q);
-    const uh=q&&LF.q===q&&LF.res&&LF.res.length?`<div class="cnt"><b>${LF.res.length}</b>unit cocok dengan "${esc($('lq').value.trim())}"</div>`+LF.res.map(u=>{const a=u.active_assignment,dp=u.dipo||{},tr=(a&&a.train)||{};return `<button class="tcard lcard${a?' busy':''}" type="button" data-uid="${esc(u.id)}"><span class="ti">${u.primary_image_url?`<img src="${esc(u.primary_image_url)}" alt="" loading="lazy">`:IC.loco}</span><span class="tb"><span class="lname">${esc(u.display_name||'')}</span><span class="lsub">${esc([u.model_name,dp.code,dp.name].filter(Boolean).join(' · '))}</span>${a?`<span class="lsub">Sedang di KA ${esc(tr.train_number||'')}</span>`:''}</span></button>`;}).join(''):'';
+    const uh=q&&LF.q===q&&LF.res&&LF.res.length?`<div class="cnt"><b>${LF.res.length}</b>unit cocok dengan "${esc($('lq').value.trim())}"</div>`+LF.res.map(u=>{const a=u.active_assignment,dp=u.dipo||{},tr=(a&&a.train)||{};return `<button class="tcard lcard${a?' busy':''}" type="button" data-uid="${esc(u.id)}"><span class="ti">${u.primary_image_url?`<img src="${esc(u.primary_image_url)}" alt="" loading="lazy">`:IC.loco}</span><span class="tb"><span class="lname">${esc(u.display_name||'')}${sfTag(u.display_name)}</span><span class="lsub">${esc([u.model_name,dp.code,dp.name].filter(Boolean).join(' · '))}</span>${a?`<span class="lsub">Sedang di KA ${esc(tr.train_number||'')}</span>`:''}</span></button>`;}).join(''):'';
     L.classList.remove('stag');L.innerHTML=uh?`<div class="fres">${uh}</div>`+(ms.length?`<div class="cnt"><b>${ms.length}</b>seri cocok</div>`:''):'';L.innerHTML+=ms.length?`<div class="mgrid${fr?' stag':''}">${ms.map(m=>`<button class="mcard" type="button" data-model="${esc(m.model_name)}"><span class="im">${m.sample_image_url?`<img src="${esc(m.sample_image_url)}" alt="" loading="lazy">`:IC.train}</span><b>${esc(m.model_name)}</b><span>${Number(m.unit_count||0).toLocaleString('id-ID')} unit</span></button>`).join('')}</div>`:uh?'':(q&&q.length>=2&&LF.q===q&&LF.res===null?'<div class="pg-msg">Mencari…</div>':'<div class="pg-msg">Lokomotif tidak ditemukan.</div>');return;}
   const us=(LC.units||[]).filter(u=>!q||norm([u.display_name,u.model_number,(u.dipo||{}).code,(u.dipo||{}).name].join(' ')).includes(q));
   L.classList.toggle('stag',fr);L.innerHTML=modelChip()+`<div class="cnt"><b>${us.length}</b>lokomotif ditemukan</div>`+us.map(u=>{const a=u.active_assignment,dp=u.dipo||{},tr=(a&&a.train)||{};
     const sel=DIN.loco&&String(DIN.loco.id)===String(u.id);
-    return `<button class="tcard lcard${a?' busy':''}${sel?' sel':''}" type="button" data-uid="${esc(u.id)}"${sel?' aria-current="true"':''}><span class="ti">${u.primary_image_url?`<img src="${esc(u.primary_image_url)}" alt="" loading="lazy">`:IC.loco}</span><span class="tb"><span class="lname">${esc(u.display_name)}</span><span class="trl">${esc([dp.code,dp.name].filter(Boolean).join(' - '))}</span>${a?`<span class="lnow">${IC.train.replace('width="26" height="26"','width="15" height="15"')}Sedang di ${esc(tr.train_number||'')}${tr.train_name?' - '+esc(tr.train_name):''}</span>`:''}</span><span class="chev">${sel?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':IC.chev}</span></button>`;}).join('');
+    return `<button class="tcard lcard${a?' busy':''}${sel?' sel':''}" type="button" data-uid="${esc(u.id)}"${sel?' aria-current="true"':''}><span class="ti">${u.primary_image_url?`<img src="${esc(u.primary_image_url)}" alt="" loading="lazy">`:IC.loco}</span><span class="tb"><span class="lname">${esc(u.display_name)}${sfTag(u.display_name)}</span><span class="trl">${esc([dp.code,dp.name].filter(Boolean).join(' - '))}</span>${a?`<span class="lnow">${IC.train.replace('width="26" height="26"','width="15" height="15"')}Sedang di ${esc(tr.train_number||'')}${tr.train_name?' - '+esc(tr.train_name):''}</span>`:''}</span><span class="chev">${sel?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':IC.chev}</span></button>`;}).join('');
 }
 const modelChip=()=>`<button class="mchip" type="button" id="mBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Model: <b>${esc(LC.model)}</b></span><span class="g">ganti</span></button>`;
 $('lq').addEventListener('input',()=>{togClr('lq');paintLoco();});
