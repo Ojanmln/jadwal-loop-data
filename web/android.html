@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.mx-rel{flex:1 1 100%;max-width:560px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#d6dbe3);background:var(--card,#fff);color:inherit;font:inherit;font-weight:600}
 </style></head><body>
 <title>Data Jadwal per Loop</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -855,7 +856,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
       <label class="sel"><span class="lbl" hidden>Moda</span><select id="moda" aria-label="Moda"></select></label>
       <label class="sel" id="lintasWrap"><select id="lintas" aria-label="Lintas"></select></label>
       <label class="sel"><select id="hari" aria-label="Hari"></select></label>
-      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cari KA, loop, stasiun, rangkaian, @pelapor" aria-label="Cari"></div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="Cari KA, loop, stasiun, rangkaian, @pelapor" aria-label="Cari"></div>
     </div>
     <div class="row" role="group" aria-label="Status">
       <button class="pill" data-f="all" aria-pressed="true">Semua</button>
@@ -879,7 +880,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
       <section class="panel"><div class="row">
         <label class="sel"><select id="lDipo" aria-label="Dipo lokomotif"></select></label>
         <label class="sel"><select id="lSt" aria-label="Status lokomotif"><option value="">Aktif (tanpa pensiun)</option><option value="all">Semua status</option><option value="S">Siap operasi</option><option value="R">Perawatan</option><option value="V">Cadangan (reserve)</option><option value="P">Pensiun / monumen</option></select></label>
-        <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lokQ" type="search" placeholder="Cari nomor lokomotif, mis. CC 206 13 01 atau 201 77" aria-label="Cari lokomotif"></div>
+        <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lokQ" type="search" autocomplete="off" placeholder="Cari nomor lokomotif, mis. CC 206 13 01 atau 201 77" aria-label="Cari lokomotif"></div>
         <button class="gmm-btn" id="lRef" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Cek GM-MarKA &amp; 168</button>
         <span class="count" id="lCount">Memuat data lokomotif…</span>
       </div></section>
@@ -891,7 +892,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
     <section id="dmuSec" hidden aria-label="Daftar KRD (DMU)">
       <section class="panel"><div class="row">
         <label class="sel"><select id="dJenis" aria-label="Jenis KRD"><option value="">Semua KRD</option><option value="Penumpang">KRD penumpang</option><option value="Inspeksi & khusus">KRD inspeksi & khusus</option></select></label>
-        <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="dq" type="search" placeholder="Cari nama KA, depo, atau nomor kereta, mis. K3 2 12 01" aria-label="Cari KRD"></div>
+        <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="dq" type="search" autocomplete="off" placeholder="Cari nama KA, depo, atau nomor kereta, mis. K3 2 12 01" aria-label="Cari KRD"></div>
         <button class="gmm-btn" id="dRef" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Cek GM-MarKA &amp; 168</button>
         <span class="count" id="dCount">Memuat data KRD…</span>
       </div></section>
@@ -913,7 +914,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
         <label class="sel"><select id="sSeri" aria-label="Seri"></select></label>
         <label class="sel"><select id="sDepo" aria-label="Depo"></select></label>
         <label class="sel"><select id="sSF" aria-label="Jumlah SF"></select></label>
-        <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" type="search" placeholder="Cari rangkaian atau nomor kereta, mis. 205-28 atau M205-5034" aria-label="Cari sarana"></div>
+        <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" type="search" autocomplete="off" placeholder="Cari rangkaian atau nomor kereta, mis. 205-28 atau M205-5034" aria-label="Cari sarana"></div>
       </div>
       <div class="row" role="group" aria-label="Status sarana">
         <button class="tog" data-s="all" aria-pressed="true">Semua</button>
@@ -1766,7 +1767,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.4.1',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.5.0',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -2276,7 +2277,8 @@ const _back=window.__appBack;window.__appBack=()=>{
 /* ===================== v7.0: menu Jadwal — tabel jadwal per line (seperti tabel jadwal KAI Commuter) ===================== */
 VIEWS.stasiun=['Jadwal','Tabel jadwal per line dan arah: semua KA beserta jam di tiap stasiun. Warna baris menandai loop (rangkaian) yang sama. Ketuk KA untuk detailnya, ketuk kode stasiun untuk jadwal stasiun itu saja.'];
 const MX={lnScroll:'',sel:null,dir:0,stn:'',past:true,sim:null,simAt:0,simLoading:false,simErr:'',simLimited:false,lines:null,seq:0,t:0,scrolled:''};
-try{const s=JSON.parse(localStorage.getItem('jmx_sel')||'null');if(s){MX.sel=s.id||null;MX.dir=+s.dir||0;MX.stn=s.stn||'';MX.past=s.past!==false;}}catch(e){}
+/* v7.5: tiap aplikasi dimuat ulang, menu Jadwal mulai dari Bogor Line (pilihan pertama, tanpa filter stasiun) */
+try{const s=JSON.parse(localStorage.getItem('jmx_sel')||'null');if(s){MX.past=s.past!==false;}}catch(e){}MX.sel='jbd:Bogor';MX.dir=0;MX.rel=-1;MX.stn='';
 const mxSave=()=>{try{localStorage.setItem('jmx_sel',JSON.stringify({id:MX.sel,dir:MX.dir,stn:MX.stn,past:MX.past}));}catch(e){}};
 const _goS=go;go=function(v){$('vStasiun').hidden=v!=='stasiun';_goS(v==='stasiun'?'__x':v);
   if(v==='stasiun'){['vJadwal','vSarana','vRank'].forEach(id=>{$(id).hidden=true;});document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.v==='stasiun')));
@@ -2300,14 +2302,26 @@ function mxJbd(){if(MXJ)return MXJ;let j=null;try{j=JSON.parse((JDAT.ver&&localS
       let note=r[2]||'';if(kas[1]&&/full racket/i.test(note))note='Lanjut KA '+kas[1];else if(kas[1])note=['Lanjut KA '+kas[1],note].filter(Boolean).join(' · ');
       return {ka:kas[0],ka2:kas[1]||'',T,a,z,rel:a>=0?t.st[a]+' - '+t.st[z]:'',note,wd:/sabtu|minggu|libur/i.test(r[2]||'')};});
     L.dirs.push({to:t.to,st:t.st,rows});});
-  MXJ.forEach(mxSplit);
+  MXJ.forEach(mxRelSubs);
   return MXJ;}
 /* v7.3: pilihan arah dipisah per stasiun tujuan akhir KA (Cikarang, Bogor, Rangkasbitung).
    KA yang berakhir di stasiun yang sama dari dua arah (mis. Manggarai) digabung dalam satu tabel. */
 const MXSPLIT={Cikarang:[['Kampung Bandan',['KPB','JAKK']],['Angke',['AK','DU']],['Manggarai',['MRI']],['Bekasi',['BKS']],['Tambun',['TB']],['Cikarang',['CKR']]],
   Bogor:[['Jakarta Kota',['JAKK']],['Manggarai',['MRI','TEB']],['Depok',['DP']],['Bogor',['BOO']],['Nambo',['NMO']]],
   Rangkasbitung:[['Tanah Abang',['THB']],['Serpong',['SRP']],['Parung Panjang',['PRP']],['Tigaraksa',['TGS']],['Rangkasbitung',['RK']]]};
-function mxSplit(L){const G=MXSPLIT[L.lintas];if(!G||!L.dirs.length)return;
+/* v7.5: tiap line: 2 arah asli, tiap arah berisi daftar relasi asal → tujuan (+ via MRI/PSE untuk Cikarang Line) */
+const MXDLBL={Bogor:['Arah Jakarta Kota / Manggarai','Arah Bogor / Nambo'],Cikarang:['Arah Kampung Bandan / Angke','Arah Bekasi / Cikarang'],
+  Rangkasbitung:['Arah Tanah Abang','Arah Rangkasbitung'],Tangerang:['Arah Duri','Arah Tangerang'],'Tanjung Priok':['Arah Tanjung Priok','Arah Jakarta Kota']};
+function mxRelSubs(L){(L.dirs||[]).forEach((d,di)=>{const G=new Map(),pos=new Map(d.st.map((c,i)=>[c,i])),viaOn=d.st.includes('MRI')&&d.st.includes('PSE');
+  d.rows.forEach(r=>{if(r.a<0)return;const a=d.st[r.a],z=d.st[r.z];let via='';
+    if(viaOn&&a!=='MRI'&&z!=='MRI'){const im=pos.get('MRI'),ip=pos.get('PSE');if(r.T[im]!=null)via='MRI';else if(r.T[ip]!=null)via='PSE';}
+    const k=[a,z,via].join('|');if(!G.has(k))G.set(k,{a,z,via,rows:[]});G.get(k).rows.push(r);});
+  d.subs=[...G.values()].sort((x,y)=>(pos.get(x.a)-pos.get(y.a))||(y.rows.length-x.rows.length)||x.via.localeCompare(y.via)).map(g=>{
+    const keep=d.st.map((c,i)=>g.rows.some(r=>r.T[i]!=null)),st2=d.st.filter((c,i)=>keep[i]);
+    const rows=g.rows.map(r=>{const T=r.T.filter((v,i)=>keep[i]);let a=-1,z=-1;T.forEach((v,i)=>{if(v!=null&&v!=='L'){if(a<0)a=i;z=i;}});return {...r,T,a,z};});
+    return {lbl:stNm(g.a)+' → '+stNm(g.z)+(g.via?' via '+g.via:''),st:st2,rows};});
+  const lb=MXDLBL[L.lintas];d.lbl=lb?lb[di]||('Arah '+d.to):('Arah '+String(d.to||'').replace(/\//g,' / '));});}
+function mxSplitOld(L){const G=MXSPLIT[L.lintas];if(!G||!L.dirs.length)return;
   const all=[];L.dirs.forEach((d,di)=>d.rows.forEach(r=>{if(r.z>=0)all.push({r,d,di,end:d.st[r.z]});}));
   const used=new Set(),out=[],az=T=>{let a=-1,z=-1;T.forEach((v,i)=>{if(v!=null&&v!=='L'){if(a<0)a=i;z=i;}});return [a,z];};
   const mk=(to,codes)=>{const sel=all.filter(x=>!used.has(x)&&codes.includes(x.end));if(!sel.length)return;sel.forEach(x=>used.add(x));
@@ -2351,7 +2365,7 @@ function mxSimLines(){const j=MX.sim;if(!j)return [];const g={};
     const name=k?(k==='S'?'LRT Jakarta':k==='M'?'North-South Line':k==='W'?'Jakarta-Bandung':k==='KC'?'Feeder Whoosh':['SL','PW','KS','BT','AS'].includes(k)?String(LINES[k].n).replace(/^KA (Lokal|Bandara)\s+/,''):lineEn(k)):nm.replace(/^\(CL\)\s*/i,'');
     out.push({id:'sim:'+nm,k,sv,name,lintas:'',src:'sim',dirs:dirs.filter(d=>d.rows.length)});});
   return out.filter(L=>L.dirs.length);}
-function mxAll(){return mxJbd().concat(MX.sim?mxSimLines():[]).sort((a,b)=>mxOrd(a)-mxOrd(b));}
+function mxAll(){const S=MX.sim?mxSimLines():[];S.forEach(mxRelSubs);return mxJbd().concat(S).sort((a,b)=>mxOrd(a)-mxOrd(b));}
 async function mxLoadSim(force){if(!HAS_API||MX.simLoading)return;if(MX.sim&&!force&&Date.now()-MX.simAt<10*60e3)return;
   MX.simLoading=true;MX.simErr='';mxPaintHead();
   const r=await api('GET','/api/web/simulation/trains?mtx=1',null,180000);MX.simLoading=false;
@@ -2372,17 +2386,18 @@ function mxPaintHead(){const L=mxLines(),cur=mxCur();if(!cur)return;
     else if(MX.simErr&&!MX.sim)st+=`<span class="mx-st">${esc(MX.simErr)} <button class="lnk" type="button" data-mxretry>Coba lagi</button></span>`;}
   $('mxLines').innerHTML=h;$('mxSt').innerHTML=st;$('mxSt').hidden=!st;
   const on=$('mxLines').querySelector('[aria-pressed="true"]');if(on&&MX.lnScroll!==cur.id){MX.lnScroll=cur.id;const w=on.closest('.mx-rc'),r=on.getBoundingClientRect(),wr=w.getBoundingClientRect();if(wr.width&&(r.right>wr.right||r.left<wr.left))w.scrollLeft+=r.left-wr.left-40;}
-  $('mxDir').innerHTML=cur.dirs.map((d,i)=>`<button class="chip" type="button" data-mxd="${i}" aria-pressed="${i===MX.dir}">Arah ${esc(d.to)}</button>`).join('');
+  {const d0=cur.dirs[MX.dir];if(!(d0&&d0.subs&&MX.rel>=0&&MX.rel<d0.subs.length))MX.rel=-1;if(MX.rel>=0&&MX.stn){const x=d0.subs[MX.rel],k=x.st.indexOf(MX.stn);if(!(k>=0&&x.rows.some(r=>typeof r.T[k]==='number')))MX.rel=-1;}
+  $('mxDir').innerHTML=`<select id="mxRel" class="mx-rel" aria-label="Arah dan relasi">${cur.dirs.map((d,i)=>`<optgroup label="${esc(d.lbl||('Arah '+d.to))}"><option value="${i}:-1"${i===MX.dir&&MX.rel<0?' selected':''}>Semua KA · ${esc(d.lbl||('Arah '+d.to))} (${d.rows.length})</option>${(d.subs&&d.subs.length>1?d.subs:[]).map((x,j)=>(MX.stn&&!x.rows.some(r=>{const k=x.st.indexOf(MX.stn);return k>=0&&typeof r.T[k]==='number';}))?'':`<option value="${i}:${j}"${i===MX.dir&&j===MX.rel?' selected':''}>${esc(x.lbl)} (${x.rows.length})</option>`).join('')}</optgroup>`).join('')}</select>`;}
   $('mxPast').setAttribute('aria-pressed',String(!MX.past));
   $('mxStn').hidden=!MX.stn;$('mxStn').innerHTML=MX.stn?`Stasiun ${esc(stNm(MX.stn))} <b aria-hidden="true">✕</b>`:'';}
 function mxPaint(soft){const cur=mxCur(),tb=$('mxTbl'),wrap=$('mxWrap');mxPaintHead();
   if(!cur){tb.innerHTML='';$('stCount').textContent='Belum ada jadwal.';return;}
-  const d=cur.dirs[MX.dir],si=MX.stn?d.st.indexOf(MX.stn):-1,now=nowM(),we=isWeekend();
+  const d=(cur.dirs[MX.dir].subs&&MX.rel>=0&&cur.dirs[MX.dir].subs[MX.rel])||cur.dirs[MX.dir],si=MX.stn?d.st.indexOf(MX.stn):-1,now=nowM(),we=isWeekend();
   let R=d.rows.map(r=>{const loop=mxLoopOf(cur.lintas,r.ka);const end=r.T[r.z],beg=r.T[r.a];return {...r,loop,past:end!=null&&end+1<now,off:r.wd&&we,key:si>=0?r.T[si]:beg};});
   if(si>=0)R=R.filter(r=>typeof r.key==='number').sort((x,y)=>x.key-y.key);
   const nPast=R.filter(r=>r.past).length;if(!MX.past)R=R.filter(r=>!r.past);
   $('stCount').textContent=`${R.length} KA${!MX.past&&nPast?` · ${nPast} sudah lewat disembunyikan`:''}`;
-  const sig=[cur.id,MX.dir,MX.stn,MX.past].join('|');
+  const sig=[cur.id,MX.dir,MX.stn,MX.past,MX.rel].join('|');
   if(soft&&MX.scrolled===sig){tb.querySelectorAll('tbody tr').forEach(tr=>{const r=R[+tr.dataset.i];if(r)tr.classList.toggle('mx-past',r.past);});return;}
   const cols=d.st.map((c,i)=>`<th scope="col" class="mx-sc${i===si?' mx-hl':''}"><button type="button" data-mxs="${esc(c)}" title="${esc(stNm(c))}">${esc(c)}</button></th>`).join('');
   const head=`<thead><tr><th scope="col" class="mx-ka">No. KA</th><th scope="col" class="mx-rl">Relasi</th>${cols}<th scope="col" class="mx-kt">Keterangan</th></tr></thead>`;
@@ -2407,7 +2422,8 @@ $('stQ').addEventListener('input',()=>mxSug(true));$('stQ').addEventListener('fo
 $('stSug').addEventListener('click',e=>{const b=e.target.closest('button[data-cd]');if(b)mxSetStn(b.dataset.cd);});
 $('mxSt').addEventListener('click',e=>{if(e.target.closest('[data-mxlogin]')){openLogin168();return;}if(e.target.closest('[data-mxretry]'))mxLoadSim(true);});
 $('mxLines').addEventListener('click',e=>{
-  const b=e.target.closest('[data-mx]');if(!b)return;if(MX.sel!==b.dataset.mx){MX.sel=b.dataset.mx;MX.dir=0;}MX.scrolled='';mxSave();mxPaint();});
+  const b=e.target.closest('[data-mx]');if(!b)return;if(MX.sel!==b.dataset.mx){MX.sel=b.dataset.mx;MX.dir=0;MX.rel=-1;}MX.scrolled='';mxSave();mxPaint();});
+$('mxDir').addEventListener('change',e=>{if(e.target.id!=='mxRel')return;const [a,b]=String(e.target.value).split(':');MX.dir=+a||0;MX.rel=+b;MX.scrolled='';mxSave();mxPaint();});
 $('mxDir').addEventListener('click',e=>{const b=e.target.closest('[data-mxd]');if(!b)return;MX.dir=+b.dataset.mxd;MX.scrolled='';mxSave();mxPaint();});
 /* ===================== v7.3: upload jadwal terbaru (PDF KAI Commuter -> GitHub -> diolah otomatis -> data aplikasi ikut terbarui) =====================
    Token GitHub diisi sendiri oleh pengguna dan hanya disimpan di perangkat ini. Isi PDF tidak lewat halaman: dipilih & dikirim oleh aplikasi (Android/PC).
@@ -2857,7 +2873,10 @@ setInterval(()=>{if(isOpen($('stOv')))stPaint();},30e3);
    dari tombol yang memang mengisi pencarian (Detail sarana, daftar "hari ini menurut sensus") */
 let GO_KEEP=false,GO_CUR=null;
 const curView=()=>!$('vJadwal').hidden?'jadwal':!$('vSarana').hidden?'sarana':!$('vRank').hidden?'rank':'';
-function clearSearches(){['q','sq','lokQ','dq'].forEach(id=>{const e=$(id);if(e&&e.value){e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));}});}
+function clearSearches(){['q','sq','lokQ','dq','stQ'].forEach(id=>{const e=$(id);if(e&&e.value){e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));}});
+  try{const b=$('stSug');if(b){b.hidden=true;b.innerHTML='';}if(MX.stn){MX.stn='';MX.scrolled='';mxSave();if(!$('vStasiun').hidden)mxPaint();}}catch(e){}}
+/* v7.5: tiap halaman dimuat ulang, semua kotak pencarian mulai kosong (WebView kadang mengisi ulang nilai lama) */
+setTimeout(()=>{try{clearSearches();}catch(e){}},0);
 {const _g2=go;go=function(v){const prev=GO_CUR||curView();_g2(v);const now=curView()||v;GO_CUR=now;if(prev&&now!==prev&&!GO_KEEP)clearSearches();GO_KEEP=false;};}
 /* ===================== v2.3: posisi KA yang sedang berjalan di kartu loop ===================== */
 const RUN={st:{},busy:0,q:[],live:{},ws:null,subs:new Set(),wsT:0};

@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.4.1",
+  "version": "7.5.0",
   "minNative": 5,
-  "label": "Jenis kereta di menu Sarana + menu Pengaturan (roda gigi kanan atas)",
+  "label": "Menu Jadwal: pilihan relasi per arah · mulai dari Jadwal per Loop & Bogor Line · kotak cari selalu bersih",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "10d86eb28b545a61f9f41bf8885a6e30f3df2bab7ae28ccf729fd4d5aa13b36c",
-    "bytes": 590120
+    "sha256": "45a8aec484be6f7fdc6a4ed547adaf2db2e3cd5bdbe06cd9283d4c388fb42446",
+    "bytes": 593256
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "c623f079f616c0a47d34abedafd91a33aab90aef1369d9f74b990789fb4c83ef",
-    "bytes": 590610
+    "sha256": "542f2b272f57551077594f3612aab2f45e7159d30b2c10d13fed155cda149388",
+    "bytes": 593746
    }
   }
  }
