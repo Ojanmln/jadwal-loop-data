@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.5.2",
+  "version": "7.5.3",
   "minNative": 5,
-  "label": "PIDS: nama stasiun 3 kotak lebih kecil · Antrean sensus menampilkan hari & tanggal (plus isi 7.5.1)",
+  "label": "Antrean sensus: terbaru di atas, riwayat lebih dari 7 hari dihapus otomatis (plus isi 7.5.2)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "bcbbba8d98b594f6dfcd2158ad6d30a4cfc106148ccdd82675fd9620adb132ba",
-    "bytes": 594566
+    "sha256": "a47885269cb7e9480037e42480b87a52e724ebeb67a5e22510c7d33e0498bcfd",
+    "bytes": 594919
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "a3ea77650a5081f0e2dd3092e14d8bf7d0812860daa0b5de1c56f68fda5789fa",
-    "bytes": 595056
+    "sha256": "1dc45c302f1511d41d39cfeb92cde9689089d0b8974f7ea038cce0d4306042c3",
+    "bytes": 595409
    }
   }
  }
