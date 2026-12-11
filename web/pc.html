@@ -1775,7 +1775,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.5.0',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.5.1',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -2209,6 +2209,7 @@ function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;
     return `<li class="stop${done&&!cur?' done':''}${cur?' cur':''}${s.pass?' pass':''}"><span class="dt"></span><span class="nm">${esc(s.nm)}${cur?`<span class="here">Kereta Sedang Disini${live?' (GPS)':''}</span>`:''}${s.pass?'<small>langsung</small>':s.code?`<small>${esc(s.code)}</small>`:''}</span><span class="tm">${esc(m2hm(s.a))}</span><span class="tm">${esc(m2hm(s.d))}</span>${p.type==='move'&&i===p.i?`<span class="betw">Kereta Dalam Perjalanan${live?' (GPS)':''}</span>`:''}</li>`;}).join('');
   b.innerHTML=pids+src+`<div><div class="stops-h"><span></span><span>Stasiun (${S.length})</span><span>Datang</span><span>Berangkat</span></div><ol class="stops">${rows}</ol></div><button class="bbtn go" type="button" id="kaLapor">+ Lapor dinasan ${esc(t.train_number)}</button>`;}
 async function openKA(ka,rel,ber){
+  try{if(PST.k!=='c125'){PST.k='c125';PST.lastKey='';PST.lastH='';PST.tr=null;}}catch(e){}
   KS.seg='';KS.x=null;KA.win=null;
   const seq=++KA.seq;KA.t={train_number:'KA '+String(ka).replace(/^KA\s*/i,''),train_name:'',relation:rel||''};KA.stops=[];KA.err='';KA.live=null;KA.wsState='';
   $('kaH').innerHTML=`<b>${esc(KA.t.train_number)}</b><span>${esc(rel||'')}</span>`;$('kaBody').innerHTML='<div class="pg-msg">Mencari KA di 168railway…</div>';
@@ -3563,13 +3564,18 @@ function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=n
     let g='';for(let q=0;q<nc;q++){const cab=q===0?'L':q===nc-1?'R':'';g+=`<g transform="translate(${(q*(cw+1.2)).toFixed(2)},0) scale(${(cw/100).toFixed(4)},${(ch/30).toFixed(4)})">${D(cab,q,nc)}</g>`;}
     o+=`<g transform="translate(${(dir>0?x0:x0+tl).toFixed(2)},${(TY-3.5-ch).toFixed(2)}) scale(${dir},1)">${g}</g>`;}
   /* kotak stasiun (digambar di atas kereta): ukuran huruf seragam antar kotak */
-  const SL=slots.filter(s=>s[0]!=null),fL=Math.min(10,...SL.map(([i,ty])=>10*(BW-14)/npTW(LAB[ty],700,10))),fN=Math.min(15,...SL.map(([i])=>15*(BW-14)/npTW(npShort(S[i].nm),800,15)));
+  const SL=slots.filter(s=>s[0]!=null),fL=Math.min(10,...SL.map(([i,ty])=>10*(BW-14)/npTW(LAB[ty],700,10)));
+  /* v7.5.1: nama stasiun panjang dipecah 2 baris (tidak dikecilkan sampai mungil / tidak keluar kotak); ukuran huruf diseragamkan antar kotak */
+  const NW=BW-14,N2=Math.min(15,(BH-5)/2.12),nmL=nm=>{const r=p2Fit(nm,NW,15,800,6.5);if(r.l.length>1&&r.fs>N2){const r2=p2Fit(nm,NW,N2,800,6.5);return r2;}return r;},
+    LY=SL.map(([i])=>nmL(npShort(S[i].nm))),fN=Math.max(9,Math.min(...LY.map(r=>r.fs)));
   slots.forEach(([i,ty],q)=>{if(i==null)return;const x=xs[q],c=COL[ty],L=x-BW/2,s=S[i];
     o+=`<g><rect x="${(L+1.5).toFixed(1)}" y="${BT+2.5}" width="${BW}" height="${LH+BH}" rx="8" fill="#000" opacity=".13"/>`;
     o+=`<rect x="${L.toFixed(1)}" y="${BT}" width="${BW}" height="${LH+BH}" rx="8" fill="${c}"/><path d="M${L.toFixed(1)} ${BT+LH} V${BT+8} q0 -8 8 -8 H${(L+BW-8).toFixed(1)} q8 0 8 8 V${BT+LH} Z" fill="url(#n3lb)"/>`;
     o+=`<text x="${x.toFixed(1)}" y="${(BT+LH/2+fL*.36).toFixed(1)}" text-anchor="middle" font-size="${fL.toFixed(2)}" font-weight="700" fill="#1c2733" font-family="Nunito,Inter,sans-serif">${LAB[ty]}</text>`;
-    const nm=npShort(s.nm),fs=Math.max(fN,Math.min(10.5,15*(BW-14)/npTW(nm,800,15)));
-    o+=`<text x="${x.toFixed(1)}" y="${(BT+LH+BH/2+fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(2)}" font-weight="800" fill="#fff" font-family="Nunito,Inter,sans-serif">${esc(nm)}</text></g>`;
+    const nm=npShort(s.nm);let ly=p2Fit(nm,NW,fN,800,6.5);if(ly.l.length>1&&ly.fs>N2)ly=p2Fit(nm,NW,N2,800,6.5);
+    const fs=ly.fs,cy=BT+LH+BH/2,lh=fs*1.08;
+    o+=ly.l.length>1?`<text text-anchor="middle" font-size="${fs.toFixed(2)}" font-weight="800" fill="#fff" font-family="Nunito,Inter,sans-serif"><tspan x="${x.toFixed(1)}" y="${(cy-lh/2+fs*.36).toFixed(1)}">${esc(ly.l[0])}</tspan><tspan x="${x.toFixed(1)}" y="${(cy+lh/2+fs*.36).toFixed(1)}">${esc(ly.l[1])}</tspan></text></g>`
+      :`<text x="${x.toFixed(1)}" y="${(cy+fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(2)}" font-weight="800" fill="#fff" font-family="Nunito,Inter,sans-serif">${esc(nm)}</text></g>`;
     const tr=p2Tr(s,k);if(tr.length){const r=5.8,gp=2,tx=en?'Transfer to':'Transfer menuju',tw=npTW(tx,700,8.8),w=tw+5+tr.length*(2*r+gp)-gp,x1=Math.max(4,Math.min(VW-4-w,x-w/2)),y=BT+LH+BH+13;
       o+=`<text x="${x1.toFixed(1)}" y="${y+3.1}" font-size="8.8" font-weight="700" fill="#2b3845" font-family="Nunito,Inter,sans-serif">${tx}</text>`+tr.map((Lk,j)=>p2Badge(Lk,x1+tw+5+r+j*(2*r+gp),y,r)).join('');}});
   return o;}
@@ -3618,7 +3624,7 @@ const tick=()=>{if(fmtDay.format(new Date())!==today&&!document.body.classList.c
 tick();setInterval(tick,1000);
 /* ===================== v4.5: PIDS pilihan — CLI-125 (bawaan), CLI-225, LRT Jabodebek, LRT Jakarta ===================== */
 const PSTYLES=[['c125','CLI-125'],['c225','CLI-225'],['jbd','iE203'],['jkt','LRV 1100'],['mrt','MRTJ 1000']];
-const PST={k:(()=>{try{const v=localStorage.getItem('pids_style');return PSTYLES.some(x=>x[0]===v)?v:'c125';}catch(e){return 'c125';}})(),t0:0};
+const PST={k:'c125',t0:0};/* v7.5.1: tiap buka jadwal perjalanan, PIDS mulai dari CLI-125 */
 const P2VB={c225:[800,210],jbd:[800,200],jkt:[800,470],mrt:[800,200]};
 const P2F='Nunito,Inter,sans-serif';
 const p2e=s=>esc(String(s==null?'':s));

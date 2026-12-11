@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.5.0",
+  "version": "7.5.1",
   "minNative": 5,
-  "label": "Menu Jadwal: pilihan relasi per arah · mulai dari Jadwal per Loop & Bogor Line · kotak cari selalu bersih",
+  "label": "PIDS: nama stasiun panjang jadi 2 baris · PIDS selalu mulai dari CLI-125 (plus isi 7.5.0)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "45a8aec484be6f7fdc6a4ed547adaf2db2e3cd5bdbe06cd9283d4c388fb42446",
-    "bytes": 593256
+    "sha256": "a44c9af45eec70a28f41f3f22dcc3bf0655b6654447a8dd91a735dcfa975045d",
+    "bytes": 594016
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "542f2b272f57551077594f3612aab2f45e7159d30b2c10d13fed155cda149388",
-    "bytes": 593746
+    "sha256": "702d7418533bf1e2a63f910fad130cf801baf85158f53b4b12f42a07d93de9fc",
+    "bytes": 594506
    }
   }
  }
