@@ -479,6 +479,9 @@ button.ka:active{transform:scale(.95)}
 .loopbox .lh small{color:var(--mut);font-weight:700}
 .lrow{display:grid;grid-template-columns:26px 46px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-radius:10px;cursor:pointer}
 .lrow input{width:20px;height:20px;accent-color:var(--green)}
+.k1c{display:inline-block;padding:1px 7px;border-radius:999px;font:800 11px var(--sans);vertical-align:1px;white-space:nowrap}.k1c.d{background:var(--green-bg);color:var(--green)}.k1c.b{background:var(--amber-bg);color:var(--amber)}
+#k1blk{display:flex;flex-direction:column;gap:8px}#k1blk .k1seg{display:flex;gap:8px}#k1blk .k1seg button{flex:1;padding:11px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--txt);font:800 14px var(--sans);cursor:pointer}#k1blk .k1seg button[aria-pressed=true]{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+#k1blk .k1hint{padding:11px 14px;border-radius:14px;background:var(--amber-bg);color:var(--amber);font:700 13px/1.5 var(--sans)}#k1blk .k1hint button{margin-top:6px;border:0;background:none;color:inherit;font:900 13px var(--sans);text-decoration:underline;padding:0;cursor:pointer}#k1blk .k1info{padding:10px 14px;border-radius:14px;background:var(--blue-bg);color:#1cb0f6;font:700 12.5px/1.5 var(--sans)}
 .lbrk{margin:4px 2px;padding:8px 12px;border-radius:10px;background:var(--amber-bg);color:var(--amber);font-size:12px;font-weight:700;line-height:1.45}.lbrk b{font-weight:900}.lbrk.swap{background:rgba(139,92,246,.12);color:#a78bfa}
 .lrow.off{opacity:.45;cursor:default}
 .trip .rel .xday{color:var(--amber);font-weight:800}
@@ -1020,6 +1023,11 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
       <div><div class="flab">EMU/Lokomotif/DMU *</div>
         <button class="pickbtn" type="button" id="pkLoco"><span class="pi" id="pkLocoI"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="16" rx="3"/><path d="M6 9h12M6 13h12M9 21.5h6"/></svg></span><span class="pt" id="pkLocoT"><span class="ph">Pilih EMU/Lokomotif/DMU</span></span><svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
+      <div id="k1blk" hidden><div class="flab">Posisi kereta 1 <span style="opacity:.6;font-weight:700">(opsional)</span></div>
+        <div class="k1seg" id="k1Pos" role="group" aria-label="Posisi kereta 1"><button type="button" data-v="d" aria-pressed="false">Di depan</button><button type="button" data-v="b" aria-pressed="false">Di belakang</button><button type="button" data-v="x" aria-pressed="false">Tidak lihat</button></div>
+        <div id="k1CabW" hidden><div class="flab" style="margin-top:4px">Nomor di kabin depan <span style="opacity:.6;font-weight:700">(opsional)</span></div>
+        <div class="k1seg" id="k1Cab" role="group" aria-label="Nomor di kabin depan"><button type="button" data-v="20" aria-pressed="false">20</button><button type="button" data-v="87" aria-pressed="false">87</button><button type="button" data-v="x" aria-pressed="false">Lainnya</button></div></div>
+        <div id="k1Msg"></div></div>
       <div><label class="flab" for="dinNote" style="display:block">Catatan (Opsional)</label>
         <textarea class="note2" id="dinNote" maxlength="500" placeholder="Contoh: Terlihat di Stasiun Jakarta..."></textarea>
       </div>
@@ -1148,6 +1156,26 @@ function loopSegOf(r){if(SEGC.d!==D||SEGC.len!==D.length){SEGC.d=D;SEGC.len=D.le
     Object.entries(g).forEach(([k,a])=>{a.sort((p,q)=>mins(p.ber)-mins(q.ber));const b=loopBreaks(a);let s=0;a.forEach((x,i)=>{SEGC.m.set(x,s);if(b.includes(i))s++;});SEGC.n.set(k,s+1);});}
   return SEGC.m.get(r)||0;}
 const lks=r=>{const s=loopSegOf(r);return (SEGC.n.get(segGk(r))||1)>1?lk(r)+'#'+s:lk(r);};
+/* v7.5.6: posisi kereta 1 (K1). Patokan dari sensus hari ini; berpindah tiap balik arah, tetap kalau jalan terus memutar lewat KPB/AK/MRI */
+const K1K='k1_v1';let K1S={day:'',refs:{}};try{const c=JSON.parse(localStorage.getItem(K1K)||'null');if(c&&c.refs)K1S=c;}catch(e){}
+const k1Refs=()=>{if(K1S.day!==today){K1S={day:today,refs:{}};}return K1S.refs;};
+const setK1=(key,v)=>{k1Refs()[key]=v;try{localStorage.setItem(K1K,JSON.stringify(K1S));}catch(e){}};
+const K1TR={BKS:1,BKST:1.5,TB:2,CIT:2.5,CBT:2.6,MTM:2.8,CKR:3};
+function k1Side(r,end,T){const p=String(r.relasi||'').split(' - ').map(x=>x.trim().toUpperCase()),o=end==='a'?p[0]:p[1],v=String(r.via||'').toUpperCase();if(!o)return null;
+  if(T in K1TR)return (K1TR[o]||0)>K1TR[T]?'E':'W';
+  if(T==='KPB')return o==='JAKK'?'J':v==='PSE'?'P':'A';
+  if(T==='AK')return o==='KPB'?'K':'D';
+  if(T==='MRI')return ['AK','KPB','THB','DU'].includes(o)?'T':'J';
+  if(T==='THB')return 'M';if(T==='JAKK')return 'K';return null;}
+function k1Flip(a,b){if(a.lintas!=='Cikarang')return true;const T=stn(a.dat).trim().toUpperCase();if(T!==stn(b.ber).trim().toUpperCase())return true;
+  const x=k1Side(a,'a',T),y=k1Side(b,'d',T);if(!x||!y)return true;return x===y;}
+function k1Of(rows){const out=[],R=k1Refs();if(!Object.keys(R).length||!rows.length)return out;const br=loopBreaks(rows),segs=[[]];
+  rows.forEach((r,i)=>{segs[segs.length-1].push(i);if(br.includes(i)&&i<rows.length-1)segs.push([]);});
+  segs.forEach(ix=>{const x=R[lks(rows[ix[0]])];if(!x)return;const j=ix.find(i=>kaKey(rows[i].ka)===kaKey(x.ka));if(j==null)return;
+    out[j]=x.pos;out[j+'r']=1;for(let i=j;i<ix[ix.length-1];i++)out[i+1]=k1Flip(rows[i],rows[i+1])?1-out[i]:out[i];
+    for(let i=j;i>ix[0];i--)out[i-1]=k1Flip(rows[i-1],rows[i])?1-out[i]:out[i];});return out;}
+const k1c=(m,i)=>m[i]==null?'':` <span class="k1c ${m[i]?'d':'b'}" title="Posisi kereta 1 dihitung dari sensus hari ini">K1 ${m[i]?'depan':'belakang'}${m[i+'r']?' · patokan':''}</span>`;
+function k1ForTrain(t){try{const f=loopFor(t);if(!f)return null;const m=k1Of(f.rows);return m[f.obs]==null?null:{pos:m[f.obs],f};}catch(e){return null;}}
 const ls=r=>S&&S.loop[lks(r)],ks=r=>S&&S.kaSet.has(kk(r)),pl=r=>S&&S.pel[kk(r)];
 /* sensus untuk kartu loop: bagian yang sedang/akan berjalan kalau sudah disensus, kalau tidak bagian yang paling baru dilaporkan */
 function lsCard(t){if(!S)return null;const now=nowParts().m;const ks2=uniq(t.map(lks)),xs=ks2.map(k=>S.loop[k]).filter(Boolean);if(!xs.length)return null;if(ks2.length===1)return xs[0];
@@ -1190,10 +1218,10 @@ const render=()=>{
     const next=t.findIndex(r=>mins(r.ber)>=now);
     let vis=t.map((_,i)=>i);
     if(!isOpen&&t.length>6){const s=Math.max(0,Math.min((next<0?t.length:next)-1,t.length-6));vis=vis.slice(s,s+6);}
-    const brkI=loopBreaks(t);
+    const brkI=loopBreaks(t),K1M=k1Of(t);
     const trips=vis.map(i=>{const r=t[i],d=mins(r.ber)-now,soon=d>=0&&d<=60,past=mins(r.dat)<now,run=!soon&&mins(r.ber)<=now&&now<mins(r.dat);
       const st=x?(ks(r)?`<span class="st y"><span class="d"></span>${pl(r)?esc(pl(r)):'Disensus'}</span>`:'<span class="st n"><span class="d"></span>Belum</span>'):'';
-      return `<li class="trip tap${soon?' soon':''}${past?' past':''}${run?' onway':''}" role="button" tabindex="0" data-ka="${esc(r.ka)}" data-rel="${esc(r.relasi)}" data-ber="${esc(r.ber)}" aria-label="Jadwal lengkap KA ${esc(r.ka)}"><span class="t">${esc(hhmm(r.ber))}</span><span class="ka">${esc(r.ka)}</span><span class="rel">${esc(stn(r.ber))} → ${esc(stn(r.dat))}${(()=>{const vv=rowVia(r);return vv?` <span class="via">Via ${vv}</span>`:'';})()} ${esc(hhmm(r.dat))}${r.du?` · DU ${esc(r.du)}`:''}${r.nama?` · <span class="svn">${esc(r.nama)}</span>`:''}${r.kecuali?` · <span class="xday">tidak jalan hari ${esc(r.kecuali)}</span>`:''}${soon?` · <span class="soon-tag">${d?d+' mnt lagi':'berangkat sekarang'}</span>`:''}${run?`<span class="pos" data-pos="${esc(r.ka)}" data-rel="${esc(r.relasi)}" data-ber="${esc(r.ber)}" data-o="${esc(stn(r.ber))}" data-d="${esc(stn(r.dat))}" data-ta="${esc(hhmm(r.dat))}"><i></i><b>Berjalan</b> <span class="pt">${esc(stn(r.ber))} → ${esc(stn(r.dat))}${(()=>{const vv=rowVia(r);return vv?' Via '+vv:'';})()} · tiba ${esc(hhmm(r.dat))}</span></span>`:''}</span>${st}<span class="go2" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></li>`+(brkI.includes(i)&&vis.includes(i+1)?brkLi(r,true):i===t.length-1&&!/^ke\s*ka/i.test(String(r.lanjutan||'').trim())?brkLi(r,false):'');}).join('');
+      return `<li class="trip tap${soon?' soon':''}${past?' past':''}${run?' onway':''}" role="button" tabindex="0" data-ka="${esc(r.ka)}" data-rel="${esc(r.relasi)}" data-ber="${esc(r.ber)}" aria-label="Jadwal lengkap KA ${esc(r.ka)}"><span class="t">${esc(hhmm(r.ber))}</span><span class="ka">${esc(r.ka)}</span><span class="rel">${esc(stn(r.ber))} → ${esc(stn(r.dat))}${(()=>{const vv=rowVia(r);return vv?` <span class="via">Via ${vv}</span>`:'';})()} ${esc(hhmm(r.dat))}${r.du?` · DU ${esc(r.du)}`:''}${r.nama?` · <span class="svn">${esc(r.nama)}</span>`:''}${r.kecuali?` · <span class="xday">tidak jalan hari ${esc(r.kecuali)}</span>`:''}${k1c(K1M,i)}${soon?` · <span class="soon-tag">${d?d+' mnt lagi':'berangkat sekarang'}</span>`:''}${run?`<span class="pos" data-pos="${esc(r.ka)}" data-rel="${esc(r.relasi)}" data-ber="${esc(r.ber)}" data-o="${esc(stn(r.ber))}" data-d="${esc(stn(r.dat))}" data-ta="${esc(hhmm(r.dat))}"><i></i><b>Berjalan</b> <span class="pt">${esc(stn(r.ber))} → ${esc(stn(r.dat))}${(()=>{const vv=rowVia(r);return vv?' Via '+vv:'';})()} · tiba ${esc(hhmm(r.dat))}</span></span>`:''}</span>${st}<span class="go2" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></li>`+(brkI.includes(i)&&vis.includes(i+1)?brkLi(r,true):i===t.length-1&&!/^ke\s*ka/i.test(String(r.lanjutan||'').trim())?brkLi(r,false):'');}).join('');
     const nk=t[next<0?t.length-1:next],lap=`<button class="lnk lapor" data-q="${esc(String(nk.ka).replace(/\D/g,''))}">+ Lapor dinasan KA ${esc(nk.ka)}</button>`;
     const sar=x?`<div class="sar"><div><div class="lbl">Rangkaian (sensus)</div><div class="v">${esc(x.sarana)}${(()=>{const n=sfOf(x.sarana);return n&&!/\bsf\b/i.test(x.sarana)?` <span class="sfc">(${n} SF)</span>`:'';})()}</div></div><div style="text-align:right"><div class="lbl">Lapor</div><div class="v">±${esc(x.lapor)}</div></div><div class="meta">via <b class="mono">KA ${esc(x.via)}</b>${x.oleh?` oleh <span class="usr">${esc(x.oleh)}</span>`:''}${r0.sarana?` · rencana ${esc(r0.sarana)}`:''}${(()=>{const m=matchTS(x.sarana);return m.length?`<button class="lnk" data-sar="${esc(m.map(t=>t.nama).join(', '))}">Detail sarana →</button>`:''})()}${lap}</div>${parts.length>1?`<div class="segs">${parts.map(g=>{const y=S.loop[g.k],a=g.rows[0],z=g.rows[g.rows.length-1];return `<div class="sg${y===x?' on':''}"><b>KA ${esc(a.ka)}–${esc(z.ka)}</b> <span class="mono">${esc(hhmm(a.ber))}–${esc(hhmm(z.dat))}</span> · ${y?`${esc(y.sarana)} <span class="mut">via KA ${esc(y.via)}</span>`:'<span class="mut">belum disensus</span>'}</div>`;}).join('')}<div class="mut">Loop half day: sensus hanya berlaku sampai KA pulang depo di tiap bagian.</div></div>`:''}</div>`
       :`<div class="sar"><div><div class="lbl">Rangkaian (rencana)</div><div class="v">${esc(r0.sarana||'Belum ada sensus hari ini')}</div></div><div class="meta">${lap}</div></div>`;
@@ -1778,7 +1806,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.5.5',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.5.6',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -1832,6 +1860,7 @@ function paintFields(){
   $('pkLocoI').innerHTML=l&&l.img?`<img src="${esc(l.img)}" alt="" loading="lazy">`:IC.loco;
   $('dinGo').disabled=DIN.busy||!t||!l||(DIN.elig&&DIN.elig.can_submit===false);
   $('dinGo').textContent=DIN.busy?'Mengirim…':'Tambah Dinasan';
+  try{paintK1();}catch(e){}
 }
 async function checkElig(){
   DIN.elig=null;setInfo('',INFO0);
@@ -1851,7 +1880,7 @@ function openDin(pre){
   if(pre&&pre.q)openTrain(pre.q);
 }
 function closeDin(){['pgTrain','pgLoco','dupOv'].forEach(id=>{const e=$(id);clearTimeout(e._ct);e.classList.remove('closing');e.hidden=true;});DUP=null;closeEl($('dinOv'),()=>{if(!isOpen($('dinOv')))resetDin();});}
-function resetDin(){DIN.train=null;DIN.loco=null;DIN.busy=false;$('dinNote').value='';setInfo('',INFO0);
+function resetDin(){DIN.train=null;DIN.loco=null;DIN.busy=false;DIN.k1pos='';DIN.k1cab='';$('dinNote').value='';setInfo('',INFO0);
   T.seq++;T.q='';T.page=0;T.items=[];T.more=true;T.loading=false;T.total=null;T.err=null;$('tq').value='';togClr('tq');$('tList').innerHTML='';
   LC.seq++;LC.model=null;LC.units=null;LC.err=null;LC.loading=false;$('lq').value='';togClr('lq');$('lList').innerHTML='';
   paintFields();}
@@ -2159,7 +2188,24 @@ async function submitLoop(){
   toast(`${sent} KA terkirim${wait?`, ${wait} diantrekan`:''}${bad?`, ${bad} gagal (lihat Antrean)`:''}`);
   closeDin();if(typeof refreshSensus==='function')setTimeout(refreshSensus,800);}
 const goBtn=$('dinGo'),goNew=goBtn.cloneNode(true);goBtn.replaceWith(goNew);
-goNew.addEventListener('click',()=>{if(DMODE==='loop')submitLoop();else if(DMODE==='one')submitOne();});
+goNew.addEventListener('click',()=>{try{k1Save();}catch(e){}if(DMODE==='loop')submitLoop();else if(DMODE==='one')submitOne();});
+/* v7.5.6: isian posisi kereta 1 & nomor kabin depan (set ambigu 205-20+87 / 205-87+20) */
+const k1Amb=l=>{if(!l)return null;const n=norm(l.display_name);const m=/205-\s*(20|87)(?!\d)\s*(?:\(?\+\s*(20|87)(?!\d)\)?)?/.exec(n);if(!m)return null;if(m[2]&&m[2]===m[1])return null;return m[1];};
+function k1Save(){if(!DIN.train||!/^[db]$/.test(DIN.k1pos||''))return;const f=loopFor(DIN.train);if(!f)return;const r=f.rows[f.obs];setK1(lks(r),{ka:r.ka,pos:DIN.k1pos==='d'?1:0,at:Date.now()});try{render();}catch(e){}}
+function paintK1(){const blk=$('k1blk');if(!blk)return;const t=DIN.train,l=DIN.loco,show=!!(t&&l)&&DMODE!=='queue';blk.hidden=!show;if(!show)return;
+  document.querySelectorAll('#k1Pos button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===DIN.k1pos)));
+  const car1=k1Amb(l);$('k1CabW').hidden=!car1;document.querySelectorAll('#k1Cab button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===DIN.k1cab)));
+  const pr=k1ForTrain(t),f=loopFor(t),lp=f?((f.h.lintas?f.h.lintas+' ':'')+f.h.loop):'loop ini';let h='';
+  const pos=DIN.k1pos==='d'?1:DIN.k1pos==='b'?0:pr?pr.pos:null,src=/^[db]$/.test(DIN.k1pos)?'isianmu':'patokan hari ini';
+  if(car1&&pos!=null&&/^(20|87)$/.test(DIN.k1cab)){const c1=pos?DIN.k1cab:(DIN.k1cab==='20'?'87':'20'),nm='205-'+c1+'+'+(c1==='20'?'87':'20');
+    if(c1!==car1)h+=`<div class="k1hint"><b>Perhatian:</b> kereta 1 di ${pos?'depan':'belakang'} (${src}) dan kabin depan ${esc(DIN.k1cab)}, berarti kereta 1 = TC ${c1}, jadi rangkaiannya <b>${nm}</b>. Yang kamu pilih ${esc(l.display_name.replace(/^.*?(205-)/,'$1'))}.<br><button type="button" id="k1Swap" data-q="205-${c1}">Ganti ke ${nm}</button></div>`;
+    else h+=`<div class="k1info">Cocok: kereta 1 = TC ${c1}, rangkaian <b>${nm}</b>.</div>`;}
+  if(!/^[db]$/.test(DIN.k1pos)&&pr)h+=`<div class="k1info">Menurut patokan hari ini, di KA ${esc(t.train_number.replace(/^KA\s*/i,''))} <b>kereta 1 ada di ${pr.pos?'depan':'belakang'}</b>.</div>`;
+  if(/^[db]$/.test(DIN.k1pos))h+=`<div class="k1info">Posisi kereta 1 ini jadi patokan hari ini untuk ${esc(lp)} (sampai titik ganti rangkaian atau half day). KA lain di bagian itu otomatis dihitung "K1 depan/belakang".</div>`;
+  $('k1Msg').innerHTML=h;}
+$('k1Pos').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;DIN.k1pos=DIN.k1pos===b.dataset.v?'':b.dataset.v;paintK1();});
+$('k1Cab').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;DIN.k1cab=DIN.k1cab===b.dataset.v?'':b.dataset.v;paintK1();});
+$('k1Msg').addEventListener('click',e=>{const b=e.target.closest('#k1Swap');if(!b)return;try{$('pkLoco').click();setTimeout(()=>{const q=$('lq');if(q){q.value=b.dataset.q;q.dispatchEvent(new Event('input',{bubbles:true}));}},350);}catch(er){}});
 /* ---------- Detail KA (PIDS) ---------- */
 const KA={t:null,stops:[],ws:null,live:null,timer:0,seq:0,info:null};
 const t2m=s=>{const m=/(\d\d):(\d\d)/.exec(s||'');if(!m)return null;let h=+m[1];if(h<3)h+=24;return h*60+ +m[2];};
@@ -3535,6 +3581,7 @@ function npRouteSVG(R,st,ts){const lc=(LINES[R.lk]||LINES.B).c;let o='';
       o+=D.sq?`<rect class="bdg" x="${(bx-3.6).toFixed(1)}" y="${(by-3.6).toFixed(1)}" width="7.2" height="7.2" rx="1.8" fill="#fff" stroke="${c}" stroke-width="1"/>`:`<circle class="bdg" cx="${bx.toFixed(1)}" cy="${by}" r="3.6" fill="#fff" stroke="${c}" stroke-width="1"/>`;
       o+=D.pl?`<path transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) scale(.95)" d="M0 -2.7 Q.55 -2.7 .55 -2 V-.7 L2.7 .6 V1.15 L.55 .45 V1.9 L1.2 2.45 V2.85 L0 2.45 L-1.2 2.85 V2.45 L-.55 1.9 V.45 L-2.7 1.15 V.6 L-.55 -.7 V-2 Q-.55 -2.7 0 -2.7Z" fill="${c}"/>`:`<text x="${bx.toFixed(1)}" y="${by+2.1}" text-anchor="middle" font-size="${D.l.length>1?4.2:5.6}" font-weight="900" fill="${c}" font-family="Nunito,Inter,sans-serif">${esc(D.l)}</text>`;});});
   return o;}
+function npK1(){const t=KA.t;if(!t)return null;const key=today+'|'+t.train_number+'|'+JSON.stringify(K1S.refs);if(KA.k1k!==key){KA.k1k=key;const r=k1ForTrain(t);KA.k1v=r?r.pos:null;}return KA.k1v;}
 function npFormSVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),lc=(LINES[k]||LINES.B).c,S=npView().S,f=npForm();let o=NPGRAD+pidsDef(f.series);
   /* v6.6: dwibahasa; "Berhenti di" diganti "Stasiun saat ini" / "Current station" */
   const lab=st.p.type==='at'?(en?'Current station':'Stasiun saat ini'):st.p.type==='before'?(en?'Departing from':'Berangkat dari'):st.p.type==='after'?(en?'Arrived at':'Tiba di'):(en?'Next station':'Stasiun berikutnya');
@@ -3543,16 +3590,17 @@ function npFormSVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),lc=
   const tw=npTW(lab+' : '+snm,800,hf),PW=Math.min(PWm,Math.max(312,tw+64)),PX=MX-PW/2,IX=PX+20,TX=IX+12+(PW-52-tw)/2;
   o+=`<rect x="${PX.toFixed(1)}" y="5" width="${PW.toFixed(1)}" height="23" rx="11.5" fill="#fff" stroke="#c7d6e2" stroke-width=".8"/><g transform="translate(${IX.toFixed(1)},16.5)"><rect x="-6" y="-6" width="12" height="11" rx="2" fill="none" stroke="${lc}" stroke-width="1.6"/><path d="M-6 0 H6" stroke="${lc}" stroke-width="1.3"/><circle cx="-3" cy="3" r="1" fill="${lc}"/><circle cx="3" cy="3" r="1" fill="${lc}"/></g>`;
   o+=`<text x="${(TX+tw/2).toFixed(1)}" y="${(16.5+hf*.38).toFixed(1)}" text-anchor="middle" font-size="${hf.toFixed(2)}" font-weight="800" fill="#16202b" font-family="Nunito,Inter,sans-serif">${lab} : <tspan fill="${lc}">${esc(snm)}</tspan></text>`;
-  const n=f.sf,D=pidsD(f.series),g=2.4,Wd=VW-28,cw=(Wd-(n-1)*g)/n,h=Math.max(20,Math.min(34,cw/2.6)),sx=cw/100,sy=h/30,y0=72-h/2;
+  const kp=npK1(),n=f.sf,D=pidsD(f.series),g=2.4,Wd=VW-28,cw=(Wd-(n-1)*g)/n,h=Math.max(20,Math.min(34,cw/2.6)),sx=cw/100,sy=h/30,y0=72-h/2;
   for(let i=0;i<n;i++){const x=14+i*(cw+g),cab=i===0?'L':i===n-1?'R':'';
     if(i<n-1)o+=NPW((x+cw).toFixed(2),(y0+h*.3).toFixed(2),g,(h*.45).toFixed(2),'#5b6672');
     o+=`<g transform="translate(${x.toFixed(2)},${y0.toFixed(2)}) scale(${sx.toFixed(4)},${sy.toFixed(4)})">${D(cab,i,n)}</g>`;
-    o+=`<g transform="translate(${(x+cw/2).toFixed(2)},${(y0-9).toFixed(1)})"><rect x="-10" y="-6" width="20" height="10.5" rx="2.5" fill="#fff" stroke="#b9c6d2" stroke-width=".7"/><text y="1.9" text-anchor="middle" font-size="6.6" font-weight="800" fill="#33414f" font-family="Nunito,Inter,sans-serif">${n-i}</text></g>`;}
+    {const no=kp===0?i+1:n-i,hl=kp!=null&&no===1;/* v7.5.6: nomor kereta mengikuti posisi kereta 1 dari sensus; kereta 1 disorot */
+    o+=`<g transform="translate(${(x+cw/2).toFixed(2)},${(y0-9).toFixed(1)})"><rect x="-10" y="-6" width="20" height="10.5" rx="2.5" fill="${hl?lc:'#fff'}" stroke="${hl?lc:'#b9c6d2'}" stroke-width=".7"/><text y="1.9" text-anchor="middle" font-size="6.6" font-weight="800" fill="${hl?'#fff':'#33414f'}" font-family="Nunito,Inter,sans-serif">${no}</text></g>`;}}
   /* v6.6: label DEPAN dihapus (kereta depan/belakang tidak diketahui) */
   const y=y0+h+12;o+=`<line x1="30" y1="${y}" x2="${VW-30}" y2="${y}" stroke="${lc}" stroke-width="2.4"/><line x1="30" y1="${y}" x2="${VW-30}" y2="${y}" stroke="#fff" stroke-width="1" stroke-dasharray="5 4" stroke-dashoffset="${(-ts*10).toFixed(1)}"/>`;
   const ch=x=>{let s='';for(let i=0;i<3;i++){const a=((ts*2.2-i*.25)%1+1)%1;s+=`<text x="${x+i*7}" y="${y+4}" font-size="12" font-weight="900" fill="${lc}" opacity="${(.25+.75*(a<.5?a*2:2-a*2)).toFixed(2)}">›</text>`;}return s;};
   o+=ch(6)+ch(VW-26);
-  o+=`<text x="${MX}" y="130" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4c5a68" font-family="Nunito,Inter,sans-serif">${en?`${esc(t.train_number)} rolling stock today`:`Sarana ${esc(t.train_number)} hari ini`}: <tspan fill="#16202b">${esc(npSen(f))}</tspan></text>`;
+  o+=`<text x="${MX}" y="130" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4c5a68" font-family="Nunito,Inter,sans-serif">${en?`${esc(t.train_number)} rolling stock today`:`Sarana ${esc(t.train_number)} hari ini`}: <tspan fill="#16202b">${esc(npSen(f))}</tspan>${kp!=null?`<tspan fill="${lc}"> · ${en?(kp?'Car 1 at the front':'Car 1 at the rear'):(kp?'Kereta 1 di depan':'Kereta 1 di belakang')}</tspan>`:''}</text>`;
   return o;}
 /* v6.5: tampilan 3 stasiun CLI-125 seperti PIDS asli: kotak stasiun saat ini/sebelumnya (abu-abu), berikutnya (kuning), selanjutnya (biru),
    "Transit Menuju" + ikon integrasi, kereta berjalan di rel putus-putus mengikuti GPS live / jadwal */

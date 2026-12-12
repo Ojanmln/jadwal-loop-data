@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.5.5",
+  "version": "7.5.6",
   "minNative": 5,
-  "label": "Jadwal per Loop: penanda ganti rangkaian, sensus 1 Loop berhenti di titik ganti (plus isi 7.5.4)",
+  "label": "Posisi kereta 1: isian di Tambah Dinasan, label K1 depan/belakang di loop, PIDS stamformasi ikut posisi kereta 1 (plus isi 7.5.5)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "c90d66cc019c34c279c796087986c01ad21bd6f71645e59d889f5908afb05614",
-    "bytes": 597112
+    "sha256": "7f64826d58e0cff1ca414055b518a02a37d8c6a6cb70b003b8bd2900cfd17849",
+    "bytes": 604593
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "f19622fbdab3628d629a9b4eb574b0e120cff4fcc905149b38560bfbb93074f2",
-    "bytes": 597602
+    "sha256": "4050c2d7079a66173c52c8f2a2b5eb2228fb19cb7a00deaa4a9309d756f5be00",
+    "bytes": 605083
    }
   }
  }
