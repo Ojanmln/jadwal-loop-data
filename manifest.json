@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.09.02",
- "label": "Nomor CLI-225 dikunci (tidak ditimpa GM-MarKA) + paket tampilan 7.4.0",
- "updated": "2026-12-09T10:00:00+07:00",
+ "version": "2026.12.12.01",
+ "label": "Cikarang Line: penanda ganti rangkaian (pola sensus, bisa berubah) · urutan loop tidak berubah",
+ "updated": "2026-12-12T07:10:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 688762
+   "bytes": 689659
   },
   "sarana.json": {
    "bytes": 154648
@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.5.4",
+  "version": "7.5.5",
   "minNative": 5,
-  "label": "Pilih Lokomotif: jumlah SF tiap rangkaian KRL/LRT/MRT/KRD (plus isi 7.5.3)",
+  "label": "Jadwal per Loop: penanda ganti rangkaian, sensus 1 Loop berhenti di titik ganti (plus isi 7.5.4)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "fde51b2cb7211472c9b471c8de51aa66d9db0c45037cabb55170b3aeaa931392",
-    "bytes": 595977
+    "sha256": "c90d66cc019c34c279c796087986c01ad21bd6f71645e59d889f5908afb05614",
+    "bytes": 597112
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "489caf6e4e6aa64bddb9ee3a43a7f6d2f85a677a47126bd90c46abb0f5d6a7da",
-    "bytes": 596467
+    "sha256": "f19622fbdab3628d629a9b4eb574b0e120cff4fcc905149b38560bfbb93074f2",
+    "bytes": 597602
    }
   }
  }

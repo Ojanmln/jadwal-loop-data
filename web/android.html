@@ -479,11 +479,12 @@ button.ka:active{transform:scale(.95)}
 .loopbox .lh small{color:var(--mut);font-weight:700}
 .lrow{display:grid;grid-template-columns:26px 46px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-radius:10px;cursor:pointer}
 .lrow input{width:20px;height:20px;accent-color:var(--green)}
-.lbrk{margin:4px 2px;padding:8px 12px;border-radius:10px;background:var(--amber-bg);color:var(--amber);font-size:12px;font-weight:700;line-height:1.45}.lbrk b{font-weight:900}
+.lbrk{margin:4px 2px;padding:8px 12px;border-radius:10px;background:var(--amber-bg);color:var(--amber);font-size:12px;font-weight:700;line-height:1.45}.lbrk b{font-weight:900}.lbrk.swap{background:rgba(139,92,246,.12);color:#a78bfa}
 .lrow.off{opacity:.45;cursor:default}
 .trip .rel .xday{color:var(--amber);font-weight:800}
 .trips .dbrk{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}.trips .dbrk::before,.trips .dbrk::after{content:'';flex:1;height:2px;background:var(--mut);opacity:.45;border-radius:2px}
 .trips .dbrk span{flex:0 1 auto;max-width:78%;text-align:center;font-size:12px;font-weight:800;line-height:1.35;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--mut)}
+.trips .dbrk.swap::before,.trips .dbrk.swap::after{background:#8b5cf6}.trips .dbrk.swap span{border-color:#8b5cf6;background:rgba(139,92,246,.12);color:#a78bfa;font-weight:700}.trips .dbrk.swap b{font-weight:900}.trips .dbrk.swap small{display:block;margin-top:5px;font-size:11.5px;font-weight:800}
 .trips .dbrk.half::before,.trips .dbrk.half::after{background:var(--amber)}.trips .dbrk.half span{border-color:var(--amber);background:var(--amber-bg);color:var(--amber)}
 .trip .rel .via{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,#00a2e9 14%,transparent);color:#0284c7;vertical-align:1px}
 .sar .segs{grid-column:1/-1;display:grid;gap:4px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;font-weight:700}.sar .segs .sg{padding:3px 8px;border-radius:8px}.sar .segs .sg.on{background:var(--green-bg)}.sar .segs .mut{color:var(--mut);font-weight:600}
@@ -1127,11 +1128,12 @@ async function viaFetch(){if(VIA.busy||!VIA.q.size||!window.Android||!window.And
 let STNM=null;
 const STNM0={DKAL:'Dukuh Atas BSI',BHI:'Bundaran HI',LBB:'Lebak Bulus',BLM:'Blok M',KPG:'Kelapa Gading',MGI:'Manggarai',RK:'Rangkasbitung',TNG:'Tangerang',PDL:'Padalarang',YK:'Yogyakarta',BD:'Bandung',TPK:'Tanjung Priok',PRP:'Parung Panjang',TGR:'Tegalluar',YIA:'Bandara YIA',PL:'Palur',CCL:'Cicalengka',SBI:'Surabaya Pasarturi',TGS:'Tigaraksa',SB:'Surabaya Kota',KTS:'Kertosono',PWK:'Purwakarta',SRP:'Serpong',MER:'Merak',SMO:'Bandara Adi Soemarmo',KTA:'Kutoarjo',MR:'Mojokerto',PWS:'Purwosari',MN:'Madiun',IDO:'Indro',WNG:'Wonogiri',CRB:'Cirebon',SDA:'Sidoarjo',CKP:'Cikampek',SI:'Sukabumi',WLR:'Walahar',SLO:'Solo Balapan',SK:'Solo Kota',GRT:'Garut',BL:'Blitar',ML:'Malang',CU:'Cepu',JR:'Jember',NBO:'Ngrombo',CB:'Cibatu',BJ:'Bojonegoro',SMC:'Semarang Poncol',PS:'Pasuruan',PB:'Probolinggo',BBT:'Babat',SDT:'Sidotopo'};
 const stNm=c=>{c=String(c||'').trim().toUpperCase();if(!STNM){try{const m={...STNM0};Object.values(NETS).forEach(n=>(n&&n.nodes||[]).forEach(s=>{if(s&&s.c&&s.n&&!m[s.c])m[s.c]=s.n;}));STNM=m;}catch(e){return c;}}return STNM[c]||c;};
-const brkLi=(r,half)=>`<li class="dbrk${half?' half':''}" aria-label="Akhir dinasan"><span>${half?'Akhir dinasan half day':'Akhir dinasan'}, kereta pulang depo atau stabling di Stasiun ${esc(npShort(stNm(stn(r.dat))))}</span></li>`;
+/* v7.5.5: titik ganti rangkaian (field ganti di data loop) */
+const brkLi=(r,half)=>r.ganti&&half?`<li class="dbrk swap" aria-label="Ganti rangkaian"><span><b>Ganti rangkaian di Stasiun ${esc(npShort(stNm(stn(r.dat))))}</b><br>${esc(r.ganti)}<small>(Pola dari hasil sensus, bisa berubah. Realisasi cek di lapangan.)</small></span></li>`:`<li class="dbrk${half?' half':''}" aria-label="Akhir dinasan"><span>${half?'Akhir dinasan half day':'Akhir dinasan'}, kereta pulang depo atau stabling di Stasiun ${esc(npShort(stNm(stn(r.dat))))}</span></li>`;
 /* v5.2: loop half day — jeda panjang (≥2 jam) atau masuk depo/stabling di tengah loop memecah loop jadi beberapa bagian.
    Sensus berlaku per bagian (sampai perka pulang depo), karena bagian sesudahnya bisa memakai sarana lain. */
 const HALF_GAP=120;
-const loopBreaks=rows=>{const b=[];for(let i=0;i<rows.length-1;i++){const g=mins(rows[i+1].ber)-mins(rows[i].dat);if(g>=HALF_GAP||/^(masuk depo|stabling)/i.test(String(rows[i].lanjutan||'').trim()))b.push(i);}return b;};
+const loopBreaks=rows=>{const b=[];for(let i=0;i<rows.length-1;i++){const g=mins(rows[i+1].ber)-mins(rows[i].dat);if(g>=HALF_GAP||rows[i].ganti||/^(masuk depo|stabling)/i.test(String(rows[i].lanjutan||'').trim()))b.push(i);}return b;};
 const SEGC={d:null,len:-1,m:new Map(),n:new Map()};
 const segGk=r=>lk(r)+'|'+(r.gapeka||'');
 function loopSegOf(r){if(SEGC.d!==D||SEGC.len!==D.length){SEGC.d=D;SEGC.len=D.length;SEGC.m=new Map();SEGC.n=new Map();const g={};D.forEach(x=>{const k=segGk(x);(g[k]=g[k]||[]).push(x);});
@@ -1768,7 +1770,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.5.4',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.5.5',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -2058,8 +2060,8 @@ function paintLoop(){const el=$('loopBox');
   if(!LP||LP.none){el.innerHTML=`<div class="lh"><span>Loop tidak ketemu</span></div><div class="rk-sub">${esc(DIN.train.train_number)} tidak ada di data jadwal per loop hari ini (${esc(today<'2026-12-01'?'Commuter Line memakai GAPEKA 2025':'GAPEKA 2026')}). Pakai mode Satuan saja.</div>`;return;}
   const r0=LP.rows[0];
   el.innerHTML=`<div class="lh"><span>${esc((r0.lintas?r0.lintas+' · ':modaLabel(r0._m)+' · ')+r0.loop)}</span><small>${LP.sel.size} dari ${LP.rows.length} KA dipilih</small></div>`+
-    LP.rows.map((r,i)=>{const ok=inSeg(i),[c,txt]=ok?rowWin(r,i):['','Dinasan lain (half day)'],on=ok&&LP.sel.has(i),nx=LP.rows[i+1];
-      const brk=LP.brk&&LP.brk.includes(i)&&nx?`<div class="lbrk">Pulang depo di <b>${esc(stn(r.dat))} ${esc(hhmm(r.dat))}</b> (KA ${esc(r.ka)}). Dinasan berikutnya baru mulai <b>${esc(hhmm(nx.ber))} ${esc(stn(nx.ber))}</b> dan bisa memakai sarana lain, jadi tidak ikut sensus 1 loop ini.</div>`:'';
+    LP.rows.map((r,i)=>{const ok=inSeg(i),bi=!ok&&LP.seg?(i<LP.seg[0]?LP.seg[0]-1:LP.seg[1]):-1,[c,txt]=ok?rowWin(r,i):['',bi>=0&&LP.rows[bi]&&LP.rows[bi].ganti?'Ganti rangkaian':'Dinasan lain (half day)'],on=ok&&LP.sel.has(i),nx=LP.rows[i+1];
+      const brk=LP.brk&&LP.brk.includes(i)&&nx&&r.ganti?`<div class="lbrk swap">Ganti rangkaian di <b>${esc(stn(r.dat))} ${esc(hhmm(r.dat))}</b> (setelah KA ${esc(r.ka)}). Mulai <b>KA ${esc(nx.ka)}</b> biasanya dijalankan rangkaian lain, jadi tidak ikut sensus 1 loop ini. <b>(Pola dari hasil sensus, bisa berubah. Realisasi cek di lapangan.)</b></div>`:LP.brk&&LP.brk.includes(i)&&nx?`<div class="lbrk">Pulang depo di <b>${esc(stn(r.dat))} ${esc(hhmm(r.dat))}</b> (KA ${esc(r.ka)}). Dinasan berikutnya baru mulai <b>${esc(hhmm(nx.ber))} ${esc(stn(nx.ber))}</b> dan bisa memakai sarana lain, jadi tidak ikut sensus 1 loop ini.</div>`:'';
       return `<label class="lrow${i===LP.obs?' obs':''}${on?'':' dim'}${ok?'':' off'}"><input type="checkbox" data-li="${i}"${on?' checked':''}${i===LP.obs||!ok?' disabled':''}><span class="t">${esc(hhmm(r.ber))}</span><span class="k">KA ${esc(r.ka)}<small>${esc(stn(r.ber))} → ${esc(stn(r.dat))}${(()=>{const vv=rowVia(r);return vv?' Via '+vv:'';})()} ${esc(hhmm(r.dat))}</small></span><span class="w ${c}">${esc(txt)}</span></label>`+brk;}).join('')+
     '<div class="rk-sub">KA yang berangkat dalam 6 jam ke depan langsung dikirim saat itu juga. KA yang berangkatnya lebih dari 6 jam lagi disimpan di Antrean dan dikirim otomatis begitu masuk 6 jam sebelum berangkat (selama aplikasi terbuka).</div>';}
 $('loopBox').addEventListener('change',e=>{const c=e.target.closest('input[data-li]');if(!c||!LP)return;const i=+c.dataset.li;if(!inSeg(i)){c.checked=false;return;}c.checked?LP.sel.add(i):LP.sel.delete(i);paintLoop();paintFields();});
