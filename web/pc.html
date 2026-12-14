@@ -1251,8 +1251,11 @@ const svc=name=>{name=String(name||'').trim().replace(/^\(CL\)\s*/i,'Commuter Li
   if((m=/^Commuter Line\s+(.+)$/i.exec(name))){let l=m[1].trim();
     if(/^Nambo/i.test(l))l='Bogor';else if(/Yogya|Solo/i.test(l))l='Yogyakarta-Solo';else if(/Basoetta|Bandara|Soekarno/i.test(l))l='Basoetta';else if(/^Tanjung\s*Priok/i.test(l))l='Tanjung Priok';
     return{moda:'KRL Commuter Line',lintas:l};}
+  /* v7.6.0: 168railway menamai layanannya "LRT Cibubur", "LRT Bekasi", dan "LRTJ Selatan" — dulu tidak dikenali sehingga sensus LRT tidak muncul */
+  if(/^LRT\s*Cibubur/i.test(name))return{moda:'LRT Jabodebek',lintas:'Cibubur'};
+  if(/^LRT\s*Bekasi/i.test(name))return{moda:'LRT Jabodebek',lintas:'Bekasi'};
+  if(/^LRTJ\b|LRT.*Jakarta|Velodrome|Kelapa Gading/i.test(name))return{moda:'LRT Jakarta',lintas:''};
   if(/LRT.*Jabodebek/i.test(name))return{moda:'LRT Jabodebek',lintas:''};
-  if(/LRT.*Jakarta/i.test(name))return{moda:'LRT Jakarta',lintas:''};
   if(/MRT/i.test(name))return{moda:'MRT Jakarta',lintas:''};
   if(/Whoosh|Kereta Cepat/i.test(name))return{moda:'Whoosh',lintas:'Whoosh'};/* v6.3: Whoosh punya sub Whoosh & Feeder Whoosh */
   return null;};
@@ -1269,7 +1272,7 @@ let UNM=[];
 const buildS=()=>{
   if(!D.length)return;
   const start=dayStartUtc();
-  const reps=SEN.recs.filter(r=>String(r.at)>=start).map(r=>{const s=svc(r.tn);if(!s)return null;
+  const reps=SEN.recs.filter(r=>String(r.at)>=start).map(r=>{const s0=svc(r.tn);if(!s0)return null;const s={...s0};if(s.moda==='LRT Jabodebek'&&!s.lintas){const p=parseInt(knum(r.no),10);s.lintas=p>=60?'Bekasi':'Cibubur';}
     return{...s,n:knum(r.no),ka:String(r.no||'').replace(/^KA\s*/i,'').trim(),sar:shortSar(r.mn,r.mm),lapor:wibHM(r.at),oleh:r.u?'@'+r.u:'',at:String(r.at),id:+r.id||0};}).filter(Boolean)
     .sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:b.id-a.id);
   const newest={};reps.forEach(r=>{const k=r.moda+'|'+r.lintas+'|'+r.n;if(!newest[k])newest[k]=r;});
@@ -1787,7 +1790,8 @@ const DIN={train:null,loco:null,elig:null,busy:false};
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isOpen=el=>!el.hidden&&!el.classList.contains('closing');
 function openEl(el){clearTimeout(el._ct);el.classList.remove('closing');el.hidden=false;lockBody();}
-function closeEl(el,after){if(el.hidden||el.classList.contains('closing')){if(after)after();return;}
+function closeEl(el,after){try{const a=document.activeElement;if(a&&a!==document.body&&el.contains(a))a.blur();}catch(e){}/* v7.6.0: keyboard langsung tertutup saat halaman ditutup (mis. setelah memilih KA) */
+  if(el.hidden||el.classList.contains('closing')){if(after)after();return;}
   el.classList.add('closing');const ms=RM?0:(el.classList.contains('page')?250:240);
   el._ct=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');lockBody();if(el.id==='pgLoco'){const i=$('lq');i.value='';i.blur();togClr('lq');}if(after)after();},ms);}
 let toastT=0;const toast=m=>{const t=$('toast');t.hidden=true;void t.offsetWidth;t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},3800);};
@@ -1816,7 +1820,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.5.9',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.6.0',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -2052,6 +2056,8 @@ async function find168(ka,rel,ber){
   if(!T168[q]){const r=await getJ('/api/mobile/assignments/trains',{search:q});if(r.err)return {err:r.err};T168[q]=Array.isArray(r.j.data)?r.j.data:[];}
   const L=T168[q],k=kaKey(ka),d=kaDig(ka);
   let c=L.filter(t=>kaKey(t.train_number)===k);
+  /* v7.6.0: nomor KA persis sama dan cuma satu -> langsung dipakai, tidak perlu membuka jadwal kandidat lain (lebih cepat) */
+  if(c.length===1)return c[0];
   if(!c.length)c=L.filter(t=>kaDig(t.train_number)===d&&d);
   if(c.length>1&&rel){const rr=c.filter(t=>relKey(t.relation)===relKey(rel));if(rr.length)c=rr;}
   /* v3.5: nomor KA di 168railway bisa punya beberapa varian huruf (mis. 6055P/6055X); pilih yang jam berangkatnya sama dengan jadwal */
@@ -2214,9 +2220,13 @@ async function submitLoop(){
   if(DIN.busy||!DIN.train||!DIN.loco||!LP||!LP.sel)return;
   DIN.busy=true;const note=$('dinNote').value.trim();const idx=[...LP.sel].sort((a,b)=>a-b);const obsR=LP.rows[LP.obs];
   const items=[];let k=0;
-  for(const i of idx){k++;DIN.busyText=`Mencocokkan KA ${k}/${idx.length}…`;paintFields();
+  /* v7.6.0: pencocokan KA ke 168railway dijalankan beberapa sekaligus (bukan satu per satu) supaya Tambah Dinasan 1 Loop cepat */
+  const M=new Map();let done=0;DIN.busyText=`Mencocokkan KA 0/${idx.length}…`;paintFields();
+  {const todo=idx.filter(i=>i!==LP.obs);let p=0;const work=async()=>{while(p<todo.length){const i=todo[p++],r=LP.rows[i];let f=null;try{f=await find168(r.ka,r.relasi,r.ber);}catch(e){}M.set(i,f&&!f.err?f:null);done++;DIN.busyText=`Mencocokkan KA ${done}/${todo.length}…`;paintFields();}};
+   await Promise.all([work(),work(),work(),work()]);}
+  for(const i of idx){k++;
     const r=LP.rows[i];let t=null;
-    if(i===LP.obs)t=DIN.train;else{const f=await find168(r.ka,r.relasi,r.ber);t=f&&!f.err?f:null;}
+    if(i===LP.obs)t=DIN.train;else t=M.get(i)||null;
     items.push({id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ka:r.ka,ber:r.ber,train_id:t?t.train_id:null,dep:depAbs(r),loco_id:DIN.loco.id,loco:DIN.loco.display_name,
       notes:i===LP.obs?(note||null):[LP.lanj?`Sensus KA lanjutan, dilihat di KA ${obsR.ka}`:`Sensus loop ${r.lintas?r.lintas+' ':''}${r.loop}, dilihat di KA ${obsR.ka}`,note].filter(Boolean).join(' · '),
       succ:i!==LP.obs,loop:r.loop,lintas:r.lintas,rel:r.relasi,status:'waiting',msg:t?'':'Menunggu dicocokkan ke 168railway',created:Date.now(),obs:i===LP.obs});}

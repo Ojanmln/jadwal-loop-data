@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.5.9",
+  "version": "7.6.0",
   "minNative": 5,
-  "label": "PIDS CLI-225: TRANSFER MENUJU/TRANSFER TO dan ikon stasiun baru, Peta Rute/Route Maps dengan nama selang-seling dan cabang Bogor-Nambo, sarana meluncur masuk/keluar, semua tampilan dissolve · posisi kereta bergerak halus (live GPS) (plus isi 7.5.8)",
+  "label": "Sensus LRT Jabodebek (LRT Cibubur/Bekasi) dan LRT Jakarta (LRTJ) dari 168railway kini terbaca · Tambah Dinasan 1 Loop lebih cepat · keyboard tertutup setelah memilih KA (plus isi 7.5.9)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "7ebf02b0bd22b5da415a08eec9dfa6b40f9d98a324bfa45404cbb9027464c53d",
-    "bytes": 617673
+    "sha256": "14c918012dd7861a5cd8265d06adff36476f74faa36e46e68aed589fa0f46a4b",
+    "bytes": 618943
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "9be4a8845abbd6e8bcff1e6300f0a77b4540ebb43f12c2fb1eb2488845d7e029",
-    "bytes": 618163
+    "sha256": "afaec6244fe7630090fa5ed0a181350563b2f7f712ee3f58515e424dea0fddca",
+    "bytes": 619433
    }
   }
  }
