@@ -315,6 +315,7 @@ textarea.note2:focus{outline:none;border-color:var(--blue)}
 .lcard.sel{border-color:var(--green)}.lcard.sel .lname{background:var(--green-bg);color:var(--green)}.lcard.sel .chev{background:var(--green);color:#fff}
 .lname{display:inline-block;background:var(--blue-bg);color:#1cb0f6;font:900 13.5px var(--sans);padding:5px 10px;border-radius:10px;overflow-wrap:anywhere}
 .lsf{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;background:#1cb0f6;color:#fff;font:900 11.5px var(--sans);vertical-align:1px;white-space:nowrap}.lcard.sel .lsf{background:var(--green)}
+.lfil{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}.lfil .pill{text-transform:none;letter-spacing:0;font-size:13px}
 .lnow{display:inline-flex;align-items:center;gap:6px;background:var(--amber-bg);color:var(--amber);font:800 12.5px var(--sans);padding:5px 10px;border-radius:10px}
 .pg-msg{text-align:center;color:var(--mut);font-weight:700;padding:24px 10px;display:grid;gap:12px;justify-items:center}
 .more2{all:unset;cursor:pointer;justify-self:center;color:#1cb0f6;font-weight:900;padding:10px}
@@ -1040,10 +1041,10 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
   <div class="pg-list" id="tList"></div>
 </div>
 
-<div class="page" id="pgLoco" hidden role="dialog" aria-modal="true" aria-label="Pilih Lokomotif">
+<div class="page" id="pgLoco" hidden role="dialog" aria-modal="true" aria-label="Pilih EMU/Lokomotif/DMU">
   <div class="pg-top">
-    <div class="pg-h"><button class="back" type="button" data-back aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Pilih Lokomotif</h2></div>
-    <div class="sbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg><input id="lq" type="text" enterkeyhint="search" placeholder="Cari lokomotif (CC 206, CC 203, dll)..." aria-label="Cari lokomotif" autocomplete="off"><button class="clr" type="button" data-clr="lq" aria-label="Hapus pencarian" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="pg-h"><button class="back" type="button" data-back aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Pilih EMU/Lokomotif/DMU</h2></div>
+    <div class="sbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg><input id="lq" type="text" enterkeyhint="search" placeholder="Cari EMU/lokomotif/DMU..." aria-label="Cari EMU/lokomotif/DMU" autocomplete="off"><button class="clr" type="button" data-clr="lq" aria-label="Hapus pencarian" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   </div>
   <div class="pg-list" id="lList"></div>
 </div>
@@ -1410,7 +1411,9 @@ let SR=null,SF='all';
 const renSeri=s=>String(s||'').replace(/^INKA i9000/,'INKA iE301').replace(/^INKA EA203/,'INKA iE303');
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
 /* v3.6: jumlah stamformasi dari sarana hasil sensus */
-function sfOf(name){let m=[];try{m=matchTS(name);}catch(e){}return m.reduce((n,r)=>n+((r.sementara&&r.sementara.sf)||(r.sensus_sf&&r.sensus_sf.sf)||r.sf||0),0);}
+/* v7.5.8: SF yang berlaku = stamformasi sementara GM-MarKA > hasil sensus > stamformasi tetap (semuanya ikut data terbaru) */
+const effSF=t=>(t&&((t.sementara&&t.sementara.sf)||(t.sensus_sf&&t.sensus_sf.sf)||t.sf))||0;
+function sfOf(name){let m=[];try{m=matchTS(name);}catch(e){}return m.reduce((n,r)=>n+effSF(r),0);}
 function matchTS(name){
   if(!SR||!name)return [];
   const n=norm(name),R=SR.rangkaian;
@@ -1444,16 +1447,17 @@ function s168(t){const x=t.r168;if(!x)return '';const a=ageDays(x.terlihat);
   return `<div class="r168${a===null||a>14?' old':''}"><div class="lbl">168railway</div><div><b>${esc(x.status||'Status belum ada')}</b>${x.cek?` <span class="mut">(dicek ${esc(fmtTgl(String(x.cek).slice(0,10)))})</span>`:''}${x.dinasan?` · ${Number(x.dinasan).toLocaleString('id-ID')} laporan dinasan`:''} · ${esc(when)}</div>${dl?`<div>${dl}</div>`:''}${lin}${norm(x.nama)!==norm(t.nama)?`<div class="ids">Di 168railway: ${esc(x.nama)}</div>`:''}</div>`;}
 function renderS(){
   if(!SR||$('vSarana').hidden)return;
+  try{const sfs=[...new Set(SR.rangkaian.map(t=>effSF(t)).filter(Boolean))].sort((a,b)=>a-b),cur=$('sSF').value;if($('sSF').options.length-1!==sfs.length)fill($('sSF'),['',...sfs.map(String)],['Semua SF',...sfs.map(x=>'SF '+x)],true);}catch(e){}
   const run=runsToday(),moda=$('sModa').value,seri=$('sSeri').value,depo=$('sDepo').value,sf=$('sSF').value,q=norm($('sq').value);
-  let L=SR.rangkaian.filter(t=>(!moda||t.moda===moda)&&(!seri||t.seri===seri)&&(!depo||t.depo===depo)&&(!sf||String(t.sf)===sf));
+  let L=SR.rangkaian.filter(t=>(!moda||t.moda===moda)&&(!seri||t.seri===seri)&&(!depo||t.depo===depo)&&(!sf||String(effSF(t))===sf));
   if(q){const gs=q.split(',').map(g=>g.split(' ').filter(Boolean)).filter(g=>g.length);L=L.filter(t=>{const hay=norm([t.nama,t.id,t.lama,t.moda,t.gandeng,t.status,t.seri,t.depo,depoName(t.depo),...t.alias,...t.kereta.map(k=>k.no),t.r168?t.r168.nama:'',t.r168?t.r168.status:'',...(t.r168&&t.r168.lintas||[]).map(l=>l[0])].join(' '));return gs.some(g=>g.every(x=>hay.includes(x)));});}
   const base=L;
   if(SF==='run')L=L.filter(t=>run[t.id]);
   if(SF==='tmp')L=L.filter(t=>t.sementara);
   if(SF==='seen')L=L.filter(t=>t.r168&&ageDays(t.r168.terlihat)!==null&&ageDays(t.r168.terlihat)<=7);
   const seris=[...new Set(SR.rangkaian.map(t=>t.seri))];const shown=seris.filter(s=>!moda||SR.rangkaian.some(t=>t.seri===s&&t.moda===moda));
-  $('seriBar').innerHTML=shown.map(s=>{const a=SR.rangkaian.filter(t=>t.seri===s);const k=a.reduce((n,t)=>n+t.sf,0);return `<button class="seri" data-seri="${esc(s)}" aria-pressed="${seri===s}"><b>${esc(s)}</b><span>${esc(modaLabel(a[0].moda))} · ${a.length} rangkaian${k?' · '+k+' kereta':''}</span></button>`;}).join('');
-  $('sCount').textContent=`${L.length} rangkaian · ${L.reduce((n,t)=>n+t.sf,0)} kereta${S?` · ${base.filter(t=>run[t.id]).length} jalan hari ini`:''}`;
+  $('seriBar').innerHTML=shown.map(s=>{const a=SR.rangkaian.filter(t=>t.seri===s);const k=a.reduce((n,t)=>n+effSF(t),0);return `<button class="seri" data-seri="${esc(s)}" aria-pressed="${seri===s}"><b>${esc(s)}</b><span>${esc(modaLabel(a[0].moda))} · ${a.length} rangkaian${k?' · '+k+' kereta':''}</span></button>`;}).join('');
+  $('sCount').textContent=`${L.length} rangkaian · ${L.reduce((n,t)=>n+effSF(t),0)} kereta${S?` · ${base.filter(t=>run[t.id]).length} jalan hari ini`:''}`;
   if(!L.length){$('sOut').innerHTML='<div class="empty">Tidak ada rangkaian yang cocok dengan filter ini.</div>';return;}
   L=[...L].sort((a,b)=>(run[b.id]?1:0)-(run[a.id]?1:0)||seris.indexOf(a.seri)-seris.indexOf(b.seri)||a.nama.localeCompare(b.nama,'id',{numeric:true}));
   $('sOut').innerHTML=L.map(t=>{
@@ -1463,11 +1467,11 @@ function renderS(){
     const tmp=tm?`<div class="tmpbox"><b>Stamformasi sementara sejak ${esc(tm.tanggal)}</b> · jalan SF ${tm.sf}. Dilepas: <span class="mono">${tm.dilepas.map(esc).join(', ')}</span>${tm.posisi?` (di ${esc(tm.posisi)})`:''}${tm.keterangan?`. Alasan: ${esc(tm.keterangan)}`:''}.</div>`:'';
     const cars=!t.kereta.length&&!formOf(t)?'':carStrip(t);
     const ids=[t.depo_gm?`Pindah dari Depo ${depoName(t.depo_gm)} (data GM-MarKA)`:'',t.tahun?`Dibuat ${t.tahun}`:'',t.gandeng?`Dinas digandeng ${t.gandeng} (8 kereta)`:'',t.sumber!=='168'&&t.id!==t.nama?`ID GM-MarKA ${t.id}`:'',t.catatan_nomor||''].filter(Boolean).join(' · ');
-    return `<article class="card${r?' on':''}"><div class="ch"><div class="ct cb"><div class="av sf">${t.sf||'?'}<small>SF</small></div><div><h2>${esc(t.nama)}</h2><div class="sub">${esc(t.seri)}${t.depo?' · Depo '+esc(depoName(t.depo)):''} · ${esc(t.pabrikan)}</div></div><span style="margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px">${badges}</span></div>${ids?`<div class="ids">${esc(ids)}</div>`:''}${runs}${tmp}${s168(t)}</div>${cars?`<div class="fm" aria-label="Formasi ${esc(t.nama)}"><ol>${cars}</ol></div>`:`<div class="fm nocar">Nomor tiap kereta belum tercatat di sumber data.</div>`}</article>`;
+    return `<article class="card${r?' on':''}"><div class="ch"><div class="ct cb"><div class="av sf">${effSF(t)||'?'}<small>SF</small></div><div><h2>${esc(t.nama)}</h2><div class="sub">${esc(t.seri)}${t.depo?' · Depo '+esc(depoName(t.depo)):''} · ${esc(t.pabrikan)}</div></div><span style="margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px">${badges}</span></div>${ids?`<div class="ids">${esc(ids)}</div>`:''}${runs}${tmp}${s168(t)}</div>${cars?`<div class="fm" aria-label="Formasi ${esc(t.nama)}"><ol>${cars}</ol></div>`:`<div class="fm nocar">Nomor tiap kereta belum tercatat di sumber data.</div>`}</article>`;
   }).join('');
 }
 function initS(){
-  const R=SR.rangkaian,seris=[...new Set(R.map(t=>t.seri))],depos=[...new Set(R.map(t=>t.depo).filter(Boolean))].sort(),sfs=[...new Set(R.map(t=>t.sf))].sort((a,b)=>a-b);
+  const R=SR.rangkaian,seris=[...new Set(R.map(t=>t.seri))],depos=[...new Set(R.map(t=>t.depo).filter(Boolean))].sort(),sfs=[...new Set(R.map(t=>effSF(t)))].sort((a,b)=>a-b);
   const modas=[...new Set(R.map(t=>t.moda))];fill($('sModa'),['',...modas],['Semua moda',...modas.map(modaLabel)],true);
   fill($('sSeri'),['',...seris],['Semua seri',...seris],true);
   fill($('sDepo'),['',...depos],['Semua depo',...depos.map(d=>depoName(d)+' ('+d+')')],true);
@@ -1533,7 +1537,7 @@ async function c168Sync(manual){if(C168.busy)return;await c168Base();if(!HAS_API
 function emu168Apply(){const S=C168.snap;if(!SR||!S||!S.emu||!S.emu.length)return;const by=new Map(S.emu.map(x=>[x.slug,x]));
   SR.rangkaian.forEach(t=>{const x=t.r168;if(!x||!x.url)return;const u=by.get(String(x.url).split('/').pop());if(!u)return;
     const st=ST168[u.st]||u.st;if(st&&st!==x.status){x.status=st;x.cek=S.at;}if(u.dp&&u.dp!==x.depo){x.depo=u.dp;t.depo=u.dp;}x.cek=S.at;});
-  try{renderS();}catch(e){}}
+  try{renderS();}catch(e){}try{if(isOpen($('pgLoco')))paintLoco();}catch(e){}}
 function paintC168(){try{gmmPaint();}catch(e){}const t=C168.busy?C168.prog||'Mengecek 168railway…':C168.err?C168.err:'';['lC168','dC168'].forEach(id=>{const el=$(id);if(el){el.textContent=t;el.hidden=!t;}});}
 
 /* --- gambar lokomotif per kelas & livery (tampak samping 100x30, kabin depan di kanan) --- */
@@ -1804,7 +1808,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.5.7',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.5.8',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -1929,15 +1933,19 @@ function locoFind(q){if(LF.q===q)return;LF.q=q;LF.res=null;clearTimeout(LF.t);LF
   const r=await getJ('/api/mobile/assignments/locomotives',{per_page:60,search:q});LF.busy=false;if(LF.q!==my||LC.model)return;
   const d=r.err?[]:((r.j.data&&r.j.data.data)||r.j.data||[]);
   LF.res=(Array.isArray(d)?d:[]).filter(u=>norm([u.display_name,u.model_number,u.model_name,(u.dipo||{}).code].join(' ')).replace(/\s/g,'').includes(my.replace(/\s/g,'')));paintLoco();},450);}
-const LC={models:null,model:null,units:null,err:null,loading:false,seq:0};
-function openLoco(){openEl($('pgLoco'));$('lq').value='';togClr('lq');LF.q='';LF.res=null;clearTimeout(LF.t);LC.seq++;LC.model=null;LC.units=null;LC.err=null;LC.loading=false;$('lList').scrollTop=0;
+const LC={models:null,model:null,units:null,err:null,loading:false,seq:0,kind:'',sf:''};
+/* v7.5.8: jenis seri (EMU / Lokomotif / DMU) untuk filter dan label jumlah */
+const modelKind=n=>{n=String(n||'');if(/^(KRD|Railbus)|\bKRD/i.test(n))return 'dmu';if(/CRRC|Rotem|LRV|iE\d|JR\s*\d|KCIC|Ratangga|TM\s*\d|Tokyu|K-AGT|Series/i.test(n))return 'emu';return 'loko';};
+const KIND_LBL={emu:'EMU',loko:'lokomotif',dmu:'DMU'};
+const kindBar=()=>`<div class="lfil" role="group" aria-label="Jenis sarana">${[['','Semua'],['emu','EMU'],['loko','Lokomotif'],['dmu','DMU']].map(([v,l])=>`<button type="button" class="pill" data-lk="${v}" aria-pressed="${LC.kind===v}">${l}</button>`).join('')}</div>`;
+function openLoco(){LC.kind='';LC.sf='';openEl($('pgLoco'));$('lq').value='';togClr('lq');LF.q='';LF.res=null;clearTimeout(LF.t);LC.seq++;LC.model=null;LC.units=null;LC.err=null;LC.loading=false;$('lList').scrollTop=0;
   /* v6.6: kalau sudah memilih, langsung buka seri yang dipilih dan tandai unitnya */
   const sm=DIN.loco&&DIN.loco.model;loadModels().then(()=>{if(sm&&isOpen($('pgLoco'))&&!LC.model)return loadUnits(sm).then(()=>{const e=$('lList').querySelector('.lcard.sel');if(e)e.scrollIntoView({block:'center'});});});}
-async function loadModels(){LC.model=null;LC.units=null;LC.fresh=true;$('lq').placeholder='Cari lokomotif (CC 206, CC 203, dll)...';
+async function loadModels(){LC.model=null;LC.units=null;LC.fresh=true;$('lq').placeholder='Cari EMU/lokomotif/DMU...';LC.sf='';
   if(!LC.models){LC.loading=true;LC.err=null;paintLoco();const r=await getJ('/api/mobile/assignments/locomotive-models');LC.loading=false;
     if(r.err){LC.err=r.err;paintLoco();return;}LC.models=Array.isArray(r.j.data)?r.j.data:[];LC.fresh=true;}
   paintLoco();}
-async function loadUnits(m){LC.model=m;LC.units=null;LC.err=null;LC.loading=true;$('lq').placeholder='Cari nomor, mis. TS3 atau 205-28';const seq=++LC.seq;paintLoco();
+async function loadUnits(m){LC.model=m;LC.sf='';LC.units=null;LC.err=null;LC.loading=true;$('lq').placeholder='Cari nomor, mis. TS3 atau 205-28';const seq=++LC.seq;paintLoco();
   const r=await getJ('/api/mobile/assignments/locomotives',{per_page:200,model:m});if(seq!==LC.seq)return;LC.loading=false;LC.fresh=true;
   if(r.err){LC.err=r.err;paintLoco();return;}
   const d=(r.j.data&&r.j.data.data)||r.j.data||[];const sid=String((DIN.loco&&DIN.loco.id)||'');LC.units=(Array.isArray(d)?d:[]).slice().sort((a,b)=>(String(b.id)===sid)-(String(a.id)===sid)||(b.active_assignment?1:0)-(a.active_assignment?1:0));paintLoco();}
@@ -1950,21 +1958,26 @@ const SFC={};function unitSF(nm){nm=String(nm||'');if(nm in SFC)return SFC[nm];l
   if(n)SFC[nm]=n;return n;}
 const sfTag=nm=>{const n=unitSF(nm);return n?`<span class="lsf">${n} SF</span>`:'';};
 function paintLoco(){
+  for(const k in SFC)delete SFC[k];/* v7.5.8: SF selalu dihitung ulang dari data terbaru (GM-MarKA / 168railway / sensus) */
   const L=$('lList'),q=norm($('lq').value),fr=LC.fresh;LC.fresh=false;
   if(LC.err){L.innerHTML=errBox(LC.err,'retryL');return;}
   if(LC.loading){L.classList.remove('stag');L.innerHTML=(LC.model?modelChip():'')+'<div class="pg-msg">Memuat…</div>';return;}
-  if(!LC.model){const ms=(LC.models||[]).filter(m=>!q||locoKw(m.model_name).includes(q)||locoKw(m.model_name).replace(/\s/g,'').includes(q.replace(/\s/g,'')));
+  if(!LC.model){const ms=(LC.models||[]).filter(m=>(!LC.kind||modelKind(m.model_name)===LC.kind)).filter(m=>!q||locoKw(m.model_name).includes(q)||locoKw(m.model_name).replace(/\s/g,'').includes(q.replace(/\s/g,'')));
     if(q&&q.length>=2)locoFind(q);
-    const uh=q&&LF.q===q&&LF.res&&LF.res.length?`<div class="cnt"><b>${LF.res.length}</b>unit cocok dengan "${esc($('lq').value.trim())}"</div>`+LF.res.map(u=>{const a=u.active_assignment,dp=u.dipo||{},tr=(a&&a.train)||{};return `<button class="tcard lcard${a?' busy':''}" type="button" data-uid="${esc(u.id)}"><span class="ti">${u.primary_image_url?`<img src="${esc(u.primary_image_url)}" alt="" loading="lazy">`:IC.loco}</span><span class="tb"><span class="lname">${esc(u.display_name||'')}${sfTag(u.display_name)}</span><span class="lsub">${esc([u.model_name,dp.code,dp.name].filter(Boolean).join(' · '))}</span>${a?`<span class="lsub">Sedang di KA ${esc(tr.train_number||'')}</span>`:''}</span></button>`;}).join(''):'';
-    L.classList.remove('stag');L.innerHTML=uh?`<div class="fres">${uh}</div>`+(ms.length?`<div class="cnt"><b>${ms.length}</b>seri cocok</div>`:''):'';L.innerHTML+=ms.length?`<div class="mgrid${fr?' stag':''}">${ms.map(m=>`<button class="mcard" type="button" data-model="${esc(m.model_name)}"><span class="im">${m.sample_image_url?`<img src="${esc(m.sample_image_url)}" alt="" loading="lazy">`:IC.train}</span><b>${esc(m.model_name)}</b><span>${Number(m.unit_count||0).toLocaleString('id-ID')} unit</span></button>`).join('')}</div>`:uh?'':(q&&q.length>=2&&LF.q===q&&LF.res===null?'<div class="pg-msg">Mencari…</div>':'<div class="pg-msg">Lokomotif tidak ditemukan.</div>');return;}
-  const us=(LC.units||[]).filter(u=>!q||norm([u.display_name,u.model_number,(u.dipo||{}).code,(u.dipo||{}).name].join(' ')).includes(q));
-  L.classList.toggle('stag',fr);L.innerHTML=modelChip()+`<div class="cnt"><b>${us.length}</b>lokomotif ditemukan</div>`+us.map(u=>{const a=u.active_assignment,dp=u.dipo||{},tr=(a&&a.train)||{};
+    const fres=(LF.res||[]).filter(u=>!LC.kind||modelKind(u.model_name)===LC.kind),uh=q&&LF.q===q&&fres.length?`<div class="cnt"><b>${fres.length}</b>unit cocok dengan "${esc($('lq').value.trim())}"</div>`+fres.map(u=>{const a=u.active_assignment,dp=u.dipo||{},tr=(a&&a.train)||{};return `<button class="tcard lcard${a?' busy':''}" type="button" data-uid="${esc(u.id)}"><span class="ti">${u.primary_image_url?`<img src="${esc(u.primary_image_url)}" alt="" loading="lazy">`:IC.loco}</span><span class="tb"><span class="lname">${esc(u.display_name||'')}${sfTag(u.display_name)}</span><span class="lsub">${esc([u.model_name,dp.code,dp.name].filter(Boolean).join(' · '))}</span>${a?`<span class="lsub">Sedang di KA ${esc(tr.train_number||'')}</span>`:''}</span></button>`;}).join(''):'';
+    L.classList.remove('stag');L.innerHTML=kindBar()+(uh?`<div class="fres">${uh}</div>`+(ms.length?`<div class="cnt"><b>${ms.length}</b>seri cocok</div>`:''):'');L.innerHTML+=ms.length?`<div class="mgrid${fr?' stag':''}">${ms.map(m=>`<button class="mcard" type="button" data-model="${esc(m.model_name)}"><span class="im">${m.sample_image_url?`<img src="${esc(m.sample_image_url)}" alt="" loading="lazy">`:IC.train}</span><b>${esc(m.model_name)}</b><span>${Number(m.unit_count||0).toLocaleString('id-ID')} unit</span></button>`).join('')}</div>`:uh?'':(q&&q.length>=2&&LF.q===q&&LF.res===null?'<div class="pg-msg">Mencari…</div>':`<div class="pg-msg">${LC.kind?KIND_LBL[LC.kind].replace(/^l/,'L'):'EMU/lokomotif/DMU'} tidak ditemukan.</div>`);return;}
+  const us0=(LC.units||[]).filter(u=>!q||norm([u.display_name,u.model_number,(u.dipo||{}).code,(u.dipo||{}).name].join(' ')).includes(q));
+  /* v7.5.8: filter jumlah SF sesuai SF yang ada di seri ini */
+  const sfl=[...new Set((LC.units||[]).map(u=>unitSF(u.display_name)).filter(Boolean))].sort((a,b)=>a-b);if(LC.sf&&!sfl.includes(+LC.sf))LC.sf='';
+  const us=LC.sf?us0.filter(u=>unitSF(u.display_name)===+LC.sf):us0,kl=KIND_LBL[modelKind(LC.model)];
+  const sfBar=sfl.length>1?`<div class="lfil" role="group" aria-label="Jumlah SF">${[['','Semua SF'],...sfl.map(n=>[String(n),n+' SF'])].map(([v,l])=>`<button type="button" class="pill" data-lsf="${v}" aria-pressed="${LC.sf===v}">${l}</button>`).join('')}</div>`:'';
+  L.classList.toggle('stag',fr);L.innerHTML=modelChip()+`<div class="cnt"><b>${us.length}</b>${kl} ditemukan</div>`+sfBar+us.map(u=>{const a=u.active_assignment,dp=u.dipo||{},tr=(a&&a.train)||{};
     const sel=DIN.loco&&String(DIN.loco.id)===String(u.id);
     return `<button class="tcard lcard${a?' busy':''}${sel?' sel':''}" type="button" data-uid="${esc(u.id)}"${sel?' aria-current="true"':''}><span class="ti">${u.primary_image_url?`<img src="${esc(u.primary_image_url)}" alt="" loading="lazy">`:IC.loco}</span><span class="tb"><span class="lname">${esc(u.display_name)}${sfTag(u.display_name)}</span><span class="trl">${esc([dp.code,dp.name].filter(Boolean).join(' - '))}</span>${a?`<span class="lnow">${IC.train.replace('width="26" height="26"','width="15" height="15"')}Sedang di ${esc(tr.train_number||'')}${tr.train_name?' - '+esc(tr.train_name):''}</span>`:''}</span><span class="chev">${sel?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':IC.chev}</span></button>`;}).join('');
 }
 const modelChip=()=>`<button class="mchip" type="button" id="mBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Model: <b>${esc(LC.model)}</b></span><span class="g">ganti</span></button>`;
 $('lq').addEventListener('input',()=>{togClr('lq');paintLoco();});
-$('lList').addEventListener('click',e=>{if(e.target.closest('#mBack')){$('lq').value='';togClr('lq');loadModels();return;}if(e.target.closest('#retryL')){LC.err=null;LC.model?loadUnits(LC.model):(LC.models=null,loadModels());return;}if(e.target.closest('[data-login]')){openLogin168();return;}
+$('lList').addEventListener('click',e=>{{const k=e.target.closest('[data-lk]');if(k){LC.kind=k.dataset.lk;paintLoco();return;}const f=e.target.closest('[data-lsf]');if(f){LC.sf=f.dataset.lsf;paintLoco();return;}}if(e.target.closest('#mBack')){$('lq').value='';togClr('lq');loadModels();return;}if(e.target.closest('#retryL')){LC.err=null;LC.model?loadUnits(LC.model):(LC.models=null,loadModels());return;}if(e.target.closest('[data-login]')){openLogin168();return;}
   const m=e.target.closest('[data-model]');if(m){$('lq').value='';togClr('lq');loadUnits(m.dataset.model);$('lList').scrollTop=0;return;}
   const u=e.target.closest('[data-uid]');if(!u)return;const x=(LC.units||[]).concat(LF.res||[]).find(v=>String(v.id)===u.dataset.uid);if(!x)return;
   const dp=x.dipo||{};DIN.loco={id:x.id,display_name:x.display_name,dipo:[dp.code,dp.name].filter(Boolean).join(' - '),img:x.primary_image_url||'',model:LC.model||x.model_name||''};
@@ -2865,11 +2878,11 @@ function gmmApply(snap){if(!SR||!snap)return;const by={};SR.rangkaian.forEach(t=
       if(v.lama)t.lama=v.lama;SR.rangkaian.push(t);by[id]=t;}
     const o=b0.base[id];
     if(v.d&&(!o||v.d!==o.d)){t.depo=v.d;delete t.depo_gm;t.gmmUp=1;}
-    if(v.k&&!t.kunci_nomor&&(!o||v.k!==o.k)){t.kereta=v.k.split(',').map(no=>({no,t:carT(no)}));t.sf=t.kereta.length;t.gmmUp=1;}});
+    if(v.k&&!t.kunci_nomor&&(!o||v.k!==o.k)){t.kereta=v.k.split(',').map(no=>({no,t:carT(no)}));t.sf=t.kereta.length;delete t.sensus_sf;t.gmmUp=1;}});
   SR.rangkaian.forEach(t=>{if(!t.sumber||t.sumber==='168')return;const v=snap.tmp[t.id];
     (t.kereta||[]).forEach(k=>delete k.lepas);delete t.sementara;
     if(v){const [tanggal,kereta,dilepas,keterangan,posisi]=JSON.parse(v);      t.sementara={tanggal,sf:kereta.length,kereta,dilepas,posisi:posisi||'',keterangan};(t.kereta||[]).forEach(k=>{if(dilepas.includes(k.no))k.lepas=true;});}});
-  try{renderS();}catch(e){}}
+  try{renderS();}catch(e){}try{if(isOpen($('pgLoco')))paintLoco();}catch(e){}}
 function gmmPaint(){const st=$('gmmSt');if(!st)return;const btn=$('gmmRef');btn.disabled=GMM.busy;btn.classList.toggle('spin',GMM.busy);
   const at=GMM.at||lsG('gmm_at',0);
   st.innerHTML=GMM.busy?'<span class="dotl busy"></span>Mengecek Litbang GM-MarKA…':GMM.err?`<span class="dotl err"></span>${esc(GMM.err)}${at?' · terakhir '+esc(hm(at)):''}`:
@@ -3432,7 +3445,7 @@ function npForm(){const t=KA.t;if(!t)return {sf:12,series:'jr205',sensus:null};
   const k=lineKey(t.train_name,t.relation),moda=modaOf168(t.train_name)||'';let lp=null;try{lp=loopFor(t);}catch(e){}
   const x=lp&&lp.h?ls(lp.h):null;let sf=0,sfS=0,series='',sensus=null;
   if(x&&x.sarana){sensus=x.sarana;let m=[];try{m=matchTS(x.sarana);}catch(e){}
-    if(m.length){sf=m.reduce((n,r)=>n+((r.sementara&&r.sementara.sf)||(r.sensus_sf&&r.sensus_sf.sf)||r.sf||0),0);sfS=sf;series=serOf((m[0].seri||'')+' '+(m[0].nama||''),m[0].moda);}
+    if(m.length){sf=m.reduce((n,r)=>n+effSF(r),0);sfS=sf;series=serOf((m[0].seri||'')+' '+(m[0].nama||''),m[0].moda);}
     if(!series)series=serOf(x.sarana,moda);}
   if(lp&&lp.h&&lp.h.sarana){const mm=/\((\d+)\)/.exec(lp.h.sarana);if(!sf&&mm)sf=+mm[1];if(!series)series=serOf(lp.h.sarana,lp.h.moda);}
   const DEF={M:[6,'mrt'],BK:[6,'lrtjbd'],CB:[6,'lrtjbd'],S:[2,'lrtjkt'],W:[8,'whoosh'],A:[6,'ea203'],Y:[8,'ea203'],YA:[4,'krde'],P:[5,'krde'],SL:[5,'lokal'],PW:[5,'lokal'],KS:[6,'krde'],BT:[3,'krde'],CT:[6,'lokal'],LM:[7,'lokal'],LW:[6,'lokal'],LJ:[6,'lokal'],G:[6,'lokal'],BR:[7,'lokal'],KC:[4,'krde'],AS:[4,'krde'],JG:[6,'lokal'],SP:[6,'lokal'],DH:[7,'lokal'],PN:[7,'lokal'],BS:[6,'lokal'],AJ:[6,'lokal'],C:[12,'jr205'],B:[12,'jr205'],R:[10,'jr205'],T:[10,'jr205'],TP:[8,'jr205']}[k]||[12,'jr205'];

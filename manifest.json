@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.5.7",
+  "version": "7.5.8",
   "minNative": 5,
-  "label": "Sensus mode Lanjutan (55xx/60xx Cikarang lewat Kampung Bandan) dengan kotak Kereta lanjutan · tampilan dan pencarian kembali ke bawaan tiap aplikasi dibuka dan pindah halaman · SF menurut sensus",
+  "label": "Pilih EMU/Lokomotif/DMU: filter jenis (EMU/Lokomotif/DMU) dan filter jumlah SF per seri, label jumlah ikut jenis · SF dihitung ulang dari data terbaru (GM-MarKA, sensus) di halaman sensus dan Sarana (plus isi 7.5.7)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "78b19f7491174eba62b44d9fff901fb988b5e8d9ac1b77b7ef510ce4293dc89f",
-    "bytes": 610666
+    "sha256": "4a9210100a0898bf0fa5406dc05efd3dda05ff2199178e94ec075ef877deb951",
+    "bytes": 612983
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "1dc1d95f342da158a4adb0ebcaaf414ab58793b625cba9228a56e32219f3cf81",
-    "bytes": 611156
+    "sha256": "392493666379da99d1397115b09e8447cd32bf2731437ac96a08ba0a46519c4e",
+    "bytes": 613473
    }
   }
  }
