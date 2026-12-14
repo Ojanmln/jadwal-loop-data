@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.12.01",
- "label": "Cikarang Line: penanda ganti rangkaian (pola sensus, bisa berubah) · urutan loop tidak berubah",
- "updated": "2026-12-12T07:10:00+07:00",
+ "version": "2026.12.14.01",
+ "label": "Cikarang: titik ganti L16/L21 dipindah ke Manggarai, teks penanda L4/L9 diperbarui · Bogor: 1047A DP-TEB (lanjut kosong ke Manggarai bawah)",
+ "updated": "2026-12-14T10:05:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 689659
+   "bytes": 689878
   },
   "sarana.json": {
    "bytes": 154648
