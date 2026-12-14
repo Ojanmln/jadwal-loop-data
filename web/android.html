@@ -1101,7 +1101,9 @@ const menuLabel=m=>{m=String(m||'');let x;if((x=/^KRL Commuter Line · GAPEKA (\
 const uniq=a=>[...new Set(a)];
 const TZ='Asia/Jakarta';
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date());
-const nowParts=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',weekday:'short',hour12:false}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t)?.value;let h=+g('hour');if(h===24)h=0;return{m:(h<3?h+24:h)*60+ +g('minute'),wd:g('weekday')};};
+/* v7.6.2: pembuat format jam dipakai ulang & hasilnya disimpan per detik — dulu dibuat baru untuk tiap baris jadwal (ribuan kali per klik), penyebab utama sensus terasa berat */
+const NPF=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',weekday:'short',hour12:false});let NPC={s:-1,v:null};
+const nowParts=()=>{const sec=Math.floor(Date.now()/1000);if(NPC.s===sec)return NPC.v;const p=NPF.formatToParts(new Date());const g=t=>p.find(x=>x.type===t)?.value;let h=+g('hour');if(h===24)h=0;NPC={s:sec,v:{m:(h<3?h+24:h)*60+ +g('minute'),wd:g('weekday')}};return NPC.v;};
 const mins=t=>{const m=/(\d\d)[.:](\d\d)/.exec(t||'');if(!m)return 9999;let h=+m[1];if(h<3)h+=24;return h*60+ +m[2];};
 const hhmm=t=>(String(t||'').match(/\d\d[.:]\d\d/)||[''])[0];
 const stn=t=>String(t||'').replace(/^\s*\d\d[.:]\d\d\s*/,'');
@@ -1784,7 +1786,9 @@ const DIN={train:null,loco:null,elig:null,busy:false};
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isOpen=el=>!el.hidden&&!el.classList.contains('closing');
 function openEl(el){clearTimeout(el._ct);el.classList.remove('closing');el.hidden=false;lockBody();}
-function closeEl(el,after){try{const a=document.activeElement;if(a&&a!==document.body&&el.contains(a)){/* v7.6.1: di WebView Android blur saja kadang tidak menutup keyboard; jadikan readonly sebentar supaya keyboard pasti turun */if(/^(INPUT|TEXTAREA)$/.test(a.tagName)){a.setAttribute('readonly','');a.blur();setTimeout(()=>a.removeAttribute('readonly'),150);}else a.blur();}}catch(e){}/* v7.6.0: keyboard langsung tertutup saat halaman ditutup (mis. setelah memilih KA) */
+/* v7.6.2: pindahkan fokus ke elemen bukan kotak ketik supaya WebView Android pasti menurunkan keyboard */
+function kbSink(){let k=document.getElementById('kbSink');if(!k){k=document.createElement('button');k.id='kbSink';k.type='button';k.tabIndex=-1;k.setAttribute('aria-hidden','true');k.style.cssText='position:fixed;left:-20px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0';document.body.appendChild(k);}try{k.focus({preventScroll:true});k.blur();}catch(e){}}
+function closeEl(el,after){try{const a=document.activeElement;if(a&&a!==document.body&&el.contains(a)){/* v7.6.1: di WebView Android blur saja kadang tidak menutup keyboard; jadikan readonly sebentar supaya keyboard pasti turun */if(/^(INPUT|TEXTAREA)$/.test(a.tagName)){a.setAttribute('readonly','');a.blur();kbSink();setTimeout(()=>a.removeAttribute('readonly'),300);}else a.blur();}}catch(e){}/* v7.6.0: keyboard langsung tertutup saat halaman ditutup (mis. setelah memilih KA) */
   if(el.hidden||el.classList.contains('closing')){if(after)after();return;}
   el.classList.add('closing');const ms=RM?0:(el.classList.contains('page')?250:240);
   el._ct=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');lockBody();if(el.id==='pgLoco'){const i=$('lq');i.value='';i.blur();togClr('lq');}if(after)after();},ms);}
@@ -1814,7 +1818,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.6.1',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.6.2',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -1894,7 +1898,7 @@ function resetDin(){DIN.train=null;DIN.loco=null;DIN.busy=false;DIN.k1pos='';DIN
   paintFields();}
 /* --- Pilih Kereta --- */
 const T={q:'',page:0,items:[],more:true,loading:false,total:null,err:null,seq:0};
-function openTrain(q){openEl($('pgTrain'));const i=$('tq');i.value=q!=null?q:'';togClr('tq');$('tList').innerHTML='';$('tList').scrollTop=0;loadTrains(true);setTimeout(()=>i.focus(),50);}
+function openTrain(q){openEl($('pgTrain'));const i=$('tq');i.removeAttribute('readonly');i.value=q!=null?q:'';togClr('tq');$('tList').innerHTML='';$('tList').scrollTop=0;loadTrains(true);setTimeout(()=>i.focus(),50);}
 async function loadTrains(reset){
   if(reset){T.q=$('tq').value.trim();T.page=0;T.items=[];T.more=true;T.total=null;T.err=null;T.seq++;}
   if(T.loading&&!reset)return;if(!T.more)return;
@@ -1944,7 +1948,7 @@ const LC={models:null,model:null,units:null,err:null,loading:false,seq:0,kind:''
 const modelKind=n=>{n=String(n||'');if(/^(KRD|Railbus)|\bKRD/i.test(n))return 'dmu';if(/CRRC|Rotem|LRV|iE\d|JR\s*\d|KCIC|Ratangga|TM\s*\d|Tokyu|K-AGT|Series/i.test(n))return 'emu';return 'loko';};
 const KIND_LBL={emu:'EMU',loko:'lokomotif',dmu:'DMU'};
 const kindBar=()=>`<div class="lfil" role="group" aria-label="Jenis sarana">${[['','Semua'],['emu','EMU'],['loko','Lokomotif'],['dmu','DMU']].map(([v,l])=>`<button type="button" class="pill" data-lk="${v}" aria-pressed="${LC.kind===v}">${l}</button>`).join('')}</div>`;
-function openLoco(){LC.kind='';LC.sf='';openEl($('pgLoco'));$('lq').value='';togClr('lq');LF.q='';LF.res=null;clearTimeout(LF.t);LC.seq++;LC.model=null;LC.units=null;LC.err=null;LC.loading=false;$('lList').scrollTop=0;
+function openLoco(){LC.kind='';LC.sf='';$('lq').removeAttribute('readonly');openEl($('pgLoco'));$('lq').value='';togClr('lq');LF.q='';LF.res=null;clearTimeout(LF.t);LC.seq++;LC.model=null;LC.units=null;LC.err=null;LC.loading=false;$('lList').scrollTop=0;
   /* v6.6: kalau sudah memilih, langsung buka seri yang dipilih dan tandai unitnya */
   const sm=DIN.loco&&DIN.loco.model;loadModels().then(()=>{if(sm&&isOpen($('pgLoco'))&&!LC.model)return loadUnits(sm).then(()=>{const e=$('lList').querySelector('.lcard.sel');if(e)e.scrollIntoView({block:'center'});});});}
 async function loadModels(){LC.model=null;LC.units=null;LC.fresh=true;$('lq').placeholder='Cari EMU/lokomotif/DMU...';LC.sf='';
@@ -1961,10 +1965,11 @@ const SFC={};function unitSF(nm){nm=String(nm||'');if(nm in SFC)return SFC[nm];l
   if(!n){const m=/\[\s*(\d+)(?:\.(\d+))?\s*-\s*(\d+)(?:\.(\d+))?\s*\]/.exec(nm);if(m){const a=m[2]!=null?+m[2]:+m[1],b=m[4]!=null?+m[4]:+m[3];if(b>=a&&b-a<20)n=b-a+1;}}
   if(!n){try{if(DMU&&DMU.data){const x=dmuMerge().find(y=>y.nm168&&norm(y.nm168)===norm(nm));if(x&&x.kereta&&x.kereta.length)n=x.kereta.length;}}catch(e){}}
   if(!n){try{const c=krdCars(nm);if(c.length>1)n=c.length;}catch(e){}}
-  if(n)SFC[nm]=n;return n;}
+  SFC[nm]=n;return n;}/* v7.6.2: hasil kosong (lokomotif) juga disimpan supaya tidak dihitung ulang */
 const sfTag=nm=>{const n=unitSF(nm);return n?`<span class="lsf">${n} SF</span>`:'';};
 function paintLoco(){
-  for(const k in SFC)delete SFC[k];/* v7.5.8: SF selalu dihitung ulang dari data terbaru (GM-MarKA / 168railway / sensus) */
+  /* v7.5.8/v7.6.2: SF dihitung ulang hanya kalau data sarana berubah (GM-MarKA / 168railway / sensus / data baru), bukan tiap gambar ulang */
+  {let st='';try{st=[SR&&SR.rangkaian&&SR.rangkaian.length,GMM.at||0,(DMU&&DMU.at)||'',(C168&&C168.snap&&C168.snap.at)||'',JDAT.ver||'',SR&&SR.rangkaian?SR.rangkaian.reduce((n,t)=>n+effSF(t),0):0].join('|');}catch(e){st=String(Date.now());}if(SFC.__st!==st){for(const k in SFC)delete SFC[k];Object.defineProperty(SFC,'__st',{value:st,writable:true,configurable:true,enumerable:false});}}
   const L=$('lList'),q=norm($('lq').value),fr=LC.fresh;LC.fresh=false;
   if(LC.err){L.innerHTML=errBox(LC.err,'retryL');return;}
   if(LC.loading){L.classList.remove('stag');L.innerHTML=(LC.model?modelChip():'')+'<div class="pg-msg">Memuat…</div>';return;}
@@ -2041,7 +2046,8 @@ const curKRL=()=>today<'2026-12-01'?'KRL Commuter Line · GAPEKA 2025':'KRL Comm
 const modaOf168=n=>{n=String(n||'');if(/commuter/i.test(n))return 'KRL Commuter Line';if(/LRTJ|LRT Jakarta|Velodrome|Kelapa Gading/i.test(n))return 'LRT Jakarta';if(/LRT/i.test(n))return 'LRT Jabodebek';if(/MRT/i.test(n))return 'MRT Jakarta';if(/whoosh|cepat/i.test(n))return 'Whoosh';return '';};
 const depAbs=r=>{const m=/(\d\d)[.:](\d\d)/.exec(r.ber||'');if(!m)return NaN;const h=+m[1];let t=Date.parse(`${today}T${m[1]}:${m[2]}:00+07:00`);if(h<3)t+=864e5;return t;};
 const arrAbs=r=>{const d=depAbs(r),a=depAbs({ber:r.dat});return isNaN(a)?d:(a<d?a+864e5:a);};
-const hm=t=>{const d=new Date(t);const p=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(d).replace(/^24/,'00');return p.replace(':','.');};
+const HMF=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
+const hm=t=>{const d=new Date(t);const p=HMF.format(d).replace(/^24/,'00');return p.replace(':','.');};
 const WIN=6*3600e3;
 /* ---------- cari KA di 168railway ---------- */
 const T168={};
@@ -2256,7 +2262,8 @@ $('k1Msg').addEventListener('click',e=>{const b=e.target.closest('#k1Swap');if(!
 const KA={t:null,stops:[],ws:null,live:null,timer:0,seq:0,info:null};
 const t2m=s=>{const m=/(\d\d):(\d\d)/.exec(s||'');if(!m)return null;let h=+m[1];if(h<3)h+=24;return h*60+ +m[2];};
 const m2hm=m=>m==null?'':pad2(Math.floor(m/60)%24)+'.'+pad2(m%60);
-const nowM=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{}).value;let h=g('hour');if(h===24)h=0;if(h<3)h+=24;return h*60+g('minute')+(g('second')+(Date.now()%1000)/1000)/60;};
+const NMF=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+const nowM=()=>{const p=NMF.formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{}).value;let h=g('hour');if(h===24)h=0;if(h<3)h+=24;return h*60+g('minute')+(g('second')+(Date.now()%1000)/1000)/60;};
 /* v3.1: Stasiun Karet sudah tutup, tidak ditampilkan */
 /* stasiun yang sudah tidak ada/nonaktif (Karet, Rawabebek) tidak ditampilkan sama sekali */
 const isKaret=s=>{const st=s.station||{};return /^(karet|rawa\s*bebek)$/i.test(String(st.station_name||'').trim())||String(st.station_code||'').toUpperCase()==='KAT';};
@@ -3714,7 +3721,7 @@ function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=n
       o+=`<text x="${x1.toFixed(1)}" y="${y+3.1}" font-size="8.8" font-weight="700" fill="#2b3845" font-family="Nunito,Inter,sans-serif">${tx}</text>`+tr.map((Lk,j)=>p2Badge(Lk,x1+tw+5+r+j*(2*r+gp),y,r)).join('');}});
   return o;}
 const npFs=t=>{const n=String(t).length;if(NP_PC&&n<=24)return '';return n<=9?'':n<=11?'9.6px':n<=13?'8.4px':'7.4px';};
-const npClock=()=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).replace(/^24/,'00');
+const npClock=()=>HMF.format(new Date()).replace(/^24/,'00');
 const NP_PC=!!(window.Android&&window.Android.platform&&(()=>{try{return window.Android.platform()==='pc';}catch(e){return false;}})());if(NP_PC)document.documentElement.classList.add('pc');
 function npMount(){const pin=$('kaBody').querySelector('.pids-in');if(!pin||pin.dataset.np)return;const t=KA.t,S=npView().S;if(!t||!S.length)return;
   const k=lineKey(t.train_name,t.relation);const pids=pin.closest('.pids');pids.classList.add('np');

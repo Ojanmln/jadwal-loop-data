@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.6.1",
+  "version": "7.6.2",
   "minNative": 5,
-  "label": "Lebih ringan: titik \"berjalan\" tidak lagi membuat HP terus menggambar ulang · keyboard pasti tertutup setelah memilih KA (plus isi 7.6.0: sensus LRT terbaca, Tambah Dinasan 1 Loop lebih cepat)",
+  "label": "Sensus jauh lebih ringan: pilih KA, centang 1 Loop, dan Tambah Dinasan tidak lagi tersendat · Pilih EMU/Lokomotif lebih cepat · keyboard tertutup setelah memilih KA (plus isi 7.6.1)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "e63f914afc3b080094dc9fb95360552f177990b738f8c01d06ed0d2945efea66",
-    "bytes": 619604
+    "sha256": "12866a5e1824549b9c82950f3010344c0571632c08a2b622e69d59b9d355e5a8",
+    "bytes": 620901
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "15b65cf7c96480e38e9a59cee58ec5c9db8640cfa917a1ce8d75c34836bde950",
-    "bytes": 620094
+    "sha256": "06be3d9df647703317ecd54df43c58bee773b2680226134fa6719126c8e9cbc8",
+    "bytes": 621391
    }
   }
  }
