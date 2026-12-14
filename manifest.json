@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.5.8",
+  "version": "7.5.9",
   "minNative": 5,
-  "label": "Pilih EMU/Lokomotif/DMU: filter jenis (EMU/Lokomotif/DMU) dan filter jumlah SF per seri, label jumlah ikut jenis · SF dihitung ulang dari data terbaru (GM-MarKA, sensus) di halaman sensus dan Sarana (plus isi 7.5.7)",
+  "label": "PIDS CLI-225: TRANSFER MENUJU/TRANSFER TO dan ikon stasiun baru, Peta Rute/Route Maps dengan nama selang-seling dan cabang Bogor-Nambo, sarana meluncur masuk/keluar, semua tampilan dissolve · posisi kereta bergerak halus (live GPS) (plus isi 7.5.8)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "4a9210100a0898bf0fa5406dc05efd3dda05ff2199178e94ec075ef877deb951",
-    "bytes": 612983
+    "sha256": "7ebf02b0bd22b5da415a08eec9dfa6b40f9d98a324bfa45404cbb9027464c53d",
+    "bytes": 617673
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "392493666379da99d1397115b09e8447cd32bf2731437ac96a08ba0a46519c4e",
-    "bytes": 613473
+    "sha256": "9be4a8845abbd6e8bcff1e6300f0a77b4540ebb43f12c2fb1eb2488845d7e029",
+    "bytes": 618163
    }
   }
  }
