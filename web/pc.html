@@ -686,7 +686,9 @@ article.card.flash{animation:kFlash 1.6s ease}
 .trip .pos>i{width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none;box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 50%,transparent)}
 .trip .pos .pt{color:var(--fg);font-weight:800}
 .trip .pos .lv{font:900 9.5px var(--sans);letter-spacing:.08em;color:#fff;background:var(--red);border-radius:5px;padding:2px 5px}
-@media (prefers-reduced-motion:no-preference){.trip .pos>i{animation:kRunDot 1.4s ease-out infinite}@keyframes kRunDot{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}}
+/* v7.6.1: denyut titik "berjalan" memakai transform+opacity (diproses GPU) — dulu box-shadow yang membuat HP terus menggambar ulang dan terasa lemot */
+.trip .pos>i{position:relative}.trip .pos>i::after{content:'';position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--blue) 50%,transparent);opacity:0;will-change:transform,opacity}
+@media (prefers-reduced-motion:no-preference){.trip .pos>i::after{animation:kRunDot 1.4s ease-out infinite}@keyframes kRunDot{0%{transform:scale(1);opacity:1}70%{transform:scale(2.75);opacity:0}100%{transform:scale(1);opacity:0}}}
 .qbk{display:grid;gap:6px;background:var(--chip);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;color:var(--mut)}
 .qbk b{color:var(--fg)}
 .qbk .row2{display:flex;gap:12px;flex-wrap:wrap}
@@ -1790,7 +1792,7 @@ const DIN={train:null,loco:null,elig:null,busy:false};
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isOpen=el=>!el.hidden&&!el.classList.contains('closing');
 function openEl(el){clearTimeout(el._ct);el.classList.remove('closing');el.hidden=false;lockBody();}
-function closeEl(el,after){try{const a=document.activeElement;if(a&&a!==document.body&&el.contains(a))a.blur();}catch(e){}/* v7.6.0: keyboard langsung tertutup saat halaman ditutup (mis. setelah memilih KA) */
+function closeEl(el,after){try{const a=document.activeElement;if(a&&a!==document.body&&el.contains(a)){/* v7.6.1: di WebView Android blur saja kadang tidak menutup keyboard; jadikan readonly sebentar supaya keyboard pasti turun */if(/^(INPUT|TEXTAREA)$/.test(a.tagName)){a.setAttribute('readonly','');a.blur();setTimeout(()=>a.removeAttribute('readonly'),150);}else a.blur();}}catch(e){}/* v7.6.0: keyboard langsung tertutup saat halaman ditutup (mis. setelah memilih KA) */
   if(el.hidden||el.classList.contains('closing')){if(after)after();return;}
   el.classList.add('closing');const ms=RM?0:(el.classList.contains('page')?250:240);
   el._ct=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');lockBody();if(el.id==='pgLoco'){const i=$('lq');i.value='';i.blur();togClr('lq');}if(after)after();},ms);}
@@ -1820,7 +1822,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.6.0',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.6.1',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};

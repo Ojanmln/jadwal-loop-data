@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.6.0",
+  "version": "7.6.1",
   "minNative": 5,
-  "label": "Sensus LRT Jabodebek (LRT Cibubur/Bekasi) dan LRT Jakarta (LRTJ) dari 168railway kini terbaca · Tambah Dinasan 1 Loop lebih cepat · keyboard tertutup setelah memilih KA (plus isi 7.5.9)",
+  "label": "Lebih ringan: titik \"berjalan\" tidak lagi membuat HP terus menggambar ulang · keyboard pasti tertutup setelah memilih KA (plus isi 7.6.0: sensus LRT terbaca, Tambah Dinasan 1 Loop lebih cepat)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "14c918012dd7861a5cd8265d06adff36476f74faa36e46e68aed589fa0f46a4b",
-    "bytes": 618943
+    "sha256": "e63f914afc3b080094dc9fb95360552f177990b738f8c01d06ed0d2945efea66",
+    "bytes": 619604
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "afaec6244fe7630090fa5ed0a181350563b2f7f712ee3f58515e424dea0fddca",
-    "bytes": 619433
+    "sha256": "15b65cf7c96480e38e9a59cee58ec5c9db8640cfa917a1ce8d75c34836bde950",
+    "bytes": 620094
    }
   }
  }
