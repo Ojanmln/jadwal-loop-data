@@ -483,6 +483,7 @@ button.ka:active{transform:scale(.95)}
 #k1blk{display:flex;flex-direction:column;gap:8px}#k1blk .k1seg{display:flex;gap:8px}#k1blk .k1seg button{flex:1;padding:11px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--txt);font:800 14px var(--sans);cursor:pointer}#k1blk .k1seg button[aria-pressed=true]{border-color:var(--green);background:var(--green-bg);color:var(--green)}
 #k1blk .k1hint{padding:11px 14px;border-radius:14px;background:var(--amber-bg);color:var(--amber);font:700 13px/1.5 var(--sans)}#k1blk .k1hint button{margin-top:6px;border:0;background:none;color:inherit;font:900 13px var(--sans);text-decoration:underline;padding:0;cursor:pointer}#k1blk .k1info{padding:10px 14px;border-radius:14px;background:var(--blue-bg);color:#1cb0f6;font:700 12.5px/1.5 var(--sans)}
 .lbrk{margin:4px 2px;padding:8px 12px;border-radius:10px;background:var(--amber-bg);color:var(--amber);font-size:12px;font-weight:700;line-height:1.45}.lbrk b{font-weight:900}.lbrk.swap{background:rgba(139,92,246,.12);color:#a78bfa}
+#dinSeg{grid-template-columns:repeat(4,minmax(0,1fr))}#dinSeg button{font-size:12.5px;padding:10px 2px}#loopBox.lanjm{border:0;padding:0}.lanjbtn{cursor:default}.lanjbtn.set{border-color:rgba(34,197,94,.55)}#loopBox.lanjm .lbrk{margin:0;font-size:13px}.lbrk.lanj{background:rgba(34,197,94,.12);color:#22c55e}
 .lrow.off{opacity:.45;cursor:default}
 .trip .rel .xday{color:var(--amber);font-weight:800}
 .trips .dbrk{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}.trips .dbrk::before,.trips .dbrk::after{content:'';flex:1;height:2px;background:var(--mut);opacity:.45;border-radius:2px}
@@ -1020,6 +1021,9 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
       <div><div class="flab">Kereta *</div>
         <button class="pickbtn" type="button" id="pkTrain"><span class="pi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l-1.5-3.5M15 21l1.5-3.5"/><circle cx="9" cy="13.5" r=".8" fill="currentColor"/><circle cx="15" cy="13.5" r=".8" fill="currentColor"/></svg></span><span class="pt" id="pkTrainT"><span class="ph">Pilih kereta</span></span><svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
+      <div id="lanjFld" hidden><div class="flab">Kereta lanjutan</div>
+        <div class="pickbtn lanjbtn" id="pkLanj"><span class="pi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l-1.5-3.5M15 21l1.5-3.5"/><circle cx="9" cy="13.5" r=".8" fill="currentColor"/><circle cx="15" cy="13.5" r=".8" fill="currentColor"/></svg></span><span class="pt" id="pkLanjT"><span class="ph">Terisi otomatis setelah pilih kereta</span></span></div>
+      </div>
       <div><div class="flab">EMU/Lokomotif/DMU *</div>
         <button class="pickbtn" type="button" id="pkLoco"><span class="pi" id="pkLocoI"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="16" rx="3"/><path d="M6 9h12M6 13h12M9 21.5h6"/></svg></span><span class="pt" id="pkLocoT"><span class="ph">Pilih EMU/Lokomotif/DMU</span></span><svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
@@ -1107,7 +1111,7 @@ const mins=t=>{const m=/(\d\d)[.:](\d\d)/.exec(t||'');if(!m)return 9999;let h=+m
 const hhmm=t=>(String(t||'').match(/\d\d[.:]\d\d/)||[''])[0];
 const stn=t=>String(t||'').replace(/^\s*\d\d[.:]\d\d\s*/,'');
 let D=[],S=null,F='all',open=new Set();
-try{F=localStorage.getItem('jl_f')||'all';}catch(e){}
+F='all';/* v7.5.7: filter selalu mulai dari Semua saat aplikasi dibuka */
 const fill=(el,vals,labels,keep)=>{const cur=keep?el.value:'';el.innerHTML=vals.map((v,i)=>`<option value="${esc(v)}">${esc(labels?labels[i]:v)}</option>`).join('');if(vals.includes(cur))el.value=cur;};
 const isWeekend=()=>['Sat','Sun'].includes(nowParts().wd);
 /* v6.0: KA dengan kecuali:'Minggu' (mis. Whoosh G1003–G1008) tidak jalan pada hari Minggu */
@@ -1359,6 +1363,8 @@ async function lrtCheck(force){const s=LRTN.st||{};if(!force&&s.at&&Date.now()-s
     st.loops=byCode?'168':'ig';
     if(!s.on)msg=`Jadwal baru LRT Jabodebek hari kerja sudah ada di 168railway (${T.length} perjalanan). Aplikasi sekarang memakai jadwal baru.`;
     st.on=true;}
+  /* v7.5.7: data jadwal di aplikasi sudah sama dengan 168railway, jadi pengganti otomatis dimatikan tanpa pemberitahuan */
+  else if(s.on&&hitO>=0.9&&hitO>=hitN){st.on=false;st.rows=null;}
   else if(s.on&&hitO>=0.9&&hitN<0.6){st.on=false;st.rows=null;msg='168railway kembali memakai jadwal lama LRT Jabodebek hari kerja. Aplikasi ikut kembali ke jadwal lama.';}
   const changed=JSON.stringify([st.on,st.rows])!==JSON.stringify([!!s.on,s.rows||null]);
   LRTN.st=st;lsS('lrt452',st);
@@ -1412,7 +1418,7 @@ let SR=null,SF='all';
 const renSeri=s=>String(s||'').replace(/^INKA i9000/,'INKA iE301').replace(/^INKA EA203/,'INKA iE303');
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
 /* v3.6: jumlah stamformasi dari sarana hasil sensus */
-function sfOf(name){let m=[];try{m=matchTS(name);}catch(e){}return m.reduce((n,r)=>n+((r.sementara&&r.sementara.sf)||r.sf||0),0);}
+function sfOf(name){let m=[];try{m=matchTS(name);}catch(e){}return m.reduce((n,r)=>n+((r.sementara&&r.sementara.sf)||(r.sensus_sf&&r.sensus_sf.sf)||r.sf||0),0);}
 function matchTS(name){
   if(!SR||!name)return [];
   const n=norm(name),R=SR.rangkaian;
@@ -1460,7 +1466,7 @@ function renderS(){
   L=[...L].sort((a,b)=>(run[b.id]?1:0)-(run[a.id]?1:0)||seris.indexOf(a.seri)-seris.indexOf(b.seri)||a.nama.localeCompare(b.nama,'id',{numeric:true}));
   $('sOut').innerHTML=L.map(t=>{
     const r=run[t.id],tm=t.sementara;
-    const badges=(r?`<span class="badge ok"><i></i>Jalan hari ini</span>`:'')+(tm?`<span class="badge tmp"><i></i>SF ${tm.sf} sementara</span>`:'')+(t.status?`<span class="badge${/Reserve|Perawatan/.test(t.status)?'':' tmp'}"><i></i>${esc(t.status)}</span>`:'');
+    const badges=(r?`<span class="badge ok"><i></i>Jalan hari ini</span>`:'')+(tm?`<span class="badge tmp"><i></i>SF ${tm.sf} sementara</span>`:t.sensus_sf?`<span class="badge tmp" title="${esc(t.sensus_sf.catatan||'')}"><i></i>SF ${t.sensus_sf.sf} menurut sensus</span>`:'')+(t.status?`<span class="badge${/Reserve|Perawatan/.test(t.status)?'':' tmp'}"><i></i>${esc(t.status)}</span>`:'');
     const runs=r?`<div class="runs"><div class="lbl">Hari ini menurut sensus</div>${r.map(x=>`<button class="run" data-moda="${esc(x.moda)}" data-lintas="${esc(x.lintas)}" data-sar="${esc(x.sarana)}"><b>${esc(x.lintas||modaLabel(x.moda))} · ${esc(x.loop)}</b><span>lapor ±${esc(x.lapor)} via KA ${esc(x.via)}${x.oleh?' · '+esc(x.oleh):''}</span></button>`).join('')}</div>`:'';
     const tmp=tm?`<div class="tmpbox"><b>Stamformasi sementara sejak ${esc(tm.tanggal)}</b> · jalan SF ${tm.sf}. Dilepas: <span class="mono">${tm.dilepas.map(esc).join(', ')}</span>${tm.posisi?` (di ${esc(tm.posisi)})`:''}${tm.keterangan?`. Alasan: ${esc(tm.keterangan)}`:''}.</div>`:'';
     const cars=!t.kereta.length&&!formOf(t)?'':carStrip(t);
@@ -1806,7 +1812,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.5.6',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.5.7',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -2065,18 +2071,18 @@ let DMODE='one',LP=null;
 const FORM_HTML_DONE=(()=>{
   const body=$('dinOv').querySelector('.sh-body'),head=body.querySelector('.sh-head'),info=$('dinInfo');
   const seg=document.createElement('div');seg.className='seg';seg.id='dinSeg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Jenis sensus');
-  seg.innerHTML='<button type="button" data-m="one" aria-pressed="true">Satuan</button><button type="button" data-m="loop" aria-pressed="false">1 Loop</button><button type="button" data-m="queue" aria-pressed="false">Antrean<span class="bd" id="qBd" hidden>0</span></button>';
+  seg.innerHTML='<button type="button" data-m="one" aria-pressed="true">Satuan</button><button type="button" data-m="lanj" aria-pressed="false">Lanjutan</button><button type="button" data-m="loop" aria-pressed="false">1 Loop</button><button type="button" data-m="queue" aria-pressed="false">Antrean<span class="bd" id="qBd" hidden>0</span></button>';
   head.after(seg);
   const form=document.createElement('div');form.id='dinForm';form.style.cssText='display:grid;gap:18px';
   [...body.children].filter(e=>e!==head&&e!==seg&&e!==info).forEach(e=>form.appendChild(e));
   const lb=document.createElement('div');lb.id='loopBox';lb.className='loopbox';lb.hidden=true;
-  form.children[1].after(lb);
+  (form.querySelector('#pkLoco')?.parentElement||form.children[2]).after(lb);
   body.appendChild(form);
   const qp=document.createElement('div');qp.id='qPane';qp.className='qlist';qp.hidden=true;body.appendChild(qp);
   return true;})();
 function setMode(m){DMODE=m;document.querySelectorAll('#dinSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
   $('dinForm').hidden=m==='queue';$('qPane').hidden=m!=='queue';$('dinInfo').hidden=m==='queue';
-  if(m==='loop')buildLoop();paintLoop();paintQueue();paintFields();}
+  if(m==='loop')buildLoop();else if(m==='lanj')buildLanj();paintLoop();paintQueue();paintFields();}
 $('dinSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)setMode(b.dataset.m);});
 /* v5.2: loop half day — kalau di tengah loop ada jeda panjang (≥2 jam) atau KA masuk depo/stabling, sensus 1 loop
    hanya berlaku sampai perka yang pulang depo itu, karena dinasan sesudahnya bisa memakai sarana lain */
@@ -2084,6 +2090,14 @@ function buildLoop(){LP=null;if(!DIN.train)return;const f=loopFor(DIN.train);if(
   const nowT=Date.now(),obsDep=depAbs(f.rows[f.obs]),brk=loopBreaks(f.rows);
   const a=brk.filter(i=>i<f.obs).reduce((m,i)=>Math.max(m,i+1),0),bq=brk.find(i=>i>=f.obs),b=bq==null?f.rows.length-1:bq;
   LP={...f,brk,seg:[a,b],sel:new Set(f.rows.map((r,i)=>i).filter(i=>i===f.obs||(i>=a&&i<=b&&depAbs(f.rows[i])>=obsDep&&arrAbs(f.rows[i])>nowT)))};}
+/* v7.5.7: sensus KA lanjutan — KA Cikarang Line yang jalan terus memutar lewat Kampung Bandan tanpa balik arah
+   (55xx via MRI → 55xx via PSE, 60xx via PSE → 60xx via MRI atau 57xx ke MRI). Rangkaiannya pasti sama, jadi bisa disensus sekaligus. */
+const lanjCont=(a,b)=>!!a&&!!b&&a.lintas==='Cikarang'&&!/^R/i.test(a.ka)&&!/^R/i.test(b.ka)&&!k1Flip(a,b);
+function buildLanj(){LP=null;if(!DIN.train)return;const f=loopFor(DIN.train);if(!f){LP={none:true};return;}
+  const R=f.rows;let a=f.obs,b=f.obs;while(b<R.length-1&&lanjCont(R[b],R[b+1]))b++;
+  if(a===b){LP={...f,nolanj:true};return;}
+  const nowT=Date.now(),obsDep=depAbs(R[f.obs]);
+  LP={...f,brk:[],lanj:true,seg:[a,b],sel:new Set(R.map((r,i)=>i).filter(i=>i===f.obs||(i>=a&&i<=b&&depAbs(R[i])>=obsDep&&arrAbs(R[i])>nowT)))};}
 const inSeg=i=>!LP||!LP.seg||(i>=LP.seg[0]&&i<=LP.seg[1]);
 function rowWin(r,i){const dep=depAbs(r),n=Date.now();
   if(LP&&i===LP.obs)return ['now','Dilihat · kirim sekarang'];
@@ -2091,8 +2105,23 @@ function rowWin(r,i){const dep=depAbs(r),n=Date.now();
   if(dep<=n)return ['now','Sedang jalan · kirim sekarang'];
   if(dep-n<=WIN)return ['now','Kirim sekarang'];
   return ['q','Antre · kirim ±'+hm(dep-WIN)];}
-function paintLoop(){const el=$('loopBox');
-  if(DMODE!=='loop'){el.hidden=true;return;}el.hidden=false;
+function paintLanjFld(){const f=$('lanjFld');if(!f)return;f.hidden=DMODE!=='lanj';if(f.hidden)return;
+  const b=$('pkLanj'),T=$('pkLanjT'),ok=!!(DIN.train&&LP&&LP.lanj);b.classList.toggle('set',ok);
+  if(!DIN.train){T.innerHTML='<span class="ph">Terisi otomatis setelah pilih kereta</span>';return;}
+  if(!ok){T.innerHTML='<span class="ph">Tidak ada kereta lanjutan</span>';return;}
+  const nx=LP.rows.slice(LP.obs+1,LP.seg[1]+1);
+  T.innerHTML=nx.map(x=>`<span><span class="kab">KA ${esc(x.ka)}</span></span><span class="pv">${esc(DIN.train.train_name||('Commuter Line '+(x.lintas||'')))}</span><span class="ps">${esc(String(x.relasi||'').replace(/\s*-\s*/,'-'))} · ${esc(hhmm(x.ber))}</span>`).join('');}
+function paintLanj(el){
+  /* v7.5.7: tampilan sama seperti Satuan; cukup satu baris info KA lanjutan yang ikut dilaporkan */
+  if(!DIN.train){el.hidden=true;el.innerHTML='';return;}
+  if(!LP||LP.none){el.innerHTML=`<div class="lbrk">KA ${esc(DIN.train.train_number)} tidak ada di data jadwal per loop hari ini. Pakai mode Satuan.</div>`;return;}
+  const r=LP.rows[LP.obs];
+  if(LP.nolanj){el.innerHTML=`<div class="lbrk">KA ${esc(r.ka)} tidak punya KA lanjutan. Mode Lanjutan hanya untuk 55xx dan 60xx Cikarang Line yang jalan terus lewat Kampung Bandan. Pakai mode Satuan.</div>`;return;}
+  const nx=LP.rows.slice(LP.obs+1,LP.seg[1]+1);
+  el.innerHTML=`<div class="lbrk lanj">Ikut dilaporkan: ${nx.map(x=>`<b>KA ${esc(x.ka)}</b> ${esc(stn(x.ber))} ${esc(hhmm(x.ber))} → ${esc(stn(x.dat))}`).join(', ')}. Jalan terus di ${esc(stn(r.dat))} tanpa balik arah, rangkaiannya sama.</div>`;}
+function paintLoop(){const el=$('loopBox');el.classList.toggle('lanjm',DMODE==='lanj');try{paintLanjFld();}catch(e){}
+  if(DMODE!=='loop'&&DMODE!=='lanj'){el.hidden=true;return;}el.hidden=false;
+  if(DMODE==='lanj'){paintLanj(el);return;}
   if(!DIN.train){el.innerHTML='<div class="lh"><span>Pilih dulu KA yang kamu lihat</span></div><div class="rk-sub">Semua KA lain di loop yang sama akan ikut dilaporkan dengan sarana yang sama.</div>';return;}
   if(!LP||LP.none){el.innerHTML=`<div class="lh"><span>Loop tidak ketemu</span></div><div class="rk-sub">${esc(DIN.train.train_number)} tidak ada di data jadwal per loop hari ini (${esc(today<'2026-12-01'?'Commuter Line memakai GAPEKA 2025':'GAPEKA 2026')}). Pakai mode Satuan saja.</div>`;return;}
   const r0=LP.rows[0];
@@ -2106,12 +2135,12 @@ $('loopBox').addEventListener('change',e=>{const c=e.target.closest('input[data-
 const _paintFields=paintFields;
 paintFields=function(){_paintFields();
   const go=$('dinGo');go.hidden=DMODE==='queue';$('dinCancel').textContent=DMODE==='queue'?'Tutup':'Batal';
-  if(DMODE==='loop'&&!DIN.busy){const n=LP&&LP.sel?LP.sel.size:0;go.textContent=n>1?`Tambah Dinasan (${n} KA)`:'Tambah Dinasan';go.disabled=go.disabled||!LP||!LP.sel||!n;}
+  if((DMODE==='loop'||DMODE==='lanj')&&!DIN.busy){const n=LP&&LP.sel?LP.sel.size:0;go.textContent=n>1?`Tambah Dinasan (${n} KA)`:'Tambah Dinasan';go.disabled=go.disabled||!LP||!LP.sel||!n;}
   if(DIN.busyText)go.textContent=DIN.busyText;};
 const _resetDin=resetDin;
-resetDin=function(){_resetDin();LP=null;DIN.busyText='';DMODE='one';document.querySelectorAll('#dinSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='one')));$('dinForm').hidden=false;$('qPane').hidden=true;$('dinInfo').hidden=false;$('loopBox').hidden=true;paintFields();};
+resetDin=function(){_resetDin();LP=null;DIN.busyText='';DMODE='one';document.querySelectorAll('#dinSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='one')));$('dinForm').hidden=false;$('qPane').hidden=true;$('dinInfo').hidden=false;$('loopBox').hidden=true;try{$('lanjFld').hidden=true;}catch(e){}paintFields();};
 const _pickTrain=pickTrain;
-pickTrain=function(t){_pickTrain(t);if(DMODE==='loop'){buildLoop();paintLoop();paintFields();}};
+pickTrain=function(t){_pickTrain(t);if(DMODE==='loop'){buildLoop();paintLoop();paintFields();}else if(DMODE==='lanj'){buildLanj();paintLoop();paintFields();}};
 /* ---------- antrean ---------- */
 const QK='din_q_v1';let Q=[];try{Q=JSON.parse(localStorage.getItem(QK)||'[]');}catch(e){Q=[];}
 (()=>{let ch=false;Q.forEach(x=>{if(x.succ&&!x.mig17){x.mig17=1;ch=true;if(x.status==='failed'||x.status==='waiting'){x.status='waiting';x.next=0;x.tries=0;x.msg='';}if(x.notes)x.notes=String(x.notes).replace(/^Lanjutan (.*?) dari KA (\S+)/,'Sensus loop $1, dilihat di KA $2');}});if(ch)try{localStorage.setItem('din_q_v1',JSON.stringify(Q));}catch(e){}})();
@@ -2176,7 +2205,7 @@ async function submitLoop(){
     const r=LP.rows[i];let t=null;
     if(i===LP.obs)t=DIN.train;else{const f=await find168(r.ka,r.relasi,r.ber);t=f&&!f.err?f:null;}
     items.push({id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ka:r.ka,ber:r.ber,train_id:t?t.train_id:null,dep:depAbs(r),loco_id:DIN.loco.id,loco:DIN.loco.display_name,
-      notes:i===LP.obs?(note||null):[`Sensus loop ${r.lintas?r.lintas+' ':''}${r.loop}, dilihat di KA ${obsR.ka}`,note].filter(Boolean).join(' · '),
+      notes:i===LP.obs?(note||null):[LP.lanj?`Sensus KA lanjutan, dilihat di KA ${obsR.ka}`:`Sensus loop ${r.lintas?r.lintas+' ':''}${r.loop}, dilihat di KA ${obsR.ka}`,note].filter(Boolean).join(' · '),
       succ:i!==LP.obs,loop:r.loop,lintas:r.lintas,rel:r.relasi,status:'waiting',msg:t?'':'Menunggu dicocokkan ke 168railway',created:Date.now(),obs:i===LP.obs});}
   DIN.busyText='Mengirim KA yang kamu lihat…';paintFields();
   const obs=items.find(x=>x.obs);Q.push(...items);saveQ();
@@ -2188,7 +2217,7 @@ async function submitLoop(){
   toast(`${sent} KA terkirim${wait?`, ${wait} diantrekan`:''}${bad?`, ${bad} gagal (lihat Antrean)`:''}`);
   closeDin();if(typeof refreshSensus==='function')setTimeout(refreshSensus,800);}
 const goBtn=$('dinGo'),goNew=goBtn.cloneNode(true);goBtn.replaceWith(goNew);
-goNew.addEventListener('click',()=>{try{k1Save();}catch(e){}if(DMODE==='loop')submitLoop();else if(DMODE==='one')submitOne();});
+goNew.addEventListener('click',()=>{try{k1Save();}catch(e){}if(DMODE==='loop'||DMODE==='lanj')submitLoop();else if(DMODE==='one')submitOne();});
 /* v7.5.6: isian posisi kereta 1 & nomor kabin depan (set ambigu 205-20+87 / 205-87+20) */
 const k1Amb=l=>{if(!l)return null;const n=norm(l.display_name);const m=/205-\s*(20|87)(?!\d)\s*(?:\(?\+\s*(20|87)(?!\d)\)?)?/.exec(n);if(!m)return null;if(m[2]&&m[2]===m[1])return null;return m[1];};
 function k1Save(){if(!DIN.train||!/^[db]$/.test(DIN.k1pos||''))return;const f=loopFor(DIN.train);if(!f)return;const r=f.rows[f.obs];setK1(lks(r),{ka:r.ka,pos:DIN.k1pos==='d'?1:0,at:Date.now()});try{render();}catch(e){}}
@@ -2349,7 +2378,7 @@ const _back=window.__appBack;window.__appBack=()=>{
 VIEWS.stasiun=['Jadwal','Tabel jadwal per line dan arah: semua KA beserta jam di tiap stasiun. Warna baris menandai loop (rangkaian) yang sama. Ketuk KA untuk detailnya, ketuk kode stasiun untuk jadwal stasiun itu saja.'];
 const MX={lnScroll:'',sel:null,dir:0,stn:'',past:true,sim:null,simAt:0,simLoading:false,simErr:'',simLimited:false,lines:null,seq:0,t:0,scrolled:''};
 /* v7.5: tiap aplikasi dimuat ulang, menu Jadwal mulai dari Bogor Line (pilihan pertama, tanpa filter stasiun) */
-try{const s=JSON.parse(localStorage.getItem('jmx_sel')||'null');if(s){MX.past=s.past!==false;}}catch(e){}MX.sel='jbd:Bogor';MX.dir=0;MX.rel=-1;MX.stn='';
+try{const s=JSON.parse(localStorage.getItem('jmx_sel')||'null');if(s){MX.past=true;}}catch(e){}MX.sel='jbd:Bogor';MX.dir=0;MX.rel=-1;MX.stn='';
 const mxSave=()=>{try{localStorage.setItem('jmx_sel',JSON.stringify({id:MX.sel,dir:MX.dir,stn:MX.stn,past:MX.past}));}catch(e){}};
 const _goS=go;go=function(v){$('vStasiun').hidden=v!=='stasiun';_goS(v==='stasiun'?'__x':v);
   if(v==='stasiun'){['vJadwal','vSarana','vRank'].forEach(id=>{$(id).hidden=true;});document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.v==='stasiun')));
@@ -2948,7 +2977,23 @@ function clearSearches(){['q','sq','lokQ','dq','stQ'].forEach(id=>{const e=$(id)
   try{const b=$('stSug');if(b){b.hidden=true;b.innerHTML='';}if(MX.stn){MX.stn='';MX.scrolled='';mxSave();if(!$('vStasiun').hidden)mxPaint();}}catch(e){}}
 /* v7.5: tiap halaman dimuat ulang, semua kotak pencarian mulai kosong (WebView kadang mengisi ulang nilai lama) */
 setTimeout(()=>{try{clearSearches();}catch(e){}},0);
-{const _g2=go;go=function(v){const prev=GO_CUR||curView();_g2(v);const now=curView()||v;GO_CUR=now;if(prev&&now!==prev&&!GO_KEEP)clearSearches();GO_KEEP=false;};}
+/* v7.5.7: semua tampilan kembali ke bawaan (dipakai saat aplikasi dibuka ulang & tiap pindah halaman):
+   Jadwal per Loop = Commuter Line · Bogor · hari ini · semua; Sarana = EMU, semua filter; Ranking = minggu ini · laporan;
+   Jadwal stasiun = Commuter Line Bogor; semua kotak pencarian kosong */
+function resetViews(){try{
+  const mo=$('moda'),cur=[...mo.options].map(o=>o.value).find(v=>/^KRL Commuter Line · GAPEKA 2026/.test(v))||[...mo.options].map(o=>o.value).find(v=>/^KRL Commuter Line/.test(v));
+  if(cur&&mo.value!==cur){mo.value=cur;}
+  F='all';try{localStorage.setItem('jl_f','all');}catch(e){}document.querySelectorAll('.pill[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.f==='all')));
+  if(D.length){refresh();const li=$('lintas');if([...li.options].some(o=>o.value==='Bogor'))li.value='Bogor';const ha=$('hari');if([...ha.options].some(o=>o.value==='__today'))ha.value='__today';render();}
+  }catch(e){}
+  try{document.querySelectorAll('.svseg').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.sv==='rk')));$('vSarana').classList.remove('lokmode');$('lokSec').hidden=true;$('dmuSec').hidden=true;
+    ['sModa','sSeri','sDepo','sSF','lDipo','lSt','dJenis'].forEach(id=>{const e=$(id);if(e&&e.options.length)e.value=e.options[0].value;});
+    if(typeof SF!=='undefined'&&SF!=='all'){SF='all';document.querySelectorAll('.tog').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s==='all')));}
+    if(SR)renderS();}catch(e){}
+  try{RK.p='week';RK.s='lap';document.querySelectorAll('[data-rp]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rp==='week')));document.querySelectorAll('[data-rs]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rs==='lap')));}catch(e){}
+  try{MX.sel='jbd:Bogor';MX.dir=0;MX.rel=-1;MX.stn='';MX.scrolled='';MX.past=true;mxSave();}catch(e){}
+  clearSearches();}
+{const _g2=go;go=function(v){const prev=GO_CUR||curView();if(prev&&prev!==v&&!GO_KEEP)resetViews();_g2(v);const now=curView()||v;GO_CUR=now;if(prev&&now!==prev&&!GO_KEEP)clearSearches();GO_KEEP=false;window.scrollTo({top:0});};}
 /* ===================== v2.3: posisi KA yang sedang berjalan di kartu loop ===================== */
 const RUN={st:{},busy:0,q:[],live:{},ws:null,subs:new Set(),wsT:0};
 function runKey(ka){return kaKey(ka);}
@@ -3395,7 +3440,7 @@ function npForm(){const t=KA.t;if(!t)return {sf:12,series:'jr205',sensus:null};
   const k=lineKey(t.train_name,t.relation),moda=modaOf168(t.train_name)||'';let lp=null;try{lp=loopFor(t);}catch(e){}
   const x=lp&&lp.h?ls(lp.h):null;let sf=0,sfS=0,series='',sensus=null;
   if(x&&x.sarana){sensus=x.sarana;let m=[];try{m=matchTS(x.sarana);}catch(e){}
-    if(m.length){sf=m.reduce((n,r)=>n+((r.sementara&&r.sementara.sf)||r.sf||0),0);sfS=sf;series=serOf((m[0].seri||'')+' '+(m[0].nama||''),m[0].moda);}
+    if(m.length){sf=m.reduce((n,r)=>n+((r.sementara&&r.sementara.sf)||(r.sensus_sf&&r.sensus_sf.sf)||r.sf||0),0);sfS=sf;series=serOf((m[0].seri||'')+' '+(m[0].nama||''),m[0].moda);}
     if(!series)series=serOf(x.sarana,moda);}
   if(lp&&lp.h&&lp.h.sarana){const mm=/\((\d+)\)/.exec(lp.h.sarana);if(!sf&&mm)sf=+mm[1];if(!series)series=serOf(lp.h.sarana,lp.h.moda);}
   const DEF={M:[6,'mrt'],BK:[6,'lrtjbd'],CB:[6,'lrtjbd'],S:[2,'lrtjkt'],W:[8,'whoosh'],A:[6,'ea203'],Y:[8,'ea203'],YA:[4,'krde'],P:[5,'krde'],SL:[5,'lokal'],PW:[5,'lokal'],KS:[6,'krde'],BT:[3,'krde'],CT:[6,'lokal'],LM:[7,'lokal'],LW:[6,'lokal'],LJ:[6,'lokal'],G:[6,'lokal'],BR:[7,'lokal'],KC:[4,'krde'],AS:[4,'krde'],JG:[6,'lokal'],SP:[6,'lokal'],DH:[7,'lokal'],PN:[7,'lokal'],BS:[6,'lokal'],AJ:[6,'lokal'],C:[12,'jr205'],B:[12,'jr205'],R:[10,'jr205'],T:[10,'jr205'],TP:[8,'jr205']}[k]||[12,'jr205'];
