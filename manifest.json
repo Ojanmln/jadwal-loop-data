@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.6.8",
+  "version": "7.6.9",
   "minNative": 5,
-  "label": "Nomor loop LRT Jabodebek mulai dari L1 juga saat memakai jadwal dari 168railway (plus isi 7.6.7: cek pembaruan tampilan & data)",
+  "label": "Peta Cikarang Line: turun dari header, stasiun atas–bawah sejajar, Metland Telaga / Murni · nama stasiun di rute overall & header lebih tipis (plus isi 7.6.8)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "1c3421874524e950928ce3d7ebf9e9718fbeb93fb9551d377de6dffd7f86d245",
-    "bytes": 652897
+    "sha256": "b370d020121f548c45b907732dd31aa24db33960b3ba8b365de896b2fbc9d2cc",
+    "bytes": 653541
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "a325452d65768cd15963b5cb036d7965e9ec988c1588997b9bc9e276cd39eca4",
-    "bytes": 653387
+    "sha256": "e19e4dabba79ef8010716a152ed4faf38bf57c4d9ebda5b2ee3209cae5edeb31",
+    "bytes": 654031
    }
   }
  }
