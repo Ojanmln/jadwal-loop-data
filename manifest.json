@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.14.02",
- "label": "LRT Jabodebek hari kerja ikut jadwal uji coba 452 perjalanan (dari 168railway) · MRT akhir pekan pakai nomor KA berakhiran W · SF 5 trainset JR 205 dari hasil sensus",
- "updated": "2026-12-14T10:45:00+07:00",
+ "version": "2026.12.15.01",
+ "label": "Nomor loop LRT Jabodebek mulai dari L1 per lintas (Cibubur L1–L14, Bekasi L1–L13); isi perka tidak berubah",
+ "updated": "2026-12-15T11:10:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 694500
+   "bytes": 693934
   },
   "sarana.json": {
    "bytes": 155191
