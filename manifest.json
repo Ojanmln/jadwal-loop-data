@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.6.3",
+  "version": "7.6.4",
   "minNative": 5,
-  "label": "PIDS CLI-125 baru: logo layanan di header, ukuran sama dengan CLI-225, peta loop Cikarang Line dua jalur dengan panah & Jakarta Kota, rute line lain gaya Bogor Line, ikon integrasi berbentuk pin, stasiun lintas langsung abu-abu, kotak 3 stasiun baru · refresh aplikasi kembali ke atas & Commuter Line Bogor Line",
+  "label": "PIDS CLI-125: kereta berhenti di tengah kotak stasiun tujuan dan tampilan 3 stasiun tidak bergeser saat dissolve ke sarana · jam header pakai huruf serif bold seperti PIDS asli (plus isi 7.6.3)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "2e953982ace1a458c47948474e3f9906440493cc5e271f4e3b7441d99ecd3f49",
-    "bytes": 646931
+    "sha256": "129b46c8a0707b11376bb1a2cca96dc94ff3879da35bace2241e2a583ca3124b",
+    "bytes": 649835
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "7e2580878eb538d97ead7c67e12ab0393e426e0cf6887d8be8a7bfd6fbf1c0ea",
-    "bytes": 647421
+    "sha256": "26ef51fc47550d166e741c02562f5244c4d6206374c3d740b512733efcf3b155",
+    "bytes": 650325
    }
   }
  }
