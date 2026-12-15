@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.15.02",
- "label": "Susunan ulang loop sesuai pola rangkaian nyata setelah update 7 Des: Cikarang L7/L25, L23/L16/L21, L9/L22/L26, L24/L17; Bogor L23/L33 & L25/L30 (perka pindahan diberi tag asal DJKA); 205-86+88 = 205-88+86",
- "updated": "2026-12-15T21:35:00+07:00",
+ "version": "2026.12.15.03",
+ "label": "Penanda ganti rangkaian di Rangkasbitung L16: rangkaian keluar ke Manggarai (R1789-2), KA R1798-1 & 1798 dijalankan rangkaian lain (tuksar reguler)",
+ "updated": "2026-12-15T21:38:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 694706
+   "bytes": 694868
   },
   "sarana.json": {
    "bytes": 155244
