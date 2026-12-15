@@ -1374,8 +1374,12 @@ const LRT_HARI='Hari Biasa (Senin-Jumat)';
 const LRTN={base:null,st:(()=>{try{return JSON.parse(localStorage.getItem('lrt452')||'null');}catch(e){return null;}})(),orig:[]};
 const lrtIsWd=r=>r.moda==='LRT Jabodebek'&&r.hari===LRT_HARI;
 async function lrtBase(){if(LRTN.base)return LRTN.base;try{LRTN.base=await (await fetch('lrt_baru.json')).json();}catch(e){LRTN.base={trips:[]};}return LRTN.base;}
+/* v7.6.8: nomor loop LRT Jabodebek mulai dari L1 per lintas (bukan nomor dinasan 40-an/60-an dari kode KA 168railway) */
+function lrtRenum(rows){const by={};rows.forEach(r=>{const n=+(/^L(\d+)$/.exec(r.loop)||[])[1];if(n)(by[r.lintas]=by[r.lintas]||new Set()).add(n);});
+  const M={};Object.entries(by).forEach(([l,set])=>{const a=[...set].sort((x,y)=>x-y);if(a[0]>1)a.forEach((n,i)=>{M[l+'|L'+n]='L'+(i+1);});});
+  return rows.map(r=>M[r.lintas+'|'+r.loop]?{...r,loop:M[r.lintas+'|'+r.loop]}:r);}
 function lrtApply(j){LRTN.orig=j.filter(lrtIsWd);const s=LRTN.st;if(!s||!s.on||!s.rows||!s.rows.length)return j;
-  return j.filter(r=>!lrtIsWd(r)).concat(s.rows.map(r=>({moda:'LRT Jabodebek',hari:LRT_HARI,sarana:'iE203 (6)',...r})));}
+  return j.filter(r=>!lrtIsWd(r)).concat(lrtRenum(s.rows).map(r=>({moda:'LRT Jabodebek',hari:LRT_HARI,sarana:'iE203 (6)',...r})));}
 const msHM=ms=>{const t=Math.round(ms/60000)%1440;return String(Math.floor(t/60)).padStart(2,'0')+'.'+String(t%60).padStart(2,'0');};
 const lrtKey=(o,hm)=>String(o).trim()+'|'+String(hm).slice(0,5).replace(':','.');
 function lrtRows168(T){const rows=T.map(t=>{const [o,d]=String(t[2]).split('-').map(x=>x.trim());const m=/^LRT(\d+)\./.exec(t[0]);
@@ -1384,7 +1388,7 @@ function lrtRows168(T){const rows=T.map(t=>{const [o,d]=String(t[2]).split('-').
   const A={JTM:'Dr. Depo JTM',HAR:'Dr. stabling HAR',DKAL:'Dr. stabling DKAL'},Z={JTM:'Masuk Depo JTM',HAR:'Stabling HAR',DKAL:'Stabling DKAL'};
   Object.values(by).forEach(a=>{a.sort((x,y)=>mins(x.ber)-mins(y.ber));const f=a[0],l=a[a.length-1];f.lanjutan=A[f.relasi.split(' - ')[0]]||'-';
     const z=Z[l.relasi.split(' - ')[1]];if(z)l.lanjutan=(l===f?f.lanjutan+' / ':'')+z;});
-  return rows;}
+  return lrtRenum(rows);}
 async function lrtCheck(force){const s=LRTN.st||{};if(!force&&s.at&&Date.now()-s.at<6*3600e3)return;
   let J=null;
   if(HAS_API){const r=await api('GET','/api/web/simulation/trains?lrtjbd=1',null,150000);if(!r.ok||r.status>=400||!r.json)return;J=r.json;}
@@ -1859,7 +1863,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.6.7',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.6.8',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};

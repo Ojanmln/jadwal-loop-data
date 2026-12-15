@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.6.7",
+  "version": "7.6.8",
   "minNative": 5,
-  "label": "Tombol \"Cek pembaruan tampilan & data\" di menu gear: data jadwal baru langsung diunduh dan dipakai tanpa tutup-buka aplikasi (plus isi 7.6.6)",
+  "label": "Nomor loop LRT Jabodebek mulai dari L1 juga saat memakai jadwal dari 168railway (plus isi 7.6.7: cek pembaruan tampilan & data)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "aa861fb1efde29f4975c8d3f0a912d4b62ab8d9e7295a9814f1f2d61a38ecea2",
-    "bytes": 652378
+    "sha256": "1c3421874524e950928ce3d7ebf9e9718fbeb93fb9551d377de6dffd7f86d245",
+    "bytes": 652897
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "02d498f4559fcd97fead051f25e8ad8ba159745711c61dddc0764f376be2b5a8",
-    "bytes": 652868
+    "sha256": "a325452d65768cd15963b5cb036d7965e9ec988c1588997b9bc9e276cd39eca4",
+    "bytes": 653387
    }
   }
  }
