@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.7.0",
+  "version": "7.7.2",
   "minNative": 5,
-  "label": "Peta Cikarang Line: jalur ke Jakarta Kota melengkung dari arah via Pasar Senen, pin TP Kampung Bandan pindah ke luar putaran (plus isi 7.6.9)",
+  "label": "Layar \"Selamat Datang di (layanan)\" + logo sebelum kereta berangkat (ID/EN tiap 10 detik, dissolve ke tampilan biasa saat berangkat) di semua gaya PIDS; logo Whoosh di header & layar sambutan; logo KCIC untuk Whoosh",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "336a599eedde42912a5aeef14d7592ec3a574341929392202a717b0c8f570f6a",
-    "bytes": 653638
+    "sha256": "c69142ff36e38a3622768272d280e5709957737c7a85c7115cb5b5ae556031f8",
+    "bytes": 688663
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "590bc2cec7e7072935a0e777bcf688c1ce1f30772bc02c6f85cd07b87517f01c",
-    "bytes": 654128
+    "sha256": "3da0bc81444aff794327ca34466afd7203242b06bf913eec4db4bacf690d3b53",
+    "bytes": 689153
    }
   }
  }
