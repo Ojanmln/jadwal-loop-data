@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.6.6",
+  "version": "7.6.7",
   "minNative": 5,
-  "label": "Tag akhir dinasan & half day menyebut depo tujuan (mis. Balai Yasa Manggarai/Depo Bukit Duri, Depo Depok, Depo Bogor, Depo Solo Jebres untuk CL Joglo) · kode SK tampil sebagai Solo Jebres (plus isi 7.6.5)",
+  "label": "Tombol \"Cek pembaruan tampilan & data\" di menu gear: data jadwal baru langsung diunduh dan dipakai tanpa tutup-buka aplikasi (plus isi 7.6.6)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "65ee4b6ac0ae7874e5e0478a14f0363472542bedd406b9696d5b3391055a5e22",
-    "bytes": 651451
+    "sha256": "aa861fb1efde29f4975c8d3f0a912d4b62ab8d9e7295a9814f1f2d61a38ecea2",
+    "bytes": 652378
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "25c538320b38e15dabf1ddb5ee2f57469d75f381b2e8e3f44dfbb718eef49455",
-    "bytes": 651941
+    "sha256": "02d498f4559fcd97fead051f25e8ad8ba159745711c61dddc0764f376be2b5a8",
+    "bytes": 652868
    }
   }
  }

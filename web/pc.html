@@ -1840,7 +1840,7 @@ const jdatAppOk=min=>{const a=String(JDAT.app).split('.').map(Number),b=String(m
 const JCHK={trips:j=>Array.isArray(j)&&j.length>500&&j.every(r=>r&&typeof r.ka==='string'&&typeof r.loop==='string'&&typeof r.moda==='string'&&typeof r.ber==='string'),
   sarana:j=>j&&Array.isArray(j.rangkaian)&&j.rangkaian.length>10,
   tt_jbd:j=>j&&Array.isArray(j.t)&&j.t.length>=5&&j.t.every(t=>Array.isArray(t.st)&&Array.isArray(t.r)&&t.r.every(r=>Array.isArray(r)&&r[1].split(',').length===t.st.length))};
-async function jdatCheck(force){if(!HAS_API||JDAT.busy)return;
+async function jdatCheck(force,quiet){if(!HAS_API||JDAT.busy)return;
   try{const last=+localStorage.getItem('jdat_chk')||0;if(!force&&Date.now()-last<3*3600e3)return;localStorage.setItem('jdat_chk',String(Date.now()));}catch(e){return;}
   JDAT.busy=true;try{
     const r=await api('GET','/__ghdata/manifest.json',null,30000);if(!r.ok||r.status!==200||!r.json)return;const m=r.json;try{webAuto(m);}catch(e){}
@@ -1851,7 +1851,7 @@ async function jdatCheck(force){if(!HAS_API||JDAT.busy)return;
       if(meta.bytes&&new TextEncoder().encode(x.body).length!==meta.bytes)return;let j=null;try{j=JSON.parse(x.body);}catch(e){return;}if(!JCHK[f.replace('.json','')](j))return;got[f]=x.body;}
     try{JDAT.files.forEach(f=>localStorage.setItem('jdat_'+f,got[f]));localStorage.setItem('jdat_lbl',String(m.label||m.version).slice(0,120));localStorage.setItem('jdat_ver',m.version);}
     catch(e){JDAT.files.forEach(f=>localStorage.removeItem('jdat_'+f));localStorage.removeItem('jdat_ver');return;}
-    toast(`Data jadwal baru sudah diunduh${m.label?': '+String(m.label).slice(0,80):''}. Dipakai otomatis saat aplikasi dibuka lagi.`);return m.version;
+    if(!quiet)toast(`Data jadwal baru sudah diunduh${m.label?': '+String(m.label).slice(0,80):''}. Dipakai otomatis saat aplikasi dibuka lagi.`);return m.version;
   }catch(e){}finally{JDAT.busy=false;}}
 setTimeout(()=>jdatCheck(false),4000);
 {const _rj=window.__appResume;window.__appResume=()=>{if(_rj)_rj();jdatCheck(false);};}
@@ -1859,7 +1859,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.6.6',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.6.7',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -1889,13 +1889,21 @@ async function webCheckNow(){if(WEB.busy)return;WEB.busy=true;WEB.msg='Mengecek 
     WEB.msg=!x?'':x.ok?(r.json.web&&r.json.web.label?`Isi pembaruan: ${String(r.json.web.label).slice(0,120)}`:''):
       x.reason==='latest'||x.reason==='none'?'Tampilan sudah versi terbaru.':x.reason==='native'?`Versi tampilan ${x.version} butuh aplikasi (APK/PC) yang lebih baru.`:
       (x.message||'Pembaruan tampilan gagal.');
+    /* v7.6.7: sekalian cek data jadwal (tidak menunggu 3 jam); kalau ada data baru langsung dipakai tanpa tutup-buka aplikasi */
+    WEB.msg+=(WEB.msg?' ':'')+'Mengecek data jadwal…';webPaint();
+    let dv=null;try{dv=await jdatCheck(true,true);}catch(e){}
+    WEB.msg=WEB.msg.replace(/\s*Mengecek data jadwal…$/,'');
+    const inf=webNat(),runVer=inf&&webVerOk(inf.running)?inf.running:WEB.ver,webReady=x&&x.ok&&inf&&inf.stored&&webCmp(inf.stored,runVer)>0;
+    if(dv){WEB.msg+=(WEB.msg?' ':'')+(webReady?`Data jadwal ${dv} sudah diunduh, ikut dipakai saat menekan "Pakai sekarang".`:`Data jadwal ${dv} sudah diunduh, langsung dipakai…`);
+      if(!webReady){WEB.reload=true;setTimeout(()=>{try{location.reload();}catch(e){}},1500);}}
+    else{let cv='';try{cv=localStorage.getItem('jdat_ver')||JDAT.built;}catch(e){cv=JDAT.built;}WEB.msg+=(WEB.msg?' ':'')+`Data jadwal sudah terbaru (${cv}).`;}
   }finally{WEB.busy=false;webPaint();}}
 function webPaint(){const box=$('webBox');if(!box)return;const inf=webNat();box.hidden=!inf;if(!inf)return;
   const runVer=webVerOk(inf.running)?inf.running:WEB.ver,ready=inf.stored&&inf.stored!==runVer&&webCmp(inf.stored,runVer)>0;
   box.innerHTML=`<h3>Pembaruan tampilan aplikasi</h3><p class="up-mut">Perbaikan tampilan, menu, dan fitur bisa datang dari GitHub tanpa install ulang. Yang tetap butuh APK/aplikasi PC baru hanya perubahan bagian dalam (izin, pemilih file, ikon). Kalau versi baru gagal menyala, aplikasi otomatis kembali ke tampilan bawaan.</p>
     <p class="up-st">Tampilan dipakai: <b>versi ${esc(runVer)}</b> ${inf.ota?'(dari GitHub)':'(bawaan aplikasi)'}${inf.bad?` · versi ${esc(inf.bad)} pernah gagal, dilewati`:''}</p>
     ${ready?`<p class="up-ok">Versi ${esc(inf.stored)} sudah diunduh.</p>`:''}${WEB.msg?`<p class="up-mut">${esc(WEB.msg)}</p>`:''}
-    <div class="up-row">${ready?'<button class="chip up-go" id="webUse" type="button">Pakai sekarang</button>':''}<button class="chip" id="webChk" type="button"${WEB.busy?' disabled':''}>${WEB.busy?'Mengecek…':'Cek pembaruan tampilan'}</button>${inf.ota?'<button class="chip" id="webDef" type="button">Pakai versi bawaan</button>':''}</div>`;
+    <div class="up-row">${ready?'<button class="chip up-go" id="webUse" type="button">Pakai sekarang</button>':''}<button class="chip" id="webChk" type="button"${WEB.busy?' disabled':''}>${WEB.busy?'Mengecek…':'Cek pembaruan tampilan & data'}</button>${inf.ota?'<button class="chip" id="webDef" type="button">Pakai versi bawaan</button>':''}</div>`;
   const b1=$('webUse'),b2=$('webChk'),b3=$('webDef');
   if(b1)b1.addEventListener('click',()=>{try{window.Android.webApply();}catch(e){}});
   if(b2)b2.addEventListener('click',webCheckNow);
