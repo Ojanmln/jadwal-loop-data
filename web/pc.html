@@ -1863,7 +1863,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.6.9',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.7.0',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -3746,7 +3746,7 @@ function npcGeo(VW){const N=NETS.C.nodes,by=c=>N.find(n=>n.c===c)||(c==='JAKK'?{
   for(let i=0;i<NPC_E.length-1;i++){ln(NPC_E[i]+'@u',NPC_E[i+1]+'@u');ln(NPC_E[i]+'@l',NPC_E[i+1]+'@l');}
   for(let i=0;i<NPC_B.length-1;i++)ln(NPC_B[i],NPC_B[i+1]);
   const cy=(Y1+YB)/2,ry=(YB-Y1)/2,rx=Math.min(30,x0-12),cv=[];for(let s=1;s<=24;s++){const an=Math.PI/2+Math.PI*s/24;cv.push([x0+rx*Math.cos(an),cy+ry*Math.sin(an)]);}
-  add('JAKK','JAKK',x0+4,cy-6,'x');{const jk=[];for(let s=1;s<=12;s++){const t=s/12;jk.push(npBez([x0,Y1],[x0+8,Y1+6],[x0+4,cy-14],[x0+4,cy-6],t));}ln('KPB','JAKK',jk);}
+  /* v7.7.0: ke Jakarta Kota melengkung meneruskan arah dari via Pasar Senen (ke kiri lalu turun) */add('JAKK','JAKK',x0-4,cy-4,'x');{const jk=[];for(let s=1;s<=14;s++){const t=s/14;jk.push(npBez([x0,Y1],[x0-14,Y1],[x0-15,cy-4],[x0-4,cy-4],t));}ln('KPB','JAKK',jk);}
   ln('AK','KPB',cv);ln('MTR','JNG@l',[[xJ,Y2]]);
   E.forEach(e=>{e.P=[[G[e.a].x,G[e.a].y]].concat(e.p||[[G[e.b].x,G[e.b].y]]);});
   const adj={};E.forEach(e=>{(adj[e.a]=adj[e.a]||[]).push(e.b);(adj[e.b]=adj[e.b]||[]).push(e.a);});
@@ -3808,7 +3808,7 @@ function npCkrSVG(st,ts){const R=npcBuild(),g=R.g,S=npView().S,lc=LINES.C.c,BAR=
   const cols=[...NPC_W.map(c=>[c,g.G[c],1]),...NPC_E.map(c=>[c,g.G[c+'@l'],1]),...NPC_B.map(c=>[c,g.G[c],-1])];
   cols.push(['JAKK',g.G.JAKK,0]);
   cols.forEach(([c,n,d])=>{const TR=(npTrOf(c,n.nm,'C')||[]).filter(L=>L!=='C'&&LINES[L]);if(!TR.length)return;const r=5,sp=r*2.35,f=fd(c);let s='';
-    TR.forEach((L,j)=>{const ofs=(j-(TR.length-1)/2)*sp;s+=c==='JAKK'?npPin(L,n.x,n.y,n.x-6+ofs,n.y+13,r,4.4):c==='KPB'?npPin(L,n.x,n.y,n.x-14+ofs,n.y+11,r,4.4):npPin(L,n.x,n.y,n.x+ofs,n.y+d*(r+(d<0?9.5:12.5)),r,4.4);});o+=f?`<g opacity="${FD}">${s}</g>`:s;});
+    TR.forEach((L,j)=>{const ofs=(j-(TR.length-1)/2)*sp;s+=c==='JAKK'?npPin(L,n.x,n.y,n.x-6+ofs,n.y+13,r,4.4):c==='KPB'?npPin(L,n.x,n.y,n.x-17+ofs,n.y-12,r,4.4):npPin(L,n.x,n.y,n.x+ofs,n.y+d*(r+(d<0?9.5:12.5)),r,4.4);});o+=f?`<g opacity="${FD}">${s}</g>`:s;});
   /* nama stasiun: atas miring, bawah (via Manggarai) rata dengan bingkai bawah */
   const ahead=new Set();R.ids.forEach((id,i)=>{if(id&&i>=st.nx&&!S[i].pass)ahead.add(g.G[id].c);});
   const psC=new Set();R.ids.forEach((id,i)=>{if(id&&S[i].pass)psC.add(g.G[id].c);});

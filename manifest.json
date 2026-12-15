@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.6.9",
+  "version": "7.7.0",
   "minNative": 5,
-  "label": "Peta Cikarang Line: turun dari header, stasiun atas–bawah sejajar, Metland Telaga / Murni · nama stasiun di rute overall & header lebih tipis (plus isi 7.6.8)",
+  "label": "Peta Cikarang Line: jalur ke Jakarta Kota melengkung dari arah via Pasar Senen, pin TP Kampung Bandan pindah ke luar putaran (plus isi 7.6.9)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "b370d020121f548c45b907732dd31aa24db33960b3ba8b365de896b2fbc9d2cc",
-    "bytes": 653541
+    "sha256": "336a599eedde42912a5aeef14d7592ec3a574341929392202a717b0c8f570f6a",
+    "bytes": 653638
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "e19e4dabba79ef8010716a152ed4faf38bf57c4d9ebda5b2ee3209cae5edeb31",
-    "bytes": 654031
+    "sha256": "590bc2cec7e7072935a0e777bcf688c1ce1f30772bc02c6f85cd07b87517f01c",
+    "bytes": 654128
    }
   }
  }
