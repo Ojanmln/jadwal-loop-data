@@ -1,34 +1,34 @@
 {
  "format": 1,
- "version": "2026.12.15.01",
- "label": "Nomor loop LRT Jabodebek mulai dari L1 per lintas (Cibubur L1–L14, Bekasi L1–L13); isi perka tidak berubah",
- "updated": "2026-12-15T11:10:00+07:00",
+ "version": "2026.12.15.02",
+ "label": "Susunan ulang loop sesuai pola rangkaian nyata setelah update 7 Des: Cikarang L7/L25, L23/L16/L21, L9/L22/L26, L24/L17; Bogor L23/L33 & L25/L30 (perka pindahan diberi tag asal DJKA); 205-86+88 = 205-88+86",
+ "updated": "2026-12-15T21:35:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 693934
+   "bytes": 694706
   },
   "sarana.json": {
-   "bytes": 155191
+   "bytes": 155244
   },
   "tt_jbd.json": {
    "bytes": 124854
   }
  },
  "web": {
-  "version": "7.7.2",
+  "version": "7.7.3",
   "minNative": 5,
-  "label": "Layar \"Selamat Datang di (layanan)\" + logo sebelum kereta berangkat (ID/EN tiap 10 detik, dissolve ke tampilan biasa saat berangkat) di semua gaya PIDS; logo Whoosh di header & layar sambutan; logo KCIC untuk Whoosh",
+  "label": "Tag \"asal DJKA\" di perka yang dipindah loop, keterangan ekor sore di penanda half day",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "c69142ff36e38a3622768272d280e5709957737c7a85c7115cb5b5ae556031f8",
-    "bytes": 688663
+    "sha256": "690b65ae7e3d6d1b7bf37c5983ca0d8fd45277b0669375849b93c60cb77d215a",
+    "bytes": 688959
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "3da0bc81444aff794327ca34466afd7203242b06bf913eec4db4bacf690d3b53",
-    "bytes": 689153
+    "sha256": "c89cdedc9b48689b47112a69001581d687974a6c1c87bab3f88e144c54417fea",
+    "bytes": 689449
    }
   }
  }
