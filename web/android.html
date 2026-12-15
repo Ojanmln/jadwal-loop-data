@@ -829,6 +829,23 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
 .kaSar .ks-s{font:800 17px var(--mono,monospace)}
 .kaSar .ks-m{font-size:12.5px;color:var(--mut)}
 .kaSar .ks-b{justify-self:start;margin-top:4px;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;padding:5px 12px;font:700 12px inherit;cursor:pointer}
+</style><style>
+/* v7.6.3: PIDS CLI-125 seukuran PIDS CLI-225 (800x210), digambar dalam satuan desain lalu diskalakan */
+.pids.np .pids-in[data-np]{position:relative;overflow:hidden;background:#fff}
+.np-fx{position:absolute;left:0;top:0;width:800px;height:210px;transform-origin:0 0;display:flex;flex-direction:column;background:#fff;overflow:hidden}
+.pids .np-fx .np-hd{height:44px;flex:none;gap:8px;padding:0 12px 0 0;background:linear-gradient(90deg,transparent 0 30px,var(--lc,#ee3835) 30px)}
+.pids .np-fx .np-line{position:relative;height:44px;align-self:flex-start;flex:none;border-radius:0 22px 22px 18px;background:linear-gradient(180deg,#f7fbfd 0%,#e1eef5 100%);border:2.2px solid var(--lc,#ee3835);border-top:0;padding:0 12px 0 10px;gap:6px;font:900 16.5px var(--sans);letter-spacing:-.2px;color:var(--lc,#ee3835)}
+.pids .np-fx .np-line>span:not(.lic){color:color-mix(in srgb,var(--lc,#ee3835) 82%,#0b2a40)}
+.pids .np-fx .np-logo{height:20px;width:auto;flex:none;display:block}
+.pids .np-fx .np-line .lic{flex:none;background:#fff}
+.pids .np-fx .np-mid{height:36px}
+.pids .np-fx .np-mid>div{justify-content:flex-start;gap:8px}
+.pids .np-fx .np-st{height:34px;padding:0 14px;flex:1 1 0}
+.pids .np-fx .np-hB .sp{flex:1 1 0}
+.pids .np-fx .np-st small{font-size:11px}
+.pids .np-fx .np-st b{font-size:14.5px}
+.pids .np-fx .np-clk{font-size:21px;padding:0 4px 0 6px}
+.pids .np-fx .np-bd{flex:1 1 auto;aspect-ratio:auto;min-height:0;height:auto}
 </style>
 
 <div class="wrap">
@@ -862,9 +879,9 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
 
   <section class="panel" aria-label="Filter">
     <div class="row">
-      <label class="sel"><span class="lbl" hidden>Moda</span><select id="moda" aria-label="Moda"></select></label>
-      <label class="sel" id="lintasWrap"><select id="lintas" aria-label="Lintas"></select></label>
-      <label class="sel"><select id="hari" aria-label="Hari"></select></label>
+      <label class="sel"><span class="lbl" hidden>Moda</span><select id="moda" aria-label="Moda" autocomplete="off"></select></label>
+      <label class="sel" id="lintasWrap"><select id="lintas" aria-label="Lintas" autocomplete="off"></select></label>
+      <label class="sel"><select id="hari" aria-label="Hari" autocomplete="off"></select></label>
       <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="Cari KA, loop, stasiun, rangkaian, @pelapor" aria-label="Cari"></div>
     </div>
     <div class="row" role="group" aria-label="Status">
@@ -1109,6 +1126,8 @@ const hhmm=t=>(String(t||'').match(/\d\d[.:]\d\d/)||[''])[0];
 const stn=t=>String(t||'').replace(/^\s*\d\d[.:]\d\d\s*/,'');
 let D=[],S=null,F='all',open=new Set();
 F='all';/* v7.5.7: filter selalu mulai dari Semua saat aplikasi dibuka */
+try{history.scrollRestoration='manual';}catch(e){}window.scrollTo(0,0);
+window.addEventListener('pageshow',e=>{if(e.persisted){try{resetViews();}catch(x){}window.scrollTo(0,0);}});
 const fill=(el,vals,labels,keep)=>{const cur=keep?el.value:'';el.innerHTML=vals.map((v,i)=>`<option value="${esc(v)}">${esc(labels?labels[i]:v)}</option>`).join('');if(vals.includes(cur))el.value=cur;};
 const isWeekend=()=>['Sat','Sun'].includes(nowParts().wd);
 /* v6.0: KA dengan kecuali:'Minggu' (mis. Whoosh G1003–G1008) tidak jalan pada hari Minggu */
@@ -1403,6 +1422,8 @@ function setTrips(j,keep){RAWJ=j;j=pendApply(lrtApply(j));const prev=$('moda').v
   refresh();}
 fetch('trips.json').then(r=>r.json()).then(j=>{
   setTrips(j);
+  /* v7.6.3: tiap aplikasi dimuat ulang: semua tampilan kembali bawaan (Commuter Line · Bogor Line) dan mulai dari paling atas */
+  try{resetViews();}catch(e){}window.scrollTo(0,0);
   banner();
   refreshSensus();
   setTimeout(()=>lrtCheck(false),8000);
@@ -1818,7 +1839,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.6.2',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.6.3',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -3577,7 +3598,10 @@ function npLenAt(R,u){const n=R.idx.length,i=Math.max(0,Math.min(n-1,Math.floor(
 function npPoly(R,s){const out=[R.pts[0]];for(let k=1;k<R.pts.length;k++){if(R.L[k]<=s)out.push(R.pts[k]);else{const l0=R.L[k-1],g=(s-l0)/Math.max(1e-6,R.L[k]-l0),p=R.pts[k-1],q=R.pts[k];out.push([p[0]+(q[0]-p[0])*g,p[1]+(q[1]-p[1])*g]);break;}}return out.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');}
 /* v5.0: stasiun yang sudah nonaktif/tidak ada lagi (Rawabebek) tidak ditampilkan di PIDS. Posisi kereta dipetakan ulang ke daftar tanpa stasiun itu. */
 const NP_GONE=/^rawa\s*bebek$/i;
-function npView(){const S=KA.stops;if(npView.c&&npView.c.src===S&&npView.c.n===S.length)return npView.c;
+/* v7.6.3: CL Basoetta melintas langsung Sudirman, Tanah Abang, Grogol, Taman Kota, Bojong Indah, Kalideres, Poris */
+const NP_PASS={A:['sudirman','tanahabang','grogol','tamankota','bojongindah','kalideres','poris']};
+function npView(){const S0=KA.stops;let S=S0;try{const k=lineKey(KA.t.train_name,KA.t.relation),P=NP_PASS[k];
+    if(P&&S0.some(s=>!s.pass&&P.includes(npNorm(s.nm)))){if(!(npView.pk&&npView.pk.src===S0))npView.pk={src:S0,v:S0.map((s,i)=>i>0&&i<S0.length-1&&P.includes(npNorm(s.nm))?{...s,pass:true}:s)};S=npView.pk.v;}}catch(e){}if(npView.c&&npView.c.src===S&&npView.c.n===S.length)return npView.c;
   const K=[];S.forEach((s,i)=>{if(!(i>0&&i<S.length-1&&NP_GONE.test(String(s.nm||'').trim())))K.push(i);});
   const mu=u=>{for(let q=0;q<K.length-1;q++)if(u<=K[q+1]+1e-9)return u<=K[q]?q:q+(u-K[q])/(K[q+1]-K[q]);return K.length-1;};
   return npView.c={src:S,n:S.length,S:K.length===S.length?S:K.map(i=>S[i]),K,mu,drop:K.length!==S.length};}
@@ -3652,12 +3676,172 @@ function npRouteSVG(R,st,ts){const lc=(LINES[R.lk]||LINES.B).c;let o='';
     o+=`<text transform="translate(${ax.toFixed(1)},${(ay-(s.dn?0:lift)).toFixed(1)}) rotate(${s.dn?48:-48})" font-size="${ff.toFixed(2)}" font-weight="${fw}" fill="${col}" font-family="Nunito,Inter,sans-serif">${body}</text>`;}
     const TRs=(s.tr||[]).filter(L=>L!==R.lk&&LINES[L]);
     /* v6.7: ikon integrasi tidak boleh menimpa lintasan (mis. cabang di Cawang): geser ke kanan/kiri bila menabrak garis */
-    let gdx=0;if(TRs.length){const ys=TRs.map((L,j)=>s.dn?s.y-8.5-j*7.8:s.y+8.5+j*7.8),x0=s.dn?s.x-4:s.x-1,ok=dx=>ys.every(y=>npSegD(R,x0+dx,y)>3.6+2.6);
-      if(!ok(0))for(const dx of [7,-7,10,-10,13,-13])if(ok(dx)){gdx=dx;break;}}
-    TRs.forEach((L,j)=>{const D=LINES[L],c=D.c,kpb=L==='TP'&&(String(s.c||'').toUpperCase()==='KPB'||/^Kampung Bandan/i.test(s.nm||'')),bx=kpb?s.x+11.5*kpbSide:(s.dn?s.x-4:s.x-1)+gdx,by=kpb?s.y:s.dn?s.y-8.5-j*7.8:s.y+8.5+j*7.8;/* v6.5d: ikon integrasi Kampung Bandan di sebelah kiri titik *//* v3.6: badge ditumpuk vertikal; v3.8: kotak utk Y/YA/P/LM, pesawat utk Kalayang */
-      o+=D.sq?`<rect class="bdg" x="${(bx-3.6).toFixed(1)}" y="${(by-3.6).toFixed(1)}" width="7.2" height="7.2" rx="1.8" fill="#fff" stroke="${c}" stroke-width="1"/>`:`<circle class="bdg" cx="${bx.toFixed(1)}" cy="${by}" r="3.6" fill="#fff" stroke="${c}" stroke-width="1"/>`;
-      o+=D.pl?`<path transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) scale(.95)" d="M0 -2.7 Q.55 -2.7 .55 -2 V-.7 L2.7 .6 V1.15 L.55 .45 V1.9 L1.2 2.45 V2.85 L0 2.45 L-1.2 2.85 V2.45 L-.55 1.9 V.45 L-2.7 1.15 V.6 L-.55 -.7 V-2 Q-.55 -2.7 0 -2.7Z" fill="${c}"/>`:`<text x="${bx.toFixed(1)}" y="${by+2.1}" text-anchor="middle" font-size="${D.l.length>1?4.2:5.6}" font-weight="900" fill="${c}" font-family="Nunito,Inter,sans-serif">${esc(D.l)}</text>`;});});
+    /* v7.6.3: ikon integrasi berbentuk pin bertangkai ke titik stasiun (seperti PIDS asli); tidak boleh menimpa lintasan */
+    const nT=TRs.length;if(nT){const kpb=nT===1&&TRs[0]==='TP'&&(String(s.c||'').toUpperCase()==='KPB'||/^Kampung Bandan/i.test(s.nm||'')),r=3.6,dy=s.dn?-1:1,sp=r*2.3;
+      let pos=kpb?[[s.x+13*kpbSide,s.y]]:TRs.map((L,j)=>[s.x+(j-(nT-1)/2)*sp,s.y+dy*13.5]);
+      let gdx=0;const ok=dx=>pos.every(p=>npSegD(R,p[0]+dx,p[1])>r+2.6);if(!kpb&&!ok(0))for(const dx of [6,-6,9,-9,12,-12])if(ok(dx)){gdx=dx;break;}
+      TRs.forEach((L,j)=>{o+=npPin(L,s.x,s.y,pos[j][0]+gdx,pos[j][1],r,3.6);});}});
   return o;}
+function npPin(L,ax,ay,bx,by,r,rd){const D=LINES[L];if(!D)return '';const c=D.c,dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+  let o=`<line x1="${(ax+ux*rd).toFixed(1)}" y1="${(ay+uy*rd).toFixed(1)}" x2="${(bx-ux*r*.9).toFixed(1)}" y2="${(by-uy*r*.9).toFixed(1)}" stroke="${c}" stroke-width="${(r*.5).toFixed(2)}" stroke-linecap="round"/>`;
+  o+=D.sq?`<rect class="bdg" x="${(bx-r).toFixed(1)}" y="${(by-r).toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(2*r).toFixed(1)}" rx="${(r*.5).toFixed(1)}" fill="#fff" stroke="${c}" stroke-width="${(r*.27).toFixed(2)}"/>`:`<circle class="bdg" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r}" fill="#fff" stroke="${c}" stroke-width="${(r*.27).toFixed(2)}"/>`;
+  o+=D.pl?`<path transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) scale(${(r/3.8).toFixed(3)})" d="M0 -2.7 Q.55 -2.7 .55 -2 V-.7 L2.7 .6 V1.15 L.55 .45 V1.9 L1.2 2.45 V2.85 L0 2.45 L-1.2 2.85 V2.45 L-.55 1.9 V.45 L-2.7 1.15 V.6 L-.55 -.7 V-2 Q-.55 -2.7 0 -2.7Z" fill="${c}"/>`
+    :`<text x="${bx.toFixed(1)}" y="${(by+(D.l.length>1?r*.42:r*.56)).toFixed(1)}" text-anchor="middle" font-size="${(D.l.length>1?r*1.17:r*1.56).toFixed(2)}" font-weight="900" fill="${c}" font-family="Nunito,Inter,sans-serif">${esc(D.l)}</text>`;
+  return o;}
+/* v7.6.3: peta rute overall Cikarang Line seperti PIDS CLI-125 asli: Kampung Bandan di kiri dengan putaran ke Angke,
+   stasiun via Pasar Senen di atas (nama miring), via Manggarai di bawah (nama rata bawah bingkai),
+   Jatinegara–Cikarang dua jalur (atas = ke/dari via PSE, bawah = ke/dari via MRI), panah tiap petak mengikuti arah perjalanan.
+   Perka half racket (50xx, 51xx, 52xx, 57xx): panah hanya dari stasiun awal sampai tujuannya. Selain itu (full racket):
+   panah ikut KA lanjutannya yang memutar terus (data loop), jadi terlihat satu putaran penuh */
+const NPCK={R:null};
+const NPC_X=['JAKK'],NPC_W=['KPB','RJW','KMO','PSE','GST','KMT','PDJ'],NPC_E=['JNG','KLD','BUA','KLDB','CUK','KRI','BKS','BKST','TB','CIT','MTM','CKR'],NPC_B=['AK','DU','THB','SUDB','SUD','MRI','MTR'];
+const NPC_AL={TLM:'MTM',POK:'PDJ',BNC:'SUDB'};
+const npcCode=s=>{const c=String(s||'').toUpperCase().replace(/[^A-Z]/g,'');return NPC_AL[c]||c;};
+const npcId=(c,v)=>NPC_E.includes(c)?c+'@'+v:c;
+const npcBan=v=>v==='u'?(id=>NPC_B.includes(id)||/@l$/.test(id)):(id=>NPC_W.slice(1).includes(id)||/@u$/.test(id));
+function npcGeo(VW){const N=NETS.C.nodes,by=c=>N.find(n=>n.c===c)||(c==='JAKK'?{n:'Jakarta Kota',al:['jakartakota','jakarta kota','kota'].map(npNorm)}:{n:c,al:[]});
+  const Y1=94,Y2=109,YB=144,x0=50,xR=VW-46,gW=Math.min(66,(xR-x0)*.5/7),gE=(xR-x0-7*gW)/11,xJ=x0+7*gW,xM=xJ-15;
+  const G={};const add=(id,c,x,y,row)=>{const b=by(c);G[id]={id,c,x,y,row,nm:b.n,al:b.al};};
+  NPC_W.forEach((c,i)=>add(c,c,x0+i*gW,Y1,'t'));
+  NPC_E.forEach((c,i)=>{const x=xJ+i*gE;add(c+'@u',c,x,Y1,'t');add(c+'@l',c,x,Y2,'l');});
+  const w0=NPC_B.map(c=>npTW(npShort(by(c).n),800,10.5)),EX=0,Wsum=w0.slice(1).reduce((a,v,i)=>a+(w0[i]+v)/2,0),fsB=Math.max(8,Math.min(10.5,10.5*(xM-x0-6*9-EX)/Wsum)),ws=w0.map(v=>v*fsB/10.5),need=NPC_B.slice(1).map((c,i)=>(ws[i]+ws[i+1])/2+9+(i?0:EX)),kk=(xM-x0)/need.reduce((a,b)=>a+b,0);
+  let x=x0;NPC_B.forEach((c,i)=>{if(i)x+=need[i-1]*kk;add(c,c,x,YB,'b');});
+  const E=[],ln=(a,b,p)=>E.push({a,b,p});
+  for(let i=0;i<NPC_W.length-1;i++)ln(NPC_W[i],NPC_W[i+1]);ln('PDJ','JNG@u');
+  for(let i=0;i<NPC_E.length-1;i++){ln(NPC_E[i]+'@u',NPC_E[i+1]+'@u');ln(NPC_E[i]+'@l',NPC_E[i+1]+'@l');}
+  for(let i=0;i<NPC_B.length-1;i++)ln(NPC_B[i],NPC_B[i+1]);
+  const cy=(Y1+YB)/2,ry=(YB-Y1)/2,rx=Math.min(30,x0-12),cv=[];for(let s=1;s<=24;s++){const an=Math.PI/2+Math.PI*s/24;cv.push([x0+rx*Math.cos(an),cy+ry*Math.sin(an)]);}
+  add('JAKK','JAKK',x0+4,cy-6,'x');{const jk=[];for(let s=1;s<=12;s++){const t=s/12;jk.push(npBez([x0,Y1],[x0+8,Y1+6],[x0+4,cy-14],[x0+4,cy-6],t));}ln('KPB','JAKK',jk);}
+  ln('AK','KPB',cv);ln('MTR','JNG@l',[[xM,Y2+8],[xM+.6,Y2+3.6],[xM+3,Y2+.8],[xM+8,Y2],[xJ,Y2]]);
+  E.forEach(e=>{e.P=[[G[e.a].x,G[e.a].y]].concat(e.p||[[G[e.b].x,G[e.b].y]]);});
+  const adj={};E.forEach(e=>{(adj[e.a]=adj[e.a]||[]).push(e.b);(adj[e.b]=adj[e.b]||[]).push(e.a);});
+  return {G,E,adj,Y1,Y2,YB,x0,xJ,VW,fsB};}
+function npcEdge(g,a,b){const e=g.E.find(e=>e.a===a&&e.b===b);if(e)return e.P;const f=g.E.find(e=>e.a===b&&e.b===a);return f?f.P.slice().reverse():[[g.G[a].x,g.G[a].y],[g.G[b].x,g.G[b].y]];}
+function npcBfs(g,a,b,ban){if(!g.G[a]||!g.G[b])return null;if(a===b)return [a];const prev={[a]:null},q=[a];
+  while(q.length){const u=q.shift();for(const v of g.adj[u]||[]){if(v in prev||(ban&&v!==b&&ban(v)))continue;prev[v]=u;if(v===b){const out=[];let w=b;while(w!=null){out.unshift(w);w=prev[w];}return out;}q.push(v);}}return null;}
+function npcFind(g,s,v){const c=npcCode(s.code),n=npNorm(s.nm),ok=x=>NPC_X.includes(x)||NPC_W.includes(x)||NPC_E.includes(x)||NPC_B.includes(x);let cc=ok(c)?c:null;
+  if(!cc)for(const id in g.G){const q=g.G[id];if(q.al.includes(n)){cc=q.c;break;}}
+  if(!cc)for(const id in g.G){const q=g.G[id];if(q.al.some(a=>a.length>4&&(n.includes(a)||a.includes(n)))){cc=q.c;break;}}
+  return cc?npcId(cc,v):null;}
+function npcRowPath(g,r){const m=String(r&&r.relasi||'').split('-').map(x=>npcCode(x.trim()));if(m.length<2)return null;const a=m[0],b=m[m.length-1],via=String(r.via||'').toUpperCase(),
+    v=via==='MRI'?'l':via==='PSE'?'u':(NPC_B.includes(a)||NPC_B.includes(b)?'l':'u');return npcBfs(g,npcId(a,v),npcId(b,v),npcBan(v));}
+function npcBuild(){const S=npView().S,t=KA.t,VW=NP.vw||400,key=[t.train_number,S.length,S[0]&&S[0].d,VW].join('|');if(NPCK.R&&NPCK.R.key===key)return NPCK.R;
+  const g=npcGeo(VW),hasB=S.some(s=>NPC_B.includes(npcFind(g,s,'l'))),v=hasB?'l':'u',ban=npcBan(v),ids=S.map(s=>npcFind(g,s,v));
+  const pts=[],idx=new Array(S.length).fill(0),seq=[];let prev=null,pend=[];
+  for(let i=0;i<S.length;i++){const id=ids[i];if(!id){pend.push(i);continue;}
+    if(prev==null){pts.push([g.G[id].x,g.G[id].y]);seq.push(id);pend.forEach(j=>idx[j]=0);pend=[];idx[i]=0;prev=id;continue;}
+    const p=npcBfs(g,prev,id,ban)||npcBfs(g,prev,id)||[prev,id],seg=[pts[pts.length-1]];
+    for(let k=1;k<p.length;k++){const e=npcEdge(g,p[k-1],p[k]);for(let q=1;q<e.length;q++)seg.push(e[q]);seq.push(p[k]);}
+    if(pend.length){const sl=[0];for(let q=1;q<seg.length;q++)sl.push(sl[q-1]+Math.hypot(seg[q][0]-seg[q-1][0],seg[q][1]-seg[q-1][1]));const T=sl[sl.length-1],tg=pend.map((j,n)=>T*(n+1)/(pend.length+1));let jn=0;
+      for(let q=1;q<seg.length;q++){while(jn<tg.length&&tg[jn]<=sl[q]){const f=(tg[jn]-sl[q-1])/Math.max(1e-6,sl[q]-sl[q-1]);pts.push([seg[q-1][0]+(seg[q][0]-seg[q-1][0])*f,seg[q-1][1]+(seg[q][1]-seg[q-1][1])*f]);idx[pend[jn]]=pts.length-1;jn++;}pts.push(seg[q]);}}
+    else for(let q=1;q<seg.length;q++)pts.push(seg[q]);
+    idx[i]=pts.length-1;pend=[];prev=id;}
+  pend.forEach(j=>idx[j]=Math.max(0,pts.length-1));if(!pts.length)pts.push([0,0]);
+  const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  /* panah: jalur KA ini, ditambah KA lanjutan yang memutar terus (full racket) */
+  const arr=new Map(),addP=p=>{if(p)for(let k=1;k<p.length;k++){const a=p[k-1],b=p[k];if(!arr.has(b+'>'+a))arr.set(a+'>'+b,[a,b]);}};addP(seq);
+  const half=/^5[0-2]\d\d$|^57\d\d$/.test(kaDig(t.train_number));
+  if(!half){try{const f=loopFor(t);if(f&&f.obs>=0){const rr=f.rows,o=f.obs;if(o>0&&lanjCont(rr[o-1],rr[o]))addP(npcRowPath(g,rr[o-1]));if(o<rr.length-1&&lanjCont(rr[o],rr[o+1]))addP(npcRowPath(g,rr[o+1]));}}catch(e){}}
+  /* stasiun sesudah tujuan (arah Cikarang) dibuat pudar */
+  let eMax=-1;seq.forEach(id=>{const c=g.G[id].c,j=NPC_E.indexOf(c);if(j>eMax)eMax=j;});const fade=new Set(NPC_E.filter((c,j)=>j>eMax));
+  const sidx={};ids.forEach((id,i)=>{if(id&&!(id in sidx))sidx[id]=i;});
+  return NPCK.R={key,g,ids,sidx,pts,idx,L,arr:[...arr.values()],fade};}
+function npcAt(P,s){const Ls=[0];for(let i=1;i<P.length;i++)Ls.push(Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));s=Math.max(0,Math.min(Ls[Ls.length-1],s));let q=1;while(q<P.length-1&&Ls[q]<s)q++;
+  const g=(s-Ls[q-1])/Math.max(1e-6,Ls[q]-Ls[q-1]);return [P[q-1][0]+(P[q][0]-P[q-1][0])*g,P[q-1][1]+(P[q][1]-P[q-1][1])*g,Math.atan2(P[q][1]-P[q-1][1],P[q][0]-P[q-1][0]),Ls[Ls.length-1]];}
+const npcChev=(p,c,sw,op)=>`<path transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${(p[2]*180/Math.PI).toFixed(1)})" d="M-1.9 -2.4 L1.3 0 L-1.9 2.4" fill="none" stroke="${c}" stroke-width="${sw||1.5}" stroke-linecap="round" stroke-linejoin="round"${op!=null&&op<1?` opacity="${op}"`:''}/>`;
+function npcSub(R,a,b){const out=[];const at=s=>{let q=1;while(q<R.L.length-1&&R.L[q]<s)q++;const l0=R.L[q-1],g=(s-l0)/Math.max(1e-6,R.L[q]-l0),p0=R.pts[q-1],p1=R.pts[q]||p0;return [p0[0]+(p1[0]-p0[0])*g,p0[1]+(p1[1]-p0[1])*g,Math.atan2(p1[1]-p0[1],p1[0]-p0[0])];};
+  out.push(at(a));R.L.forEach((l,q)=>{if(l>a&&l<b)out.push(R.pts[q]);});out.push(at(b));return {pts:out,at};}
+function npCkrSVG(st,ts){const R=npcBuild(),g=R.g,S=npView().S,lc=LINES.C.c,BAR='#8f979e',FD=.32,fd=c=>R.fade.has(c);let o='';
+  /* lintasan dasar abu-abu */
+  g.E.forEach(e=>{const f=fd(g.G[e.a].c)||fd(g.G[e.b].c);o+=`<polyline points="${e.P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${BAR}" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"${f?` opacity="${FD}"`:''}/>`;});
+  /* panah tiap petak mengikuti arah perjalanan */
+  R.arr.forEach(([a,b])=>{const P=npcEdge(g,a,b),f=fd(g.G[a].c)||fd(g.G[b].c),T=npcAt(P,0)[3],fr=T>70?[.22,.5,.78]:[.5];
+    fr.forEach(x=>{[-2.3,2.3].forEach(d=>{o+=npcChev(npcAt(P,T*x+d),'#eef1f3',1.5,f?FD:1);});});});
+  /* bagian yang akan dilalui: warna lin dengan panah bergerak ke tujuan; di belakang posisi kereta abu-abu */
+  const A=npLenAt(R,st.u),Z=R.L[R.L.length-1];
+  if(Z>A+.5){const sb=npcSub(R,A,Z);o+=`<polyline points="${sb.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${lc}" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const sp=10,off=(ts*14)%sp;for(let s=A+3+off;s<Z-3;s+=sp)o+=npcChev(sb.at(s),'#e9f8fd',1.5);}
+  if(st.p.type==='move'){const B=npLenAt(R,st.nx);if(B>A+.5){const sb=npcSub(R,A,B);o+=`<polyline points="${sb.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#f4be1d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const sp=8,off=(ts*14)%sp;for(let s=A+2+off;s<B-3;s+=sp)o+=npcChev(sb.at(s),'#a66a00',1.3);}}
+  /* titik stasiun */
+  const curI=st.p.type!=='move'&&st.cur!=null&&R.ids[st.cur]?st.cur:null,nxI=curI==null&&st.nx!=null?st.nx:null;
+  Object.values(g.G).forEach(n=>{const i=R.sidx[n.id],f=fd(n.c),ps=i!=null&&S[i].pass,pul=i!=null&&(i===curI||i===nxI);
+    if(pul){const pc=i===nxI?'#e3262f':lc;for(let q=0;q<2;q++){const ph=((ts*1.2)+q*.5)%1;o+=`<circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="${(5.6+ph*7.5).toFixed(2)}" fill="${pc}" fill-opacity="${(.16*(1-ph)).toFixed(3)}" stroke="${pc}" stroke-width="1.4" stroke-opacity="${(.75*(1-ph)).toFixed(2)}"/>`;}
+      o+=`<circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="5.7" fill="${pc}"/><circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="2.6" fill="#fff"/>`;}
+    else o+=ps?`<circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="2.8" fill="#c9d0d6"${f?` opacity="${FD}"`:''}/>`:`<circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="4.4" fill="#fff" stroke="${BAR}" stroke-width="1.6"${f?` opacity="${FD}"`:''}/>`;});
+  /* ikon integrasi (pin) di sisi dalam putaran */
+  const cols=[...NPC_W.map(c=>[c,g.G[c],1]),...NPC_E.map(c=>[c,g.G[c+'@l'],1]),...NPC_B.map(c=>[c,g.G[c],-1])];
+  cols.push(['JAKK',g.G.JAKK,0]);
+  cols.forEach(([c,n,d])=>{const TR=(npTrOf(c,n.nm,'C')||[]).filter(L=>L!=='C'&&LINES[L]);if(!TR.length)return;const r=5,sp=r*2.35,f=fd(c);let s='';
+    TR.forEach((L,j)=>{const ofs=(j-(TR.length-1)/2)*sp;s+=c==='JAKK'?npPin(L,n.x,n.y,n.x-6+ofs,n.y+13,r,4.4):c==='KPB'?npPin(L,n.x,n.y,n.x-14+ofs,n.y+11,r,4.4):npPin(L,n.x,n.y,n.x+ofs,n.y+d*(r+(d<0?9.5:12.5)),r,4.4);});o+=f?`<g opacity="${FD}">${s}</g>`:s;});
+  /* nama stasiun: atas miring, bawah (via Manggarai) rata dengan bingkai bawah */
+  const ahead=new Set();R.ids.forEach((id,i)=>{if(id&&i>=st.nx&&!S[i].pass)ahead.add(g.G[id].c);});
+  const psC=new Set();R.ids.forEach((id,i)=>{if(id&&S[i].pass)psC.add(g.G[id].c);});
+  const col=c=>fd(c)?['#c3cad0',700]:psC.has(c)?['#aab3bb',700]:ahead.has(c)?['#121a22',800]:['#69747e',700],FS=10.5;
+  [...NPC_W.map(c=>g.G[c]),...NPC_E.map(c=>g.G[c+'@u'])].forEach(n=>{const nm=npShort(n.nm),[cl,fw]=col(n.c);let body=esc(nm);
+    if(nm.length>13&&nm.includes(' ')){const w=nm.split(' ');let best=null;for(let k=1;k<w.length;k++){const a=w.slice(0,k).join(' '),b=w.slice(k).join(' '),m=Math.max(npTW(a,fw,FS),npTW(b,fw,FS));if(!best||m<best.m)best={a,b,m};}
+      body=`<tspan x="0" dy="-1.08em">${esc(best.a)}</tspan><tspan x="${(FS*.55).toFixed(1)}" dy="1.08em">${esc(best.b)}</tspan>`;}
+    let f2=/tspan/.test(body)?FS*.94:FS;{const tw1=/tspan/.test(body)?0:npTW(nm,fw,f2),av=(n.y-9-28)/.766;if(tw1>av)f2=f2*av/tw1;}
+    o+=`<text transform="translate(${(n.x+3).toFixed(1)},${(n.y-9).toFixed(1)}) rotate(-50)" font-size="${f2.toFixed(2)}" font-weight="${fw}" fill="${cl}" font-family="Nunito,Inter,sans-serif">${body}</text>`;});
+  {const n=g.G.JAKK,[cl,fw]=col('JAKK');const fj=Math.min(FS,g.fsB+.5);o+=`<text x="${(n.x+8).toFixed(1)}" y="${(n.y+fj*.36).toFixed(1)}" font-size="${fj.toFixed(2)}" font-weight="${fw}" fill="${cl}" font-family="Nunito,Inter,sans-serif">${esc(n.nm)}</text>`;}
+  NPC_B.forEach(c=>{const n=g.G[c],[cl,fw]=col(c);o+=`<text x="${n.x.toFixed(1)}" y="170" text-anchor="middle" font-size="${g.fsB.toFixed(2)}" font-weight="${fw}" fill="${cl}" font-family="Nunito,Inter,sans-serif">${esc(npShort(n.nm))}</text>`;});
+  return o;}
+/* v7.6.3: rute overall line lurus/bercabang (selain Cikarang Line) bergaya PIDS CLI-125 di Bogor Line:
+   lintasan tebal warna line dengan panah ke arah tujuan, nama stasiun miring di atas, cabang di bawah dengan nama mendatar, ikon integrasi berbentuk pin */
+function npLineSVG(R,st,ts){const lc=(LINES[R.lk]||LINES.B).c,S=npView().S,BAR='#8f979e',lt=npMix(lc,'#ffffff',.78);let o='';
+  const N=R.nodes,hasDn=N.some(n=>n.dn),maxY=Math.max(...N.map(n=>n.y),...R.pts.map(p=>p[1]));
+  const top=N.filter(n=>!n.dn).sort((a,b)=>a.x-b.x);let mdx=1e9;for(let i=1;i<top.length;i++)mdx=Math.min(mdx,top[i].x-top[i-1].x);
+  const FS=Math.max(7.6,Math.min(10.5,(mdx<1e8?mdx:40)*.707*.56)),FB=FS*.94;
+  /* baris bawah: nama mendatar kalau muat (boleh 2 baris), kalau tidak muat dibuat miring ke bawah */
+  const dnL=N.filter(n=>n.dn),split=nm=>{const w=nm.split(' ');if(w.length<2)return [nm];let best=null;for(let k=1;k<w.length;k++){const a=w.slice(0,k).join(' '),b=w.slice(k).join(' '),m=Math.max(npTW(a,700,FB),npTW(b,700,FB));if(!best||m<best.m)best={a,b,m};}return [best.a,best.b];};
+  const dnW=s=>{const nm=npShort(s.nm);return Math.min(npTW(nm,800,FB),Math.max(...split(nm).map(t=>npTW(t,800,FB))));};
+  const dnH=dnL.every(s=>{const nb=dnL.filter(q=>q!==s&&Math.abs(q.y-s.y)<4);return nb.every(q=>Math.abs(q.x-s.x)>=(dnW(s)+dnW(q))/2+5);});
+  let oy;if(!hasDn)oy=Math.max(0,Math.min(30,122-maxY));else if(dnH)oy=Math.max(0,Math.min(30,148-maxY));
+  else{const minT=Math.min(...top.map(n=>n.y)),Lt=Math.max(...top.map(n=>npTW(npShort(n.nm),800,FS))),Lb=Math.max(...dnL.map(n=>npTW(npShort(n.nm),800,FB))),mxB=Math.max(...dnL.map(n=>n.y));
+    const lo=34-(minT-9-Lt*.707),hi=165-(mxB+9+Lb*.707);oy=Math.max(0,Math.min(30,lo<=hi?(lo+hi)/2:(lo+hi)/2));}
+  /* jaringan di luar rute (cabang dst.) abu-abu */
+  R.base.forEach(d=>{o+=`<path d="${d}" fill="none" stroke="${BAR}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`;});
+  const P=R.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');o+=`<polyline points="${P}" fill="none" stroke="${BAR}" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  /* panah tiap petak mengikuti arah perjalanan */
+  for(let i=0;i<R.idx.length-1;i++){const Q=R.pts.slice(R.idx[i],R.idx[i+1]+1);if(Q.length<2)continue;const T=npcAt(Q,0)[3];if(T<6)continue;
+    /* v7.6.3: kalau di petak ini ada titik stasiun lain (mis. Gambir yang dilewati langsung), panah dipasang di tiap potongan */
+    const cut=[0,T],ql=[0];for(let q=1;q<Q.length;q++)ql.push(ql[q-1]+Math.hypot(Q[q][0]-Q[q-1][0],Q[q][1]-Q[q-1][1]));
+    N.forEach(n=>{for(let q=1;q<Q.length;q++){const ax=Q[q-1][0],ay=Q[q-1][1],dx=Q[q][0]-ax,dy=Q[q][1]-ay,l=dx*dx+dy*dy;if(!l)continue;const t=Math.max(0,Math.min(1,((n.x-ax)*dx+(n.y-ay)*dy)/l));
+      if(Math.hypot(ax+t*dx-n.x,ay+t*dy-n.y)<1.5){const sl=ql[q-1]+t*Math.sqrt(l);if(sl>4&&sl<T-4)cut.push(sl);break;}}});
+    cut.sort((a,b)=>a-b);for(let c=1;c<cut.length;c++){const m=(cut[c-1]+cut[c])/2;if(cut[c]-cut[c-1]<10)continue;[-2.3,2.3].forEach(d=>{o+=npcChev(npcAt(Q,m+d),'#eef1f3',1.5);});}}
+  const A=npLenAt(R,st.u),Z=R.L[R.L.length-1];
+  if(Z>A+.5){const sb=npcSub(R,A,Z);o+=`<polyline points="${sb.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${lc}" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const sp=10,off=(ts*14)%sp;for(let s=A+3+off;s<Z-3;s+=sp)o+=npcChev(sb.at(s),lt,1.5);}
+  if(st.p.type==='move'){const B=npLenAt(R,st.nx);if(B>A+.5){const sb=npcSub(R,A,B);o+=`<polyline points="${sb.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#f4be1d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const sp=8,off=(ts*14)%sp;for(let s=A+2+off;s<B-3;s+=sp)o+=npcChev(sb.at(s),'#a66a00',1.3);}}
+  const kpbSide=N.reduce((s,n)=>s+n.x,0)/Math.max(1,N.length)>(N.find(n=>String(n.c||'').toUpperCase()==='KPB'||/^Kampung Bandan/i.test(n.nm||''))||{x:0}).x?1:-1;
+  const hasCur=st.p.type!=='move'&&st.cur!=null&&N.some(q=>q.i===st.cur);
+  N.forEach(s=>{const i=s.i,on=i!=null,pass=on&&S[i].pass,cur=on&&i===st.cur&&st.p.type!=='move',done=on&&!cur&&i<st.u-1e-6,nx=on&&i===st.nx&&!cur&&!hasCur,x=s.x.toFixed(1);
+    if(cur||nx){const pc=nx?'#e3262f':lc;for(let q=0;q<2;q++){const ph=((ts*1.2)+q*.5)%1;o+=`<circle cx="${x}" cy="${s.y}" r="${(5.6+ph*7.5).toFixed(2)}" fill="${pc}" fill-opacity="${(.16*(1-ph)).toFixed(3)}" stroke="${pc}" stroke-width="1.4" stroke-opacity="${(.75*(1-ph)).toFixed(2)}"/>`;}
+      o+=`<circle cx="${x}" cy="${s.y}" r="5.7" fill="${pc}"/><circle cx="${x}" cy="${s.y}" r="2.6" fill="#fff"/>`;}
+    else if(!on)o+=`<circle cx="${x}" cy="${s.y}" r="3.7" fill="#fff" stroke="#b3bcc4" stroke-width="1.5"/>`;
+    else if(pass)o+=`<circle cx="${x}" cy="${s.y}" r="4.2" fill="#e4e8ec" stroke="#aab3bb" stroke-width="1.5"/>`;
+    else o+=`<circle cx="${x}" cy="${s.y}" r="4.4" fill="${done?'#fff':npMix(lc,'#ffffff',.62)}" stroke="${done?BAR:lc}" stroke-width="1.6"/>`;
+    const TRs=(s.tr||[]).filter(L=>L!==R.lk&&LINES[L]),nT=TRs.length;
+    if(nT){const kpb=nT===1&&TRs[0]==='TP'&&(String(s.c||'').toUpperCase()==='KPB'||/^Kampung Bandan/i.test(s.nm||'')),r=4.2,dy=s.dn?-1:1,sp=r*2.3;
+      const mk=d=>kpb?[[s.x+15*kpbSide,s.y]]:TRs.map((L,j)=>[s.x+(j-(nT-1)/2)*sp,s.y+dy*d]);let pos=mk(15);
+      let gdx=0;const ok=dx=>pos.every(p=>npSegD(R,p[0]+dx,p[1])>r+2.6);
+      if(!kpb&&!ok(0)){let hit=false;outer:for(const d of [15,11.5])for(const dx of [0,6,-6,9,-9,12,-12]){pos=mk(d);if(ok(dx)){gdx=dx;hit=true;break outer;}}if(!hit){pos=mk(15);gdx=0;}}
+      let pn='';TRs.forEach((L,j)=>{pn+=npPin(L,s.x,s.y,pos[j][0]+gdx,pos[j][1],r,4.4);});o+=pass?`<g opacity=".4" style="filter:grayscale(1)">${pn}</g>`:pn;}
+    const ahead=on&&!pass&&i>=st.nx,cl=ahead?'#121a22':!on?'#98a3ad':pass?'#aab3bb':'#69747e',fw=ahead?800:700,nm=npShort(s.nm);
+    if(!s.dn){const av=(s.y+oy-9-34)/.707,avR=((NP.vw||400)-6-(s.x+3))/.707+FS*.5,tw=npTW(nm,fw,FS);let f=tw>Math.min(av,avR)?Math.max(6,FS*Math.min(av,avR)/tw):FS,body=esc(nm);
+      /* stasiun di ujung kanan: kalau tidak muat, dipecah 2 baris dulu sebelum dikecilkan */
+      if(tw>avR&&nm.includes(' ')&&!top.some(q=>q!==s&&Math.abs(q.x-s.x)<FS*4)){const sp2=split(nm),w2=Math.max(...sp2.map(t=>npTW(t,fw,FS)));f=w2>Math.min(av,avR)?Math.max(6,FS*Math.min(av,avR)/w2):FS;body=`<tspan x="0" dy="-1.12em">${esc(sp2[0])}</tspan><tspan x="${(f*.55).toFixed(1)}" dy="1.12em">${esc(sp2[1])}</tspan>`;}
+      o+=`<text transform="translate(${(s.x+3).toFixed(1)},${(s.y-9).toFixed(1)}) rotate(-45)" font-size="${f.toFixed(2)}" font-weight="${fw}" fill="${cl}" font-family="Nunito,Inter,sans-serif">${body}</text>`;}
+    else if(!dnH){const av=(165-oy-(s.y+9))/.707,tw=npTW(nm,fw,FB),f=tw>av?Math.max(5.6,FB*av/tw):FB;
+      o+=`<text transform="translate(${(s.x+3).toFixed(1)},${(s.y+9).toFixed(1)}) rotate(45)" font-size="${f.toFixed(2)}" font-weight="${fw}" fill="${cl}" font-family="Nunito,Inter,sans-serif" dominant-baseline="hanging">${esc(nm)}</text>`;}
+    else{const sib=N.filter(q=>q.dn&&q!==s&&Math.abs(q.y-s.y)<4),f=FB,tw=npTW(nm,fw,f),VWr=NP.vw||400;let body=esc(nm),two=false;
+      const fits1=sib.every(q=>Math.abs(q.x-s.x)>=(tw+dnW(q))/2+5),sp2=split(nm),w2=Math.max(...sp2.map(t=>npTW(t,fw,f))),ww0=fits1||sp2.length<2?tw:w2;
+      const lim=(w)=>{const c=Math.max(w/2+4,Math.min(VWr-w/2-4,s.x));let ok=true;sib.forEach(q=>{const h=dnW(q)/2+5;if(q.x>s.x&&c+w/2>q.x-h)ok=false;if(q.x<s.x&&c-w/2<q.x+h)ok=false;});return ok;};
+      let kf=1;while(kf>.62&&!lim(ww0*kf))kf-=.03;const ww=ww0*kf,fK=f*kf,xc=Math.max(ww/2+4,Math.min(VWr-ww/2-4,s.x)).toFixed(1);
+      if(!fits1&&sp2.length>1){body=`<tspan x="${xc}" dy="0">${esc(sp2[0])}</tspan><tspan x="${xc}" dy="1.1em">${esc(sp2[1])}</tspan>`;two=true;}
+      const y0=Math.min(s.y+18,(two?159:170)-oy);o+=`<text x="${xc}" y="${y0.toFixed(1)}" text-anchor="middle" font-size="${fK.toFixed(2)}" font-weight="${fw}" fill="${cl}" font-family="Nunito,Inter,sans-serif">${body}</text>`;}});
+  return `<g transform="translate(0,${oy.toFixed(1)})">${o}</g>`;}
 function npK1(){const t=KA.t;if(!t)return null;const key=today+'|'+t.train_number+'|'+JSON.stringify(K1S.refs);if(KA.k1k!==key){KA.k1k=key;const r=k1ForTrain(t);KA.k1v=r?r.pos:null;}return KA.k1v;}
 function npFormSVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),lc=(LINES[k]||LINES.B).c,S=npView().S,f=npForm();let o=NPGRAD+pidsDef(f.series);
   /* v6.6: dwibahasa; "Berhenti di" diganti "Stasiun saat ini" / "Current station" */
@@ -3681,8 +3865,13 @@ function npFormSVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),lc=
   return o;}
 /* v6.5: tampilan 3 stasiun CLI-125 seperti PIDS asli: kotak stasiun saat ini/sebelumnya (abu-abu), berikutnya (kuning), selanjutnya (biru),
    "Transit Menuju" + ikon integrasi, kereta berjalan di rel putus-putus mengikuti GPS live / jadwal */
+/* v7.6.3: kotak 3 stasiun bergradasi seperti PIDS asli */
+const npMix=(a,b,t)=>{const h=x=>{x=x.replace('#','');if(x.length===3)x=x.split('').map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(x.substr(i,2),16));},A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+function npLabGrad(id,c){return `<linearGradient id="n3h_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${npMix(c,'#ffffff',.9)}"/><stop offset=".5" stop-color="${npMix(c,'#ffffff',.86)}"/><stop offset="1" stop-color="${npMix(c,'#ffffff',.5)}"/></linearGradient>`;}
+function npBoxGrad(id,c){const G=id==='nx'?['#f09a1a','#efb22a','#f7d257']:id==='cur'?['#949da6','#7a8590','#626d78']:[npMix(c,'#ffffff',.32),c,npMix(c,'#000000',.16)];
+  return `<linearGradient id="n3g_${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${G[0]}"/><stop offset=".55" stop-color="${G[1]}"/><stop offset="1" stop-color="${G[2]}"/></linearGradient>`;}
 function npPrevStop(S,i){for(let k=Math.min(i,S.length-1);k>=0;k--)if(!S[k].pass)return k;return 0;}
-function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=npView().S,last=S.length-1,VW=NP.vwF||NP.vw||400,f=npForm(),lc=(LINES[k]||LINES.B).c;
+function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=npView().S,last=S.length-1,VW=NP.vw3||NP.vwF||NP.vw||400,f=npForm(),lc=(LINES[k]||LINES.B).c;
   const cur=npPrevStop(S,Math.floor(st.u+1e-6)),nx=st.nx>cur?st.nx:nextStop(S,cur+1),fin=nx>=last;
   let slots;/* [indeks stasiun, jenis] kiri→kanan menurut arah perjalanan */
   if(!fin){const n2=nextStop(S,nx+1);slots=[[cur,'cur'],[nx,'nx'],[n2>nx?n2:null,'n2']];}
@@ -3691,7 +3880,7 @@ function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=n
   /* v6.5b: kotak lebih lebar & pendek, jarak antarkotak dipakai untuk kereta yang lebih besar */
   const M=10,BW=Math.min(200,VW*.2),cx=[M+BW/2,VW/2,VW-M-BW/2],xs=cx.map(x=>dir>0?x:VW-x),LH=19,BH=37,BT=46,TY=BT+LH+BH-4;
   const COL={cur:'#7d8a97',pv:'#7d8a97',nx:'#e8b42a',n2:lc},LAB=en?{cur:'Current station',pv:'Previous station',nx:'Next station',n2:'Upcoming station'}:{cur:'Stasiun saat ini',pv:'Stasiun sebelumnya',nx:'Stasiun berikutnya',n2:'Stasiun selanjutnya'};
-  let o=NPGRAD+pidsDef(f.series)+`<defs><linearGradient id="n3bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f2f8"/><stop offset="1" stop-color="#d3e3ee"/></linearGradient><linearGradient id="n3lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7ee"/></linearGradient></defs><rect x="0" y="0" width="${VW}" height="140" fill="url(#n3bg)"/>`;
+  let o=NPGRAD+pidsDef(f.series)+`<defs><linearGradient id="n3bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f2f8"/><stop offset="1" stop-color="#d3e3ee"/></linearGradient><linearGradient id="n3lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7ee"/></linearGradient>${npLabGrad('cur','#7d8a97')}${npLabGrad('nx','#e8b42a')}${npLabGrad('n2',lc)}<linearGradient id="n3gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect x="0" y="0" width="${VW}" height="140" fill="url(#n3bg)"/>`;
   const edge=(i,side)=>xs[i]+side*dir*BW/2;/* side +1 = sisi menghadap arah jalan */
   /* v6.5c: rel menerus sampai ke belakang kotak; garis putih bergerak ke arah tujuan */
   const seg=(i,c)=>{const x1=Math.min(xs[i],xs[i+1]),x2=Math.max(xs[i],xs[i+1]),off=(-dir*ts*16)%14;return `<line x1="${x1.toFixed(1)}" y1="${TY}" x2="${x2.toFixed(1)}" y2="${TY}" stroke="${c}" stroke-width="6"/><line x1="${x1.toFixed(1)}" y1="${TY}" x2="${x2.toFixed(1)}" y2="${TY}" stroke="#fff" stroke-width="2.2" stroke-dasharray="8 6" stroke-dashoffset="${off.toFixed(2)}"/>`;};
@@ -3711,7 +3900,8 @@ function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=n
     LY=SL.map(([i])=>nmL(npShort(S[i].nm))),fN=Math.max(9,Math.min(...LY.map(r=>r.fs)));
   slots.forEach(([i,ty],q)=>{if(i==null)return;const x=xs[q],c=COL[ty],L=x-BW/2,s=S[i];
     o+=`<g><rect x="${(L+1.5).toFixed(1)}" y="${BT+2.5}" width="${BW}" height="${LH+BH}" rx="8" fill="#000" opacity=".13"/>`;
-    o+=`<rect x="${L.toFixed(1)}" y="${BT}" width="${BW}" height="${LH+BH}" rx="8" fill="${c}"/><path d="M${L.toFixed(1)} ${BT+LH} V${BT+8} q0 -8 8 -8 H${(L+BW-8).toFixed(1)} q8 0 8 8 V${BT+LH} Z" fill="url(#n3lb)"/>`;
+    o+=`<rect x="${L.toFixed(1)}" y="${BT}" width="${BW}" height="${LH+BH}" rx="8" fill="${c}"/>`;{/* v7.6.3: kotak nama stasiun warna solid; kotak label (Stasiun berikutnya dst.) warna sama tapi lebih terang, bergradasi di bagian bawah, bentuk setengah lingkaran di bawah */
+      const rr=Math.min(LH*.62,BW/2),R2=L+BW;o+=`<path d="M${L.toFixed(1)} ${BT+8} q0 -8 8 -8 H${(R2-8).toFixed(1)} q8 0 8 8 V${(BT+LH-rr).toFixed(1)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${(R2-rr).toFixed(1)} ${BT+LH} H${(L+rr).toFixed(1)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${L.toFixed(1)} ${(BT+LH-rr).toFixed(1)} Z" fill="url(#n3h_${ty==='pv'?'cur':ty})"/>`;}
     o+=`<text x="${x.toFixed(1)}" y="${(BT+LH/2+fL*.36).toFixed(1)}" text-anchor="middle" font-size="${fL.toFixed(2)}" font-weight="700" fill="#1c2733" font-family="Nunito,Inter,sans-serif">${LAB[ty]}</text>`;
     const nm=npShort(s.nm);let ly=p2Fit(nm,NW,fN,800,6.5);if(ly.l.length>1&&ly.fs>N2)ly=p2Fit(nm,NW,N2,800,6.5);
     const fs=ly.fs,cy=BT+LH+BH/2,lh=fs*1.08;
@@ -3723,16 +3913,19 @@ function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=n
 const npFs=t=>{const n=String(t).length;if(NP_PC&&n<=24)return '';return n<=9?'':n<=11?'9.6px':n<=13?'8.4px':'7.4px';};
 const npClock=()=>HMF.format(new Date()).replace(/^24/,'00');
 const NP_PC=!!(window.Android&&window.Android.platform&&(()=>{try{return window.Android.platform()==='pc';}catch(e){return false;}})());if(NP_PC)document.documentElement.classList.add('pc');
+/* v7.6.3: logo layanan (KAI Commuter, LRT Jabodebek, dst.) di header CLI-125 */
+function npLogoImg(k){try{const L=P2LOGO[p2Svc(k)];return L?`<img class="np-logo" src="${L.d}" alt="">`:'';}catch(e){return '';}}
+function npScale(pin){const fx=pin.querySelector('.np-fx');if(!fx)return;const W=pin.clientWidth;if(!W||W===NP.fw)return;NP.fw=W;const s=W/800;fx.style.transform=`scale(${s.toFixed(5)})`;pin.style.height=(210*s).toFixed(2)+'px';}
 function npMount(){const pin=$('kaBody').querySelector('.pids-in');if(!pin||pin.dataset.np)return;const t=KA.t,S=npView().S;if(!t||!S.length)return;
   const k=lineKey(t.train_name,t.relation);const pids=pin.closest('.pids');pids.classList.add('np');
   const rk=t.train_number+'|'+S.length;if(NP.rk!==rk){NP.rk=rk;NP.t0=performance.now();NP.cv=null;NP.mv0=null;NP.ph0=null;}
   const top=pin.querySelector('.pids-top'),mid=pin.querySelector('.pids-mid'),line=pin.querySelector('.pids-line'),bot=pin.querySelector('.pids-bot');
   const hd=document.createElement('div');hd.className='np-hd';
-  hd.innerHTML=`<div class="np-pill np-line">${lineIcon(k,19)}<span>${esc(npLineName(k))}</span></div><div class="np-mid">${[['Stasiun berikutnya','Stasiun tujuan',''],['Next station','Destination station',' en']].map(([a1,a2,c])=>`<div class="np-hA${c}"><div class="np-pill np-st"><small>${a1}</small><b class="npNx">–</b></div><div class="np-pill np-st dst"><small>${a2}</small><b class="npDst">${esc(npDstNm(S,k))}</b></div></div><div class="np-hB${c}"><span class="sp"></span><div class="np-pill np-st dst"><small>${a2}</small><b class="npDst">${esc(npDstNm(S,k))}</b></div></div>`).join('')}</div><div class="np-clk">${npClock()}</div>`;
+  hd.innerHTML=`<div class="np-pill np-line">${npLogoImg(k)}<span>${esc(npLineName(k))}</span>${lineIcon(k,20)}</div><div class="np-mid">${[['Stasiun berikutnya','Stasiun tujuan',''],['Next station','Destination station',' en']].map(([a1,a2,c])=>`<div class="np-hA${c}"><div class="np-pill np-st"><small>${a1}</small><b class="npNx">–</b></div><div class="np-pill np-st dst"><small>${a2}</small><b class="npDst">${esc(npDstNm(S,k))}</b></div></div><div class="np-hB${c}"><span class="sp"></span><div class="np-pill np-st dst"><small>${a2}</small><b class="npDst">${esc(npDstNm(S,k))}</b></div></div>`).join('')}</div><div class="np-clk">${npClock()}</div>`;
   const bd=document.createElement('div');bd.className='np-bd';const l0=document.createElement('div');l0.className='np-l np-l0';
   [mid,line,bot].forEach(e=>{if(e)l0.appendChild(e);});
   bd.appendChild(l0);const vw0=NP.vw||400;bd.insertAdjacentHTML('beforeend',`<svg class="np-l np-l1" viewBox="0 24 ${vw0} 150" aria-hidden="true"></svg><svg class="np-l np-l2" viewBox="0 0 ${vw0} 140" aria-hidden="true"></svg><svg class="np-l np-l3" viewBox="0 0 ${vw0} 140" aria-hidden="true"></svg><svg class="np-l np-l1e" viewBox="0 24 ${vw0} 150" aria-hidden="true"></svg><svg class="np-l np-l2e" viewBox="0 0 ${vw0} 140" aria-hidden="true"></svg><svg class="np-l np-l3e" viewBox="0 0 ${vw0} 140" aria-hidden="true"></svg>`);
-  if(top)top.replaceWith(hd);else pin.prepend(hd);pin.appendChild(bd);pin.dataset.np='1';
+  /* v7.6.3: bingkai tetap 800x210 seperti CLI-225 */const fx=document.createElement('div');fx.className='np-fx';fx.append(hd,bd);if(top)top.replaceWith(fx);else pin.prepend(fx);pin.dataset.np='1';NP.fw=0;npScale(pin);
   
   NP.last=0;npPaint(performance.now(),true);if(!NP.raf)NP.raf=requestAnimationFrame(npFrame);}
 function npPaint(now,force){const pin=$('kaBody').querySelector('.pids-in[data-np]');if(!pin)return false;const st=npState();if(!st)return true;
@@ -3747,9 +3940,9 @@ function npPaint(now,force){const pin=$('kaBody').querySelector('.pids-in[data-n
   const hS=[['.np-hA:not(.en)',op[1]],['.np-hA.en',op[5]],['.np-hB:not(.en)',op[0]+op[2]+op[3]],['.np-hB.en',op[4]+op[6]+op[7]]];hS.forEach(([s,o])=>{const e=pin.querySelector(s);if(e)e.style.opacity=o;});
   const S=npView().S;const nxt=st.p.type==='after'?'–':npShort(S[st.p.type==='before'?0:st.nx].nm);pin.querySelectorAll('.npNx').forEach(nx=>npFit(nx,nxt));pin.querySelectorAll('.npDst').forEach(b=>npFit(b,b.dataset.t||(b.dataset.t=b.textContent)));
   const c=pin.querySelector('.np-clk');const ck=npClock();if(c&&c.textContent!==ck)c.textContent=ck;
-  const bdE=pin.querySelector('.np-bd');if(bdE){const r=bdE.getBoundingClientRect();if(r.height>0){const vw=Math.max(400,Math.round(150*r.width/r.height)),vf=Math.max(400,Math.round(140*r.width/r.height));if(vw!==NP.vw||vf!==NP.vwF||!pin.dataset.vb){NP.vw=vw;NP.vwF=vf;NP.route=null;pin.dataset.vb='1';pin.querySelectorAll('.np-l1,.np-l1e').forEach(e=>e.setAttribute('viewBox',`0 24 ${vw} 150`));pin.querySelectorAll('.np-l2,.np-l3,.np-l2e,.np-l3e').forEach(e=>e.setAttribute('viewBox',`0 0 ${vf} 140`));force=true;}}}
+  npScale(pin);const bdE=pin.querySelector('.np-bd');if(bdE){const r=bdE.getBoundingClientRect();if(r.height>0){const vw=Math.max(400,Math.round(150*r.width/r.height)),vf=Math.max(400,Math.round(140*r.width/r.height)),v3=Math.max(300,Math.round(104*r.width/r.height));if(vw!==NP.vw||vf!==NP.vwF||v3!==NP.vw3||!pin.dataset.vb){NP.vw=vw;NP.vwF=vf;NP.vw3=v3;NP.route=null;NPCK.R=null;pin.dataset.vb='1';pin.querySelectorAll('.np-l1,.np-l1e').forEach(e=>e.setAttribute('viewBox',`0 24 ${vw} 150`));pin.querySelectorAll('.np-l2,.np-l2e').forEach(e=>e.setAttribute('viewBox',`0 0 ${vf} 140`));pin.querySelectorAll('.np-l3,.np-l3e').forEach(e=>e.setAttribute('viewBox',`0 20 ${v3} 104`));force=true;}}}
   if(force||now-NP.last>33){NP.last=now;
-    for(const i of [1,5])if(op[i]>0&&L[i]){try{L[i].innerHTML=npRouteSVG(npBuildRoute(),st,ts);}catch(e){}}
+    for(const i of [1,5])if(op[i]>0&&L[i]){try{L[i].innerHTML=lineKey(KA.t.train_name,KA.t.relation)==='C'?npCkrSVG(st,ts):npLineSVG(npBuildRoute(),st,ts);}catch(e){console.error(e);}}
     for(const i of [2,6])if(op[i]>0&&L[i]){try{L[i].innerHTML=npFormSVG(st,ts,i>4);}catch(e){}}
     for(const i of [3,7])if(op[i]>0&&L[i]){try{L[i].innerHTML=npStn3SVG(st,ts,i>4);}catch(e){console.error(e);}}}
   return true;}

@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.6.2",
+  "version": "7.6.3",
   "minNative": 5,
-  "label": "Sensus jauh lebih ringan: pilih KA, centang 1 Loop, dan Tambah Dinasan tidak lagi tersendat · Pilih EMU/Lokomotif lebih cepat · keyboard tertutup setelah memilih KA (plus isi 7.6.1)",
+  "label": "PIDS CLI-125 baru: logo layanan di header, ukuran sama dengan CLI-225, peta loop Cikarang Line dua jalur dengan panah & Jakarta Kota, rute line lain gaya Bogor Line, ikon integrasi berbentuk pin, stasiun lintas langsung abu-abu, kotak 3 stasiun baru · refresh aplikasi kembali ke atas & Commuter Line Bogor Line",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "12866a5e1824549b9c82950f3010344c0571632c08a2b622e69d59b9d355e5a8",
-    "bytes": 620901
+    "sha256": "2e953982ace1a458c47948474e3f9906440493cc5e271f4e3b7441d99ecd3f49",
+    "bytes": 646931
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "06be3d9df647703317ecd54df43c58bee773b2680226134fa6719126c8e9cbc8",
-    "bytes": 621391
+    "sha256": "7e2580878eb538d97ead7c67e12ab0393e426e0cf6887d8be8a7bfd6fbf1c0ea",
+    "bytes": 647421
    }
   }
  }
