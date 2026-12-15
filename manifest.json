@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.6.4",
+  "version": "7.6.5",
   "minNative": 5,
-  "label": "PIDS CLI-125: kereta berhenti di tengah kotak stasiun tujuan dan tampilan 3 stasiun tidak bergeser saat dissolve ke sarana · jam header pakai huruf serif bold seperti PIDS asli (plus isi 7.6.3)",
+  "label": "PIDS CLI-125: panah tampilan 3 stasiun di antara header dan kotak stasiun · kotak nama layanan putih solid (plus isi 7.6.4)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "129b46c8a0707b11376bb1a2cca96dc94ff3879da35bace2241e2a583ca3124b",
-    "bytes": 649835
+    "sha256": "64537c767b8afa65b751b48698fdecbbce18586746ce3714ee5ca4a05a45c8c4",
+    "bytes": 649792
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "26ef51fc47550d166e741c02562f5244c4d6206374c3d740b512733efcf3b155",
-    "bytes": 650325
+    "sha256": "b63075896557222fbafeecd2ed1e663f52be6895dd56b468f5b5976974927c52",
+    "bytes": 650282
    }
   }
  }

@@ -834,7 +834,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
 .pids.np .pids-in[data-np]{position:relative;overflow:hidden;background:#fff}
 .np-fx{position:absolute;left:0;top:0;width:800px;height:210px;transform-origin:0 0;display:flex;flex-direction:column;background:#fff;overflow:hidden}
 .pids .np-fx .np-hd{height:44px;flex:none;gap:8px;padding:0 12px 0 0;background:linear-gradient(90deg,transparent 0 30px,var(--lc,#ee3835) 30px)}
-.pids .np-fx .np-line{position:relative;height:44px;align-self:flex-start;flex:none;border-radius:0 22px 22px 18px;background:linear-gradient(180deg,#f7fbfd 0%,#e1eef5 100%);border:2.2px solid var(--lc,#ee3835);border-top:0;padding:0 12px 0 10px;gap:6px;font:900 16.5px var(--sans);letter-spacing:-.2px;color:var(--lc,#ee3835)}
+.pids .np-fx .np-line{position:relative;height:44px;align-self:flex-start;flex:none;border-radius:0 22px 22px 18px;background:#fff;border:2.2px solid var(--lc,#ee3835);border-top:0;padding:0 12px 0 10px;gap:6px;font:900 16.5px var(--sans);letter-spacing:-.2px;color:var(--lc,#ee3835)}
 .pids .np-fx .np-line>span:not(.lic){color:color-mix(in srgb,var(--lc,#ee3835) 82%,#0b2a40)}
 .pids .np-fx .np-logo{height:20px;width:auto;flex:none;display:block}
 .pids .np-fx .np-line .lic{flex:none;background:#fff}
@@ -1841,7 +1841,7 @@ setTimeout(()=>jdatCheck(false),4000);
 /* ====== v7.4: pembaruan tampilan (halaman aplikasi) dari GitHub tanpa install ulang ======
    Halaman baru diambil dari repo Ojanmln/jadwal-loop-data (web/android.html atau web/pc.html), dicek SHA-256 oleh
    bagian Java/Electron, lalu dipakai saat aplikasi dibuka lagi. Kalau gagal menyala, otomatis kembali ke bawaan. */
-const WEB={ver:'7.6.4',n:0,cb:{},busy:false,msg:'',m:null};
+const WEB={ver:'7.6.5',n:0,cb:{},busy:false,msg:'',m:null};
 const webNat=()=>{try{const A=window.Android;return A&&typeof A.webInfo==='function'?JSON.parse(A.webInfo()):null;}catch(e){return null;}};
 const webVerOk=v=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(v||''));
 const webCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
@@ -3890,7 +3890,7 @@ function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=n
   /* v6.5c: rel menerus sampai ke belakang kotak; garis putih bergerak ke arah tujuan */
   const seg=(i,c)=>{const x1=Math.min(xs[i],xs[i+1]),x2=Math.max(xs[i],xs[i+1]),off=(-dir*ts*16)%14;return `<line x1="${x1.toFixed(1)}" y1="${TY}" x2="${x2.toFixed(1)}" y2="${TY}" stroke="${c}" stroke-width="6"/><line x1="${x1.toFixed(1)}" y1="${TY}" x2="${x2.toFixed(1)}" y2="${TY}" stroke="#fff" stroke-width="2.2" stroke-dasharray="8 6" stroke-dashoffset="${off.toFixed(2)}"/>`;};
   const chev=(i,c,blink)=>{const m=(xs[i]+xs[i+1])/2;let s='';for(let q=0;q<2;q++){const a=blink?((ts*1.6-q*.3)%1+1)%1:1,op=blink?(.3+.7*(a<.5?a*2:2-a*2)):1;
-      s+=`<path transform="translate(${(m+dir*(q*8-4)).toFixed(1)},${BT-16}) scale(${dir},1)" d="M-3.4 -5.6 L2.8 0 L-3.4 5.6" fill="none" stroke="${c}" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" opacity="${op.toFixed(2)}"/>`;}return s;};
+      s+=`<path transform="translate(${(m+dir*(q*8-4)).toFixed(1)},${BT-13}) scale(${dir},1)" d="M-3.4 -5.6 L2.8 0 L-3.4 5.6" fill="none" stroke="${c}" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" opacity="${op.toFixed(2)}"/>`;}return s;};
   const segC=fin?['#7d8a97','#e8b42a']:['#e8b42a',lc],chC=fin?['#8a96a3','#e8b42a']:['#e8b42a','#d2343a'];
   o+=seg(0,segC[0])+seg(1,segC[1])+chev(0,chC[0],!fin)+chev(1,chC[1],fin);
   /* kereta: keluar dari balik kotak stasiun saat ini menuju kotak stasiun berikutnya (posisi dari GPS live / jadwal) */
