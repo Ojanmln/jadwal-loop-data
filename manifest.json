@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.8.2",
+  "version": "7.8.3",
   "minNative": 5,
-  "label": "HP: pengumuman suara di-fade 1 detik dan berhenti saat aplikasi ditutup/ke latar belakang",
+  "label": "Jam header CLI-125 memakai huruf sans tipis (Roboto) seperti PIDS asli",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "b4562ee4518eb6d5301221e6465f76ad128db11fee965db57cbc220ef4195214",
-    "bytes": 736473
+    "sha256": "2775f4663f1b9390c9668c46113eef8137d9ddd05ad13eb75f79d1fcda606900",
+    "bytes": 740466
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "293b16c99f3d5beecbaaa41847e5d364b1c42ddd26b785cffdeefa079151bdd6",
-    "bytes": 736963
+    "sha256": "b8b0212f5c7b334c0357663236d428be5abf5c05335ef1f91173d06d788babd2",
+    "bytes": 740956
    }
   }
  }
