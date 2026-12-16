@@ -4579,7 +4579,7 @@ function paChime(t,ch){const ac=PA.ac,A=(ch||PA.ch)==='A',g0=ac.createGain();g0.
   const T=A?[[727,1.05,1/2.6],[563,1.4,1/2.2]]:[[587,1.0,1/2.3],[494,1.5,1.5/2.3]],H=A?[[1,1],[3,.35],[5,.08]]:[[1,1],[2,.06]];
   T.forEach(([f,d,tc])=>{const g=ac.createGain();g.connect(g0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(A?.008:.012));g.gain.setTargetAtTime(0,t+(A?.008:.03),A?tc:d/2.3);
     H.forEach(([k,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f*k;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(t);o.stop(t+d+.8);});t+=d;});return t;}
-async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running'||gen!==PA.gen||!PA.on)return;
+async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running'||gen!==PA.gen||!PA.on||PA.bg)return;
   const bufs=[];for(const p of parts){if(p==='ch'){bufs.push('ch');continue;}const g=[];for(const id of p){if(typeof id==='number'){g.push(id);continue;}const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
   if(gen!==PA.gen||!PA.on)return;let t=ac.currentTime+.08;
   for(const b of bufs){if(b==='ch'){t=paChime(t)+.35;continue;}b.forEach((ab,i)=>{if(typeof ab==='number'){t+=ab;return;}const s=ac.createBufferSource();s.buffer=ab;s.connect(paOut());s.start(t);t+=ab.duration+(i<b.length-1?-.03:0);});t+=.45;}/* v7.8.1: potongan sedikit ditumpuk (bagian tepinya sudah fade) supaya sambungan antarkata tidak patah */
@@ -4593,7 +4593,7 @@ function paTrParts(D,s,kind,lg){try{const k=lineKey(KA.t.train_name,KA.t.relatio
     if(!H[pre]||(suf&&!H[suf])||!H[dan])return[];
     const o=[.25,pre];L.forEach((x,i)=>{o.push('L_'+x+'_'+lg);if(i<L.length-2)o.push(.12);else if(i===L.length-2)o.push(dan);});
     if(suf)o.push(st==='krl'?.1:0,suf);return o;}catch(e){return[];}}
-async function paSay(kind,s){if(!PA.on)return;const gen=PA.gen,D=await paLoad();if(!D||!s||!PA.on||gen!==PA.gen)return;const id=paFind(D,s);try{const L=window.__paLog||(window.__paLog=[]);L.push([kind,s.nm,id||'',Date.now()]);if(L.length>40)L.shift();}catch(e){}if(!id)return;
+async function paSay(kind,s){if(!PA.on||PA.bg)return;const gen=PA.gen,D=await paLoad();if(!D||!s||!PA.on||PA.bg||gen!==PA.gen)return;const id=paFind(D,s);try{const L=window.__paLog||(window.__paLog=[]);L.push([kind,s.nm,id||'',Date.now()]);if(L.length>40)L.shift();}catch(e){}if(!id)return;
   const ti=paTrParts(D,s,kind,'i'),te=paTrParts(D,s,kind,'e');try{if(ti.length)window.__paLog[window.__paLog.length-1].push(ti.filter(x=>typeof x==='string').join(' '));}catch(e){}
   const P=kind==='nx'?['ch',['nxi',id,...ti],'ch',['nxe',id,...te]]:['ch',[id,...ti,...(ti.length?[.2]:[]),'ari'],'ch',[id,...te,...(te.length?[.2]:[]),'are']];
   PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});}
@@ -4617,6 +4617,15 @@ function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid=''
   if(mv&&nx!=null&&PA.arDone!==nx){const r=paRemain(st);if(r!=null&&r<=300){PA.arDone=nx;paSay('ar',S[nx]);}}
   PA.prev=ty;}catch(e){}}
 setInterval(paTick,700);
+/* v7.8.2 (khusus HP): aplikasi ditutup/ke latar belakang -> pengumuman yang sedang diputar di-fade 1 detik,
+   tidak ada pengumuman baru sampai aplikasi dibuka lagi (yang terlewat tidak diputar ulang) */
+const paIsPC=()=>{try{return !!(window.Android&&typeof window.Android.platform==='function'&&window.Android.platform()==='pc');}catch(e){return false;}};
+function paBg(hide){if(paIsPC())return;
+  if(hide){if(PA.bg)return;PA.bg=true;paStop();clearTimeout(PA.bgT);PA.bgT=setTimeout(()=>{try{if(PA.bg&&PA.ac&&PA.ac.state==='running')PA.ac.suspend();}catch(e){}},1200);}
+  else{PA.bg=false;clearTimeout(PA.bgT);try{if(PA.ac&&PA.ac.state==='suspended')PA.ac.resume().catch(()=>{});}catch(e){}}}
+document.addEventListener('visibilitychange',()=>paBg(document.visibilityState==='hidden'));
+window.addEventListener('pagehide',()=>paBg(true));window.addEventListener('pageshow',()=>{if(document.visibilityState!=='hidden')paBg(false);});
+{const _r=window.__appResume;window.__appResume=()=>{try{if(document.visibilityState!=='hidden')paBg(false);}catch(e){}if(_r)return _r();};}
 /* v7.7.8: keluar dari halaman KA -> pengumuman dipotong dengan fade 1 detik */
 try{new MutationObserver(()=>{if(!isOpen($('pgKA')))paStop();}).observe($('pgKA'),{attributes:true,attributeFilter:['class','hidden']});}catch(e){}
 /* v7.7.8: pengaturan PIDS (pengumuman suara nyala/mati + simpan sebagai default) */
