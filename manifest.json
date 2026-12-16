@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.7.4",
+  "version": "7.7.5",
   "minNative": 5,
-  "label": "Bulatan stasiun peta rute CLI-125 ikut warna line (isi muda + cincin warna line), bagian yang sudah dilewati abu-abu",
+  "label": "Menu LED screen / Running text di PIDS: running text CLI-125 (nomor KA, kecepatan) dan KCIC400AF (ikon toilet & dilarang merokok), kecepatan dari GAPEKA/batas layanan/live GPS, transisi dissolve; garis biru menu drop down dihapus",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "b9a0a7ff2bd64aba1be92fb8d8d1a1b777d9bf787cf57fad288ab8a79af52099",
-    "bytes": 689235
+    "sha256": "1e01704b79778424f3411c925bcf41ea314cd2a4aa0d4e1a3785d4d6c75ebb52",
+    "bytes": 713685
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "80e928d84556d880ca9b12bf6f6893beb940270b0b8e01bbee0dfc859e7d3e5b",
-    "bytes": 689725
+    "sha256": "9ba3eee6d775f4bd817eacebd4429cce5257c630a9af5aa4da6ca4bcafebdb7c",
+    "bytes": 714175
    }
   }
  }

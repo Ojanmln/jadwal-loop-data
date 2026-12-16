@@ -66,7 +66,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);ove
 .pill .dot{width:8px;height:8px;border-radius:50%}
 .pill[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 .pill[aria-pressed="true"] .dot{background:#fff!important}
-select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}select:focus,select:focus-visible{outline:none}
 .count{margin-left:auto;font-size:13px;color:var(--mut);font-weight:700}
 
 /* loop cards */
@@ -814,7 +814,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
 
 /* v4.5: PIDS pilihan + panel PIDS tetap di atas saat daftar stasiun digulir */
 #kaBody .pids{position:sticky;top:-14px;z-index:6}
-.psw{display:flex;gap:4px;padding:0 0 6px;overflow-x:auto;scrollbar-width:none}
+.psw{display:flex;gap:4px;padding:0 0 6px;overflow-x:auto;scrollbar-width:none}.pmode{display:flex;padding:0 0 6px}.pmsel{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:6px 28px 6px 12px;font-family:inherit;font-weight:800;font-size:11px;line-height:1.2;color:#0d1b2a;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230d1b2a' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 11px center;cursor:pointer}.psw button:disabled{opacity:.35;cursor:not-allowed}.pids .prt{display:none}.pids.rt .pids-in,.pids.rt .p2{display:none!important}.pids.rt .prt{display:block}.pids.rt .pghost{display:block!important}.pids .psw-rt{display:none}.pids.rt .psw:not(.psw-rt){display:none}.pids.rt .psw-rt{display:flex}.prtc{display:block;width:100%;height:auto}
 .psw::-webkit-scrollbar{display:none}
 .psw button{flex:1 1 auto;border:0;border-radius:999px;padding:6px 7px;font-weight:800;font-size:10.5px;font-family:inherit;background:rgba(255,255,255,.1);color:#c9d6e2;cursor:pointer;white-space:nowrap}
 .psw button[aria-pressed="true"]{background:#fff;color:#0d1b2a}
@@ -2369,9 +2369,9 @@ function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;
     return `<li class="stop${done&&!cur?' done':''}${cur?' cur':''}${s.pass?' pass':''}"><span class="dt"></span><span class="nm">${esc(s.nm)}${cur?`<span class="here">Kereta Sedang Disini${live?' (GPS)':''}</span>`:''}${s.pass?'<small>langsung</small>':s.code?`<small>${esc(s.code)}</small>`:''}</span><span class="tm">${esc(m2hm(s.a))}</span><span class="tm">${esc(m2hm(s.d))}</span>${p.type==='move'&&i===p.i?`<span class="betw">Kereta Dalam Perjalanan${live?' (GPS)':''}</span>`:''}</li>`;}).join('');
   b.innerHTML=pids+src+`<div><div class="stops-h"><span></span><span>Stasiun (${S.length})</span><span>Datang</span><span>Berangkat</span></div><ol class="stops">${rows}</ol></div><button class="bbtn go" type="button" id="kaLapor">+ Lapor dinasan ${esc(t.train_number)}</button>`;}
 async function openKA(ka,rel,ber){
-  try{if(PST.k!=='c125'){PST.k='c125';PST.lastKey='';PST.lastH='';PST.tr=null;}}catch(e){}
+  try{PST.m='led';PST.rs='c125';if(PST.k!=='c125'){PST.k='c125';PST.lastKey='';PST.lastH='';PST.tr=null;}}catch(e){}
   KS.seg='';KS.x=null;KA.win=null;
-  const seq=++KA.seq;KA.t={train_number:'KA '+String(ka).replace(/^KA\s*/i,''),train_name:'',relation:rel||''};KA.stops=[];KA.err='';KA.live=null;KA.wsState='';
+  const seq=++KA.seq;KA.t={train_number:'KA '+String(ka).replace(/^KA\s*/i,''),train_name:'',relation:rel||''};KA.stops=[];KA.err='';KA.live=null;KA.liveV=null;KA.wsState='';
   $('kaH').innerHTML=`<b>${esc(KA.t.train_number)}</b><span>${esc(rel||'')}</span>`;$('kaBody').innerHTML='<div class="pg-msg">Mencari KA di 168railway…</div>';
   openEl($('pgKA'));$('kaBody').scrollTop=0;
   if(!HAS_API){KA.err='Jadwal lengkap hanya bisa dimuat di aplikasi Android.';renderKA();return;}
@@ -2389,7 +2389,10 @@ function liveConnect(seq){liveClose();let ws;try{ws=new WebSocket('wss://realtim
   ws.onmessage=ev=>{if(seq!==KA.seq)return;let m;try{m=JSON.parse(ev.data);}catch(e){return;}
     if(m.type==='initial_data'){const L=(m.data&&m.data.trains)||[];seen=L.some(x=>x.trainId===num);if(!seen){KA.wsState='none';renderKA();}}
     if(m.type==='train_updates'){(Array.isArray(m.data)?m.data:[]).forEach(u=>{if(u.trainNumber!==num||!u.averagePosition)return;
-      KA.live={lat:+u.averagePosition.lat,lng:+u.averagePosition.lng,n:u.passengerCount||1,at:Date.parse(u.lastUpdate)||Date.now()};KA.wsState='live';renderKA();});}};
+      {const nl={lat:+u.averagePosition.lat,lng:+u.averagePosition.lng,n:u.passengerCount||1,at:Date.parse(u.lastUpdate)||Date.now()},pv=KA.live;
+         /* v7.7.5: kecepatan dari dua posisi GPS berurutan (dihaluskan) */
+         if(pv&&nl.at>pv.at&&isFinite(nl.lat)&&isFinite(pv.lat)){const dt=(nl.at-pv.at)/1000;if(dt>=2&&dt<=90){const v=dist(pv.lat,pv.lng,nl.lat,nl.lng)/dt*3.6;KA.liveV=KA.liveV==null?v:KA.liveV*.4+v*.6;}}
+         KA.live=nl;}KA.wsState='live';renderKA();});}};
   ws.onerror=()=>{if(seq===KA.seq&&!KA.live){KA.wsState='err';renderKA();}};
 }
 function liveClose(){try{if(KA.ws)KA.ws.close();}catch(e){}KA.ws=null;}
@@ -3980,7 +3983,7 @@ function npPaint(now,force){const pin=$('kaBody').querySelector('.pids-in[data-n
     for(const i of [3,7])if(op[i]>0&&L[i]){try{L[i].innerHTML=npStn3SVG(st,ts,i>4);}catch(e){console.error(e);}}
     for(const i of [8,9])if(op[i]>0&&L[i]){const wk=KA.t.train_number+'|'+i;if(L[i].dataset.k!==wk){try{L[i].innerHTML=npWelSVG(i===9);L[i].dataset.k=wk;}catch(e){console.error(e);}}}}
   return true;}
-function npFrame(now){NP.raf=0;if(!isOpen($('pgKA'))||document.hidden)return;if(!npPaint(now))return;NP.raf=requestAnimationFrame(npFrame);}
+function npFrame(now){NP.raf=0;if(PST.m==='rt'&&isOpen($('pgKA'))&&!document.hidden){try{rtPaint(now);}catch(e){console.error(e);}NP.raf=requestAnimationFrame(npFrame);return;}if(!isOpen($('pgKA'))||document.hidden)return;if(!npPaint(now))return;NP.raf=requestAnimationFrame(npFrame);}
 const _rk24=renderKA;renderKA=function(force){_rk24(force);try{npMount();}catch(e){console.error(e);}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isOpen($('pgKA'))&&!NP.raf)NP.raf=requestAnimationFrame(npFrame);});
 /* sensus baru masuk -> formasi & kereta mengikuti */
@@ -3992,7 +3995,7 @@ const tick=()=>{if(fmtDay.format(new Date())!==today&&!document.body.classList.c
 tick();setInterval(tick,1000);
 /* ===================== v4.5: PIDS pilihan — CLI-125 (bawaan), CLI-225, LRT Jabodebek, LRT Jakarta ===================== */
 const PSTYLES=[['c125','CLI-125'],['c225','CLI-225'],['jbd','iE203'],['jkt','LRV 1100'],['mrt','MRTJ 1000']];
-const PST={k:'c125',t0:0};/* v7.5.1: tiap buka jadwal perjalanan, PIDS mulai dari CLI-125 */
+const PST={k:'c125',t0:0,m:'led',rs:'c125'};/* v7.5.1: tiap buka jadwal perjalanan, PIDS mulai dari CLI-125 */
 const P2VB={c225:[800,210],jbd:[800,200],jkt:[800,470],mrt:[800,200]};
 const P2F='Nunito,Inter,sans-serif';
 const p2e=s=>esc(String(s==null?'':s));
@@ -4354,6 +4357,126 @@ function p2Wel(C,en){const {k,lc}=C,sv=p2Svc(k),D=LINES[k]||LINES.B;let o='<defs
     const lb=en?'Final Station':'Stasiun Akhir',lbw=npTW(lb,500,15);
     o+=`<rect x="8" y="140" width="672" height="52" fill="#e8473f"/>`+p2T(30,167,lb,{fs:15,fw:500,c:'#ffe1dc',a:'start'})+p2T(30+lbw+16,168,npDstNm(C.S,k),{fs:26,fw:500,c:'#fff',a:'start',max:640-lbw-30,min:13});
     o+=`<rect x="680" y="140" width="112" height="52" fill="#8f99de"/>`+p2T(736,166,npClock().replace('.',':'),{fs:24,fw:500,c:'#fff'});return o;}}
+/* v7.7.5: tampilan Running Text CLI-125 (dot-matrix LED) — pilih lewat menu "LED screen / Running text" di atas pilihan PIDS.
+   Tiap buka jadwal perjalanan selalu mulai dari LED screen + CLI-125 */
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);};
+const RT={cols:192,rows:16,cv:null,bg:null,bgW:0,cache:{},msg:'',next:'',p0:0,sp:56};
+/* v7.7.5: huruf dot-matrix 8x16 (GNU Unifont, ASCII) supaya tiap huruf rapi & proporsional seperti papan LED */
+const RT_U={c:" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u00b0",h:"000000000000000000000000000000000000000008080808080808000808000000002222222200000000000000000000000000001212127e24247e484848000000000000083e4948380e09493e08000000000000314a4a340808162929460000000000001c222214182945424639000000000808080800000000000000000000000000040808101010101010080804000000002010100808080808081010200000000000000008492a1c2a49080000000000000000000808087f080808000000000000000000000000000000180808100000000000000000003c000000000000000000000000000000000000181800000000000002020408081010204040000000000000182442464a52624224180000000000000818280808080808083e0000000000003c4242020c102040407e0000000000003c4242021c020242423c000000000000040c142444447e0404040000000000007e4040407c020202423c0000000000001c2040407c424242423c0000000000007e0202040404080808080000000000003c4242423c424242423c0000000000003c4242423e02020204380000000000000000181800000018180000000000000000001818000000180808100000000000000204081020100804020000000000000000007e0000007e0000000000000000004020100804081020400000000000003c4242020408080008080000000000001c224a565252524e201e00000000000018242442427e424242420000000000007c4242427c424242427c0000000000003c42424040404042423c000000000000784442424242424244780000000000007e4040407c404040407e0000000000007e4040407c40404040400000000000003c424240404e4242463a000000000000424242427e42424242420000000000003e08080808080808083e0000000000001f040404040404444438000000000000424448506060504844420000000000004040404040404040407e000000000000424266665a5a4242424200000000000042626252524a4a4646420000000000003c42424242424242423c0000000000007c4242427c40404040400000000000003c4242424242425a663c0300000000007c4242427c48444442420000000000003c424240300c0242423c0000000000007f0808080808080808080000000000004242424242424242423c00000000000041414122222214140808000000000000424242425a5a6666424200000000000042422424181824244242000000000000414122221408080808080000000000007e02020408102040407e00000000000e080808080808080808080e0000000000404020101008080402020000000000701010101010101010101070000000182442000000000000000000000000000000000000000000000000007f00002010080000000000000000000000000000000000003c42023e4242463a00000000004040405c6242424242625c00000000000000003c4240404040423c00000000000202023a4642424242463a00000000000000003c42427e4040423c00000000000c1010107c10101010101000000000000000023a44444438203c42423c0000004040405c624242424242420000000000080800180808080808083e00000000000404000c04040404040404483000000040404044485060504844420000000000180808080808080808083e0000000000000000764949494949494900000000000000005c6242424242424200000000000000003c4242424242423c00000000000000005c6242424242625c40400000000000003a4642424242463a02020000000000005c6242404040404000000000000000003c4240300c02423c0000000000001010107c10101010100c0000000000000000424242424242463a00000000000000004242422424241818000000000000000041494949494949360000000000000000424224181824424200000000000000004242424242261a02023c0000000000007e0204081020407e00000000000c10100808102010080810100c00000808080808080808080808080808000000300808101008040810100808300000003149460000000000000000000000000000182424180000000000000000"};
+function rtBits(txt){const k=txt;if(RT.cache[k])return RT.cache[k];const on=[];let x=0;
+  for(const ch of String(txt)){let i=RT_U.c.indexOf(ch);if(i<0)i=RT_U.c.indexOf('?');
+    for(let y=0;y<16;y++){const b=parseInt(RT_U.h.substr((i*16+y)*2,2),16);if(b)for(let q=0;q<8;q++)if(b&(128>>q))on.push(x+q,y);}x+=8;}
+  const keys=Object.keys(RT.cache);if(keys.length>40)delete RT.cache[keys[0]];return RT.cache[k]={w:x,on};}
+const RT_F='14px "Courier New",Courier,monospace',RT_FN='14px "Courier New",Courier,monospace';
+function rtMsg(st){const S=npView().S,k=lineKey(KA.t.train_name,KA.t.relation),nm=i=>npShort(S[i].nm),dst=npDstNm(S,k);
+  const arr=X=>`Stasiun ${X}, hati-hati melangkah, perhatikan celah peron. ${X}, watch your step, please mind the gap.`;
+  if(npWel(st)){const sv=P2SVCN[p2Svc(k)]||'Commuter Line';return `Selamat datang di ${sv}. Kereta ini tujuan ${dst}. Welcome aboard ${sv}, this train is bound for ${dst}.`;}
+  if(st.p.type==='after')return arr(nm(S.length-1));
+  if(st.p.type==='at')return arr(nm(st.cur));
+  const a=st.p.i,b=st.p.j||a+1,A=S[a],B=S[Math.min(b,S.length-1)],tA=A.d!=null?A.d:A.a,tB=B.a!=null?B.a:B.d;
+  const left=(1-(st.p.f||0))*Math.max(.3,(tB-tA)||1);/* menit tersisa ke stasiun berikutnya */
+  if(st.nx!=null&&st.nx===b&&left<=.6)return arr(nm(b));
+  return `Stasiun berikutnya ${nm(st.nx)}. Next station ${nm(st.nx)}.`;}
+/* perkiraan kecepatan: jarak antarstasiun / waktu tempuh jadwal, profil percepatan-jelajah-pengereman; berhenti = 0 */
+/* v7.7.5: batas kecepatan operasional tiap petak dari Daftar Waktu GAPEKA 2026 DJKA (kolom "Kecepatan Maksimum", Commuter Line) */
+const RT_VMAX={"MER>KEN":80,"KEN>CLG":80,"CLG>TOJB":80,"TOJB>KRA":80,"KRA>SG":80,"SG>WLT":80,"WLT>CKL":80,"CKL>CT":80,"CT>JBU":80,"JBU>RK":80,"RK>JBU":80,"JBU>CT":80,"CT>CKL":80,"CKL>WLT":80,"WLT>SG":80,"SG>KRA":80,"KRA>TOJB":80,"TOJB>CLG":80,"CLG>KEN":80,"KEN>MER":80,"PWK>SAD":90,"SAD>CBR":90,"CBR>CKP":90,"CKP>DWN":90,"DWN>KOS":90,"KOS>KLI":90,"KLI>KW":90,"KW>KDH":90,"KDH>LMB":90,"LMB>CKR":90,"CKR>LMB":90,"LMB>KDH":90,"KDH>KW":90,"KW>KLI":90,"KLI>KOS":90,"KOS>DWN":90,"DWN>CKP":90,"CKP>CBR":90,"CBR>SAD":90,"SAD>PWK":90,"PWK>CA":60,"CA>SUT":60,"SUT>PLD":60,"PLD>CG":60,"CG>CD":60,"CD>RH":60,"RH>MSI":60,"MSI>SKT":60,"SKT>CLE":60,"CLE>PDL":60,"PDL>GK":100,"GK>CMI":100,"CMI>CMD":100,"CMD>AND":100,"AND>CIR":30,"CIR>BD":30,"BD>CTH":90,"CTH>KAC":90,"KAC>GDB":90,"GDB>CMK":90,"CMK>RCK":90,"RCK>HRP":90,"HRP>CCL":90,"CCL>NG":50,"NG>LBJ":50,"LBJ>LL":50,"LL>KRAI":60,"KRAI>LO":55,"LO>CB":55,"CB>PSJ":60,"PSJ>WNR":60,"WNR>GRT":60,"GRT>WNR":60,"WNR>PSJ":60,"PSJ>CB":60,"CB>LO":55,"LO>KRAI":55,"KRAI>LL":60,"LL>LBJ":50,"LBJ>NG":50,"NG>CCL":50,"CCL>HRP":90,"HRP>RCK":90,"RCK>CMK":90,"CMK>GDB":90,"GDB>KAC":90,"KAC>CTH":90,"CTH>BD":90,"BD>CIR":30,"CIR>AND":30,"AND>CMD":100,"CMD>CMI":100,"CMI>GK":100,"GK>PDL":100,"PDL>CLE":60,"CLE>SKT":60,"SKT>MSI":60,"MSI>RH":60,"RH>CD":60,"CD>CG":60,"CG>PLD":60,"PLD>SUT":60,"SUT>CA":60,"CA>PWK":60,"SB>SGU":50,"SGU>NGA":90,"NGA>WO":90,"WO>SPJ":90,"SPJ>BH":90,"BH>KRN":90,"KRN>KDN":90,"KDN>TRK":90,"TRK>MR":90,"MR>CRM":90,"CRM>SBO":90,"SBO>PTR":90,"PTR>JG":90,"JG>SMB":90,"SMB>KTS":90,"KTS>PWA":90,"PWA>PPR":90,"PPR>MGN":90,"MGN>SS":90,"SS>KD":90,"KD>NDL":90,"NDL>KRS":90,"KRS>NJG":90,"NJG>TA":90,"TA>SBL":90,"SBL>NT":90,"NT>RJ":90,"RJ>BL":90,"BL>GRM":90,"GRM>TAL":90,"TAL>WG":90,"WG>KSB":85,"KSB>PGJ":80,"PGJ>SBP":70,"SBP>NB":90,"NB>KPN":90,"KPN>PSI":90,"PSI>MLK":90,"MLK>ML":50,"ML>BMG":70,"BMG>SGS":70,"SGS>LW":70,"LW>SN":70,"SN>SKJ":70,"SKJ>WN":70,"WN>BG":70,"BG>PR":80,"PR>TGA":80,"TGA>SDA":80,"SDA>PWJ":80,"PWJ>BDR":80,"BDR>BJK":80,"BJK>GDG":80,"GDG>STP":80,"STP>WR":80,"WR>KTL":80,"KTL>JMS":80,"JMS>MGR":80,"MGR>WO":80,"WO>NGA":90,"NGA>SGU":90,"SGU>SB":50,"BL>RJ":90,"RJ>NT":90,"NT>SBL":90,"SBL>TA":90,"TA>NJG":90,"NJG>KRS":90,"KRS>NDL":90,"NDL>KD":90,"KD>SS":90,"SS>MGN":90,"MGN>PPR":90,"PPR>PWA":90,"PWA>KTS":90,"KTS>SMB":90,"SMB>JG":90,"JG>PTR":90,"PTR>SBO":90,"SBO>CRM":90,"CRM>MR":90,"MR>TRK":90,"TRK>KDN":90,"KDN>KRN":90,"KRN>BH":90,"BH>SPJ":90,"SPJ>WO":90,"ML>MLK":50,"MLK>PSI":90,"PSI>KPN":90,"KPN>NB":90,"NB>SBP":90,"SBP>PGJ":70,"PGJ>KSB":80,"KSB>WG":85,"WG>TAL":90,"TAL>GRM":90,"GRM>BL":90,"WO>MGR":80,"MGR>JMS":80,"JMS>KTL":80,"KTL>WR":80,"WR>STP":80,"STP>GDG":80,"GDG>BJK":80,"BJK>BDR":80,"BDR>PWJ":80,"PWJ>SDA":80,"SDA>TGA":80,"TGA>PR":80,"PR>BG":80,"BG>WN":70,"WN>SKJ":70,"SKJ>SN":70,"SN>LW":70,"LW>SGS":70,"SGS>BMG":70,"BMG>ML":70,"CU>TBO":90,"TBO>KIT":90,"KIT>BJ":90,"BJ>KPS":90,"KPS>SRJ":90,"SRJ>BWO":90,"BWO>BBT":90,"BBT>GEB":80,"GEB>PC":80,"PC>SBN":80,"SBN>LMG":80,"LMG>DD":80,"DD>CME":80,"CME>BNW":80,"BNW>KDA":80,"KDA>TES":80,"SBI>TES":80,"TES>KDA":80,"KDA>BNW":80,"BNW>CME":80,"CME>DD":80,"DD>LMG":80,"LMG>SBN":80,"SBN>PC":80,"PC>GEB":80,"GEB>BBT":80,"BBT>BWO":90,"BWO>SRJ":90,"SRJ>KPS":90,"KPS>BJ":90,"BJ>KIT":90,"KIT>TBO":90,"TBO>CU":90,"TES>SBI":80,"SBI>STM":50,"STM>SB":50,"SB>STM":50,"STM>SBI":50,"BG>PS":90,"PS>RO":90,"RO>GI":90,"GI>BYM":90,"BYM>PB":80,"PB>BYM":80,"BYM>GI":90,"GI>RO":90,"RO>PS":90,"PS>BG":90,"TRK>TLN":80,"TLN>SDA":80,"KDA>IDO":50,"IDO>KDA":50,"SDA>TLN":80,"TLN>TRK":80,"YK>PTN":90,"PTN>RWL":90,"RWL>STL":90,"STL>WT":90,"WT>KDG":90,"KDG>WJ":100,"WJ>JN":100,"JN>KTA":100,"KTA>JN":100,"JN>WJ":100,"WJ>KDG":100,"KDG>WT":90,"WT>STL":90,"STL>RWL":90,"RWL>PTN":90,"PTN>YK":90,"KTA>BTH":100,"BTH>PRB":100,"PRB>KWN":100,"KWN>WNS":100,"KM>WNS":100,"WNS>KWN":100,"KWN>PRB":100,"PRB>BTH":100,"BTH>KTA":100,"BD>AND":100,"AND>BD":100,"PL>SK":90,"SK>SLO":80,"SLO>PWS":90,"PWS>GW":90,"GW>DL":90,"DL>CE":90,"CE>KT":90,"KT>SWT":90,"SWT>BBN":90,"BBN>MGW":90,"MGW>LPN":90,"LPN>YK":65,"YK>LPN":65,"LPN>MGW":90,"MGW>BBN":90,"BBN>SWT":90,"SWT>KT":90,"KT>CE":90,"CE>DL":90,"DL>GW":90,"GW>PWS":90,"PWS>SLO":90,"SLO>SK":80,"SK>PL":90,"MRI>SUD":70,"SUD>SUDB":70,"SUDB>KAT":70,"KAT>THB":70,"THB>DU":80,"DU>GRG":90,"GRG>PSG":90,"PSG>TKO":90,"TKO>BOI":90,"BOI>RW":90,"RW>KDS":90,"KDS>PI":90,"PI>BPR":90,"BPR>BST":90,"BST>BPR":90,"BPR>PI":90,"PI>KDS":90,"KDS>RW":90,"RW>BOI":90,"BOI>TKO":90,"TKO>PSG":90,"PSG>GRG":90,"GRG>DU":90,"DU>THB":80,"THB>KAT":70,"KAT>SUDB":70,"SUDB>SUD":70,"SUD>MRI":70,"BOO>CLT":80,"CLT>BJD":80,"BJD>CTA":80,"CTA>DP":80,"DP>DPB":80,"DPB>POC":80,"POC>UI":80,"UI>UP":80,"UP>LNA":80,"LNA>TNT":80,"TNT>PSM":80,"PSM>PSMB":80,"PSMB>DRN":80,"DRN>CW":80,"CW>TEB":80,"TEB>MRI":80,"MRI>TEB":80,"TEB>CW":80,"CW>DRN":80,"DRN>PSMB":80,"PSMB>PSM":80,"PSM>TNT":80,"TNT>LNA":80,"LNA>UP":80,"UP>UI":80,"UI>POC":80,"POC>DPB":80,"DPB>DP":80,"DP>CTA":80,"CTA>BJD":80,"BJD>CLT":80,"CLT>BOO":80,"JAKK>JAY":80,"JAY>MGB":80,"MGB>SW":80,"SW>JUA":80,"JUA>GMR":80,"GMR>GDD":80,"GDD>CKI":80,"CKI>MRI":80,"MRI>CKI":80,"CKI>GDD":80,"GDD>GMR":80,"GMR>JUA":80,"JUA>SW":80,"SW>MGB":80,"MGB>JAY":80,"JAY>JAKK":80,"CTA>PDRG":70,"PDRG>CBN":70,"CBN>GPI":70,"GPI>NMO":70,"NMO>GPI":70,"GPI>CBN":70,"CBN>PDRG":70,"PDRG>CTA":70,"SRP>CSK":70,"CSK>CC":70,"CC>JTK":70,"JTK>PRP":70,"PRP>CJT":70,"CJT>DAR":70,"DAR>TEJ":70,"TEJ>TGS":70,"TGS>CKY":70,"CKY>MJ":70,"MJ>CTR":70,"CTR>RK":70,"PRP>JTK":70,"JTK>CC":70,"CC>CSK":70,"CSK>SRP":70,"SRP>RU":70,"RU>SDM":70,"SDM>JMU":70,"JMU>PDJ":70,"PDJ>KBY":70,"KBY>PLM":70,"PLM>THB":70,"THB>PLM":70,"PLM>KBY":70,"KBY>PDJ":70,"PDJ>JMU":70,"JMU>SDM":70,"SDM>RU":70,"RU>SRP":70,"RK>CTR":70,"CTR>MJ":70,"MJ>CKY":70,"CKY>TGS":70,"TGS>TEJ":70,"TEJ>DAR":70,"DAR>CJT":70,"CJT>PRP":70,"PRP>CC":80,"TNG>THI":75,"THI>BPR":75,"BPR>THI":75,"THI>TNG":75,"JAKK>KPB":40,"KPB>AC":40,"AC>TPK":40,"TPK>AC":40,"AC>KPB":40,"KPB>JAKK":40,"BKS>BKST":60,"BKST>TB":90,"TB>CIT":90,"CIT>TLM":90,"TLM>CKR":90,"MRI>MTR":60,"MTR>JNG":60,"JNG>KLD":90,"KLD>BUA":90,"BUA>KLDB":90,"KLDB>CUK":90,"CUK>KRI":90,"KRI>BKS":90,"KPB>AK":50,"AK>DU":50,"BKS>KRI":90,"KRI>CUK":90,"CUK>KLDB":90,"KLDB>BUA":90,"BUA>KLD":90,"KLD>JNG":90,"JNG>MTR":60,"MTR>MRI":60,"DU>AK":50,"CKR>TLM":90,"TLM>CIT":90,"CIT>TB":90,"TB>BKST":90,"BKST>BKS":90,"AK>KPB":50,"KPB>RJW":70,"RJW>KMO":70,"KMO>PSE":70,"PSE>GST":70,"GST>KMT":70,"KMT>POK":70,"POK>JNG":70,"KRI>RWB":90,"RWB>CUK":90,"CUK>RWB":90,"RWB>KRI":90,"JNG>POK":70,"POK>KMT":70,"KMT>GST":70,"GST>PSE":70,"PSE>KMO":70,"KMO>RJW":70,"RJW>KPB":70};
+/* kecepatan tampil: naik (percepatan ±0,8 m/s²) sampai batas kecepatan petak, jelajah, lalu turun (pengereman ±0,8 m/s²) sampai berhenti di stasiun berikutnya; berhenti = 0 */
+function rtSpeed(st){if(!st||st.p.type!=='move')return 0;const S=npView().S,a=st.p.i,b=Math.min(st.p.j||a+1,S.length-1),A=S[a],B=S[b];
+  const f=Math.max(0,Math.min(1,st.p.f||0)),tA=A.d!=null?A.d:A.a,tB=B.a!=null?B.a:B.d,T=Math.max(30,((tB-tA)||1)*60);
+  const D=isFinite(A.lat)&&isFinite(B.lat)?dist(A.lat,A.lng,B.lat,B.lng):null;
+  const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation)),VS=RT_VSVC[sv];
+  /* live GPS: pakai kecepatan dari perubahan posisi GPS */
+  if(KA.liveV!=null&&KA.live&&Date.now()-KA.live.at<120e3)return Math.max(0,Math.min(VS?VS[0]*1.1:130,Math.round(KA.liveV)));
+  let vk=RT_VMAX[(A.code||'')+'>'+(B.code||'')];
+  if(vk==null)vk=VS?VS[0]:(D==null?0:Math.min(100,Math.max(30,D/T/.75*3.6)));/* di luar data GAPEKA: batas kecepatan layanan (LRT/MRT 80, Whoosh 350) */
+  if(!vk)return 0;const ac=VS?VS[1]:.8,k=1/ac;let v=vk/3.6,t2=0;
+  if(D!=null){if(D>=v*v*k)t2=(D-v*v*k)/v;else v=Math.sqrt(D/k);}else t2=v*k*2;
+  const t1=v/ac,tr=t1*2+t2,tau=f*tr;const vs=tau<t1?ac*tau:tau<t1+t2?v:Math.max(0,v-ac*(tau-t1-t2));
+  return Math.max(0,Math.round(vs*3.6));}
+/* batas kecepatan & percepatan (m/s²) layanan di luar GAPEKA DJKA */
+const RT_VSVC={jbd:[80,1],lrtj:[80,1],mrt:[80,1],whoosh:[350,.5]};
+const RT_V=1;/* 1: nomor KA kiri, kecepatan kanan; 2: kecepatan kiri, nomor KA kanan */
+/* KCIC400AF: ikon toilet & dilarang merokok = lampu terpisah di samping layar LED (bukan bagian running text) */
+const RT_KI=36;/* kolom LED yang dipakai area ikon */
+function rtIcons(g,x0,y0,s){const gap=s*.1;
+  /* toilet: pria & wanita, hijau = kosong */
+  const G='#2fdc72',u=s/16,ox=x0,oy=y0;g.save();g.fillStyle=G;g.shadowColor=G;g.shadowBlur=s*.12;
+  const head=(cx)=>{g.beginPath();g.arc(ox+cx*u,oy+3.4*u,1.35*u,0,6.2832);g.fill();};
+  head(4.6);head(11.4);
+  g.beginPath();g.roundRect(ox+2.9*u,oy+5.4*u,3.4*u,5*u,.8*u);g.fill();g.fillRect(ox+3.15*u,oy+10*u,1.3*u,3.8*u);g.fillRect(ox+4.75*u,oy+10*u,1.3*u,3.8*u);
+  g.beginPath();g.moveTo(ox+10.4*u,oy+5.4*u);g.lineTo(ox+12.4*u,oy+5.4*u);g.lineTo(ox+14*u,oy+10.6*u);g.lineTo(ox+8.8*u,oy+10.6*u);g.closePath();g.fill();
+  g.fillRect(ox+10.2*u,oy+10.4*u,1.2*u,3.4*u);g.fillRect(ox+11.6*u,oy+10.4*u,1.2*u,3.4*u);
+  g.shadowBlur=0;g.fillStyle='rgba(47,220,114,.55)';g.fillRect(ox+7.9*u,oy+2.4*u,.25*u,11.6*u);g.restore();
+  /* dilarang merokok */
+  const cx=x0+s+gap+s/2,cy=y0+s/2,r=s*.36,RD='#ff3b30';g.save();
+  g.fillStyle='#f2f2f2';g.fillRect(cx-r*.78,cy-r*.13,r*1.2,r*.26);g.fillStyle='#ff9a3c';g.fillRect(cx+r*.42,cy-r*.13,r*.3,r*.26);
+  g.strokeStyle='#cfcfcf';g.lineWidth=s*.03;g.beginPath();g.moveTo(cx+r*.6,cy-r*.25);g.quadraticCurveTo(cx+r*.45,cy-r*.5,cx+r*.62,cy-r*.72);g.stroke();
+  g.strokeStyle=RD;g.shadowColor=RD;g.shadowBlur=s*.1;g.lineWidth=s*.075;g.beginPath();g.arc(cx,cy,r,0,6.2832);g.stroke();
+  g.beginPath();g.moveTo(cx-r*.71,cy-r*.71);g.lineTo(cx+r*.71,cy+r*.71);g.stroke();g.restore();}
+function rtMsgK(st){const S=npView().S,k=lineKey(KA.t.train_name,KA.t.relation),nm=i=>npShort(S[i].nm),dst=npDstNm(S,k),v=rtSpeed(st),sv=P2SVCN[p2Svc(k)]||'Commuter Line';
+  const spd=`Kecepatan saat ini:${v}km/h   Current Speed:${v}km/h`;
+  if(npWel(st))return [`Selamat datang di ${sv}   Welcome aboard ${sv}`,`Kereta ini tujuan ${dst}   This train is bound for ${dst}`];
+  if(st.p.type==='after')return [`Stasiun ${nm(S.length-1)}   ${nm(S.length-1)} Station`];
+  if(st.p.type==='at')return [`Stasiun ${nm(st.cur)}   ${nm(st.cur)} Station`];
+  const a=st.p.i,b=st.p.j||a+1,A=S[a],B=S[Math.min(b,S.length-1)],tA=A.d!=null?A.d:A.a,tB=B.a!=null?B.a:B.d,left=(1-(st.p.f||0))*Math.max(.3,(tB-tA)||1);
+  if(st.nx!=null&&st.nx===b&&left<=.6)return [`Sesaat lagi tiba di Stasiun ${nm(b)}   We will arrive at ${nm(b)} Station soon`];
+  return [`Stasiun berikutnya:${nm(st.nx)}   Next Station:${nm(st.nx)}`,spd];}
+function rtPaint(now){const pids=$('kaBody').querySelector('.pids.rt');if(!pids)return;const cv=pids.querySelector('.prtc');if(!cv)return;const st=npState();if(!st)return;
+  const W=Math.max(200,Math.round(cv.clientWidth*(window.devicePixelRatio||1)));const C=RT.cols,R=RT.rows,pad=Math.round(W*.011),p=(W-2*pad)/C,H=Math.round(R*p+2*pad);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;RT.bgW=0;}
+  if(RT.bgW!==W+':'+PST.rs){const b=document.createElement('canvas');b.width=W;b.height=H;const g=b.getContext('2d');
+    const K=PST.rs==='kcic',gr=g.createLinearGradient(0,0,0,H);
+    if(K){gr.addColorStop(0,'#5a3f2c');gr.addColorStop(.5,'#3b291d');gr.addColorStop(1,'#5a3f2c');}else{gr.addColorStop(0,'#3a3f45');gr.addColorStop(.5,'#24282c');gr.addColorStop(1,'#3a3f45');}
+    g.fillStyle=K?'#030303':'#070708';g.beginPath();g.roundRect(0,0,W,H,Math.max(4,W*.012));g.fill();/* tanpa bingkai, satu panel hitam */
+    const CL=K?C-RT_KI:C;
+    if(K){const s=R*p,gap=s*.1;rtIcons(g,W-pad-2*s-gap,(H-s)/2,s);}
+    g.fillStyle=K?'#130c07':'#1c1e21';for(let y=0;y<R;y++)for(let x=0;x<CL;x++){g.beginPath();g.arc(pad+(x+.5)*p,pad+(y+.5)*p,p*(K?.3:.34),0,6.2832);g.fill();}
+    RT.bg=b;RT.bgW=W+':'+PST.rs;}
+  const g=cv.getContext('2d');g.drawImage(RT.bg,0,0);
+  const dot=(x,y,c)=>{if(x<0||x>=C||y<0||y>=R)return;const cx=pad+(x+.5)*p,cy=pad+(y+.5)*p;g.fillStyle=c;g.beginPath();g.arc(cx,cy,p*.38,0,6.2832);g.fill();};
+  const draw=(bm,x0,c,x1,x2)=>{g.shadowColor=c;g.shadowBlur=p*.9;for(let q=0;q<bm.on.length;q+=2){const x=x0+bm.on[q];if(x<x1||x>x2)continue;dot(x,bm.on[q+1],c);}g.shadowBlur=0;};
+  /* nomor kereta (hijau) & suhu (biru) tetap, teks berjalan (merah) di tengah */
+  const kaN=String(KA.t.train_number||'').replace(/^KA\s*/i,'');
+  if(PST.rs==='kcic'){/* KCIC400AF: semua oranye, nomor KA kiri; ikon toilet & dilarang merokok terpisah di luar layar LED; pesan bergantian (stasiun, kecepatan) */
+    const OR='#ff7d22',num=rtBits(kaN),L0=3,L1=L0+num.w+6,R0=C-RT_KI-2;
+    if(!RT.msg){RT.ki=0;RT.msg=rtMsgK(st)[0];RT.p0=now;}
+    let bm=rtBits(RT.msg);if((now-RT.p0)/1000*RT.sp>=R0-L1+bm.w){const L=rtMsgK(st);RT.ki=((RT.ki||0)+1)%L.length;RT.msg=L[RT.ki];RT.p0=now;bm=rtBits(RT.msg);}
+    draw(bm,R0-Math.floor(((now-RT.p0)/1000)*RT.sp),OR,L1,R0);draw(num,L0,OR,0,C);return;}
+  const spd=String(rtSpeed(st)).padStart(3,' ')+'km/h',lt=RT_V===1?kaN:spd,rt=RT_V===1?spd:kaN;
+  const num=rtBits(lt,RT_FN,12),tmp=rtBits(rt,RT_FN,12),L0=2,L1=L0+num.w+3,R1=C-2-tmp.w,R0=R1-3;
+  const want=rtMsg(st);if(!RT.msg){RT.msg=want;RT.p0=now;}else if(want!==RT.msg)RT.next=want;
+  let bm=rtBits(RT.msg,RT_F,12);const span=R0-L1+bm.w,el=(now-RT.p0)/1000*RT.sp;
+  if(el>=span){if(RT.next){RT.msg=RT.next;RT.next='';}RT.p0=now;bm=rtBits(RT.msg,RT_F,12);}
+  const off=Math.floor(((now-RT.p0)/1000)*RT.sp);draw(bm,R0-off,'#ff4a2e',L1,R0);
+  draw(num,L0,'#2fe07a',0,C);draw(tmp,R1,'#3c66ff',0,C);}
+const RTS=[['c125','CLI-125'],['kcic','KCIC400AF']];
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.tagName==='SELECT')setTimeout(()=>{try{t.blur();}catch(_){}} ,0);},true);
+function rtApply(pids){const rt=PST.m==='rt',was=pids.classList.contains('rt');pids.classList.toggle('rt',rt);const sel=pids.querySelector('.pmsel');if(sel)sel.value=rt?'rt':'led';
+  if(!pids.querySelector('.psw-rt')){const ps=pids.querySelector('.psw');if(ps)ps.insertAdjacentHTML('afterend',`<div class="psw psw-rt" role="group" aria-label="Pilih running text">${RTS.map(([k,n])=>`<button type="button" data-rs="${k}" aria-pressed="false">${n}</button>`).join('')}</div>`);}
+  pids.querySelectorAll('.psw-rt button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rs===PST.rs)));
+  if(rt&&!was){RT.msg='';RT.next='';RT.ki=0;}}
+/* ganti gaya running text (CLI-125 / KCIC400AF) juga dissolve */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.psw-rt button');if(!b)return;const pids=b.closest('.pids');const k=b.dataset.rs;if(k===PST.rs)return;
+  const box=pids.querySelector('.prt'),cv=box&&box.querySelector('canvas');let ghost=null;
+  if(cv){ghost=document.createElement('div');const im=new Image();try{im.src=cv.toDataURL();}catch(x){}im.style.cssText='display:block;width:100%;height:auto';ghost.appendChild(im);ghost.className='pghost';
+    ghost.style.cssText=`position:absolute;left:${box.offsetLeft}px;top:${box.offsetTop}px;width:${box.offsetWidth}px;margin:0;pointer-events:none;z-index:3;opacity:1`;pids.appendChild(ghost);}
+  PST.rs=k;RT.msg='';RT.next='';RT.ki=0;RT.bgW=0;rtApply(pids);rtPaint(performance.now());
+  if(box)box.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{if(box){box.style.transition='opacity .6s ease';box.style.opacity='1';}if(ghost){ghost.style.transition='opacity .6s ease';ghost.style.opacity='0';}}));
+  clearTimeout(PST.rt2);PST.rt2=setTimeout(()=>{if(ghost)ghost.remove();if(box){box.style.transition='';box.style.opacity='';}},750);});
+const rtVis=pids=>pids.classList.contains('rt')?pids.querySelector('.prt'):pids.classList.contains('alt')?pids.querySelector('.p2'):pids.querySelector('.pids-in');
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('.pmsel');if(!s)return;const pids=s.closest('.pids');const m=s.value==='rt'?'rt':'led';if(m===PST.m)return;
+  /* v7.7.5: pergantian LED screen <-> running text selalu dissolve */
+  const old=rtVis(pids),h0=pids.offsetHeight;let ghost=null;
+  if(old){if(old.classList.contains('prt')){ghost=document.createElement('div');const cv=old.querySelector('canvas');const im=new Image();try{im.src=cv.toDataURL();}catch(x){}im.style.cssText='display:block;width:100%;height:auto';ghost.appendChild(im);}
+    else{ghost=old.cloneNode(true);ghost.removeAttribute('data-np');}
+    ghost.classList.add('pghost');ghost.style.cssText+=`;position:absolute;left:${old.offsetLeft}px;top:${old.offsetTop}px;width:${old.offsetWidth}px;height:${old.offsetHeight}px;margin:0;pointer-events:none;z-index:3;opacity:1`;pids.appendChild(ghost);}
+  PST.m=m;if(m==='rt')PST.rs='c125';if(m==='rt'&&PST.k!=='c125'){PST.k='c125';PST.lastKey='';PST.lastH='';PST.tr=null;pids.querySelectorAll('.psw:not(.psw-rt) button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ps==='c125')));p2Apply(pids);}
+  rtApply(pids);if(m==='rt')rtPaint(performance.now());else{NP.last=0;try{npPaint(performance.now(),true);}catch(x){}}
+  if(!NP.raf)NP.raf=requestAnimationFrame(npFrame);
+  const neu=rtVis(pids),h1=pids.offsetHeight;if(neu)neu.style.opacity='0';
+  pids.style.height=h0+'px';void pids.offsetHeight;pids.style.transition='height .5s cubic-bezier(.4,0,.2,1)';pids.style.height=h1+'px';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(neu){neu.style.transition='opacity .6s ease';neu.style.opacity='1';}if(ghost){ghost.style.transition='opacity .6s ease';ghost.style.opacity='0';}}));
+  clearTimeout(PST.mt);PST.mt=setTimeout(()=>{if(ghost)ghost.remove();if(neu){neu.style.transition='';neu.style.opacity='';}pids.style.height='';pids.style.transition='';},750);});
 function p2Paint(now){const pids=$('kaBody').querySelector('.pids.alt');if(!pids)return;const sv=pids.querySelector('.p2s');if(!sv)return;const C=p2Ctx();if(!C)return;
   const wel=npWel(C.st);if(wel){if(!PST.w0)PST.w0=now;}else if(PST.w0){PST.w0=0;PST.t0=now;PST.ph=null;}/* v7.7.2: berangkat -> tampilan biasa mulai dari layar pertama */
   const wen=wel&&Math.floor(Math.max(0,now-PST.w0)/1e4)%2===1;
@@ -4367,12 +4490,12 @@ function p2Paint(now){const pids=$('kaBody').querySelector('.pids.alt');if(!pids
   sv.innerHTML=out;}
 const st2k=C=>C.at?'at':'mv';
 function p2Apply(pids){const alt=PST.k!=='c125';pids.classList.toggle('alt',alt);pids.dataset.ps=PST.k;const sv=pids.querySelector('.p2s');if(sv&&alt)sv.setAttribute('viewBox','0 0 '+P2VB[PST.k].join(' '));
-  pids.querySelectorAll('.psw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ps===PST.k)));}
+  pids.querySelectorAll('.psw:not(.psw-rt) button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ps===PST.k)));}
 function p2Mount(){const pids=$('kaBody').querySelector('.pids');if(!pids)return;
   if(!pids.dataset.p2){pids.dataset.p2='1';
-    pids.insertAdjacentHTML('afterbegin',`<div class="psw" role="group" aria-label="Pilih tampilan PIDS">${PSTYLES.map(([k,n])=>`<button type="button" data-ps="${k}" aria-pressed="${PST.k===k}">${n}</button>`).join('')}</div>`);
-    pids.insertAdjacentHTML('beforeend','<div class="p2"><svg class="p2s" viewBox="0 0 800 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="PIDS"></svg></div>');}
-  p2Apply(pids);if(PST.k!=='c125')p2Paint(performance.now());}
+    pids.insertAdjacentHTML('afterbegin',`<div class="pmode"><select class="pmsel" aria-label="Jenis tampilan PIDS"><option value="led">LED screen</option><option value="rt">Running text</option></select></div><div class="psw" role="group" aria-label="Pilih tampilan PIDS">${PSTYLES.map(([k,n])=>`<button type="button" data-ps="${k}" aria-pressed="${PST.k===k}">${n}</button>`).join('')}</div>`);
+    pids.insertAdjacentHTML('beforeend','<div class="p2"><svg class="p2s" viewBox="0 0 800 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="PIDS"></svg></div><div class="prt"><canvas class="prtc" aria-label="Running text"></canvas></div>');}
+  p2Apply(pids);rtApply(pids);if(PST.k!=='c125')p2Paint(performance.now());}
 function p2Switch(pids,k){if(k===PST.k)return;const vis=()=>pids.classList.contains('alt')?pids.querySelector('.p2'):pids.querySelector('.pids-in');
   const old=vis(),h0=pids.offsetHeight;let ghost=null;
   if(old&&!RMk){ghost=old.cloneNode(true);ghost.removeAttribute('data-np');ghost.classList.add('pghost');ghost.style.cssText=`position:absolute;left:${old.offsetLeft}px;top:${old.offsetTop}px;width:${old.offsetWidth}px;height:${old.offsetHeight}px;margin:0;pointer-events:none;z-index:3;opacity:1`;pids.appendChild(ghost);}
@@ -4383,8 +4506,8 @@ function p2Switch(pids,k){if(k===PST.k)return;const vis=()=>pids.classList.conta
   pids.style.height=h0+'px';void pids.offsetHeight;pids.style.transition='height .5s cubic-bezier(.4,0,.2,1)';pids.style.height=h1+'px';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(neu){neu.style.transition='opacity .5s ease';neu.style.opacity='1';}if(ghost){ghost.style.transition='opacity .5s ease';ghost.style.opacity='0';}}));
   clearTimeout(PST.swT);PST.swT=setTimeout(()=>{pids.querySelectorAll('.pghost').forEach(g=>g.remove());pids.style.height='';pids.style.transition='';if(neu){neu.style.transition='';neu.style.opacity='';}},560);}
-$('kaBody').addEventListener('click',e=>{const b=e.target.closest('.psw button');if(!b)return;const pids=b.closest('.pids');
-  pids.querySelectorAll('.psw button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));p2Switch(pids,b.dataset.ps);});
+$('kaBody').addEventListener('click',e=>{const b=e.target.closest('.psw:not(.psw-rt) button');if(!b)return;const pids=b.closest('.pids');
+  pids.querySelectorAll('.psw:not(.psw-rt) button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));p2Switch(pids,b.dataset.ps);});
 {const _np=npPaint;npPaint=function(now,force){if(PST.k!=='c125'){const pin=$('kaBody').querySelector('.pids-in[data-np]');if(!pin)return false;if(force||now-(PST.last||0)>40){PST.last=now;p2Paint(now);}return true;}return _np(now,force);};}
 /* tombol lapor: kalau KA ini sudah disensus hari ini, tampilkan sarananya */
 function kaSensusBox(){const btn=$('kaLapor');if(!btn||$('kaSar'))return;const t=KA.t;let lp=null;try{lp=loopFor(t);}catch(e){}const h=lp&&lp.h;if(!h||!ks(h))return;
