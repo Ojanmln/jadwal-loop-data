@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.7.3",
+  "version": "7.7.4",
   "minNative": 5,
-  "label": "Tag \"asal DJKA\" di perka yang dipindah loop, keterangan ekor sore di penanda half day",
+  "label": "Bulatan stasiun peta rute CLI-125 ikut warna line (isi muda + cincin warna line), bagian yang sudah dilewati abu-abu",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "690b65ae7e3d6d1b7bf37c5983ca0d8fd45277b0669375849b93c60cb77d215a",
-    "bytes": 688959
+    "sha256": "b9a0a7ff2bd64aba1be92fb8d8d1a1b777d9bf787cf57fad288ab8a79af52099",
+    "bytes": 689235
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "c89cdedc9b48689b47112a69001581d687974a6c1c87bab3f88e144c54417fea",
-    "bytes": 689449
+    "sha256": "80e928d84556d880ca9b12bf6f6893beb940270b0b8e01bbee0dfc859e7d3e5b",
+    "bytes": 689725
    }
   }
  }

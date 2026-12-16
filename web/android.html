@@ -3778,6 +3778,8 @@ function npcAt(P,s){const Ls=[0];for(let i=1;i<P.length;i++)Ls.push(Ls[i-1]+Math
 const npcChev=(p,c,sw,op)=>`<path transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${(p[2]*180/Math.PI).toFixed(1)})" d="M-1.9 -2.4 L1.3 0 L-1.9 2.4" fill="none" stroke="${c}" stroke-width="${sw||1.5}" stroke-linecap="round" stroke-linejoin="round"${op!=null&&op<1?` opacity="${op}"`:''}/>`;
 function npcSub(R,a,b){const out=[];const at=s=>{let q=1;while(q<R.L.length-1&&R.L[q]<s)q++;const l0=R.L[q-1],g=(s-l0)/Math.max(1e-6,R.L[q]-l0),p0=R.pts[q-1],p1=R.pts[q]||p0;return [p0[0]+(p1[0]-p0[0])*g,p0[1]+(p1[1]-p0[1])*g,Math.atan2(p1[1]-p0[1],p1[0]-p0[0])];};
   out.push(at(a));R.L.forEach((l,q)=>{if(l>a&&l<b)out.push(R.pts[q]);});out.push(at(b));return {pts:out,at};}
+/* v7.7.4: penanda stasiun seperti PIDS asli: bulatan isi warna lin muda + cincin warna lin; bagian yang sudah dilewati abu-abu */
+const npDot=(x,y,lc,on,f)=>on?`<circle cx="${x}" cy="${y}" r="5" fill="${npMix(lc,'#ffffff',.55)}" stroke="${lc}" stroke-width="1.9"${f||''}/>`:`<circle cx="${x}" cy="${y}" r="5" fill="#d4d9dd" stroke="#8f979e" stroke-width="1.9"${f||''}/>`;
 function npCkrSVG(st,ts){const R=npcBuild(),g=R.g,S=npView().S,lc=LINES.C.c,BAR='#8f979e',FD=.32,fd=c=>R.fade.has(c);let o='';
   /* lintasan dasar abu-abu */
   g.E.forEach(e=>{const f=fd(g.G[e.a].c)||fd(g.G[e.b].c);o+=`<polyline points="${e.P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${BAR}" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"${f?` opacity="${FD}"`:''}/>`;});
@@ -3791,11 +3793,11 @@ function npCkrSVG(st,ts){const R=npcBuild(),g=R.g,S=npView().S,lc=LINES.C.c,BAR=
   if(st.p.type==='move'){const B=npLenAt(R,st.nx);if(B>A+.5){const sb=npcSub(R,A,B);o+=`<polyline points="${sb.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#f4be1d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
     const sp=8,off=(ts*14)%sp;for(let s=A+2+off;s<B-3;s+=sp)o+=npcChev(sb.at(s),'#a66a00',1.3);}}
   /* titik stasiun */
-  const curI=st.p.type!=='move'&&st.cur!=null&&R.ids[st.cur]?st.cur:null,nxI=curI==null&&st.nx!=null?st.nx:null;
+  const curI=st.p.type!=='move'&&st.cur!=null&&R.ids[st.cur]?st.cur:null,nxI=curI==null&&st.nx!=null?st.nx:null,frI=st.p.type!=='move'&&st.cur!=null?st.cur:(st.nx!=null?st.nx:1e9);
   Object.values(g.G).forEach(n=>{const i=R.sidx[n.id],f=fd(n.c),ps=i!=null&&S[i].pass,pul=i!=null&&(i===curI||i===nxI);
     if(pul){const pc=i===nxI?'#e3262f':lc;for(let q=0;q<2;q++){const ph=((ts*1.2)+q*.5)%1;o+=`<circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="${(5.6+ph*7.5).toFixed(2)}" fill="${pc}" fill-opacity="${(.16*(1-ph)).toFixed(3)}" stroke="${pc}" stroke-width="1.4" stroke-opacity="${(.75*(1-ph)).toFixed(2)}"/>`;}
       o+=`<circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="5.7" fill="${pc}"/><circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="2.6" fill="#fff"/>`;}
-    else o+=ps?`<circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="2.8" fill="#c9d0d6"${f?` opacity="${FD}"`:''}/>`:`<circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="4.4" fill="#fff" stroke="${BAR}" stroke-width="1.6"${f?` opacity="${FD}"`:''}/>`;});
+    else o+=ps?`<circle cx="${n.x.toFixed(1)}" cy="${n.y}" r="2.8" fill="#c9d0d6"${f?` opacity="${FD}"`:''}/>`:npDot(n.x.toFixed(1),n.y,lc,i!=null&&i>=frI,f?` opacity="${FD}"`:'');});
   /* ikon integrasi (pin) di sisi dalam putaran */
   const cols=[...NPC_W.map(c=>[c,g.G[c],1]),...NPC_E.map(c=>[c,g.G[c+'@l'],1]),...NPC_B.map(c=>[c,g.G[c],-1])];
   cols.push(['JAKK',g.G.JAKK,0]);
@@ -3847,9 +3849,9 @@ function npLineSVG(R,st,ts){const lc=(LINES[R.lk]||LINES.B).c,S=npView().S,BAR='
   N.forEach(s=>{const i=s.i,on=i!=null,pass=on&&S[i].pass,cur=on&&i===st.cur&&st.p.type!=='move',done=on&&!cur&&i<st.u-1e-6,nx=on&&i===st.nx&&!cur&&!hasCur,x=s.x.toFixed(1);
     if(cur||nx){const pc=nx?'#e3262f':lc;for(let q=0;q<2;q++){const ph=((ts*1.2)+q*.5)%1;o+=`<circle cx="${x}" cy="${s.y}" r="${(5.6+ph*7.5).toFixed(2)}" fill="${pc}" fill-opacity="${(.16*(1-ph)).toFixed(3)}" stroke="${pc}" stroke-width="1.4" stroke-opacity="${(.75*(1-ph)).toFixed(2)}"/>`;}
       o+=`<circle cx="${x}" cy="${s.y}" r="5.7" fill="${pc}"/><circle cx="${x}" cy="${s.y}" r="2.6" fill="#fff"/>`;}
-    else if(!on)o+=`<circle cx="${x}" cy="${s.y}" r="3.7" fill="#fff" stroke="#b3bcc4" stroke-width="1.5"/>`;
+    else if(!on)o+=`<circle cx="${x}" cy="${s.y}" r="4.4" fill="#e2e6e9" stroke="#b3bcc4" stroke-width="1.7"/>`;
     else if(pass)o+=`<circle cx="${x}" cy="${s.y}" r="4.2" fill="#e4e8ec" stroke="#aab3bb" stroke-width="1.5"/>`;
-    else o+=`<circle cx="${x}" cy="${s.y}" r="4.4" fill="${done?'#fff':npMix(lc,'#ffffff',.62)}" stroke="${done?BAR:lc}" stroke-width="1.6"/>`;
+    else o+=npDot(x,s.y,lc,!done);
     const TRs=(s.tr||[]).filter(L=>L!==R.lk&&LINES[L]),nT=TRs.length;
     if(nT){const kpb=nT===1&&TRs[0]==='TP'&&(String(s.c||'').toUpperCase()==='KPB'||/^Kampung Bandan/i.test(s.nm||'')),r=4.2,dy=s.dn?-1:1,sp=r*2.3;
       const mk=d=>kpb?[[s.x+15*kpbSide,s.y]]:TRs.map((L,j)=>[s.x+(j-(nT-1)/2)*sp,s.y+dy*d]);let pos=mk(15);
