@@ -4416,14 +4416,75 @@ function rtSpeed(st){if(!st||st.p.type!=='move')return 0;const S=npView().S,a=st
   const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation)),VS=RT_VSVC[sv];
   /* live GPS: pakai kecepatan dari perubahan posisi GPS */
   if(KA.liveV!=null&&KA.live&&Date.now()-KA.live.at<120e3)return Math.max(0,Math.min(VS?VS[0]*1.1:130,Math.round(KA.liveV)));
-  let vk=RT_VMAX[(A.code||'')+'>'+(B.code||'')];
-  if(vk==null)vk=VS?VS[0]:(D==null?0:Math.min(100,Math.max(30,D/T/.75*3.6)));/* di luar data GAPEKA: batas kecepatan layanan (LRT/MRT 80, Whoosh 350) */
+  let vk=RT_VMAX[(A.code||'')+'>'+(B.code||'')];const SG=vk==null?rtSeg(sv,A,B):null;if(SG&&SG.v)vk=SG.v;
+  if(vk==null)vk=VS?VS[0]:(D==null?0:Math.min(100,Math.max(30,D/T/.75*3.6)));/* di luar data GAPEKA: taspat layanan (rtSeg), selain itu batas layanan */
   if(!vk)return 0;const ac=VS?VS[1]:.8,k=1/ac;let v=vk/3.6,t2=0;
+  if(SG&&SG.z&&D!=null){const P=rtProf(SG,vk,ac,A,B);if(P){const q=rtAt(P,f);return Math.max(0,Math.round(q.v*3.6));}}
   if(D!=null){if(D>=v*v*k)t2=(D-v*v*k)/v;else v=Math.sqrt(D/k);}else t2=v*k*2;
   const t1=v/ac,tr=t1*2+t2,tau=f*tr;const vs=tau<t1?ac*tau:tau<t1+t2?v:Math.max(0,v-ac*(tau-t1-t2));
   return Math.max(0,Math.round(vs*3.6));}
 /* batas kecepatan & percepatan (m/s²) layanan di luar GAPEKA DJKA */
-const RT_VSVC={jbd:[80,1],lrtj:[80,1],mrt:[80,1],whoosh:[350,.5]};
+const RT_VSVC={jbd:[80,1],lrtj:[80,1],mrt:[100,1],whoosh:[350,.5]};
+/* v7.8.1: taspat per petak di luar GAPEKA DJKA KRL
+   - MRT Jakarta: jalur layang (Lebak Bulus–ASEAN) 100 km/jam, bawah tanah & peralihan ASEAN–Senayan 80 km/jam
+   - LRT Jakarta & LRT Jabodebek: 80 km/jam. LRT Jabodebek (program speed dari pengguna, 16 Des 2026):
+     berangkat 20 km/jam sampai ekor kereta ke-6 keluar peron (±103 m), masuk stasiun 20 km/jam ±185 m sebelum titik henti,
+     longspan Kuningan 20, tikungan Cibubur Line setelah percabangan Cawang 15, sekitar Halim 60,
+     Cawang–Halim 20/60 di sekitar percabangan, Dukuh Atas–Setiabudi 20 di ujung Dukuh Atas
+   - Whoosh: Halim–Padalarang 350 km/jam, Padalarang–Tegalluar Summarecon 200 km/jam (GAPEKA KA Kecepatan Tinggi, KP-DJKA 2/2025) */
+const rtNm=x=>String(x||'').toLowerCase().replace(/^(lrtj|lrt|mrt|kcic)\s+/,'').replace(/[^a-z0-9]/g,'');
+const RT_MRT_LAYANG=['lebakbulus','fatmawati','cipeteraya','hajinawi','bloka','blokm','asean','sisingamangaraja'];
+const RT_LS_KNG={lat:-6.2371,lng:106.8274,r:120,v:20};
+const RT_JBD={dep:103,arr:185};/* 6 kereta × 17,1 m; contoh Jatibening Baru arah Jatimulya: 20 km/jam ±185 m sebelum titik henti */
+/* batas per titik koordinat [lat,lng]: f/t = awalan nama stasiun asal/tujuan petak, a/b = titik awal/akhir ('A' = stasiun asal, 'B' = stasiun tujuan) */
+const RT_JBD_Z=[
+  {f:'halim',t:'cawang',a:[-6.2470696817947315,106.88036022097299],b:[-6.248243523649139,106.87585946504237],v:60},
+  {f:'halim',t:'cawang',a:[-6.248243523649139,106.87585946504237],b:'B',v:20},
+  {f:'cawang',t:'halim',a:'A',b:[-6.2479964399303265,106.87553950089246],v:20},
+  {f:'cawang',t:'halim',a:[-6.2479964399303265,106.87553950089246],b:[-6.247133851231349,106.88195299594916],v:60},
+  {f:'jatibening',t:'halim',a:[-6.2436322673785485,106.89313008899765],b:'B',v:60},
+  {f:'halim',t:'jatibening',a:'A',b:[-6.2436322673785485,106.89313008899765],v:60},
+  {f:'cawang',t:'tmii',a:'A',b:[-6.247906340228712,106.87540562080709],v:20},
+  {f:'cawang',t:'tmii',a:[-6.247906340228712,106.87540562080709],b:[-6.249789181897456,106.87512061821174],v:15},
+  {f:'tmii',t:'cawang',a:[-6.249789181897456,106.87512061821174],b:[-6.247906340228712,106.87540562080709],v:15},
+  {f:'tmii',t:'cawang',a:[-6.247906340228712,106.87540562080709],b:'B',v:20},
+  {f:'setiabudi',t:'dukuhatas',a:[-6.20631357301943,106.82891677064629],b:'B',v:20},
+  {f:'dukuhatas',t:'setiabudi',a:'A',b:[-6.2064042418787,106.82896849493095],v:20}];
+/* batas per arah tanpa nama stasiun: o = menjauhi Dukuh Atas (ke Harjamukti/Jatimulya), i = ke arah Dukuh Atas.
+   Dipakai di petak mana pun yang dilewati titiknya (bisa melewati stasiun), toleransi RT_TOL meter dari garis petak */
+const RT_TOL=350,RT_DKA={lat:-6.205131097538821,lng:106.82700652482147};
+const RT_JBD_D=[
+  {d:'o',a:[-6.254978267899846,106.87170858154481],b:[-6.25811625057371,106.87334296464658],v:50},
+  {d:'i',a:[-6.2573465890765885,106.87319202070067],b:[-6.254329827175163,106.87197724179613],v:50},
+  {d:'o',a:[-6.302469377627178,106.88389963857756],b:[-6.307820478227604,106.88408637275795],v:30},
+  {d:'i',a:[-6.307127134720341,106.88401790224783],b:[-6.301786268392457,106.88377918643826],v:30}];
+/* posisi titik P (meter dari A) diproyeksikan ke garis lurus A→B */
+function rtProj(A,B,P,perp){const k=Math.PI/180*6371e3,c=Math.cos(A.lat*Math.PI/180),bx=(B.lng-A.lng)*c*k,by=(B.lat-A.lat)*k,px=(P[1]-A.lng)*c*k,py=(P[0]-A.lat)*k,L=Math.hypot(bx,by)||1;
+  return perp?Math.abs(px*by-py*bx)/L:(px*bx+py*by)/L;}/* titik tengah lengkung longspan Kuningan (simpang Gatot Subroto–Rasuna Said) */
+function rtSeg(sv,A,B){const a=rtNm(A&&A.nm),b=rtNm(B&&B.nm),is=(x,p)=>x.startsWith(p),pair=(p,q)=>(is(a,p)&&is(b,q))||(is(a,q)&&is(b,p));
+  if(sv==='mrt'){const L=x=>RT_MRT_LAYANG.some(p=>is(x,p));return{v:L(a)&&L(b)?100:80};}
+  if(sv==='whoosh')return{v:pair('padalarang','tegalluar')?200:350};
+  if(sv==='jbd'){if(!isFinite(A.lat)||!isFinite(B.lat))return{v:80};let D,z=[];
+    if(pair('kuningan','pancoran')){const C=RT_LS_KNG,d1=dist(A.lat,A.lng,C.lat,C.lng),d2=dist(C.lat,C.lng,B.lat,B.lng);D=d1+d2;z.push([Math.max(0,d1-C.r),d1+C.r,C.v]);}
+    else{D=dist(A.lat,A.lng,B.lat,B.lng);
+      for(const Z of RT_JBD_Z){if(!(is(a,Z.f)&&is(b,Z.t)))continue;const at=q=>q==='A'?0:q==='B'?D:Math.max(0,Math.min(D,rtProj(A,B,q)));
+        const x=at(Z.a),y=at(Z.b);if(Math.abs(y-x)>1)z.push([Math.min(x,y),Math.max(x,y),Z.v]);}
+      const dir=dist(B.lat,B.lng,RT_DKA.lat,RT_DKA.lng)<dist(A.lat,A.lng,RT_DKA.lat,RT_DKA.lng)?'i':'o';
+      for(const Z of RT_JBD_D){if(Z.d!==dir)continue;const pa=rtProj(A,B,Z.a),pb=rtProj(A,B,Z.b),lo=Math.min(pa,pb),hi=Math.max(pa,pb);
+        if(hi<-RT_TOL||lo>D+RT_TOL||rtProj(A,B,Z.a,1)>RT_TOL||rtProj(A,B,Z.b,1)>RT_TOL)continue;
+        const x=Math.max(0,lo),y=Math.min(D,hi);if(y-x>1)z.push([x,y,Z.v]);}}
+    z.push([0,Math.min(D,RT_JBD.dep),20]);z.push([Math.max(0,D-RT_JBD.arr),D,20]);return{v:80,D,z};}
+  if(sv==='lrtj')return{v:80};return null;}
+/* profil kecepatan per jarak dengan batas lokal (lengkung): percepatan & pengereman ac, lalu waktu tempuh kumulatif */
+function rtProf(SG,vk,ac,A,B){const key=[vk,ac,SG.D,JSON.stringify(SG.z)].join('|');rtProf.c=rtProf.c||new Map();if(rtProf.c.has(key))return rtProf.c.get(key);
+  const D=SG.D,N=Math.max(60,Math.min(600,Math.ceil(D/5))),ds=D/N,vm=vk/3.6,v=new Float64Array(N+1),t=new Float64Array(N+1);
+  const lim=x=>{let m=vm;for(const z of SG.z)if(x>=z[0]&&x<=z[1])m=Math.min(m,z[2]/3.6);return m;};
+  for(let i=0;i<=N;i++)v[i]=i===0?0:Math.min(lim(i*ds),Math.sqrt(v[i-1]*v[i-1]+2*ac*ds));
+  v[N]=0;for(let i=N-1;i>=0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]*v[i+1]+2*ac*ds));
+  for(let i=1;i<=N;i++)t[i]=t[i-1]+ds/Math.max(.05,(v[i]+v[i-1])/2);
+  const P={D,N,ds,v,t,T:t[N]};if(rtProf.c.size>40)rtProf.c.clear();rtProf.c.set(key,P);return P;}
+function rtAt(P,f){const tau=Math.max(0,Math.min(1,f))*P.T;let lo=0,hi=P.N;while(hi-lo>1){const m=(lo+hi)>>1;if(P.t[m]<=tau)lo=m;else hi=m;}
+  const u=P.t[hi]>P.t[lo]?(tau-P.t[lo])/(P.t[hi]-P.t[lo]):0;return{s:(lo+u)*P.ds,v:P.v[lo]+(P.v[hi]-P.v[lo])*u};}
 const RT_V=1;/* 1: nomor KA kiri, kecepatan kanan; 2: kecepatan kiri, nomor KA kanan */
 /* KCIC400AF: ikon toilet & dilarang merokok = lampu terpisah di samping layar LED (bukan bagian running text) */
 const RT_KI=36;/* kolom LED yang dipakai area ikon */
@@ -4499,7 +4560,7 @@ async function paFetch(){let txt=null;
   if(!txt){try{const r=await fetch('pa_audio.json');if(r.ok)txt=await r.text();}catch(e){}}
   if(txt){try{const j=JSON.parse(txt);if(j&&j.c&&j.k&&j.ph){paIdb(true,{at:Date.now(),txt});return j;}}catch(e){}}return null;}
 /* versi suara minimal: cache lebih lama dari ini langsung diunduh ulang (16 Des: BNI City & Blok M BCA baru) */
-const PA_VER='2026.12.16.2';
+const PA_VER='2026.12.16.4';
 function paLoad(){if(PA.d)return Promise.resolve(PA.d);if(PA.ld)return PA.ld;
   PA.ld=(async()=>{const c=await paIdb(false);let j=null;
     if(c&&c.txt){try{j=JSON.parse(c.txt);}catch(e){}if(j&&String(j.v||'')<PA_VER){const n=await paFetch();if(n)j=n;}else if(j&&Date.now()-(c.at||0)>3*864e5)paFetch().then(n=>{if(n){PA.d=n;PA.buf.clear();}});}
@@ -4519,21 +4580,34 @@ function paChime(t,ch){const ac=PA.ac,A=(ch||PA.ch)==='A',g0=ac.createGain();g0.
   T.forEach(([f,d,tc])=>{const g=ac.createGain();g.connect(g0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(A?.008:.012));g.gain.setTargetAtTime(0,t+(A?.008:.03),A?tc:d/2.3);
     H.forEach(([k,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f*k;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(t);o.stop(t+d+.8);});t+=d;});return t;}
 async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running'||gen!==PA.gen||!PA.on)return;
-  const bufs=[];for(const p of parts){if(p==='ch'){bufs.push('ch');continue;}const g=[];for(const id of p){const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
+  const bufs=[];for(const p of parts){if(p==='ch'){bufs.push('ch');continue;}const g=[];for(const id of p){if(typeof id==='number'){g.push(id);continue;}const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
   if(gen!==PA.gen||!PA.on)return;let t=ac.currentTime+.08;
-  for(const b of bufs){if(b==='ch'){t=paChime(t)+.35;continue;}b.forEach((ab,i)=>{const s=ac.createBufferSource();s.buffer=ab;s.connect(paOut());s.start(t);t+=ab.duration+(i<b.length-1?.05:0);});t+=.45;}
+  for(const b of bufs){if(b==='ch'){t=paChime(t)+.35;continue;}b.forEach((ab,i)=>{if(typeof ab==='number'){t+=ab;return;}const s=ac.createBufferSource();s.buffer=ab;s.connect(paOut());s.start(t);t+=ab.duration+(i<b.length-1?-.03:0);});t+=.45;}/* v7.8.1: potongan sedikit ditumpuk (bagian tepinya sudah fade) supaya sambungan antarkata tidak patah */
   await new Promise(r=>{PA.wake=r;setTimeout(r,Math.max(0,(t-ac.currentTime)*1000));});PA.wake=null;}
+/* v7.8.1: pengumuman transit di stasiun integrasi (stasiun berikutnya & tiba), gaya kalimat per layanan:
+   Commuter Line = gaya KRL, MRT/LRT = singkat, Whoosh/KA Lokal KAI/Feeder = gaya KAI */
+function paTrParts(D,s,kind,lg){try{const k=lineKey(KA.t.train_name,KA.t.relation),sv=p2Svc(k),H=D.ph||{};
+    const L=(p2Tr(s,k)||[]).filter(x=>H['L_'+x+'_'+lg]);if(!L.length)return[];
+    const st=k==='KC'||sv==='whoosh'||sv==='kai'?'kai':sv==='mrt'||sv==='lrtj'||sv==='jbd'?'mrt':'krl';
+    const pre=st==='mrt'&&lg==='e'?(kind==='nx'?'T_mrt_nx_pre_e':'T_mrt_ar_pre_e'):'T_'+st+'_pre_'+lg,suf=st==='mrt'?null:'T_'+st+'_'+kind+'_'+lg,dan=lg==='i'?'T_dan_i':'T_and_e';
+    if(!H[pre]||(suf&&!H[suf])||!H[dan])return[];
+    const o=[.25,pre];L.forEach((x,i)=>{o.push('L_'+x+'_'+lg);if(i<L.length-2)o.push(.12);else if(i===L.length-2)o.push(dan);});
+    if(suf)o.push(st==='krl'?.1:0,suf);return o;}catch(e){return[];}}
 async function paSay(kind,s){if(!PA.on)return;const gen=PA.gen,D=await paLoad();if(!D||!s||!PA.on||gen!==PA.gen)return;const id=paFind(D,s);try{const L=window.__paLog||(window.__paLog=[]);L.push([kind,s.nm,id||'',Date.now()]);if(L.length>40)L.shift();}catch(e){}if(!id)return;
-  const P=kind==='nx'?['ch',['nxi',id],'ch',['nxe',id]]:['ch',[id,'ari'],'ch',[id,'are']];
+  const ti=paTrParts(D,s,kind,'i'),te=paTrParts(D,s,kind,'e');try{if(ti.length)window.__paLog[window.__paLog.length-1].push(ti.filter(x=>typeof x==='string').join(' '));}catch(e){}
+  const P=kind==='nx'?['ch',['nxi',id,...ti],'ch',['nxe',id,...te]]:['ch',[id,...ti,...(ti.length?[.2]:[]),'ari'],'ch',[id,...te,...(te.length?[.2]:[]),'are']];
   PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});}
 function paRemain(st){const S=npView().S,nx=st.nx,N=S[nx];if(nx==null||!N||!isFinite(N.lat))return null;
   const L=KA.live&&Date.now()-KA.live.at<120e3?KA.live:null;if(L&&isFinite(L.lat))return dist(L.lat,L.lng,N.lat,N.lng);
   if(st.p.type!=='move')return null;const a=st.p.i,b=Math.min(st.p.j||a+1,S.length-1),A=S[a],B=S[b];if(!isFinite(A.lat)||!isFinite(B.lat))return null;
   const D=dist(A.lat,A.lng,B.lat,B.lng),f=Math.max(0,Math.min(1,st.p.f||0)),VS=RT_VSVC[p2Svc(lineKey(KA.t.train_name,KA.t.relation))];
-  let vk=RT_VMAX[(A.code||'')+'>'+(B.code||'')];if(vk==null)vk=VS?VS[0]:80;const ac=VS?VS[1]:.8;let v=vk/3.6,t2=0;
+  const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation));let vk=RT_VMAX[(A.code||'')+'>'+(B.code||'')];const SG=vk==null?rtSeg(sv,A,B):null;if(SG&&SG.v)vk=SG.v;
+  if(vk==null)vk=VS?VS[0]:80;const ac=VS?VS[1]:.8;let v=vk/3.6,t2=0,rem;
+  const P=SG&&SG.z?rtProf(SG,vk,ac,A,B):null;
+  if(P)rem=Math.max(0,P.D-rtAt(P,f).s);else{
   if(D>=v*v/ac)t2=(D-v*v/ac)/v;else v=Math.sqrt(D*ac);const t1=v/ac,tau=f*(2*t1+t2);let s;
   if(tau<t1)s=.5*ac*tau*tau;else if(tau<t1+t2)s=.5*ac*t1*t1+v*(tau-t1);else{const td=tau-t1-t2;s=.5*ac*t1*t1+v*t2+v*td-.5*ac*td*td;}
-  let rem=Math.max(0,D-s);for(let k=b;k<nx&&k<S.length-1;k++)if(isFinite(S[k].lat)&&isFinite(S[k+1].lat))rem+=dist(S[k].lat,S[k].lng,S[k+1].lat,S[k+1].lng);return rem;}
+  rem=Math.max(0,D-s);}for(let k=b;k<nx&&k<S.length-1;k++)if(isFinite(S[k].lat)&&isFinite(S[k+1].lat))rem+=dist(S[k].lat,S[k].lng,S[k+1].lat,S[k+1].lng);return rem;}
 function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid='';return;}
   const st=npState();if(!st)return;const S=npView().S,tid=(KA.t&&KA.t.train_id)+'|'+S.length;
   if(PA.tid!==tid){PA.tid=tid;PA.nxDone=null;PA.arDone=null;PA.prev='';PA.fresh=true;paLoad();}
