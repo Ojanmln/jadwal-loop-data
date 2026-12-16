@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.7.5",
+  "version": "7.7.6",
   "minNative": 5,
-  "label": "Menu LED screen / Running text di PIDS: running text CLI-125 (nomor KA, kecepatan) dan KCIC400AF (ikon toilet & dilarang merokok), kecepatan dari GAPEKA/batas layanan/live GPS, transisi dissolve; garis biru menu drop down dihapus",
+  "label": "Keterangan KA pindahan loop: \"(Sebelumnya di Lx berdasarkan GAPEKA 2026 sebelum direvisi)\" di baris sendiri",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "1e01704b79778424f3411c925bcf41ea314cd2a4aa0d4e1a3785d4d6c75ebb52",
-    "bytes": 713685
+    "sha256": "47695cc125f803ee362036fed46b1989004387f3c6dd7d43e3246b115d73ae78",
+    "bytes": 713757
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "9ba3eee6d775f4bd817eacebd4429cce5257c630a9af5aa4da6ca4bcafebdb7c",
-    "bytes": 714175
+    "sha256": "0f9bed53062fd919ceba929b2861bdb0fd7e155e002d64070fbc48543f2110d6",
+    "bytes": 714247
    }
   }
  }
