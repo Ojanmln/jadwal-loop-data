@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.7.7",
+  "version": "7.7.8",
   "minNative": 5,
-  "label": "Pengumuman suara di semua tampilan PIDS: chime + \"Stasiun berikutnya\" saat berangkat dan \"tiba\" ±300 m sebelum stasiun (suara ElevenLabs, nama stasiun sesuai naming rights)",
+  "label": "Tombol pengaturan di halaman KA: nyala/mati pengumuman suara + simpan default; pengumuman dipotong dengan fade 1 detik saat keluar dari halaman KA",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "ca4f819a8d9074fd8dc341a26dc8b39d0edc842b382801f0622616b6d590891e",
-    "bytes": 719868
+    "sha256": "4cb86c6d525af305792a589bc20a8a62f0d758db301602b6e9854ebc50898741",
+    "bytes": 725308
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "4fd5059432bfe12620baed2425f96107ac886e6780a1c9b168dd309573d24098",
-    "bytes": 720358
+    "sha256": "127580f011064b7becc1278a933005535926c7b35df463eae4bc78532e2caeea",
+    "bytes": 725798
    }
   }
  }

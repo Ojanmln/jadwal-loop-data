@@ -32,7 +32,18 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);ove
 .top{position:relative}.top>div:nth-child(2){padding-right:52px}
 .set-btn{position:absolute;top:0;right:0;z-index:2;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer}
 .set-btn:hover{color:var(--fg)}.set-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.set-sec{display:grid;gap:4px}.set-sec h3{margin:0;font-size:15px}.set-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}.set-kv b{font-weight:800}.set-kv span{color:var(--mut);overflow-wrap:anywhere}
+.set-sec{display:grid;gap:4px}
+.kaset{margin-left:auto;flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--line);border-bottom-width:6px;background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer;transition:transform .12s ease}
+.kaset:active{transform:scale(.93)}
+.pg-h .ka-h{min-width:0;flex:1 1 auto}
+#paOv{z-index:80}
+#paOv .sh-body{display:grid;gap:18px}
+.pa-row{display:flex;align-items:center;gap:16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px}
+.pa-row>div{flex:1;min-width:0}.pa-row h3{margin:0;font-size:16px}.pa-row p{margin:4px 0 0;color:var(--mut);font-size:13px;line-height:1.35}
+.pa-sw{flex:none;width:58px;height:34px;border-radius:999px;border:0;background:var(--line);position:relative;cursor:pointer;transition:background-color .2s}
+.pa-sw span{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.pa-sw[aria-checked="true"]{background:var(--green)}.pa-sw[aria-checked="true"] span{transform:translateX(24px)}
+.pa-def{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pa-def p{margin:0;flex:1;min-width:150px;color:var(--mut);font-size:14px}.pa-def .bbtn{padding:0 18px;height:48px}.set-sec h3{margin:0;font-size:15px}.set-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}.set-kv b{font-weight:800}.set-kv span{color:var(--mut);overflow-wrap:anywhere}
 .top h1{margin:0;font-size:clamp(26px,4.2vw,38px);line-height:1.1;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
 .top p{margin:6px 0 0;color:var(--mut);font-weight:600;max-width:60ch}
 .stats{display:flex;gap:10px;flex-wrap:wrap}
@@ -1072,7 +1083,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
 
 <div class="page" id="pgKA" hidden role="dialog" aria-modal="true" aria-label="Detail KA">
   <div class="pg-top">
-    <div class="pg-h"><button class="back" type="button" data-back aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ka-h" id="kaH"><b>KA</b><span></span></div></div>
+    <div class="pg-h"><button class="back" type="button" data-back aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ka-h" id="kaH"><b>KA</b><span></span></div><button class="kaset" type="button" id="kaSet" aria-label="Pengaturan PIDS" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
   <div class="pg-list" id="kaBody"></div>
 </div>
@@ -1098,6 +1109,20 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
       </div>
       <div class="set-sec"><h3>Versi</h3><div class="set-kv" id="setVer"></div></div>
       <div class="set-sec up-web" id="webBox" aria-live="polite" hidden></div>
+    </div>
+  </section>
+</div>
+<div class="ov center" id="paOv" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="paT">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sh-body">
+      <div class="sh-head">
+        <div class="sh-ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></div>
+        <div><h2 id="paT">Pengaturan PIDS</h2><p>Pengumuman suara di dalam kereta</p></div>
+        <button class="xbtn" type="button" id="paX" aria-label="Tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="pa-row"><div><h3>Pengumuman suara</h3><p>Chime, "Stasiun berikutnya" saat berangkat, dan pengumuman tiba ±300 m sebelum stasiun</p></div><button class="pa-sw" type="button" id="paSw" role="switch" aria-checked="true" aria-label="Pengumuman suara"><span></span></button></div>
+      <div class="pa-def"><p id="paDefTx">Default saat ini: <b>Nyala</b></p><button class="bbtn" type="button" id="paDef">Jadikan default</button></div>
     </div>
   </section>
 </div>
@@ -1906,7 +1931,7 @@ function webPaint(){const box=$('webBox');if(!box)return;const inf=webNat();box.
   if(b3)b3.addEventListener('click',()=>{try{window.Android.webReset();}catch(e){}});}
 
 
-const lockBody=()=>document.body.classList.toggle('lock',['dinOv','pgTrain','pgLoco','dupOv','pgKA','setOv'].some(id=>!$(id).hidden));
+const lockBody=()=>document.body.classList.toggle('lock',['dinOv','pgTrain','pgLoco','dupOv','pgKA','setOv','paOv'].some(id=>!$(id).hidden));
 function setInfo(kind,html){const el=$('dinInfo');el.classList.toggle('bad',kind==='bad');el.innerHTML=html;}
 const INFO0=$('dinInfo').innerHTML;
 function paintFields(){
@@ -2369,6 +2394,7 @@ function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;
     return `<li class="stop${done&&!cur?' done':''}${cur?' cur':''}${s.pass?' pass':''}"><span class="dt"></span><span class="nm">${esc(s.nm)}${cur?`<span class="here">Kereta Sedang Disini${live?' (GPS)':''}</span>`:''}${s.pass?'<small>langsung</small>':s.code?`<small>${esc(s.code)}</small>`:''}</span><span class="tm">${esc(m2hm(s.a))}</span><span class="tm">${esc(m2hm(s.d))}</span>${p.type==='move'&&i===p.i?`<span class="betw">Kereta Dalam Perjalanan${live?' (GPS)':''}</span>`:''}</li>`;}).join('');
   b.innerHTML=pids+src+`<div><div class="stops-h"><span></span><span>Stasiun (${S.length})</span><span>Datang</span><span>Berangkat</span></div><ol class="stops">${rows}</ol></div><button class="bbtn go" type="button" id="kaLapor">+ Lapor dinasan ${esc(t.train_number)}</button>`;}
 async function openKA(ka,rel,ber){
+  try{PA.on=paDefOn();}catch(e){}
   try{PST.m='led';PST.rs='c125';if(PST.k!=='c125'){PST.k='c125';PST.lastKey='';PST.lastH='';PST.tr=null;}}catch(e){}
   KS.seg='';KS.x=null;KA.win=null;
   const seq=++KA.seq;KA.t={train_number:'KA '+String(ka).replace(/^KA\s*/i,''),train_name:'',relation:rel||''};KA.stops=[];KA.err='';KA.live=null;KA.liveV=null;KA.wsState='';
@@ -4452,7 +4478,12 @@ function rtPaint(now){const pids=$('kaBody').querySelector('.pids.rt');if(!pids)
 /* v7.7.7: pengumuman suara (PA) di semua tampilan PIDS — chime 2 nada setiap ganti bahasa.
    "Stasiun berikutnya" diputar saat kereta meninggalkan stasiun sebelumnya, "tiba" saat ±300 m sebelum stasiun tujuan.
    Suara: ElevenLabs (Vey), file pa_audio.json di repo data; nama stasiun mengikuti naming rights */
-const PA={ac:null,d:null,ld:null,buf:new Map(),q:Promise.resolve(),tid:'',nxDone:null,arDone:null,prev:'',fresh:true};
+const PA={ac:null,d:null,ld:null,buf:new Map(),q:Promise.resolve(),tid:'',nxDone:null,arDone:null,prev:'',fresh:true,on:true,gen:0,mg:null,wake:null};
+const paDefOn=()=>{try{return localStorage.getItem('pa_def')!=='0';}catch(e){return true;}};PA.on=paDefOn();
+function paOut(){if(!PA.mg){PA.mg=PA.ac.createGain();PA.mg.connect(PA.ac.destination);}return PA.mg;}
+/* hentikan pengumuman yang sedang diputar dengan fade 1 detik */
+function paStop(){PA.gen++;PA.q=Promise.resolve();const g=PA.mg,ac=PA.ac;PA.mg=null;if(PA.wake){try{PA.wake();}catch(e){}PA.wake=null;}
+  if(g&&ac){try{const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+1);}catch(e){}setTimeout(()=>{try{g.disconnect();}catch(e){}},1150);}}
 const paNorm=x=>String(x||'').toLowerCase().replace(/^(lrtj|lrt|mrt|kcic)\s+/,'').replace(/universitas/g,'univ').replace(/[^a-z0-9]/g,'');
 function paUnlock(){try{if(!PA.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;PA.ac=new C();}if(PA.ac.state==='suspended')PA.ac.resume().catch(()=>{});}catch(e){}}
 ['pointerdown','touchend','keydown','click'].forEach(ev=>document.addEventListener(ev,paUnlock,true));
@@ -4476,17 +4507,17 @@ function paFind(D,s){const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation)),k=pa
 async function paBuf(D,id){if(PA.buf.has(id))return PA.buf.get(id);const b64=D.c[id]||D.ph[id];if(!b64)return null;
   const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   try{const ab=await PA.ac.decodeAudioData(u.buffer);PA.buf.set(id,ab);return ab;}catch(e){return null;}}
-function paChime(t){const ac=PA.ac,g0=ac.createGain();g0.gain.value=.22;g0.connect(ac.destination);
+function paChime(t){const ac=PA.ac,g0=ac.createGain();g0.gain.value=.22;g0.connect(paOut());
   [[587,1.0],[494,1.5]].forEach(([f,d])=>{const g=ac.createGain();g.connect(g0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.012);g.gain.setTargetAtTime(0,t+.03,d/2.3);
     [[1,1],[2,.06]].forEach(([k,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f*k;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(t);o.stop(t+d+.8);});t+=d;});return t;}
-async function paPlay(parts){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running')return;
+async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running'||gen!==PA.gen||!PA.on)return;
   const bufs=[];for(const p of parts){if(p==='ch'){bufs.push('ch');continue;}const g=[];for(const id of p){const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
-  let t=ac.currentTime+.08;
-  for(const b of bufs){if(b==='ch'){t=paChime(t)+.35;continue;}b.forEach((ab,i)=>{const s=ac.createBufferSource();s.buffer=ab;s.connect(ac.destination);s.start(t);t+=ab.duration+(i<b.length-1?.05:0);});t+=.45;}
-  await new Promise(r=>setTimeout(r,Math.max(0,(t-ac.currentTime)*1000)));}
-async function paSay(kind,s){const D=await paLoad();if(!D||!s)return;const id=paFind(D,s);try{const L=window.__paLog||(window.__paLog=[]);L.push([kind,s.nm,id||'',Date.now()]);if(L.length>40)L.shift();}catch(e){}if(!id)return;
+  if(gen!==PA.gen||!PA.on)return;let t=ac.currentTime+.08;
+  for(const b of bufs){if(b==='ch'){t=paChime(t)+.35;continue;}b.forEach((ab,i)=>{const s=ac.createBufferSource();s.buffer=ab;s.connect(paOut());s.start(t);t+=ab.duration+(i<b.length-1?.05:0);});t+=.45;}
+  await new Promise(r=>{PA.wake=r;setTimeout(r,Math.max(0,(t-ac.currentTime)*1000));});PA.wake=null;}
+async function paSay(kind,s){if(!PA.on)return;const gen=PA.gen,D=await paLoad();if(!D||!s||!PA.on||gen!==PA.gen)return;const id=paFind(D,s);try{const L=window.__paLog||(window.__paLog=[]);L.push([kind,s.nm,id||'',Date.now()]);if(L.length>40)L.shift();}catch(e){}if(!id)return;
   const P=kind==='nx'?['ch',['nxi',id],'ch',['nxe',id]]:['ch',[id,'ari'],'ch',[id,'are']];
-  PA.q=PA.q.then(()=>paPlay(P)).catch(()=>{});}
+  PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});}
 function paRemain(st){const S=npView().S,nx=st.nx,N=S[nx];if(nx==null||!N||!isFinite(N.lat))return null;
   const L=KA.live&&Date.now()-KA.live.at<120e3?KA.live:null;if(L&&isFinite(L.lat))return dist(L.lat,L.lng,N.lat,N.lng);
   if(st.p.type!=='move')return null;const a=st.p.i,b=Math.min(st.p.j||a+1,S.length-1),A=S[a],B=S[b];if(!isFinite(A.lat)||!isFinite(B.lat))return null;
@@ -4504,6 +4535,16 @@ function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid=''
   if(mv&&nx!=null&&PA.arDone!==nx){const r=paRemain(st);if(r!=null&&r<=300){PA.arDone=nx;paSay('ar',S[nx]);}}
   PA.prev=ty;}catch(e){}}
 setInterval(paTick,700);
+/* v7.7.8: keluar dari halaman KA -> pengumuman dipotong dengan fade 1 detik */
+try{new MutationObserver(()=>{if(!isOpen($('pgKA')))paStop();}).observe($('pgKA'),{attributes:true,attributeFilter:['class','hidden']});}catch(e){}
+/* v7.7.8: pengaturan PIDS (pengumuman suara nyala/mati + simpan sebagai default) */
+function paPaint(){const sw=$('paSw');if(sw)sw.setAttribute('aria-checked',String(PA.on));const d=paDefOn();$('paDefTx').innerHTML=`Default saat ini: <b>${d?'Nyala':'Mati'}</b>`;$('paDef').disabled=d===PA.on;}
+$('kaSet').addEventListener('click',()=>{paPaint();openEl($('paOv'));setTimeout(()=>{try{$('paX').focus();}catch(e){}},50);});
+$('paX').addEventListener('click',()=>closeEl($('paOv'),()=>{try{$('kaSet').focus();}catch(e){}}));
+$('paOv').addEventListener('click',e=>{if(e.target===$('paOv'))closeEl($('paOv'));});
+$('paSw').addEventListener('click',()=>{PA.on=!PA.on;if(!PA.on)paStop();paPaint();});
+$('paDef').addEventListener('click',()=>{try{localStorage.setItem('pa_def',PA.on?'1':'0');}catch(e){}paPaint();});
+{const _ab=window.__appBack;window.__appBack=()=>{if(isOpen($('paOv'))){closeEl($('paOv'));return true;}return _ab?_ab():false;};}
 const RTS=[['c125','CLI-125'],['kcic','KCIC400AF']];
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.tagName==='SELECT')setTimeout(()=>{try{t.blur();}catch(_){}} ,0);},true);
 function rtApply(pids){const rt=PST.m==='rt',was=pids.classList.contains('rt');pids.classList.toggle('rt',rt);const sel=pids.querySelector('.pmsel');if(sel)sel.value=rt?'rt':'led';
