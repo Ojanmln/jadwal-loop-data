@@ -43,7 +43,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);ove
 .pa-sw{flex:none;width:58px;height:34px;border-radius:999px;border:0;background:var(--line);position:relative;cursor:pointer;transition:background-color .2s}
 .pa-sw span{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .pa-sw[aria-checked="true"]{background:var(--green)}.pa-sw[aria-checked="true"] span{transform:translateX(24px)}
-.pa-seg{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.pa-seg{grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 230px;min-width:0}#paOv .pa-seg button{white-space:nowrap;padding:10px 6px}.pa-chs .bbtn{white-space:nowrap}
+.pa-chs{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.pa-chs .bbtn{height:46px;padding:0 16px;font-size:14.5px;display:inline-flex;align-items:center;gap:7px;flex:none}.pa-chs .bbtn svg{width:14px;height:14px;fill:currentColor}
 .pa-def{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pa-def p{margin:0;flex:1;min-width:150px;color:var(--mut);font-size:14px}.pa-def .bbtn{padding:0 18px;height:48px}.set-sec h3{margin:0;font-size:15px}.set-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}.set-kv b{font-weight:800}.set-kv span{color:var(--mut);overflow-wrap:anywhere}
 .top h1{margin:0;font-size:clamp(26px,4.2vw,38px);line-height:1.1;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
 .top p{margin:6px 0 0;color:var(--mut);font-weight:600;max-width:60ch}
@@ -1123,7 +1124,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
         <button class="xbtn" type="button" id="paX" aria-label="Tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="pa-row"><div><h3>Pengumuman suara</h3><p>Chime, "Stasiun berikutnya" saat berangkat, dan pengumuman tiba ±300 m sebelum stasiun</p></div><button class="pa-sw" type="button" id="paSw" role="switch" aria-checked="true" aria-label="Pengumuman suara"><span></span></button></div>
-      <div class="pa-row"><div><h3>Chime</h3><p>Nada sebelum setiap pengumuman. Ketuk pilihan untuk mendengarkan.</p><div class="seg pa-seg" role="group" aria-label="Pilihan chime"><button type="button" data-ch="A" aria-pressed="false">Chime A</button><button type="button" data-ch="B" aria-pressed="true">Chime B</button></div></div></div>
+      <div class="pa-row"><div><h3>Chime</h3><p>Nada sebelum setiap pengumuman. Pilih, lalu tekan Tes suara untuk mendengarkan.</p><div class="pa-chs"><div class="seg pa-seg" role="group" aria-label="Pilihan chime"><button type="button" data-ch="A" aria-pressed="false">Chime A</button><button type="button" data-ch="B" aria-pressed="true">Chime B</button></div><button class="bbtn" type="button" id="paTes"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Tes suara</button></div></div></div>
       <div class="pa-def"><p id="paDefTx">Default saat ini: <b>Nyala</b></p><button class="bbtn" type="button" id="paDef">Jadikan default</button></div>
     </div>
   </section>
@@ -4497,9 +4498,11 @@ async function paFetch(){let txt=null;
   }catch(e){}
   if(!txt){try{const r=await fetch('pa_audio.json');if(r.ok)txt=await r.text();}catch(e){}}
   if(txt){try{const j=JSON.parse(txt);if(j&&j.c&&j.k&&j.ph){paIdb(true,{at:Date.now(),txt});return j;}}catch(e){}}return null;}
+/* versi suara minimal: cache lebih lama dari ini langsung diunduh ulang (16 Des: BNI City & Blok M BCA baru) */
+const PA_VER='2026.12.16.2';
 function paLoad(){if(PA.d)return Promise.resolve(PA.d);if(PA.ld)return PA.ld;
   PA.ld=(async()=>{const c=await paIdb(false);let j=null;
-    if(c&&c.txt){try{j=JSON.parse(c.txt);}catch(e){}if(j&&Date.now()-(c.at||0)>3*864e5)paFetch().then(n=>{if(n){PA.d=n;PA.buf.clear();}});}
+    if(c&&c.txt){try{j=JSON.parse(c.txt);}catch(e){}if(j&&String(j.v||'')<PA_VER){const n=await paFetch();if(n)j=n;}else if(j&&Date.now()-(c.at||0)>3*864e5)paFetch().then(n=>{if(n){PA.d=n;PA.buf.clear();}});}
     if(!j)j=await paFetch();PA.d=j;PA.ld=null;return j;})();return PA.ld;}
 function paFind(D,s){const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation)),k=paNorm(npShort(s.nm)),K=D.k;
   for(let n=k.length;n>=5;n--){const id=K[sv+':'+k.slice(0,n)];if(id)return id;}
@@ -4550,9 +4553,10 @@ $('paX').addEventListener('click',()=>closeEl($('paOv'),()=>{try{$('kaSet').focu
 $('paOv').addEventListener('click',e=>{if(e.target===$('paOv'))closeEl($('paOv'));});
 $('paSw').addEventListener('click',()=>{PA.on=!PA.on;if(!PA.on)paStop();paPaint();});
 $('paDef').addEventListener('click',()=>{try{localStorage.setItem('pa_def',PA.on?'1':'0');localStorage.setItem('pa_ch',PA.ch);}catch(e){}paPaint();});
-document.querySelectorAll('#paOv [data-ch]').forEach(b=>b.addEventListener('click',()=>{PA.ch=b.dataset.ch;paPaint();
-  try{paUnlock();const ac=PA.ac;if(ac){const go=()=>{try{if(PA.pv){PA.pv.gain.setTargetAtTime(0,ac.currentTime,.03);}}catch(e){}const save=PA.mg;PA.mg=ac.createGain();PA.mg.connect(ac.destination);PA.pv=PA.mg;paChime(ac.currentTime+.05,PA.ch);PA.mg=save;};
-    if(ac.state==='running')go();else ac.resume().then(go).catch(()=>{});}}catch(e){}}));
+function paPreview(){try{paUnlock();const ac=PA.ac;if(!ac)return;const go=()=>{try{if(PA.pv){PA.pv.gain.setTargetAtTime(0,ac.currentTime,.03);}}catch(e){}const save=PA.mg;PA.mg=ac.createGain();PA.mg.connect(ac.destination);PA.pv=PA.mg;paChime(ac.currentTime+.05,PA.ch);PA.mg=save;};
+    if(ac.state==='running')go();else ac.resume().then(go).catch(()=>{});}catch(e){}}
+document.querySelectorAll('#paOv [data-ch]').forEach(b=>b.addEventListener('click',()=>{PA.ch=b.dataset.ch;paPaint();paPreview();}));
+$('paTes').addEventListener('click',paPreview);
 {const _ab=window.__appBack;window.__appBack=()=>{if(isOpen($('paOv'))){closeEl($('paOv'));return true;}return _ab?_ab():false;};}
 const RTS=[['c125','CLI-125'],['kcic','KCIC400AF']];
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.tagName==='SELECT')setTimeout(()=>{try{t.blur();}catch(_){}} ,0);},true);

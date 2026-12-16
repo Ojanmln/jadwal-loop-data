@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.7.9",
+  "version": "7.8.0",
   "minNative": 5,
-  "label": "Pilihan Chime A / Chime B di pengaturan PIDS halaman KA (ketuk untuk mendengar), ikut tersimpan lewat \"Jadikan default\"",
+  "label": "Tombol \"Tes suara\" untuk chime di pengaturan PIDS; suara BNI City (\"Be En Iy City\") dan Blok M BCA (\"Blok M Becea\") diperbarui",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "3540e59e70979a321886e308874fda4d13bbe14bd28ee0bdcafbaeaec789f654",
-    "bytes": 726774
+    "sha256": "baeb9a6b09e83c74122021750613d9f67f14b1b2d7f9e5e0bff264e26c804140",
+    "bytes": 727606
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "65d22c392af415b7a1c395457475dedaeb9be5b17e4fb698cfb06b29a049702e",
-    "bytes": 727264
+    "sha256": "bea404318b9b3553803eee69fc534fda0f5a4c9770a598196036f6b1ef1e686a",
+    "bytes": 728096
    }
   }
  }
