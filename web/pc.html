@@ -4457,6 +4457,61 @@ function rtPaint(now){const pids=$('kaBody').querySelector('.pids.rt');if(!pids)
   if(el>=span){if(RT.next){RT.msg=RT.next;RT.next='';}RT.p0=now;bm=rtBits(RT.msg,RT_F,12);}
   const off=Math.floor(((now-RT.p0)/1000)*RT.sp);draw(bm,R0-off,'#ff4a2e',L1,R0);
   draw(num,L0,'#2fe07a',0,C);draw(tmp,R1,'#3c66ff',0,C);}
+/* v7.7.7: pengumuman suara (PA) di semua tampilan PIDS — chime 2 nada setiap ganti bahasa.
+   "Stasiun berikutnya" diputar saat kereta meninggalkan stasiun sebelumnya, "tiba" saat ±300 m sebelum stasiun tujuan.
+   Suara: ElevenLabs (Vey), file pa_audio.json di repo data; nama stasiun mengikuti naming rights */
+const PA={ac:null,d:null,ld:null,buf:new Map(),q:Promise.resolve(),tid:'',nxDone:null,arDone:null,prev:'',fresh:true};
+const paNorm=x=>String(x||'').toLowerCase().replace(/^(lrtj|lrt|mrt|kcic)\s+/,'').replace(/universitas/g,'univ').replace(/[^a-z0-9]/g,'');
+function paUnlock(){try{if(!PA.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;PA.ac=new C();}if(PA.ac.state==='suspended')PA.ac.resume().catch(()=>{});}catch(e){}}
+['pointerdown','touchend','keydown','click'].forEach(ev=>document.addEventListener(ev,paUnlock,true));
+const paIdb=(mode,val)=>new Promise(res=>{try{const o=indexedDB.open('jpl_pa',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');
+  o.onsuccess=()=>{try{const tx=o.result.transaction('kv',mode?'readwrite':'readonly'),st=tx.objectStore('kv');const r=mode?st.put(val,'pa'):st.get('pa');r.onsuccess=()=>res(mode?true:r.result||null);r.onerror=()=>res(null);}catch(e){res(null);}};o.onerror=()=>res(null);}catch(e){res(null);}});
+async function paFetch(){let txt=null;
+  try{if(HAS_API){const r=await api('GET','/__ghdata/pa_audio.json',null,120000);if(r&&r.ok&&r.status===200&&typeof r.body==='string'&&r.body.length>1000)txt=r.body;}
+  }catch(e){}
+  if(!txt){try{const r=await fetch('pa_audio.json');if(r.ok)txt=await r.text();}catch(e){}}
+  if(txt){try{const j=JSON.parse(txt);if(j&&j.c&&j.k&&j.ph){paIdb(true,{at:Date.now(),txt});return j;}}catch(e){}}return null;}
+function paLoad(){if(PA.d)return Promise.resolve(PA.d);if(PA.ld)return PA.ld;
+  PA.ld=(async()=>{const c=await paIdb(false);let j=null;
+    if(c&&c.txt){try{j=JSON.parse(c.txt);}catch(e){}if(j&&Date.now()-(c.at||0)>3*864e5)paFetch().then(n=>{if(n){PA.d=n;PA.buf.clear();}});}
+    if(!j)j=await paFetch();PA.d=j;PA.ld=null;return j;})();return PA.ld;}
+function paFind(D,s){const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation)),k=paNorm(npShort(s.nm)),K=D.k;
+  for(let n=k.length;n>=5;n--){const id=K[sv+':'+k.slice(0,n)];if(id)return id;}
+  if(!['mrt','jbd','lrtj','whoosh'].includes(sv)&&s.code&&K['@'+String(s.code).toLowerCase()])return K['@'+String(s.code).toLowerCase()];
+  if(K[k])return K[k];let best=null,bl=0;
+  for(const key in K){if(key[0]==='@'||key.includes(':')||key.length<5)continue;if((k.startsWith(key)||key.startsWith(k))&&key.length>bl){best=K[key];bl=key.length;}}
+  return best;}
+async function paBuf(D,id){if(PA.buf.has(id))return PA.buf.get(id);const b64=D.c[id]||D.ph[id];if(!b64)return null;
+  const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  try{const ab=await PA.ac.decodeAudioData(u.buffer);PA.buf.set(id,ab);return ab;}catch(e){return null;}}
+function paChime(t){const ac=PA.ac,g0=ac.createGain();g0.gain.value=.22;g0.connect(ac.destination);
+  [[587,1.0],[494,1.5]].forEach(([f,d])=>{const g=ac.createGain();g.connect(g0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.012);g.gain.setTargetAtTime(0,t+.03,d/2.3);
+    [[1,1],[2,.06]].forEach(([k,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f*k;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(t);o.stop(t+d+.8);});t+=d;});return t;}
+async function paPlay(parts){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running')return;
+  const bufs=[];for(const p of parts){if(p==='ch'){bufs.push('ch');continue;}const g=[];for(const id of p){const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
+  let t=ac.currentTime+.08;
+  for(const b of bufs){if(b==='ch'){t=paChime(t)+.35;continue;}b.forEach((ab,i)=>{const s=ac.createBufferSource();s.buffer=ab;s.connect(ac.destination);s.start(t);t+=ab.duration+(i<b.length-1?.05:0);});t+=.45;}
+  await new Promise(r=>setTimeout(r,Math.max(0,(t-ac.currentTime)*1000)));}
+async function paSay(kind,s){const D=await paLoad();if(!D||!s)return;const id=paFind(D,s);try{const L=window.__paLog||(window.__paLog=[]);L.push([kind,s.nm,id||'',Date.now()]);if(L.length>40)L.shift();}catch(e){}if(!id)return;
+  const P=kind==='nx'?['ch',['nxi',id],'ch',['nxe',id]]:['ch',[id,'ari'],'ch',[id,'are']];
+  PA.q=PA.q.then(()=>paPlay(P)).catch(()=>{});}
+function paRemain(st){const S=npView().S,nx=st.nx,N=S[nx];if(nx==null||!N||!isFinite(N.lat))return null;
+  const L=KA.live&&Date.now()-KA.live.at<120e3?KA.live:null;if(L&&isFinite(L.lat))return dist(L.lat,L.lng,N.lat,N.lng);
+  if(st.p.type!=='move')return null;const a=st.p.i,b=Math.min(st.p.j||a+1,S.length-1),A=S[a],B=S[b];if(!isFinite(A.lat)||!isFinite(B.lat))return null;
+  const D=dist(A.lat,A.lng,B.lat,B.lng),f=Math.max(0,Math.min(1,st.p.f||0)),VS=RT_VSVC[p2Svc(lineKey(KA.t.train_name,KA.t.relation))];
+  let vk=RT_VMAX[(A.code||'')+'>'+(B.code||'')];if(vk==null)vk=VS?VS[0]:80;const ac=VS?VS[1]:.8;let v=vk/3.6,t2=0;
+  if(D>=v*v/ac)t2=(D-v*v/ac)/v;else v=Math.sqrt(D*ac);const t1=v/ac,tau=f*(2*t1+t2);let s;
+  if(tau<t1)s=.5*ac*tau*tau;else if(tau<t1+t2)s=.5*ac*t1*t1+v*(tau-t1);else{const td=tau-t1-t2;s=.5*ac*t1*t1+v*t2+v*td-.5*ac*td*td;}
+  let rem=Math.max(0,D-s);for(let k=b;k<nx&&k<S.length-1;k++)if(isFinite(S[k].lat)&&isFinite(S[k+1].lat))rem+=dist(S[k].lat,S[k].lng,S[k+1].lat,S[k+1].lng);return rem;}
+function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid='';return;}
+  const st=npState();if(!st)return;const S=npView().S,tid=(KA.t&&KA.t.train_id)+'|'+S.length;
+  if(PA.tid!==tid){PA.tid=tid;PA.nxDone=null;PA.arDone=null;PA.prev='';PA.fresh=true;paLoad();}
+  const ty=st.p.type,nx=st.nx,mv=ty==='move';
+  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=300)PA.arDone=nx;}PA.prev=ty;return;}
+  if(mv&&nx!=null&&PA.nxDone!==nx){PA.nxDone=nx;if(PA.prev!=='after')paSay('nx',S[nx]);}
+  if(mv&&nx!=null&&PA.arDone!==nx){const r=paRemain(st);if(r!=null&&r<=300){PA.arDone=nx;paSay('ar',S[nx]);}}
+  PA.prev=ty;}catch(e){}}
+setInterval(paTick,700);
 const RTS=[['c125','CLI-125'],['kcic','KCIC400AF']];
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.tagName==='SELECT')setTimeout(()=>{try{t.blur();}catch(_){}} ,0);},true);
 function rtApply(pids){const rt=PST.m==='rt',was=pids.classList.contains('rt');pids.classList.toggle('rt',rt);const sel=pids.querySelector('.pmsel');if(sel)sel.value=rt?'rt':'led';

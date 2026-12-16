@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.7.6",
+  "version": "7.7.7",
   "minNative": 5,
-  "label": "Keterangan KA pindahan loop: \"(Sebelumnya di Lx berdasarkan GAPEKA 2026 sebelum direvisi)\" di baris sendiri",
+  "label": "Pengumuman suara di semua tampilan PIDS: chime + \"Stasiun berikutnya\" saat berangkat dan \"tiba\" ±300 m sebelum stasiun (suara ElevenLabs, nama stasiun sesuai naming rights)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "47695cc125f803ee362036fed46b1989004387f3c6dd7d43e3246b115d73ae78",
-    "bytes": 713757
+    "sha256": "ca4f819a8d9074fd8dc341a26dc8b39d0edc842b382801f0622616b6d590891e",
+    "bytes": 719868
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "0f9bed53062fd919ceba929b2861bdb0fd7e155e002d64070fbc48543f2110d6",
-    "bytes": 714247
+    "sha256": "4fd5059432bfe12620baed2425f96107ac886e6780a1c9b168dd309573d24098",
+    "bytes": 720358
    }
   }
  }
