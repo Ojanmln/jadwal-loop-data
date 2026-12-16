@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.15.03",
- "label": "Penanda ganti rangkaian di Rangkasbitung L16: rangkaian keluar ke Manggarai (R1789-2), KA R1798-1 & 1798 dijalankan rangkaian lain (tuksar reguler)",
- "updated": "2026-12-15T21:38:00+07:00",
+ "version": "2026.12.16.01",
+ "label": "Rangkasbitung: ekor L3 dan L6 ditukar sesuai sensus sejak 8 Des (L3 lanjut 1801, 1802; L6 lanjut 1797)",
+ "updated": "2026-12-16T09:45:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 694868
+   "bytes": 694910
   },
   "sarana.json": {
    "bytes": 155244
