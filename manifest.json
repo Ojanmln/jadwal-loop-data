@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.16.02",
- "label": "Whoosh: nomor loop disesuaikan dengan GAPEKA KA Kecepatan Tinggi 2025 (KP-DJKA 2/2025)",
- "updated": "2026-12-16T14:55:00+07:00",
+ "version": "2026.12.17.01",
+ "label": "Cikarang Loop 10: tambah KA R5150A-1 (KLB) Cikarang 21.47 → Manggarai 22.37, lanjutan KA 5150",
+ "updated": "2026-12-17T09:40:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 694910
+   "bytes": 695151
   },
   "sarana.json": {
    "bytes": 155244
@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.8.3",
+  "version": "7.8.4",
   "minNative": 5,
-  "label": "Jam header CLI-125 memakai huruf sans tipis (Roboto) seperti PIDS asli",
+  "label": "Tanggal \"Kamis, 17 Desember 2026\", zona waktu di samping jam (ikut perangkat), kotak cari tanpa bingkai biru, keyboard menutup sendiri, urutan menu baru (Jadwal per Stasiun)",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "2775f4663f1b9390c9668c46113eef8137d9ddd05ad13eb75f79d1fcda606900",
-    "bytes": 740466
+    "sha256": "b8abe45219c9550a20681a8a6c38168ee9863b2f8df9ee5dc4a79c5c0f831e77",
+    "bytes": 743883
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "b8b0212f5c7b334c0357663236d428be5abf5c05335ef1f91173d06d788babd2",
-    "bytes": 740956
+    "sha256": "54ad443d0dc855be01cf6c03159424cda0fc34ee0df47be0d0abea960c0aece1",
+    "bytes": 744373
    }
   }
  }
