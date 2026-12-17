@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.17.01",
- "label": "Cikarang Loop 10: tambah KA R5150A-1 (KLB) Cikarang 21.47 → Manggarai 22.37, lanjutan KA 5150",
- "updated": "2026-12-17T09:40:00+07:00",
+ "version": "2026.12.17.02",
+ "label": "Bogor L25 & L30 kembali sesuai GAPEKA 2026: 1025–1447 ikut L25 (setelah KA 1258), 1303–1449 ikut L30 (setelah KA 1256)",
+ "updated": "2026-12-17T09:50:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 695151
+   "bytes": 694941
   },
   "sarana.json": {
    "bytes": 155244
