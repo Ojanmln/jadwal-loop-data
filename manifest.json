@@ -16,19 +16,19 @@
   }
  },
  "web": {
-  "version": "7.8.4",
+  "version": "7.8.5",
   "minNative": 5,
-  "label": "Tanggal \"Kamis, 17 Desember 2026\", zona waktu di samping jam (ikut perangkat), kotak cari tanpa bingkai biru, keyboard menutup sendiri, urutan menu baru (Jadwal per Stasiun)",
+  "label": "PIDS CLI-125: jam warna putih, latar tampilan 3 stasiun jadi putih",
   "files": {
    "android": {
     "path": "web/android.html",
-    "sha256": "b8abe45219c9550a20681a8a6c38168ee9863b2f8df9ee5dc4a79c5c0f831e77",
-    "bytes": 743883
+    "sha256": "f31c34718c4eb6bb51fe31d1290665bcdfe85b7d45ebaf7acd61e7c297e1c634",
+    "bytes": 743866
    },
    "pc": {
     "path": "web/pc.html",
-    "sha256": "54ad443d0dc855be01cf6c03159424cda0fc34ee0df47be0d0abea960c0aece1",
-    "bytes": 744373
+    "sha256": "ad85d4f9c47fb047dccb0344b0362125376d1f4fbbfe601ee13aa8cad9b46360",
+    "bytes": 744356
    }
   }
  }
