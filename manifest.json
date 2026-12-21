@@ -1,35 +1,35 @@
 {
- "format": 1,
- "version": "2026.12.21.02",
- "label": "Revisi loop (mas deeeraaa): Bogor L30 sampai 1447 & L7 sampai 1258; Cikarang L4 sampai 5200A, L17 + 5725/5738 + 5577–5185, L24 lanjut 5739 setelah 5734, L26 baru 5741–5187",
- "updated": "2026-12-21T14:00:00+07:00",
- "minApp": "7.1",
- "files": {
-  "trips.json": {
-   "bytes": 695414
-  },
-  "sarana.json": {
-   "bytes": 155244
-  },
-  "tt_jbd.json": {
-   "bytes": 124854
-  }
- },
- "web": {
-  "version": "7.8.5",
-  "minNative": 5,
-  "label": "PIDS CLI-125: jam warna putih, latar tampilan 3 stasiun jadi putih",
+  "format": 1,
+  "version": "2026.12.21.02",
+  "label": "Revisi loop (mas deeeraaa): Bogor L30 sampai 1447 & L7 sampai 1258; Cikarang L4 sampai 5200A, L17 + 5725/5738 + 5577–5185, L24 lanjut 5739 setelah 5734, L26 baru 5741–5187",
+  "updated": "2026-12-21T14:00:00+07:00",
+  "minApp": "7.1",
   "files": {
-   "android": {
-    "path": "web/android.html",
-    "sha256": "f31c34718c4eb6bb51fe31d1290665bcdfe85b7d45ebaf7acd61e7c297e1c634",
-    "bytes": 743866
-   },
-   "pc": {
-    "path": "web/pc.html",
-    "sha256": "ad85d4f9c47fb047dccb0344b0362125376d1f4fbbfe601ee13aa8cad9b46360",
-    "bytes": 744356
-   }
+    "trips.json": {
+      "bytes": 695414
+    },
+    "sarana.json": {
+      "bytes": 155244
+    },
+    "tt_jbd.json": {
+      "bytes": 124854
+    }
+  },
+  "web": {
+    "version": "7.8.7",
+    "minNative": 5,
+    "label": "PIDS CLI-225: layar pintu buka/tutup + \"perhatikan sisi pintu\" 300 m, door chime CLI-225 & CLI-125, titik stasiun berikutnya ikut kuning",
+    "files": {
+      "android": {
+        "path": "web/android.html",
+        "sha256": "c6bcdc7b06cfdbd3e878b957c9cf3d351e44af7b3a9e9143f890fede5e2a1e05",
+        "bytes": 752033
+      },
+      "pc": {
+        "path": "web/pc.html",
+        "sha256": "deb9c0465dc92e66bcabaf679b765561278d9f98cdc779469b5ab9ad8baeea64",
+        "bytes": 752523
+      }
+    }
   }
- }
 }

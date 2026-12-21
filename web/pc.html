@@ -4132,8 +4132,47 @@ function p2Win(C,xs,back){const S=C.S,last=S.length-1,u=C.st.u,m=xs.length,mid=m
   const xOf=t=>{for(let q=0;q<N.length-1;q++){const [ia,xa]=N[q],[ib,xb]=N[q+1];if(t<=ia+1e-9&&t>=ib-1e-9)return ia===ib?xa:xb+(xa-xb)*(t-ib)/(ia-ib);}return t>=N[0][0]?N[0][1]:N[N.length-1][1];};
   return {N,xOf};}
 const p2From=C=>{const st=C.st;return st.p.type==='move'?st.p.i:st.cur>=0?st.cur:0;};
+/* v7.8.7: status pintu — tiba di stasiun: 10 detik "pintu akan terbuka"; 10 detik sebelum berangkat: "pintu akan tertutup" */
+function doorSt(st,S,now){if(!st||!S||!S.length)return null;const ty=st.p.type;if(ty!=='at'&&ty!=='after'&&ty!=='before')return null;
+  const i=st.cur,s=S[i];if(!s)return null;const key=((KA.t&&KA.t.train_id)||'')+'|'+S.length+'|'+i+'|'+ty;
+  if(!DOOR.arr||DOOR.arr.key!==key)DOOR.arr={key,t:now};
+  if(ty!=='before'&&!(ty==='at'&&i===0)){const a=s.a!=null?s.a:s.d,el=st.live||a==null?(now-DOOR.arr.t)/1000:(nowM()-a)*60;if(el>=0&&el<10)return {k:'open',t:el,i};}
+  if(ty!=='after'){const d=s.d!=null?s.d:null;if(d!=null){const rem=(d-nowM())*60;if(rem>0&&rem<=10)return {k:'close',t:10-rem,i};}}
+  return null;}
+const DOOR={arr:null,aw:null,last:''};
+/* layar pintu CLI-225: pintu terbuka (toska, panah membuka ke tepi) / pintu tertutup (biru, panah menutup ke tengah) */
+function p2Door(C,dr){const W=800,H=210,en=dr.t>=5,t=dr.t%5,op=dr.k==='open';P2CY=(op?'dopen':'dclose')+(en?'|en':'');
+  const nm=npShort((C.at?C.cur:C.nx).nm).toUpperCase();
+  const e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,pr=op?Math.max(0,Math.min(1,(dr.t-2.3)/2.4)):Math.max(0,Math.min(1,(dr.t-2.1)/2.8)),o=op?e(pr):1-e(pr);/* v7.8.7: sekali saja dalam 10 detik, mengikuti buzzer — diam selama bunyi panjang, bergerak bersama bip, lalu ditahan. 0 = tertutup di tengah, 1 = terbuka di tepi */
+  const xl=371-(371-62)*o,xr=429+(738-429)*o,y=129;
+  let g=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#0e1116"/>`;
+  g=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#0e1116"/><defs><linearGradient id="p2dbg${op?'o':'c'}" x1="0" y1="0" x2="1" y2="1">${op?'<stop offset="0" stop-color="#33c3b6"/><stop offset="1" stop-color="#1fa99f"/>':'<stop offset="0" stop-color="#2f8fe6"/><stop offset=".6" stop-color="#2a74d6"/><stop offset="1" stop-color="#3a9ff0"/>'}</linearGradient>
+    <clipPath id="p2dcl${Math.round(xl*10)}"><rect x="${(xl+31).toFixed(1)}" y="70" width="${Math.max(0,xr-xl-62).toFixed(1)}" height="120"/></clipPath></defs>
+    <rect x="8" y="8" width="${W-16}" height="${H-16}" rx="9" fill="url(#p2dbg${op?'o':'c'})"/>
+    <rect x="22" y="18" width="756" height="36" rx="10" fill="${op?'#ffffff':'#b8c3f2'}" opacity="${op?.26:.55}"/>`;
+  const title=op?(en?'DOOR WILL BE OPENED':'PINTU AKAN TERBUKA'):(en?'DOOR WILL BE CLOSED':'PINTU AKAN TERTUTUP');
+  g+=p2T(40,36,npClock().replace('.',':'),{fs:17,fw:800,a:'start'})+p2T(400,36,title,{fs:19,fw:800,max:420})+p2T(762,36,C.t.train_number,{fs:15,fw:800,a:'end',max:90});
+  g+=`<g clip-path="url(#p2dcl${Math.round(xl*10)})">${p2T(400,y,nm,{fs:40,fw:900,max:560,min:20})}</g>`;
+  /* lingkaran panah: saat membuka menunjuk keluar, saat menutup menunjuk ke tengah */
+  const arw=(cx,dir)=>`<g transform="translate(${cx.toFixed(1)},${y})"><circle r="28" fill="#ffffff" fill-opacity=".22" stroke="#fff" stroke-width="4"/><circle r="21" fill="#ffffff" fill-opacity=".16"/>
+    <path d="${dir<0?'M11 0 H-11 M-2 -10 L-12 0 L-2 10':'M-11 0 H11 M2 -10 L12 0 L2 10'}" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  g+=arw(xl,op?-1:1)+arw(xr,op?1:-1);
+  return g;}
+/* layar "perhatikan sisi pintu yang akan terbuka" (diputar sejak pengumuman 300 m sebelum tiba sampai kereta berhenti) */
+function p2Aware(C,el,ts){const en=Math.floor(el/10)%2===1,half=el%10>=5;P2CY='aware'+(en?'|en':'')+(half?'|h':'');
+  const title=half?npShort(C.nx.nm).toUpperCase():(en?'NEXT STATION':'STASIUN BERIKUTNYA');
+  let g=`<rect x="150" y="20" width="630" height="34" rx="9" fill="#8fa6dc" opacity=".85"/>`+p2T(168,37,npClock().replace('.',':'),{fs:17,fw:800,a:'start'})+p2T(465,37,title,{fs:19,fw:800,max:420})+p2T(764,37,C.t.train_number,{fs:15,fw:800,a:'end',max:76});
+  const bl=Math.floor(ts*2)%2===0?1:.15;/* tanda seru berkedip */
+  const door=x=>`<g transform="translate(${x},126)">
+    <path d="M-30 -7 l-8 7 l8 7 Z M30 -7 l8 7 l-8 7 Z" fill="#fff"/>
+    <g><rect x="-26" y="-21" width="25" height="42" rx="2.5" fill="#eef2fb"/><rect x="1" y="-21" width="25" height="42" rx="2.5" fill="#eef2fb"/>
+    <rect x="-21" y="-14" width="15" height="10" rx="1.6" fill="#2c52ad"/><rect x="6" y="-14" width="15" height="10" rx="1.6" fill="#2c52ad"/></g></g>`;
+  g+=door(212)+door(722);
+  g+=`<text x="168" y="143" font-size="40" font-weight="900" fill="#fff" font-family="${P2F}" opacity="${bl}" text-anchor="middle">!</text><text x="766" y="143" font-size="40" font-weight="900" fill="#fff" font-family="${P2F}" opacity="${bl}" text-anchor="middle">!</text>`;
+  g+=p2T(467,127,en?'BE AWARE OF WHICH SIDE DOOR WILL OPEN':'PERHATIKAN SISI PINTU YANG AKAN TERBUKA',{fs:17,fw:800,max:440,min:9});
+  return g;}
 /* ---------------- CLI-225 (INKA iE305): layar biru lebar ---------------- */
-function p2C225(C,el,ts){const W=800,H=210,{st,k,lc}=C,D=LINES[k]||LINES.B;let o='';
+function p2C225(C,el,ts){if(C.door)return p2Door(C,C.door);const W=800,H=210,{st,k,lc}=C,D=LINES[k]||LINES.B;let o='';
   o+=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#0e1116"/><rect x="8" y="8" width="${W-16}" height="${H-16}" rx="9" fill="url(#p2blue)"/>`;
   o+=`<defs><linearGradient id="p2blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a63c4"/><stop offset="1" stop-color="#2c52ad"/></linearGradient></defs>`;
   /* lencana jalur */
@@ -4142,11 +4181,13 @@ function p2C225(C,el,ts){const W=800,H=210,{st,k,lc}=C,D=LINES[k]||LINES.B;let o
   {const t=lineEn(k).toUpperCase(),f2=p2Fit(t,122,13,800,7.5),f3=f2.fs<11?p2FitN(t,122,13,800,7.5,3):f2,f=f3.fs>f2.fs+.3?f3:f2,lh=f.fs*1.24,y0=158+f.fs*.36-(f.l.length-1)*lh/2;
    o+=`<text x="76" y="${y0.toFixed(1)}" font-size="${f.fs.toFixed(2)}" font-weight="800" fill="#fff" text-anchor="middle" font-family="${P2F}">${f.l.map((l,i)=>`<tspan x="76"${i?` dy="${lh.toFixed(1)}"`:''}>${p2e(l)}</tspan>`).join('')}</text>`;}
   const moving=st.p.type==='move',fr=moving?(st.p.f||0):0;
+  /* v7.8.7: sejak pengumuman 300 m sebelum tiba -> layar perhatikan sisi pintu */
+  if(!C.at&&DOOR.aw&&DOOR.aw.nx===st.nx&&DOOR.aw.tid===(KA.t&&KA.t.train_id))return o+p2Aware(C,(performance.now()-DOOR.aw.t)/1000,ts);
   /* v6.6: berhenti di stasiun -> layar "stasiun saat ini" saja; berjalan -> berikutnya, rute, sarana.
      Tiap layar 10 detik bahasa Indonesia lalu 10 detik bahasa Inggris (dissolve lewat crossfade p2Paint) */
   const list=C.at?[['now',20]]:[['next',20],['route',20],['form',20]];
   if(!PST.ph||PST.ph.at!==C.at||PST.ph.t0!==PST.t0)PST.ph={at:C.at,t0:PST.t0,s:el};/* siklus mulai dari awal tiap kali berhenti/berangkat */
-  const cy0=p2Cycle(list,Math.max(0,el-PST.ph.s)),en=cy0.t>=10,cy={s:cy0.s,t:cy0.t%10,d:10},op=p2Fade(cy);P2CY+=en?'|en':'';
+  const cy0=p2Cycle(list,Math.max(0,el-PST.ph.s-(C.at&&st.p.type!=='before'&&!(st.p.type==='at'&&st.cur===0)?10:0))),en=cy0.t>=10,cy={s:cy0.s,t:cy0.t%10,d:10},op=p2Fade(cy);P2CY+=en?'|en':'';
   const lbl=C.at?(en?'CURRENT STATION':'STASIUN SAAT INI'):(en?'NEXT STATION':'STASIUN BERIKUTNYA');
   /* v5.2: di semua layar kecuali "saat ini", 5 detik pertama bilah atas menampilkan label, 5 detik terakhir nama stasiunnya */
   const half=cy.t>=cy.d/2,showNm=half&&cy.s!=='now'&&cy.s!=='door2'&&cy.s!=='route';if(half&&cy.s!=='route')P2CY+='|h';
@@ -4165,10 +4206,12 @@ function p2C225(C,el,ts){const W=800,H=210,{st,k,lc}=C,D=LINES[k]||LINES.B;let o
     const S=C.S,nxI=st.p.type==='before'?0:st.nx,pI=p2From(C),W=p2Win(C,[222,350,480,610,722],0),N=W.N,y=128,act=nxI>pI;
     for(let q=0;q<N.length-1;q++){const a=N[q],b=N[q+1];if(act&&a[0]<=nxI&&b[0]>=pI)continue;const solidW=b[0]===nxI&&a[0]-b[0]===1;
       g+=`<line x1="${a[1]+11}" y1="${y}" x2="${b[1]-11}" y2="${y}" stroke="#fff" stroke-width="${solidW?6:5}" ${solidW?'':'stroke-dasharray="14 11"'} opacity="${solidW?1:.85}"/>`;}
+    let inC='#fff';/* v7.8.6: titik putih di tengah stasiun berikutnya ikut kuning saat ujung panah sudah mendekati */
     if(act){const xn=W.xOf(nxI),xp=W.xOf(pI);g+=`<line x1="${xn+12}" y1="${y}" x2="${xp-10}" y2="${y}" stroke="#f6c41b" stroke-width="7" stroke-linecap="round"/>`;
-      const ax=moving?Math.max(xn+14,Math.min(xp-14,W.xOf(st.u))):xp-10;g+=`<path d="M${(ax-4).toFixed(1)} ${y} l18 -13 v26 Z" fill="#f6c41b"/>`;}
+      const ax=moving?Math.max(xn+14,Math.min(xp-14,W.xOf(st.u))):xp-10;g+=`<path d="M${(ax-4).toFixed(1)} ${y} l18 -13 v26 Z" fill="#f6c41b"/>`;
+      if(moving){const t=Math.max(0,Math.min(1,(ax-(xn+14))/28)),m=(a,b)=>Math.round(a+(b-a)*t);inC=`rgb(${m(246,255)},${m(196,255)},${m(27,255)})`;}}
     N.forEach(([i,x],q)=>{const isN=i===nxI,s=S[i],ps=s.pass&&!isN,up=q%2===0;
-      g+=ps?`<circle cx="${x}" cy="${y}" r="6" fill="#4a68b8" stroke="#9fb0dc" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="${isN?10:8}" fill="${isN?'#f6c41b':'#c8d4ef'}"/><circle cx="${x}" cy="${y}" r="${isN?4.5:3.4}" fill="${isN?'#fff':'#5a77c4'}"/>`;
+      g+=ps?`<circle cx="${x}" cy="${y}" r="6" fill="#4a68b8" stroke="#9fb0dc" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="${isN?10:8}" fill="${isN?'#f6c41b':'#c8d4ef'}"/><circle cx="${x}" cy="${y}" r="${isN?4.5:3.4}" fill="${isN?inC:'#5a77c4'}"/>`;
       if(moving&&i===st.p.i)g+=ps?p2Spin(x,y,3.4,ts,'#fff',1.4):`<circle cx="${x}" cy="${y}" r="6.6" fill="#eef3ff"/>`+p2Spin(x,y,4.6,ts,'#1d3c96',2.1);/* v6.5: animasi loading di dalam titik stasiun sebelumnya */
       const tr=p2Tr(s,k);const nm=npShort(s.nm).toUpperCase();
       const mw=Math.min(128,2*Math.min(x-158,772-x));
@@ -4646,11 +4689,31 @@ function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid=''
   const st=npState();if(!st)return;const S=npView().S,tid=(KA.t&&KA.t.train_id)+'|'+S.length;
   if(PA.tid!==tid){PA.tid=tid;PA.nxDone=null;PA.arDone=null;PA.prev='';PA.fresh=true;paLoad();}
   const ty=st.p.type,nx=st.nx,mv=ty==='move';
-  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=300)PA.arDone=nx;}PA.prev=ty;return;}
+  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=300){PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}PA.prev=ty;return;}
   if(mv&&nx!=null&&PA.nxDone!==nx){PA.nxDone=nx;if(PA.prev!=='after')paSay('nx',S[nx]);}
-  if(mv&&nx!=null&&PA.arDone!==nx){const r=paRemain(st);if(r!=null&&r<=300){PA.arDone=nx;paSay('ar',S[nx]);}}
+  if(mv&&nx!=null&&PA.arDone!==nx){const r=paRemain(st);if(r!=null&&r<=300){PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};paSay('ar',S[nx]);}}
   PA.prev=ty;}catch(e){}}
 setInterval(paTick,700);
+/* v7.8.7: door chime per tampilan PIDS — CLI-225: buzzer dua nada (pintu terbuka: bunyi panjang; pintu tertutup: bunyi panjang lalu bip cepat);
+   CLI-125: "pi-po" bergantian saat tiba, dengung pendek-panjang 10 detik sebelum berangkat. Tampilan lain menyusul */
+function doorChime(style,kind){const ac=PA.ac;if(!ac||ac.state!=='running'||!PA.on||PA.bg)return;const t0=ac.currentTime+.05,out=ac.createGain();out.connect(paOut());
+  const tone=(fs,a0,a1,amp,trem)=>{const g=ac.createGain();g.gain.setValueAtTime(0,a0);g.gain.linearRampToValueAtTime(amp,a0+.012);g.gain.setValueAtTime(amp,Math.max(a0+.013,a1-.03));g.gain.linearRampToValueAtTime(0,a1);
+    let dst=g;if(trem){const tg=ac.createGain();tg.gain.value=1-trem/2;const lfo=ac.createOscillator(),ld=ac.createGain();lfo.frequency.value=20;ld.gain.value=trem/2;lfo.connect(ld);ld.connect(tg.gain);lfo.start(a0);lfo.stop(a1+.05);g.connect(tg);dst=tg;}
+    dst.connect(out);fs.forEach(([f,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(a0);o.stop(a1+.05);});};
+  if(style==='c225'){/* dari 6 kejadian di video: dua nada ±2.660 & ±2.750 Hz (+harmonik ke-2), bergetar ±20 Hz */
+    const F=[[2752,.46],[2660,.44],[5504,.05],[5320,.05]];
+    if(kind==='open'){tone(F,t0,t0+2.24,.16,.5);for(let i=0;i<4;i++){const a=t0+2.46+i*.5;tone(F,a,a+.28,.16,.5);}}/* bunyi panjang 2,24 dtk lalu 4 bip pelan (0,28 nyala / 0,22 jeda) */
+    else{tone(F,t0,t0+2.0,.16,.5);for(let i=0;i<23;i++){const a=t0+2.12+i*.12;tone(F,a,a+.085,.16,0);}}}/* bunyi panjang lalu bip cepat ±8 kali/detik */
+  else if(style==='c125'){
+    if(kind==='open'){for(let i=0;i<12;i++){const hi=i%2===0,a=t0+i*.25;tone(hi?[[2232,.8],[4464,.04]]:[[1777,.9],[3554,.04]],a,a+.22,hi?.13:.16,0);}}
+    else{const F=[[1925,.45],[1942,.4],[1953,.18],[3870,.02]],g=ac.createGain();g.connect(out);
+      g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.06,t0+.2);g.gain.setValueAtTime(.06,t0+1.4);g.gain.linearRampToValueAtTime(.17,t0+1.5);g.gain.setValueAtTime(.17,t0+4.1);g.gain.linearRampToValueAtTime(0,t0+4.2);
+      F.forEach(([f,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(t0);o.stop(t0+4.3);});}}}
+function doorTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){DOOR.last='';return;}
+  const st=npState(),S=npView().S,d=doorSt(st,S,performance.now());if(!d)return;
+  const key=((KA.t&&KA.t.train_id)||'')+'|'+d.i+'|'+d.k+'|'+(st.p.type);if(DOOR.last===key)return;DOOR.last=key;
+  if(d.t<1.5&&(PST.k==='c225'||PST.k==='c125'))doorChime(PST.k,d.k);}catch(e){}}
+setInterval(doorTick,250);
 /* v7.8.2 (khusus HP): aplikasi ditutup/ke latar belakang -> pengumuman yang sedang diputar di-fade 1 detik,
    tidak ada pengumuman baru sampai aplikasi dibuka lagi (yang terlewat tidak diputar ulang) */
 const paIsPC=()=>{try{return !!(window.Android&&typeof window.Android.platform==='function'&&window.Android.platform()==='pc');}catch(e){return false;}};
@@ -4704,7 +4767,7 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(neu){neu.style.transition='opacity .6s ease';neu.style.opacity='1';}if(ghost){ghost.style.transition='opacity .6s ease';ghost.style.opacity='0';}}));
   clearTimeout(PST.mt);PST.mt=setTimeout(()=>{if(ghost)ghost.remove();if(neu){neu.style.transition='';neu.style.opacity='';}pids.style.height='';pids.style.transition='';},750);});
 function p2Paint(now){const pids=$('kaBody').querySelector('.pids.alt');if(!pids)return;const sv=pids.querySelector('.p2s');if(!sv)return;const C=p2Ctx();if(!C)return;
-  const wel=npWel(C.st);if(wel){if(!PST.w0)PST.w0=now;}else if(PST.w0){PST.w0=0;PST.t0=now;PST.ph=null;}/* v7.7.2: berangkat -> tampilan biasa mulai dari layar pertama */
+  C.door=PST.k==='c225'?doorSt(C.st,C.S,now):null;const wel=npWel(C.st)&&!C.door;if(wel){if(!PST.w0)PST.w0=now;}else if(PST.w0){PST.w0=0;PST.t0=now;PST.ph=null;}/* v7.7.2: berangkat -> tampilan biasa mulai dari layar pertama */
   const wen=wel&&Math.floor(Math.max(0,now-PST.w0)/1e4)%2===1;
   const el=(now-PST.t0)/1000,ts=now/1000;let h='';
   try{h=wel?p2Wel(C,wen):PST.k==='c225'?p2C225(C,el,ts):PST.k==='jbd'?p2Jbd(C,el,ts):PST.k==='mrt'?p2Mrt(C,el,ts):p2Jkt(C,el,ts);}catch(e){console.error(e);return;}
