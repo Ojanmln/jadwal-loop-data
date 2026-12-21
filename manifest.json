@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.17.02",
- "label": "Bogor L25 & L30 kembali sesuai GAPEKA 2026: 1025–1447 ikut L25 (setelah KA 1258), 1303–1449 ikut L30 (setelah KA 1256)",
- "updated": "2026-12-17T09:50:00+07:00",
+ "version": "2026.12.21.01",
+ "label": "Bogor: L25 mengikuti dinasan CLI-225 TS8 (1144–1204, 1019/1020, 1303–1449); 1257–1447 pindah ke L7; L30 sampai KA 1256",
+ "updated": "2026-12-21T07:40:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 694941
+   "bytes": 695202
   },
   "sarana.json": {
    "bytes": 155244
