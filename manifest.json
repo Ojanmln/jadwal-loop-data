@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "2026.12.21.01",
- "label": "Bogor: L25 mengikuti dinasan CLI-225 TS8 (1144–1204, 1019/1020, 1303–1449); 1257–1447 pindah ke L7; L30 sampai KA 1256",
- "updated": "2026-12-21T07:40:00+07:00",
+ "version": "2026.12.21.02",
+ "label": "Revisi loop (mas deeeraaa): Bogor L30 sampai 1447 & L7 sampai 1258; Cikarang L4 sampai 5200A, L17 + 5725/5738 + 5577–5185, L24 lanjut 5739 setelah 5734, L26 baru 5741–5187",
+ "updated": "2026-12-21T14:00:00+07:00",
  "minApp": "7.1",
  "files": {
   "trips.json": {
-   "bytes": 695202
+   "bytes": 695414
   },
   "sarana.json": {
    "bytes": 155244
