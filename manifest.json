@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.10",
+    "version": "7.8.11",
     "minNative": 5,
-    "label": "Kartu Dinasan: animasi buka-tutup, foto sarana, bisa buka banyak kartu; tombol back HP kembali ke tampilan sebelumnya + konfirmasi keluar",
+    "label": "Suara pengumuman lebih mulus: sambungan antarkata rapat, nada nama lin sesuai posisi di kalimat transit, bunyi bocor di ujung rekaman dibuang",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "c6d36ae3614c94e56cc7c934f5b7a4e01b40e10422bf95f10306538c460e5ab7",
-        "bytes": 818017
+        "sha256": "24b38746ef17f2c7120c5969acbbd841e6d82ff521a3a07f4382b903383beacf",
+        "bytes": 818987
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "839a585aeb92240b913fb67f88168cd859f72c8f291f351c995262ddf4cb02ed",
-        "bytes": 818507
+        "sha256": "11944ca9318c73d579d6f5fc3d7d70d0f21e2d14e9d22edc78f65dce099ab21c",
+        "bytes": 819477
       }
     }
   }

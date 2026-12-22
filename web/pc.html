@@ -5000,7 +5000,7 @@ async function paFetch(){let txt=null;
   if(!txt){try{const r=await fetch('pa_audio.json');if(r.ok)txt=await r.text();}catch(e){}}
   if(txt){try{const j=JSON.parse(txt);if(j&&j.c&&j.k&&j.ph){paIdb(true,{at:Date.now(),txt});return j;}}catch(e){}}return null;}
 /* versi suara minimal: cache lebih lama dari ini langsung diunduh ulang (16 Des: BNI City & Blok M BCA baru) */
-const PA_VER='2026.12.22.6';/* v7.8.8: kalimat pintu terbuka/ditutup & selamat datang */
+const PA_VER='2026.12.22.9';/* v7.8.8: kalimat pintu terbuka/ditutup & selamat datang */
 function paLoad(){if(PA.d)return Promise.resolve(PA.d);if(PA.ld)return PA.ld;
   PA.ld=(async()=>{const c=await paIdb(false);let j=null;
     if(c&&c.txt){try{j=JSON.parse(c.txt);}catch(e){}if(j&&String(j.v||'')<PA_VER){const n=await paFetch();if(n)j=n;}else if(j&&Date.now()-(c.at||0)>3*864e5)paFetch().then(n=>{if(n){PA.d=n;PA.buf.clear();}});}
@@ -5013,7 +5013,9 @@ function paFind(D,s){const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation)),k=pa
   return best;}
 async function paBuf(D,id){if(PA.buf.has(id))return PA.buf.get(id);const b64=D.c[id]||D.ph[id];if(!b64)return null;
   const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-  try{const ab=await PA.ac.decodeAudioData(u.buffer);PA.buf.set(id,ab);return ab;}catch(e){return null;}}
+  try{const ab=paTrim(await PA.ac.decodeAudioData(u.buffer));PA.buf.set(id,ab);return ab;}catch(e){return null;}}
+/* v7.8.11: buang hening di awal/akhir tiap potongan (termasuk jeda bawaan mp3) supaya sambungan antarpotongan rapat seperti satu kalimat; jeda yang memang perlu diatur di urutan pengumuman */
+function paTrim(ab){try{const d=ab.getChannelData(0),n=d.length,sr=ab.sampleRate;let pk=0;for(let i=0;i<n;i+=2){const v=Math.abs(d[i]);if(v>pk)pk=v;}if(!pk)return ab;const th=pk*.008;let a=0,b=n-1;while(a<n&&Math.abs(d[a])<th)a++;while(b>a&&Math.abs(d[b])<th)b--;a=Math.max(0,a-Math.round(.02*sr));b=Math.min(n,b+Math.round(.045*sr));if(b-a<sr*.05||(a===0&&b>=n))return ab;const o=PA.ac.createBuffer(ab.numberOfChannels,b-a,sr);for(let c=0;c<ab.numberOfChannels;c++)o.copyToChannel(ab.getChannelData(c).subarray(a,b),c);return o;}catch(e){return ab;}}
 /* v7.7.9: Chime A (berdenting, 727→563 Hz, harmonik ke-3/5) dan Chime B (halus, 587→494 Hz) */
 function paChime(t,ch){const ac=PA.ac,A=(ch||PA.ch)==='A',g0=ac.createGain();g0.gain.value=A?.2:.22;g0.connect(paOut());
   const T=A?[[727,1.05,1/2.6],[563,1.4,1/2.2]]:[[587,1.0,1/2.3],[494,1.5,1.5/2.3]],H=A?[[1,1],[3,.35],[5,.08]]:[[1,1],[2,.06]];
@@ -5037,13 +5039,13 @@ function paWelcome(S){if(!PA.on||PA.bg)return false;const D=PA.d;if(!D||!D.ph||!
   /* v7.8.8: LRT Jabodebek pakai kalimat utuh (lebih mulus, "el ar ti"); lin lain dirangkai dengan jeda rapat */
   const dn=String(S[S.length-1].nm||'').toLowerCase(),dc=/dukuh atas/.test(dn)?'DKA':/jati ?mulya/.test(dn)?'JTM':/harjamukti/.test(dn)?'HJM':'',wf='W_'+k+'_'+dc;
   const EN={at:()=>{if(PA.wel)PA.wel.en=performance.now();}},END={at:()=>{if(PA.wel)PA.wel.until=performance.now()+5000;}};
-  const P=dc&&H[wf+'_i']&&H[wf+'_e']?['ch',[wf+'_i',.7,EN,wf+'_e',END]]:['ch',['wli',...(kcl?['wcl']:[]),'L_'+k+'_i',.12,'wtj',dst,.7,EN,'wle','L_'+k+'_e',.12,'wbe',dst,END]];
+  const P=dc&&H[wf+'_i']&&H[wf+'_e']?['ch',[wf+'_i',.7,EN,wf+'_e',END]]:['ch',['wli',...(kcl?['wcl']:[]),'L_'+k+'_i',.14,'wtj',.1,dst,.7,EN,'wle','L_'+k+'_e',.14,'wbe',.03,dst,END]];
   PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});return true;}
 async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running'||gen!==PA.gen||!PA.on||PA.bg)return;
   if(typeof parts[0]==='function'){if(!parts[0]())return;parts=parts.slice(1);}/* v7.8.8: dilewati kalau sudah tidak relevan (mis. kereta keburu tiba) */
   const bufs=[];for(const p of parts){if(p==='ch'||p==='dd'){bufs.push(p);continue;}const g=[];for(const id of p){if(typeof id==='number'||(id&&typeof id==='object'&&id.at)){g.push(id);continue;}const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
   if(gen!==PA.gen||!PA.on)return;let t=ac.currentTime+.08;
-  for(const b of bufs){if(b==='ch'){t=(PST.k==='jbd'?paChimeJbd(t):paChime(t))+.35;continue;}if(b==='dd'){t=paDingDong(t)+.3;continue;}b.forEach((ab,i)=>{if(typeof ab==='number'){t+=ab;return;}if(ab&&ab.at){const tt=t;setTimeout(()=>{try{ab.at();}catch(e){}},Math.max(0,(tt-ac.currentTime)*1000));return;}const s=ac.createBufferSource(),fg=ac.createGain();s.buffer=ab;s.connect(fg);fg.connect(paOut());const e0=t+ab.duration;fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(1,t+.025);fg.gain.setValueAtTime(1,Math.max(t+.025,e0-.06));fg.gain.linearRampToValueAtTime(0,e0);s.start(t);t+=ab.duration;/* v7.8.8: fade masuk 25 ms / keluar 60 ms, sambungan rapat tanpa jeda mati *//* v7.8.8: tiap potongan fade masuk/keluar */});t+=.45;}/* v7.8.1: potongan sedikit ditumpuk (bagian tepinya sudah fade) supaya sambungan antarkata tidak patah */
+  for(const b of bufs){if(b==='ch'){t=(PST.k==='jbd'?paChimeJbd(t):paChime(t))+.35;continue;}if(b==='dd'){t=paDingDong(t)+.3;continue;}b.forEach((ab,i)=>{if(typeof ab==='number'){t+=ab;return;}if(ab&&ab.at){const tt=t;setTimeout(()=>{try{ab.at();}catch(e){}},Math.max(0,(tt-ac.currentTime)*1000));return;}const s=ac.createBufferSource(),fg=ac.createGain();s.buffer=ab;s.connect(fg);fg.connect(paOut());const e0=t+ab.duration;fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(1,t+.015);fg.gain.setValueAtTime(1,Math.max(t+.015,e0-.035));fg.gain.linearRampToValueAtTime(0,e0);s.start(t);t+=ab.duration;/* v7.8.8: fade masuk 25 ms / keluar 60 ms, sambungan rapat tanpa jeda mati *//* v7.8.8: tiap potongan fade masuk/keluar */});t+=.45;}/* v7.8.1: potongan sedikit ditumpuk (bagian tepinya sudah fade) supaya sambungan antarkata tidak patah */
   await new Promise(r=>{PA.wake=r;setTimeout(r,Math.max(0,(t-ac.currentTime)*1000));});PA.wake=null;}
 /* v7.8.1: pengumuman transit di stasiun integrasi (stasiun berikutnya & tiba), gaya kalimat per layanan:
    Commuter Line = gaya KRL, MRT/LRT = singkat, Whoosh/KA Lokal KAI/Feeder = gaya KAI */
@@ -5052,11 +5054,11 @@ function paTrParts(D,s,kind,lg){try{const k=lineKey(KA.t.train_name,KA.t.relatio
     const st=k==='KC'||sv==='whoosh'||sv==='kai'?'kai':sv==='mrt'||sv==='lrtj'||sv==='jbd'?'mrt':'krl';
     const pre=st==='mrt'&&lg==='e'?(kind==='nx'?'T_mrt_nx_pre_e':'T_mrt_ar_pre_e'):'T_'+st+'_pre_'+lg,suf=st==='mrt'?null:'T_'+st+'_'+kind+'_'+lg,dan=lg==='i'?'T_dan_i':'T_and_e';
     if(!H[pre]||(suf&&!H[suf])||!H[dan])return[];
-    const o=[.25,pre];L.forEach((x,i)=>{o.push('L_'+x+'_'+lg);if(i<L.length-2)o.push(.12);else if(i===L.length-2)o.push(dan);});
+    const o=[.32,pre];L.forEach((x,i)=>{const b='L_'+x+'_'+lg,last=i===L.length-1,v=last?(st==='mrt'&&H[b+'_f']?b+'_f':b):(H[b+'_m']?b+'_m':b);o.push(v);if(i<L.length-2)o.push(.12);else if(i===L.length-2)o.push(dan);});/* v7.8.11: nama lin di tengah kalimat pakai rekaman bernada lanjut (_m), di akhir kalimat MRT/LRT pakai nada turun (_f) */
     if(suf)o.push(st==='krl'?.1:0,suf);return o;}catch(e){return[];}}
 async function paSay(kind,s){if(!PA.on||PA.bg)return;const gen=PA.gen,D=await paLoad();if(!D||!s||!PA.on||PA.bg||gen!==PA.gen)return;const id=paFind(D,s);try{const L=window.__paLog||(window.__paLog=[]);L.push([kind,s.nm,id||'',Date.now()]);if(L.length>40)L.shift();}catch(e){}if(!id)return;
   const ti=paTrParts(D,s,kind,'i'),te=paTrParts(D,s,kind,'e');try{if(ti.length)window.__paLog[window.__paLog.length-1].push(ti.filter(x=>typeof x==='string').join(' '));}catch(e){}
-  const P=kind==='nx'?['ch',[{at:()=>{PA.wel=null;}},'nxi',id,...ti],'ch',['nxe',id,...te]]:['ch',[{at:()=>{PA.arr={t0:performance.now(),nm:s.nm};}},id,...ti,...(ti.length?[.2]:[]),'ari'],'ch',[id,...te,...(te.length?[.2]:[]),'are',{at:()=>{if(PA.arr)PA.arr.until=performance.now()+2500;}}]];
+  const P=kind==='nx'?['ch',[{at:()=>{PA.wel=null;}},'nxi',.14,id,...ti],'ch',['nxe',.1,id,...te]]:['ch',[{at:()=>{PA.arr={t0:performance.now(),nm:s.nm};}},id,...ti,ti.length?.3:.32,'ari'],'ch',[id,...te,te.length?.3:.32,'are',{at:()=>{if(PA.arr)PA.arr.until=performance.now()+2500;}}]];
   if(kind==='nx'&&PA.preGap){P.unshift([PA.preGap]);PA.preGap=0;}
   if(kind==='ar')P.unshift(paStill(s));
   PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});}
