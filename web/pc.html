@@ -2246,7 +2246,7 @@ async function submitOne(){
   if(r.ok&&r.status>=200&&r.status<300&&j.success!==false){
     toast(`Dinasan terkirim: ${DIN.train.train_number} · ${DIN.loco.display_name}`);
     closeDin();
-    if(typeof refreshSensus==='function')setTimeout(refreshSensus,800);
+    if(typeof refreshSensus==='function')setTimeout(refreshSensus,800);setTimeout(dnRefresh,800);
     return;}
   let msg=r.ok?(j.message||''):(r.message||'');
   if(r.ok&&j.errors){const f=Object.values(j.errors)[0];if(f)msg=Array.isArray(f)?f[0]:String(f);}
@@ -2473,7 +2473,7 @@ async function sendItem(x){
   const body={train_id:x.train_id,locomotive_id:Number(x.loco_id),notes:x.notes||null};
   x.status='sending';saveQ();paintQueue();
   const r=await api('POST','/api/mobile/assignments',body);const j=r.json||{};
-  if(r.ok&&r.status>=200&&r.status<300&&j.success!==false){x.status='sent';x.at=Date.now();x.msg='';x.aid=aidOf(j);saveQ();meLearn(j&&(j.data||j));return true;}
+  if(r.ok&&r.status>=200&&r.status<300&&j.success!==false){x.status='sent';x.at=Date.now();x.msg='';x.aid=aidOf(j);saveQ();meLearn(j&&(j.data||j));clearTimeout(dnRfT);dnRfT=setTimeout(dnRefresh,1500);return true;}
   let msg=r.ok?(j.message||''):(r.message||'');if(r.ok&&j.errors){const f=Object.values(j.errors)[0];if(f)msg=Array.isArray(f)?f[0]:String(f);}
   if(!msg)msg=r.ok?'Kode '+r.status:'Gagal mengirim';
   x.tries=(x.tries||0)+1;x.msg=msg;
@@ -2519,13 +2519,13 @@ async function submitLoop(){
   await processQueue();
   const sent=items.filter(x=>x.status==='sent').length,wait=items.filter(x=>x.status==='waiting').length,bad=items.filter(x=>x.status==='failed').length;
   toast(`${sent} KA terkirim${wait?`, ${wait} diantrekan`:''}${bad?`, ${bad} gagal (lihat Antrean)`:''}`);
-  closeDin();if(typeof refreshSensus==='function')setTimeout(refreshSensus,800);}
+  closeDin();if(typeof refreshSensus==='function')setTimeout(refreshSensus,800);setTimeout(dnRefresh,800);}
 const goBtn=$('dinGo'),goNew=goBtn.cloneNode(true);goBtn.replaceWith(goNew);
 goNew.addEventListener('click',()=>{try{k1Save();}catch(e){}if(DMODE==='loop'||DMODE==='lanj')submitLoop();else if(DMODE==='one')submitOne();});
 /* v7.5.6: isian posisi kereta 1 & nomor kabin depan (set ambigu 205-20+87 / 205-87+20) */
 const k1Amb=l=>{if(!l)return null;const n=norm(l.display_name);const m=/205-\s*(20|87)(?!\d)\s*(?:\(?\+\s*(20|87)(?!\d)\)?)?/.exec(n);if(!m)return null;if(m[2]&&m[2]===m[1])return null;return m[1];};
 function k1Save(){if(!DIN.train||!/^[db]$/.test(DIN.k1pos||''))return;const f=loopFor(DIN.train);if(!f)return;const r=f.rows[f.obs];setK1(lks(r),{ka:r.ka,pos:DIN.k1pos==='d'?1:0,at:Date.now()});try{render();}catch(e){}}
-function paintK1(){const blk=$('k1blk');if(!blk)return;const t=DIN.train,l=DIN.loco,fx=!!(t&&K1_FIX.includes(lineKey(t.train_name,t.relation))),show=!!(t&&l)&&DMODE!=='queue'&&!fx;blk.hidden=!show;if(!show)return;/* v7.8.8: lin bernomor kereta tetap tidak perlu pilihan kereta 1 */
+function paintK1(){const blk=$('k1blk');if(!blk)return;const t=DIN.train,l=DIN.loco,fx=!!(t&&K1_FIX.includes(lineKey(t.train_name,t.relation,t.train_number))),show=!!(t&&l)&&DMODE!=='queue'&&!fx;blk.hidden=!show;if(!show)return;/* v7.8.8: lin bernomor kereta tetap tidak perlu pilihan kereta 1 */
   document.querySelectorAll('#k1Pos button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===DIN.k1pos)));
   const car1=k1Amb(l);$('k1CabW').hidden=!car1;document.querySelectorAll('#k1Cab button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===DIN.k1cab)));
   const pr=k1ForTrain(t),f=loopFor(t),lp=f?((f.h.lintas?f.h.lintas+' ':'')+f.h.loop):'loop ini';let h='';
@@ -2565,9 +2565,9 @@ function posBySchedule(S,n){if(!S.length)return null;
     if(n>=d&&n<na)return {type:'move',i,j:i+1,f:(n-d)/Math.max(1/600,na-d)};}
   return {type:'after',i:S.length-1};}
 const dist=(a,b,c,d)=>{const R=6371e3,toR=Math.PI/180,x=(d-b)*toR*Math.cos((a+c)/2*toR),y=(c-a)*toR;return Math.sqrt(x*x+y*y)*R;};
-function posByGps(S,lat,lng){let best=null;
+function posByGps(S,lat,lng,atM){if(atM==null)atM=400;let best=null;
   S.forEach((s,i)=>{if(!isFinite(s.lat))return;const dd=dist(lat,lng,s.lat,s.lng);if(!best||dd<best.d)best={i,d:dd};});
-  if(!best)return null;if(best.d<400)return {type:'at',i:best.i,gps:1};
+  if(!best)return null;if(best.d<atM)return {type:'at',i:best.i,gps:1};
   let seg=null;for(let i=0;i<S.length-1;i++){const A=S[i],B=S[i+1];if(!isFinite(A.lat)||!isFinite(B.lat))continue;
     const ab=dist(A.lat,A.lng,B.lat,B.lng)||1,ap=dist(A.lat,A.lng,lat,lng),pb=dist(lat,lng,B.lat,B.lng),ex=ap+pb-ab;
     if(!seg||ex<seg.ex)seg={i,j:i+1,ex,f:Math.min(1,Math.max(0,ap/(ap+pb)))};}
@@ -2577,7 +2577,7 @@ function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;b.classList.remove('
   if(KA.err){b.innerHTML=`<div class="pg-msg">${esc(KA.err)}</div>`;return;}
   const S=KA.stops;if(!S.length){b.innerHTML='<div class="pg-msg">Memuat jadwal lengkap…</div>';return;}
   const n=nowM(),live=KA.live&&Date.now()-KA.live.at<120e3?KA.live:null;
-  const p=(live&&posByGps(S,live.lat,live.lng))||posBySchedule(S,n);
+  const p=(live&&kaGpsPos(S,live))||posBySchedule(S,n);
   const curI=p.type==='move'?p.i:p.i,nxI=p.type==='before'?0:p.type==='at'?nextStop(S,p.i+1):p.type==='move'?nextStop(S,p.j):S.length-1;
   const last=S[S.length-1],first=S[0];
   /* status kalimat */
@@ -2930,7 +2930,13 @@ const LINES={
   DH:{c:'#74976e',l:'D',n:'Commuter Line Dhoho'},PN:{c:'#0b693d',l:'P',n:'Commuter Line Penataran'},SP:{c:'#6fc2b3',l:'S',n:'Commuter Line Supas'},
   BS:{c:'#434998',l:'B',n:'Commuter Line Blorasura'},AJ:{c:'#2a2e61',l:'A',n:'Commuter Line Arjonegoro (Arjosuro)'},JG:{c:'#06add9',l:'J',n:'Commuter Line Jenggala'},
   SL:{c:'#7d5ba6',l:'SL',n:'KA Lokal Siliwangi'},PW:{c:'#c0392b',l:'PW',n:'KA Lokal Pandanwangi'},KS:{c:'#16a085',l:'KS',n:'KA Lokal Kedung Sepur'},BT:{c:'#d35400',l:'BT',n:'KA Lokal Batara Kresna'},KL:{c:'#6d6e71',l:'✈',n:'Kalayang Bandara Soekarno-Hatta',pl:1}};
-function lineKey(name,rel){const s=String(name||'')+' '+String(rel||'');
+/* v7.8.15: KA kirim rangkaian (R…/D1/R…, KLB KRL) memakai ikon line dari lintas/loop-nya di data aplikasi, bukan bawaan Lin Bogor */
+const LK_R=/^(?:KA\s*)?(?:D\d+\/)?R\d/i;
+function lineKeyR(num,rel){try{const k=kaKey(num);const r=(Array.isArray(D)?D:[]).find(x=>kaKey(x.ka)===k);
+    if(r)return lineKey(r.nama||('Commuter Line '+r.lintas),r.relasi);}catch(e){}
+  const s=String(rel||'');if(/\b(TGS|CTR|PRP|SRP|MJ|RK|DAR|TEJ)\b|Tigaraksa|Citeras|Maja|Tenjo|Daru|Parung\s*Panjang|Serpong|Rangkasbitung/i.test(s))return 'R';if(/\bDU\b|\bTNG\b|Duri|Tangerang/i.test(s))return 'T';if(/\b(AK|KPB|JNG|CKR|BKS|TB)\b|Angke|Kampung\s*Bandan|Bekasi|Cikarang|Tambun|Jatinegara/i.test(s))return 'C';return null;}
+function lineKey(name,rel,num){if(num!=null&&(LK_R.test(String(num))||/\bKLB\b|Kirim Rangkaian/i.test(String(name||'')))){const r=lineKeyR(num,rel);if(r)return r;}
+  const s=String(name||'')+' '+String(rel||'');
   if(/LRTJ|LRT Jakarta|Velodrome|Kelapa Gading|\bKPG\b/i.test(s))return 'S';
   if(/LRT/i.test(s)){if(/Cibubur|Harjamukti|\bHAR\b/i.test(s))return 'CB';return 'BK';}
   if(/MRT|Ratangga|\bLBB\b|\bBHI\b/i.test(s))return 'M';
@@ -2992,7 +2998,7 @@ function trainSVG(kind){
 const trainKind=k=>({S:'lrtj',BK:'lrt',CB:'lrt',M:'mrt',W:'whoosh'})[k]||'cl';
 /* pasang ke halaman detail KA */
 const _renderKA=renderKA;
-renderKA=function(){_renderKA();const t=KA.t;if(!t)return;const k=lineKey(t.train_name,t.relation),L=LINES[k];
+renderKA=function(){_renderKA();const t=KA.t;if(!t)return;const k=lineKey(t.train_name,t.relation,t.train_number),L=LINES[k];
   $('kaBody').setAttribute('style',lineVars(k));
   const br=$('kaBody').querySelector('.pids-top .brand');if(br)br.innerHTML=lineIcon(k,22)+esc(modaLabel(modaOf168(t.train_name)||'Kereta'));
   const dot=$('kaBody').querySelector('.train-dot');if(dot){const d=document.createElement('div');d.className='train-svg';d.style.left=dot.style.left;d.innerHTML=(()=>{try{const s=npForm().series;return `<svg viewBox="0 0 100 30" aria-hidden="true">${NPGRAD}${pidsDef(s)}${pidsD(s)('R',0,0)}</svg>`;}catch(e){return trainSVG(trainKind(k));}})();/* v7.3: gambar kereta baru */d.title=L.n;dot.replaceWith(d);}
@@ -3025,7 +3031,37 @@ paintRank=function(){const c=RK.cache[RK.p];if(!c)return;const k=RK.s==='skor'?'
 const RMk=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KS={seg:'',x:null,t:0,raf:0,lastSec:-1,prevFirst:null};
 function kaPos(){const S=KA.stops;if(!S.length||KA.err)return null;const live=KA.live&&Date.now()-KA.live.at<120e3?KA.live:null;
-  const p=(live&&posByGps(S,live.lat,live.lng))||posBySchedule(S,nowM());return {p,live};}
+  const p=(live&&kaGpsPos(S,live))||posBySchedule(S,nowM());return {p,live};}
+/* v7.8.15: aturan khusus live GPS (berbasis jadwal tidak berubah).
+   Tiba = masuk radius 100 m dari stasiun berhenti dengan kecepatan rendah (GPS diam pun terbaca bergerak pelan).
+   Berangkat = keluar radius 100 m: layar tetap di stasiun selama pengumuman pintu akan ditutup -> buzzer + animasi pintu menutup,
+   baru kemudian dianggap berjalan (lalu pengumuman stasiun berikutnya). */
+const GPS_AT_M=100,GPS_LOWV=20,GPS_AR_M=1000,GPS_DOOR_M=500,GPS_SLOW_M=200,GPS_SLOW_S=5;
+/* v7.8.15b: rangkaian 12 kereta ±240 m -> kalau HP di ujung rangkaian, juga dianggap tiba setelah pelan ≥5 detik dalam 200 m;
+   radius berangkat mengikuti jarak saat tiba (+50 m) supaya tidak langsung dianggap berangkat */
+function kaGpsPos(S,live){const tid=(KA.t&&KA.t.train_id)||'';let G=KA.g;if(!G||G.tid!==tid||G.n!==S.length)G=KA.g={tid,n:S.length,at:null,dep:null,done:null};
+  const dS=i=>{const s=S[i];return s&&isFinite(s.lat)?dist(live.lat,live.lng,s.lat,s.lng):1e9;};
+  if(G.at!=null){if(!G.dep&&dS(G.at)<=(G.r||GPS_AT_M))return {type:'at',i:G.at,gps:1};
+    if(G.at===S.length-1)return {type:'at',i:G.at,gps:1};
+    if(!G.dep)G.dep={i:G.at,ph:'start',t:Date.now()};
+    if(G.dep.ph!=='done')return {type:'at',i:G.at,gps:1,dep:1};
+    G.done=G.at;G.at=null;G.dep=null;G.r=0;G.slow=null;}
+  const v=KA.liveV;let best=null;
+  S.forEach((s,i)=>{if(!isFinite(s.lat)||(s.pass&&i>0&&i<S.length-1)||i===G.done)return;const d=dS(i);if(!best||d<best.d)best={i,d};});
+  const low=v==null||v<=GPS_LOWV,now=Date.now();
+  if(best&&best.d<=GPS_AT_M&&low){G.at=best.i;G.r=GPS_AT_M;G.slow=null;return {type:'at',i:best.i,gps:1};}
+  if(best&&best.d<=GPS_SLOW_M&&low){if(!G.slow||G.slow.i!==best.i)G.slow={i:best.i,t:now};
+    if(now-G.slow.t>=GPS_SLOW_S*1000){G.at=best.i;G.r=Math.min(260,Math.max(GPS_AT_M,best.d+50));G.slow=null;return {type:'at',i:best.i,gps:1};}}
+  else G.slow=null;
+  return posByGps(S,live.lat,live.lng,0);}
+/* urutan berangkat (live GPS): pengumuman pintu akan ditutup -> buzzer + animasi pintu menutup (10 dtk) -> selesai */
+function gpsDepTick(){try{const G=KA.g;if(!G||!G.dep||G.dep.ph==='done'||!KA.t||G.tid!==((KA.t.train_id)||''))return;const D=G.dep,now=Date.now(),s=KA.stops[D.i];if(!s){D.ph='done';return;}
+  const snd=PA.on&&PA.ac&&PA.ac.state==='running'&&!PA.bg&&isOpen($('pgKA'));
+  if(D.ph==='start'){if(snd){D.ph='ann';D.t1=now;try{paDoor('close',s);}catch(e){}}else{D.ph='buzz';D.tb=now;}return;}
+  if(D.ph==='ann'){const c=PA.dc&&PA.dc.nm===s.nm?PA.dc:null;
+    if((c&&c.until&&performance.now()>=c.until-1200)||(!c&&now-D.t1>8000)||now-D.t1>30000){D.ph='buzz';D.tb=now+300;}return;}
+  if(D.ph==='buzz'&&now-D.tb>10500)D.ph='done';}catch(e){}}
+setInterval(gpsDepTick,250);
 const segOf=o=>o?[o.p.type,o.p.i,o.p.j==null?'':o.p.j,o.live?1:0,KA.wsState||''].join(':'):'x';
 function targetX(p){const w=KA.win;if(!w||p.type!=='move')return null;const wi=w.indexOf(p.i);let wj=w.indexOf(p.j);if(wj<0)wj=w.findIndex(i=>i>p.i);if(wi<0||wj<0)return null;
   const cw=100/w.length;return (wi+.5)*cw+((wj-wi)*cw)*p.f;}
@@ -3089,7 +3125,7 @@ const dnPeople=it=>{const L=[];const add=u=>{if(!u)return;u=u.user||u;const n=u.
 const dnAgo=s=>{if(!s)return'';const d=new Date(/Z$|[+-]\d\d:?\d\d$/.test(s)?s:String(s).replace(' ','T')+'Z');if(isNaN(d))return'';const m=Math.max(0,Math.round((Date.now()-d)/60e3));return m<1?'baru saja':m<60?m+' mnt lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu';};
 const DN_FIRE='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.2-1.1 4.9-2.6 6.6C8 10.2 7 11.8 7 14a5 5 0 0 0 10 0c0-1.6-.6-3-1.5-4.1-.2 1.5-1 2.5-2.1 2.9.6-2.6-.1-6.7-1.4-10.8z"/></svg>';
 const DN_DOWN='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h4v11H3zM9 4h8.2a2 2 0 0 1 2 1.6l1.6 7.6A2 2 0 0 1 18.8 16H14l.8 3.6a1.6 1.6 0 0 1-2.9 1.2L9 15.5z"/></svg>';
-function dnCard(it){const t=it.train||{},l=it.locomotive||{},u=it.reported_by||{},k=lineKey(t.train_name,t.relation),[c,st]=dnSt(it.status);
+function dnCard(it){const t=it.train||{},l=it.locomotive||{},u=it.reported_by||{},k=lineKey(t.train_name,t.relation,t.train_number),[c,st]=dnSt(it.status);
   const loco=l.display_name||[l.model_name,l.model_number].filter(Boolean).join(' ')||'—',no=String(t.train_number||'?').replace(/^KA\s*/i,''),id=String(it.id),op=DN.open.has(id),up=dnUp(it),dn=dnDown(it),vt=DN.vote[id]||'';
   let h=`<div class="dcard${op?' open':''}" data-did="${esc(id)}"><button class="dtop" type="button" data-dx="${esc(id)}" aria-expanded="${op}">${dnPic(l)}<span class="db"><span class="dh"><span class="dli">${lineIcon(k,20)}</span><span class="dk">KA ${esc(no)}</span></span><span class="dm">${esc([t.train_name,t.relation].filter(Boolean).join(' · '))}</span><span class="dlo">${esc(loco)}</span><span class="dm">${u.username?'@'+esc(u.username)+' · ':''}${esc(dnAt(it.assigned_at||it.created_at))}</span></span><span class="dv"><span class="ds ${c}">${esc(st)}</span><span class="dvr"><span class="dvc u${vt==='confirm'?' me':''}" title="Dikonfirmasi">${DN_FIRE}${up}</span><span class="dvc d${vt==='reject'?' me':''}" title="Ditolak">${DN_DOWN}${dn}</span><svg class="dch" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></span></button>`;
   if(op){const mine=dnMine(it),past=dnPast(it),P=dnPeople(it),ver=/verif|valid/i.test(String(it.status||''))||it.is_verified===true||it.verified===true,busy=DN.busy===id,cf=DN.cf;
@@ -3118,7 +3154,9 @@ async function dnVote(id,kind){const it=DN.items.find(x=>String(x.id)===id);if(!
 /* v7.8.13: Dinasan & Pilih Kereta hanya menampilkan layanan yang ada di aplikasi (Commuter Line, LRT, MRT, Whoosh + feeder, KA lokal, kereta bandara);
    KA jarak jauh, KA barang dsb. disembunyikan */
 const APP_TR=/commuter|\bCL\b|\bKRL\b|\bLRT|\bMRT|Ratangga|whoosh|kereta\s*cepat|KCIC|KCJB|feeder|Prameks|Prambanan|Adi\s*Soemarmo|Bandara|Railink|Kalayang|Skytrain|Siliwangi|Pandanwangi|Kedung\s*Sepur|Batara\s*Kresna|Cibatuan|Walahar|Jatiluhur|Bandung\s*Raya|Jenggala|Supas|Dhoho|Penataran|Blorasura|Arjonegoro|Arjosuro|\bLokal\b|Merak|Garut/i,NOT_TR=/barang|peti\s*kemas|petikemas|semen|batu\s*bara|\bBBM\b|ketel|parcel|kricak|klinker/i;
-function inApp(t){const n=String((t&&t.train_name)||'');return APP_TR.test(n)&&!NOT_TR.test(n);}
+function inApp(t){const n=String((t&&t.train_name)||'');if(NOT_TR.test(n))return false;if(APP_TR.test(n))return true;
+  /* v7.8.15: kirim rangkaian KRL (R…/D1/R…, KLB KRL) ikut tampil */
+  return LK_R.test(String((t&&t.train_number)||''))&&/KRL|Commuter|\bCL\b/i.test(n+' '+String((t&&t.relation)||''));}
 async function dnLoad(reset){
   if(reset){DN.q=dnNorm($('dnq').value.trim());DN.page=0;DN.items=[];DN.more=true;DN.err=null;DN.seq++;DN.srv=null;DN.scan=0;}
   if(DN.loading&&!reset)return;if(!DN.more)return;
@@ -3175,6 +3213,8 @@ function dnPaint(){const L=$('dList');if(!L)return;
   const scanNote=DN.q&&DN.srv===false?`<div class="dns-note">Dicari di ${DN.scan} halaman laporan terbaru 168railway${DN.more?'':' (semua sudah dicari)'}.</div>`:'';
   const tail=DN.loading?`<div class="pg-msg">${DN.q&&DN.srv===false?'Mencari di laporan lama… (halaman '+DN.scan+')':'Memuat dinasan…'}</div>`:DN.more&&DN.items.length?'<button class="more2" type="button" id="dnMore">Muat lagi</button>':DN.more&&DN.q?'<button class="more2" type="button" id="dnMore">Cari di laporan yang lebih lama</button>':(!DN.items.length?`<div class="pg-msg">${DN.q?'Belum ada sensus untuk '+esc($('dnq').value.trim())+'.':'Belum ada data dinasan.'}</div>`:'');
   L.innerHTML=body+scanNote+tail;if(DN.items.length)setTimeout(dnImgLoad,50);}
+/* v7.8.15: setelah sensus berhasil terkirim, daftar Dinasan dimuat ulang (langsung kalau halaman Dinasan terbuka, atau saat dibuka berikutnya) */
+let dnRfT=0;function dnRefresh(){clearTimeout(dnRfT);DN.at=0;const go=()=>{if(isOpen($('pgDns'))&&!isOpen($('dinOv'))){DN.at=Date.now();dnLoad(true);}};go();dnRfT=setTimeout(go,5000);}
 function openDns(){/* v7.8.13: buka ulang = semua kartu tertutup, daftar dari paling atas */DN.open.clear();DN.cf='';const dl=$('dList');openEl($('pgDns'));if(DN.items.length)dnPaint();if(dl)dl.scrollTop=0;$('dnTop').classList.remove('on');if(!DN.items.length||Date.now()-(DN.at||0)>5*60e3){DN.at=Date.now();dnLoad(true);}}
 {const ic=document.querySelector('#pgDns .dns-ic');if(ic)ic.innerHTML=DNS_IC;}
 {const dl=$('dList'),tb=$('dnTop');dl.addEventListener('scroll',()=>tb.classList.toggle('on',dl.scrollTop>420),{passive:true});tb.addEventListener('click',()=>dl.scrollTo({top:0,behavior:RMk?'auto':'smooth'}));}
@@ -3216,7 +3256,7 @@ function ktBuild(){const S=KA.stops,t=KA.t;if(!t||!S||!S.length||KA.err)return f
   const pc=x=>(x*100).toFixed(4)+'%';
   const vp=document.createElement('div');vp.className='kv';
   const trk=document.createElement('div');trk.className='kt';trk.style.width=pc(N/V);
-  const k=lineKey(t.train_name,t.relation);
+  const k=lineKey(t.train_name,t.relation,t.train_number);
   trk.innerHTML=`<div class="kl" style="left:${pc(.5/N)};width:${pc((N-1)/N)}"><div class="kd"></div></div><div class="kp" style="left:${pc(.5/N)};width:0"></div>`+
     st.map((i,q)=>`<div class="pst" data-q="${q}" style="left:${pc(q/N)};width:${pc(1/N)}"><b class="rg"></b><i></i><span${npShort(S[i].nm).length>18?' class="lg"':''}>${esc(npShort(S[i].nm))}</span></div>`).join('')+
     `<div class="train-svg2" title="${esc((LINES[k]||{}).n||'')}">${unitSVG(npForm().series)}</div>`;
@@ -3887,7 +3927,7 @@ function carStrip(t){const ser=serOf(t.seri+' '+t.nama,t.moda)||'jr205',F=formOf
 const NP={formKey:'',form:null,t0:0,raf:0,last:0,rk:'',route:null};window.__NP=NP;
 function npForm(){const t=KA.t;if(!t)return {sf:12,series:'jr205',sensus:null};
   const key=[t.train_number,t.train_name,t.relation,S?Object.keys(S.loop||{}).length:0,SR?SR.rangkaian.length:0].join('|');if(NP.formKey===key&&NP.form)return NP.form;
-  const k=lineKey(t.train_name,t.relation),moda=modaOf168(t.train_name)||'';let lp=null;try{lp=loopFor(t);}catch(e){}
+  const k=lineKey(t.train_name,t.relation,t.train_number),moda=modaOf168(t.train_name)||'';let lp=null;try{lp=loopFor(t);}catch(e){}
   const x=lp&&lp.h?ls(lp.h):null;let sf=0,sfS=0,series='',sensus=null;
   if(x&&x.sarana){sensus=x.sarana;let m=[];try{m=matchTS(x.sarana);}catch(e){}
     if(m.length){sf=m.reduce((n,r)=>n+effSF(r),0);sfS=sf;series=serOf((m[0].seri||'')+' '+(m[0].nama||''),m[0].moda);}
@@ -3979,7 +4019,7 @@ function npLrtNet(main){const Y=90,YB=110;
   return {nodes,base:[[row[0],row[row.length-1]],[cw,brB[0],'CWG|'+bc],[brB[0],brB[brB.length-1]]],
     curve(a,b,p,q,dir){if(a==='CWG'&&b===bc)return t=>npBez([p.x,p.y],[p.x+4*dir,q.y],[p.x+8*dir,q.y],[q.x,q.y],t);return null;}};}
 function npBez(p0,p1,p2,p3,t){const u=1-t;return [u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]];}
-function npBuildRoute(){const S=npView().S,t=KA.t;const k=lineKey(t.train_name,t.relation),net=NETS[k];
+function npBuildRoute(){const S=npView().S,t=KA.t;const k=lineKey(t.train_name,t.relation,t.train_number),net=NETS[k];
   const VW=NP.vw||400,KX=VW/400;const key=[t.train_number,S.length,S[0]&&S[0].d,k,VW].join('|');if(NP.route&&NP.route.key===key)return NP.route;
   let R=null;
   if(net){const find=s=>{const c=String(s.code||'').toUpperCase(),n=npNorm(s.nm);return net.nodes.find(x=>x.c===c)||net.nodes.find(x=>x.al.includes(n))||net.nodes.find(x=>x.al.some(a=>a.length>4&&(n.includes(a)||a.includes(n))));};
@@ -4005,7 +4045,7 @@ function npPoly(R,s){const out=[R.pts[0]];for(let k=1;k<R.pts.length;k++){if(R.L
 const NP_GONE=/^rawa\s*bebek$/i;
 /* v7.6.3: CL Basoetta melintas langsung Sudirman, Tanah Abang, Grogol, Taman Kota, Bojong Indah, Kalideres, Poris */
 const NP_PASS={A:['sudirman','tanahabang','grogol','tamankota','bojongindah','kalideres','poris']};
-function npView(){const S0=KA.stops;let S=S0;try{const k=lineKey(KA.t.train_name,KA.t.relation),P=NP_PASS[k];
+function npView(){const S0=KA.stops;let S=S0;try{const k=lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number),P=NP_PASS[k];
     if(P&&S0.some(s=>!s.pass&&P.includes(npNorm(s.nm)))){if(!(npView.pk&&npView.pk.src===S0))npView.pk={src:S0,v:S0.map((s,i)=>i>0&&i<S0.length-1&&P.includes(npNorm(s.nm))?{...s,pass:true}:s)};S=npView.pk.v;}}catch(e){}if(npView.c&&npView.c.src===S&&npView.c.n===S.length)return npView.c;
   const K=[];S.forEach((s,i)=>{if(!(i>0&&i<S.length-1&&NP_GONE.test(String(s.nm||'').trim())))K.push(i);});
   const mu=u=>{for(let q=0;q<K.length-1;q++)if(u<=K[q+1]+1e-9)return u<=K[q]?q:q+(u-K[q])/(K[q+1]-K[q]);return K.length-1;};
@@ -4255,7 +4295,7 @@ function npLineSVG(R,st,ts){const lc=(LINES[R.lk]||LINES.B).c,S=npView().S,BAR='
   return `<g transform="translate(0,${oy.toFixed(1)})">${o}</g>`;}
 /* v7.8.8: LRT Jabodebek, MRT Jakarta & LRT Jakarta nomor keretanya tetap menurut arah (tujuan akhir) */
 const K1_FIX=['BK','CB','M','S','A'];
-function k1Fixed(t){try{const k=lineKey(t.train_name,t.relation);if(!K1_FIX.includes(k))return null;
+function k1Fixed(t){try{const k=lineKey(t.train_name,t.relation,t.train_number);if(!K1_FIX.includes(k))return null;
   if(k==='A'){/* CL Basoetta: sampai Duri kereta 1 di depan; di Duri putar arah, Duri–BST (atau Duri–Manggarai/Bogor) kereta 6 di depan */
     const S=KA.stops||[],iD=S.findIndex(x=>/duri/i.test(String(x.nm||'')));if(iD<0)return 1;const st=npState();if(!st)return 1;
     const at=st.p.type==='at'||st.p.type==='before',ci=at?st.cur:st.nx;return ci==null?1:(at?ci<iD:ci<=iD)?1:0;}
@@ -4264,7 +4304,7 @@ function k1Fixed(t){try{const k=lineKey(t.train_name,t.relation);if(!K1_FIX.incl
   if(k==='M')return /lebak bulus/.test(last.toLowerCase()||d)?0:1;
   return /kelapa gading|pegangsaan/.test(last.toLowerCase()||d)?0:1;}catch(e){return null;}}
 function npK1(){const t=KA.t;if(!t)return null;{const fx=k1Fixed(t);if(fx!=null)return fx;}const key=today+'|'+t.train_number+'|'+JSON.stringify(K1S.refs);if(KA.k1k!==key){KA.k1k=key;const r=k1ForTrain(t);KA.k1v=r?r.pos:null;}return KA.k1v;}
-function npFormSVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),lc=(LINES[k]||LINES.B).c,S=npView().S,f=npForm();let o=NPGRAD+pidsDef(f.series);
+function npFormSVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation,t.train_number),lc=(LINES[k]||LINES.B).c,S=npView().S,f=npForm();let o=NPGRAD+pidsDef(f.series);
   /* v6.6: dwibahasa; "Berhenti di" diganti "Stasiun saat ini" / "Current station" */
   const lab=st.p.type==='at'?(en?'Current station':'Stasiun saat ini'):st.p.type==='before'?(en?'Departing from':'Berangkat dari'):st.p.type==='after'?(en?'Arrived at':'Tiba di'):(en?'Next station':'Stasiun berikutnya');
   const nm=st.p.type==='at'||st.p.type==='after'||st.p.type==='before'?S[st.cur].nm:S[st.nx].nm;
@@ -4292,7 +4332,7 @@ function npLabGrad(id,c){return `<linearGradient id="n3h_${id}" x1="0" y1="0" x2
 function npBoxGrad(id,c){const G=id==='nx'?['#f09a1a','#efb22a','#f7d257']:id==='cur'?['#949da6','#7a8590','#626d78']:[npMix(c,'#ffffff',.32),c,npMix(c,'#000000',.16)];
   return `<linearGradient id="n3g_${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${G[0]}"/><stop offset=".55" stop-color="${G[1]}"/><stop offset="1" stop-color="${G[2]}"/></linearGradient>`;}
 function npPrevStop(S,i){for(let k=Math.min(i,S.length-1);k>=0;k--)if(!S[k].pass)return k;return 0;}
-function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),S=npView().S,last=S.length-1,VW=NP.vw3||NP.vwF||NP.vw||400,f=npForm(),lc=(LINES[k]||LINES.B).c;
+function npStn3SVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation,t.train_number),S=npView().S,last=S.length-1,VW=NP.vw3||NP.vwF||NP.vw||400,f=npForm(),lc=(LINES[k]||LINES.B).c;
   /* v7.6.4: begitu tiba, tampilan 3 stasiun tidak langsung bergeser ke stasiun berikutnya — tetap menampilkan kedatangan
      (kereta berhenti di tengah kotak stasiun yang dituju) selama dissolve ke tampilan sarana */
   const arrv=(st.p.type==='at'||st.p.type==='after')&&st.cur>0;
@@ -4341,7 +4381,7 @@ const NP_PC=!!(window.Android&&window.Android.platform&&(()=>{try{return window.
 function npLogoImg(k){try{const L=P2LOGO[p2Svc(k)];return L?`<img class="np-logo" src="${L.d}" alt="">`:'';}catch(e){return '';}}
 function npScale(pin){const fx=pin.querySelector('.np-fx');if(!fx)return;const W=pin.clientWidth;if(!W||W===NP.fw)return;NP.fw=W;const s=W/800;fx.style.transform=`scale(${s.toFixed(5)})`;pin.style.height=(210*s).toFixed(2)+'px';}
 function npMount(){const pin=$('kaBody').querySelector('.pids-in');if(!pin||pin.dataset.np)return;const t=KA.t,S=npView().S;if(!t||!S.length)return;
-  const k=lineKey(t.train_name,t.relation);const pids=pin.closest('.pids');pids.classList.add('np');
+  const k=lineKey(t.train_name,t.relation,t.train_number);const pids=pin.closest('.pids');pids.classList.add('np');
   const rk=t.train_number+'|'+S.length;if(NP.rk!==rk){NP.rk=rk;NP.t0=performance.now();NP.cv=null;NP.mv0=null;NP.ph0=null;}
   const top=pin.querySelector('.pids-top'),mid=pin.querySelector('.pids-mid'),line=pin.querySelector('.pids-line'),bot=pin.querySelector('.pids-bot');
   const hd=document.createElement('div');hd.className='np-hd';
@@ -4366,7 +4406,7 @@ function npPaint(now,force){const pin=$('kaBody').querySelector('.pids-in[data-n
   const c=pin.querySelector('.np-clk');const ck=npClock();if(c&&c.textContent!==ck)c.textContent=ck;
   npScale(pin);const bdE=pin.querySelector('.np-bd');if(bdE){const r=bdE.getBoundingClientRect();if(r.height>0){const vw=Math.max(400,Math.round(150*r.width/r.height)),vf=Math.max(400,Math.round(140*r.width/r.height)),v3=Math.max(300,Math.round(104*r.width/r.height));if(vw!==NP.vw||vf!==NP.vwF||v3!==NP.vw3||!pin.dataset.vb){NP.vw=vw;NP.vwF=vf;NP.vw3=v3;NP.route=null;NPCK.R=null;pin.dataset.vb='1';pin.querySelectorAll('.np-l1,.np-l1e').forEach(e=>e.setAttribute('viewBox',`0 24 ${vw} 150`));pin.querySelectorAll('.np-l2,.np-l2e').forEach(e=>e.setAttribute('viewBox',`0 0 ${vf} 140`));pin.querySelectorAll('.np-l3,.np-l3e').forEach(e=>e.setAttribute('viewBox',`0 20 ${v3} 104`));force=true;}}}
   if(force||now-NP.last>33){NP.last=now;
-    for(const i of [1,5])if(op[i]>0&&L[i]){try{L[i].innerHTML=lineKey(KA.t.train_name,KA.t.relation)==='C'?npCkrSVG(st,ts):npLineSVG(npBuildRoute(),st,ts);}catch(e){console.error(e);}}
+    for(const i of [1,5])if(op[i]>0&&L[i]){try{L[i].innerHTML=lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number)==='C'?npCkrSVG(st,ts):npLineSVG(npBuildRoute(),st,ts);}catch(e){console.error(e);}}
     for(const i of [2,6])if(op[i]>0&&L[i]){try{L[i].innerHTML=npFormSVG(st,ts,i>4);}catch(e){}}
     for(const i of [3,7])if(op[i]>0&&L[i]){try{L[i].innerHTML=npStn3SVG(st,ts,i>4);}catch(e){console.error(e);}}
     for(const i of [8,9])if(op[i]>0&&L[i]){const wk=KA.t.train_number+'|'+i;if(L[i].dataset.k!==wk){try{L[i].innerHTML=npWelSVG(i===9);L[i].dataset.k=wk;}catch(e){console.error(e);}}}}
@@ -4447,7 +4487,7 @@ const p2Spin=(x,y,r,ts,c,sw)=>{const L=2*Math.PI*r;return `<circle cx="${x.toFix
 function p2Cycle(list,el){const tot=list.reduce((n,x)=>n+x[1],0);let t=el%tot;for(const x of list){if(t<x[1]){P2CY=x[0];return {s:x[0],t,d:x[1]};}t-=x[1];}P2CY=list[0][0];return {s:list[0][0],t:0,d:list[0][1]};}
 /* v4.5: pergantian layar memakai crossfade di p2Paint, jadi tiap layar digambar penuh */
 const p2Fade=()=>1;
-function p2Ctx(){const t=KA.t,S=npView().S;if(!t||!S.length)return null;const st=npState();if(!st)return null;const k=lineKey(t.train_name,t.relation);
+function p2Ctx(){const t=KA.t,S=npView().S;if(!t||!S.length)return null;const st=npState();if(!st)return null;const k=lineKey(t.train_name,t.relation,t.train_number);
   const stops=S.map((s,i)=>({...s,i}));const at=st.p.type==='at'||st.p.type==='before'||st.p.type==='after';
   const cur=S[st.cur]||S[0],nx=S[st.p.type==='before'?0:st.nx]||S[S.length-1];
   return {t,S,st,k,lc:(LINES[k]||LINES.B).c,stops,at,cur,nx,dst:S[S.length-1],org:S[0],f:npForm()};}
@@ -4468,6 +4508,7 @@ function doorSt(st,S,now){if(!st||!S||!S.length)return null;const ty=st.p.type;
   const i=st.cur,s=S[i];if(!s)return null;const key=((KA.t&&KA.t.train_id)||'')+'|'+S.length+'|'+i+'|'+ty;
   if(!DOOR.arr||DOOR.arr.key!==key)DOOR.arr={key,t:now};
   if(PST.k!=='jbd'&&ty!=='before'&&!(ty==='at'&&i===0)){const a=s.a!=null?s.a:s.d,el=st.live||a==null?(now-DOOR.arr.t)/1000:(nowM()-a)*60;if(el>=0&&el<10)return {k:'open',t:el,i};}
+  if(st.live){const G=KA.g,D=G&&G.dep;if(ty==='at'&&D&&D.ph==='buzz'&&D.i!=null&&(npView().S[i]||{}).nm===(KA.stops[D.i]||{}).nm){const t=(Date.now()-D.tb)/1000;if(t>=0&&t<10)return {k:'close',t,i};}return null;}
   if(ty!=='after'){const d=s.d!=null?s.d:null;if(d!=null){const rem=(d-nowM())*60;if(rem>0&&rem<=10)return {k:'close',t:10-rem,i};}}
   return null;}
 const DOOR={arr:null,aw:null,last:'',jo:null,ja:''};
@@ -4831,7 +4872,7 @@ function p2WelBlk(sv,cx,cy,o){const nm=P2SVCN[sv],top=o.en?'Welcome to':'Selamat
   const tx=x0+lw+gap;r+=p2T(tx,cy-big*.42,top,{fs:o.sub,fw:o.sw,c:o.c2||o.c,a:'start',ls:o.ls,max:maxT,min:9})+(wh?p2WhL(tx,cy+big*.46,big*.9,'start',o.wht):p2T(tx,cy+big*.42,o.up?nm.toUpperCase():nm,{fs:big,fw:o.bw,c:o.c,a:'start',ls:o.ls,max:maxT,min:12}));
   return r;}
 /* lapisan isi CLI-125 (800x166 di bawah kepala) */
-function npWelSVG(en){const k=lineKey(KA.t.train_name,KA.t.relation),lc=(LINES[k]||LINES.B).c;
+function npWelSVG(en){const k=lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number),lc=(LINES[k]||LINES.B).c;
   return p2WelBlk(p2Svc(k),400,80,{en,lh:70,big:40,bw:900,sub:20,sw:600,c:'#1b2a3a',div:1,gap:26,maxW:700})+`<rect x="0" y="160" width="800" height="6" fill="${lc}"/>`;}
 function p2Wel(C,en){const {k,lc}=C,sv=p2Svc(k),D=LINES[k]||LINES.B;let o='<defs>'+P2WHT+'</defs>';
   if(PST.k==='c225'){const W=800,H=210;
@@ -4883,7 +4924,7 @@ function rtBits(txt){const k=txt;if(RT.cache[k])return RT.cache[k];const on=[];l
     for(let y=0;y<16;y++){const b=parseInt(RT_U.h.substr((i*16+y)*2,2),16);if(b)for(let q=0;q<8;q++)if(b&(128>>q))on.push(x+q,y);}x+=8;}
   const keys=Object.keys(RT.cache);if(keys.length>40)delete RT.cache[keys[0]];return RT.cache[k]={w:x,on};}
 const RT_F='14px "Courier New",Courier,monospace',RT_FN='14px "Courier New",Courier,monospace';
-function rtMsg(st){const S=npView().S,k=lineKey(KA.t.train_name,KA.t.relation),nm=i=>npShort(S[i].nm),dst=npDstNm(S,k);
+function rtMsg(st){const S=npView().S,k=lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number),nm=i=>npShort(S[i].nm),dst=npDstNm(S,k);
   const arr=X=>`Stasiun ${X}, hati-hati melangkah, perhatikan celah peron. ${X}, watch your step, please mind the gap.`;
   if(npWel(st)){const sv=P2SVCN[p2Svc(k)]||'Commuter Line';return `Selamat datang di ${sv}. Kereta ini tujuan ${dst}. Welcome aboard ${sv}, this train is bound for ${dst}.`;}
   if(st.p.type==='after')return arr(nm(S.length-1));
@@ -4899,7 +4940,7 @@ const RT_VMAX={"MER>KEN":80,"KEN>CLG":80,"CLG>TOJB":80,"TOJB>KRA":80,"KRA>SG":80
 function rtSpeed(st){if(!st||st.p.type!=='move')return 0;const S=npView().S,a=st.p.i,b=Math.min(st.p.j||a+1,S.length-1),A=S[a],B=S[b];
   const f=Math.max(0,Math.min(1,st.p.f||0)),tA=A.d!=null?A.d:A.a,tB=B.a!=null?B.a:B.d,T=Math.max(30,((tB-tA)||1)*60);
   const D=isFinite(A.lat)&&isFinite(B.lat)?dist(A.lat,A.lng,B.lat,B.lng):null;
-  const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation)),VS=RT_VSVC[sv];
+  const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number)),VS=RT_VSVC[sv];
   /* live GPS: pakai kecepatan dari perubahan posisi GPS */
   if(KA.liveV!=null&&KA.live&&Date.now()-KA.live.at<120e3)return Math.max(0,Math.min(VS?VS[0]*1.1:130,Math.round(KA.liveV)));
   let vk=RT_VMAX[(A.code||'')+'>'+(B.code||'')];const SG=vk==null?rtSeg(sv,A,B):null;if(SG&&SG.v)vk=SG.v;
@@ -4989,7 +5030,7 @@ function rtIcons(g,x0,y0,s){const gap=s*.1;
   g.strokeStyle='#cfcfcf';g.lineWidth=s*.03;g.beginPath();g.moveTo(cx+r*.6,cy-r*.25);g.quadraticCurveTo(cx+r*.45,cy-r*.5,cx+r*.62,cy-r*.72);g.stroke();
   g.strokeStyle=RD;g.shadowColor=RD;g.shadowBlur=s*.1;g.lineWidth=s*.075;g.beginPath();g.arc(cx,cy,r,0,6.2832);g.stroke();
   g.beginPath();g.moveTo(cx-r*.71,cy-r*.71);g.lineTo(cx+r*.71,cy+r*.71);g.stroke();g.restore();}
-function rtMsgK(st){const S=npView().S,k=lineKey(KA.t.train_name,KA.t.relation),nm=i=>npShort(S[i].nm),dst=npDstNm(S,k),v=rtSpeed(st),sv=P2SVCN[p2Svc(k)]||'Commuter Line';
+function rtMsgK(st){const S=npView().S,k=lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number),nm=i=>npShort(S[i].nm),dst=npDstNm(S,k),v=rtSpeed(st),sv=P2SVCN[p2Svc(k)]||'Commuter Line';
   const spd=`Kecepatan saat ini:${v}km/h   Current Speed:${v}km/h`;
   if(npWel(st))return [`Selamat datang di ${sv}   Welcome aboard ${sv}`,`Kereta ini tujuan ${dst}   This train is bound for ${dst}`];
   if(st.p.type==='after')return [`Stasiun ${nm(S.length-1)}   ${nm(S.length-1)} Station`];
@@ -5051,7 +5092,7 @@ function paLoad(){if(PA.d)return Promise.resolve(PA.d);if(PA.ld)return PA.ld;
   PA.ld=(async()=>{const c=await paIdb(false);let j=null;
     if(c&&c.txt){try{j=JSON.parse(c.txt);}catch(e){}if(j&&String(j.v||'')<PA_VER){const n=await paFetch();if(n)j=n;}else if(j&&Date.now()-(c.at||0)>3*864e5)paFetch().then(n=>{if(n){PA.d=n;PA.buf.clear();}});}
     if(!j)j=await paFetch();PA.d=j;PA.ld=null;return j;})();return PA.ld;}
-function paFind(D,s){const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation)),k=paNorm(npShort(s.nm)),K=D.k;
+function paFind(D,s){const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number)),k=paNorm(npShort(s.nm)),K=D.k;
   for(let n=k.length;n>=5;n--){const id=K[sv+':'+k.slice(0,n)];if(id)return id;}
   if(!['mrt','jbd','lrtj','whoosh'].includes(sv)&&s.code&&K['@'+String(s.code).toLowerCase()])return K['@'+String(s.code).toLowerCase()];
   if(K[k])return K[k];let best=null,bl=0;
@@ -5079,7 +5120,7 @@ function paDingDong(t){const ac=PA.ac,g0=ac.createGain();g0.gain.value=.2;g0.con
   return t+1.65;}
 /* v7.8.8 (iE203): berangkat dari stasiun awal -> chime + "Selamat datang di <layanan> <lin>, tujuan akhir <stasiun>" + versi Inggris; layar selamat datang selama pengumuman ini */
 function paWelcome(S){if(!PA.on||PA.bg)return false;const D=PA.d;if(!D||!D.ph||!D.ph.wli||!S.length)return false;
-  const k=lineKey(KA.t.train_name,KA.t.relation),H=D.ph,dst=paFind(D,S[S.length-1]);if(!dst||!H['L_'+k+'_i']||!H['L_'+k+'_e'])return false;
+  const k=lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number),H=D.ph,dst=paFind(D,S[S.length-1]);if(!dst||!H['L_'+k+'_i']||!H['L_'+k+'_e'])return false;
   const kcl=['A','B','C','R','T','TP','Y','YA'].includes(k),gen=PA.gen;
   PA.wel={t0:performance.now(),en:1e15,until:performance.now()+60e3};try{const L=window.__paLog||(window.__paLog=[]);L.push(['welcome',S[S.length-1].nm,dst,Date.now(),k]);}catch(e){}
   /* v7.8.8: LRT Jabodebek pakai kalimat utuh (lebih mulus, "el ar ti"); lin lain dirangkai dengan jeda rapat */
@@ -5095,7 +5136,7 @@ async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='r
   PA.busyUntil=t;await new Promise(r=>{PA.wake=r;setTimeout(r,Math.max(0,(t-ac.currentTime)*1000));});PA.wake=null;}
 /* v7.8.1: pengumuman transit di stasiun integrasi (stasiun berikutnya & tiba), gaya kalimat per layanan:
    Commuter Line = gaya KRL, MRT/LRT = singkat, Whoosh/KA Lokal KAI/Feeder = gaya KAI */
-function paTrParts(D,s,kind,lg){try{const k=lineKey(KA.t.train_name,KA.t.relation),sv=p2Svc(k),H=D.ph||{};
+function paTrParts(D,s,kind,lg){try{const k=lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number),sv=p2Svc(k),H=D.ph||{};
     const L=(p2Tr(s,k)||[]).filter(x=>H['L_'+x+'_'+lg]);if(!L.length)return[];
     const st=k==='KC'||sv==='whoosh'||sv==='kai'?'kai':sv==='mrt'||sv==='lrtj'||sv==='jbd'?'mrt':'krl';
     const pre=st==='mrt'&&lg==='e'?(kind==='nx'?'T_mrt_nx_pre_e':'T_mrt_ar_pre_e'):'T_'+st+'_pre_'+lg,suf=st==='mrt'?null:'T_'+st+'_'+kind+'_'+lg,dan=lg==='i'?'T_dan_i':'T_and_e';
@@ -5119,8 +5160,8 @@ function paDoor(kind,s){if(!PA.on||PA.bg)return;const gen=PA.gen;
 function paRemain(st){const S=npView().S,nx=st.nx,N=S[nx];if(nx==null||!N||!isFinite(N.lat))return null;
   const L=KA.live&&Date.now()-KA.live.at<120e3?KA.live:null;if(L&&isFinite(L.lat))return dist(L.lat,L.lng,N.lat,N.lng);
   if(st.p.type!=='move')return null;const a=st.p.i,b=Math.min(st.p.j||a+1,S.length-1),A=S[a],B=S[b];if(!isFinite(A.lat)||!isFinite(B.lat))return null;
-  const D=dist(A.lat,A.lng,B.lat,B.lng),f=Math.max(0,Math.min(1,st.p.f||0)),VS=RT_VSVC[p2Svc(lineKey(KA.t.train_name,KA.t.relation))];
-  const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation));let vk=RT_VMAX[(A.code||'')+'>'+(B.code||'')];const SG=vk==null?rtSeg(sv,A,B):null;if(SG&&SG.v)vk=SG.v;
+  const D=dist(A.lat,A.lng,B.lat,B.lng),f=Math.max(0,Math.min(1,st.p.f||0)),VS=RT_VSVC[p2Svc(lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number))];
+  const sv=p2Svc(lineKey(KA.t.train_name,KA.t.relation,KA.t.train_number));let vk=RT_VMAX[(A.code||'')+'>'+(B.code||'')];const SG=vk==null?rtSeg(sv,A,B):null;if(SG&&SG.v)vk=SG.v;
   if(vk==null)vk=VS?VS[0]:80;const ac=VS?VS[1]:.8;let v=vk/3.6,t2=0,rem;
   const P=SG&&SG.z?rtProf(SG,vk,ac,A,B):null;
   if(P)rem=Math.max(0,P.D-rtAt(P,f).s);else{
@@ -5131,17 +5172,21 @@ function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid=''
   const st=npState();if(!st)return;const S=npView().S,tid=(KA.t&&KA.t.train_id)+'|'+S.length;
   if(PA.tid!==tid){PA.tid=tid;PA.nxDone=null;PA.arDone=null;PA.dbDone=null;PA.awDone=null;PA.dcDone=null;PA.prev='';PA.fresh=true;PA.wel=null;PA.arr=null;PA.dc=null;PA.ann=null;paLoad();}
   const ty=st.p.type,nx=st.nx,mv=ty==='move';
-  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=paArM(S[nx]))PA.arDone=nx;if(r!=null&&r<=PA_DOOR_M){PA.awDone=nx;if(PST.k!=='jbd'||r<=(['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation))?100:PA_DOOR_M))PA.dbDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}if((ty==='at'||ty==='before')&&st.cur!=null){const c=S[st.cur];if(c&&c.d!=null&&(c.d-nowM())*60<=20)PA.dcDone=st.cur;}PA.prev=ty;return;}
+  const G=!!st.live,arM=s0=>G?GPS_AR_M:paArM(s0),drM=G?GPS_DOOR_M:PA_DOOR_M;
+  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=arM(S[nx]))PA.arDone=nx;if(r!=null&&r<=drM){PA.awDone=nx;if(PST.k!=='jbd'||r<=(['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation,KA.t&&KA.t.train_number))?(G?GPS_DOOR_M:100):drM))PA.dbDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}if(!G&&(ty==='at'||ty==='before')&&st.cur!=null){const c=S[st.cur];if(c&&c.d!=null&&(c.d-nowM())*60<=20)PA.dcDone=st.cur;}PA.prev=ty;return;}
+  /* v7.8.15b live GPS: kalau stasiun berikutnya tinggal <1 km saat mulai jalan, "stasiun berikutnya" dilewati -> langsung "akan tiba" */
+  if(mv&&nx!=null&&PA.nxDone!==nx&&G){const r0=paRemain(st);if(r0!=null&&r0<GPS_AR_M)PA.nxDone=nx;}
   if(mv&&nx!=null&&PA.nxDone!==nx){PA.nxDone=nx;if(PA.prev!=='after'){if(PST.k==='jbd'&&st.p.i===0&&paWelcome(S))PA.preGap=5;paSay('nx',S[nx]);}}
   /* v7.8.8: pengumuman "akan tiba" dimajukan ke ±1 km sebelum stasiun; ±300 m: layar "perhatikan sisi pintu" + "Hati-hati, pintu akan terbuka".
      Semua pengumuman masuk antrean yang sama (tidak bertabrakan); yang terlambat dilewati kalau kereta keburu tiba. */
   if(mv&&nx!=null){const r=paRemain(st);
-    if(PA.arDone!==nx&&r!=null&&r<=paArM(S[nx])){PA.arDone=nx;paSay('ar',S[nx]);}
+    if(PA.arDone!==nx&&r!=null&&r<=arM(S[nx])){PA.arDone=nx;paSay('ar',S[nx]);}
     /* v7.8.8: iE203 + LRT Jabodebek: pintu (layar + pengumuman) 100 m sebelum stasiun (masuknya pelan); selain itu 300 m */
-    const jL=PST.k==='jbd'&&['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation)),dM=jL?100:PA_DOOR_M;
-    if(PA.awDone!==nx&&r!=null&&r<=PA_DOOR_M){PA.awDone=nx;PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};if(PST.k!=='jbd'){PA.dbDone=nx;paDoor('open',S[nx]);}}
+    const jL=PST.k==='jbd'&&['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation,KA.t&&KA.t.train_number)),dM=G?GPS_DOOR_M:jL?100:PA_DOOR_M;
+    if(PA.awDone!==nx&&r!=null&&r<=drM){PA.awDone=nx;PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};if(PST.k!=='jbd'){PA.dbDone=nx;paDoor('open',S[nx]);}}
     if(PST.k==='jbd'&&PA.dbDone!==nx&&r!=null&&r<=dM){PA.dbDone=nx;DOOR.jo={nx,t:performance.now(),tid:(KA.t&&KA.t.train_id)||''};paDoor('open',S[nx]);}}
-  if((ty==='at'||ty==='before')&&st.cur!=null&&st.cur<S.length-1){const c=S[st.cur],d=c&&c.d;if(d!=null&&PA.dcDone!==st.cur){const rem=(d-nowM())*60;if(rem>11&&rem<=20){PA.dcDone=st.cur;paDoor('close',c);}}}
+  /* live GPS: pintu akan ditutup diputar oleh urutan berangkat (gpsDepTick), bukan dari jam jadwal */
+  if(!G&&(ty==='at'||ty==='before')&&st.cur!=null&&st.cur<S.length-1){const c=S[st.cur],d=c&&c.d;if(d!=null&&PA.dcDone!==st.cur){const rem=(d-nowM())*60;if(rem>11&&rem<=20){PA.dcDone=st.cur;paDoor('close',c);}}}
   PA.prev=ty;}catch(e){}}
 const PA_AR_M=500,PA_AR_TR=800,PA_GAP=2.5;/* v7.8.13: "akan tiba" ±500 m, stasiun integrasi (pengumuman panjang) ±800 m; jeda minimal 2,5 detik antar-pengumuman */
 function paArM(s){try{return s&&PA.d&&paTrParts(PA.d,s,'ar','i').length?PA_AR_TR:PA_AR_M;}catch(e){return PA_AR_M;}}const PA_DOOR_M=150;/* v7.8.12: pintu akan dibuka ±150 m (iE203 + LRT Jabodebek tetap 100 m) */window.__paDbg=()=>PA;window.__doorDbg=()=>DOOR;

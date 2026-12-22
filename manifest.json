@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.14",
+    "version": "7.8.15",
     "minNative": 5,
-    "label": "PIDS CLI-225: layar STASIUN BERIKUTNYA selama pengumuman akan tiba (ganti bahasa tiap 10 detik), layar \"Hati-hati, pintu akan menutup\" selama pengumuman pintu ditutup, animasi pintu menutup mulai bersama buzzer",
+    "label": "Dinasan langsung diperbarui setelah sensus terkirim, ikon line perka kirim rangkaian sesuai lintasnya, aturan khusus live GPS (akan tiba 1 km, pintu akan dibuka 500 m, tiba dalam radius 100 m, pintu ditutup saat keluar radius)",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "09816d0ef483d95f352070181aec5378c49f4464ce103e88edaf3bffe5a005cb",
-        "bytes": 827833
+        "sha256": "8bb317b0ffb5d0aeff8ee3b6f44c337ee5aa51ac93bb8f70c9984c47ef00c548",
+        "bytes": 833076
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "08151c6e182b0a8517627c6c6486192dd885739555336a8c5912e14e2df621de",
-        "bytes": 828323
+        "sha256": "7ffb4ee50f04a9b4d253ea2f4187c040949eb1390a66b0bf9dfd4fd33bc61b00",
+        "bytes": 833566
       }
     }
   }
