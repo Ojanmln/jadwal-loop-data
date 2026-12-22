@@ -677,6 +677,8 @@ button.ka:active{transform:scale(.95)}
   box-shadow:0 6px 18px rgba(15,26,46,.18);opacity:0;transform:translateY(14px) scale(.85);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.2);-webkit-tap-highlight-color:transparent}
 .totop.on{opacity:1;transform:none;pointer-events:auto}
 .totop:active{transform:scale(.9)}
+#dnTop{bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:3}
+#dList{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 /* PIDS: tanpa kotak di stasiun aktif, rel menggeser halus */
 .pst.cur{background:none;padding:0;border-radius:0;max-width:none;gap:6px;font-size:inherit}
 .pids-line.shift>*{animation:none!important}
@@ -1135,6 +1137,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
     <div class="dns-row"><div class="sbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg><input id="dnq" type="text" inputmode="search" enterkeyhint="search" placeholder="Cari nomor KA / sarana…" aria-label="Cari dinasan (nomor KA atau sarana)" autocomplete="off"><button class="clr" type="button" data-clr="dnq" aria-label="Hapus pencarian" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button class="dns-add" id="dnsAdd" type="button" aria-label="Tambah Dinasan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>
   <div class="pg-list" id="dList"></div>
+  <button class="totop" id="dnTop" type="button" aria-label="Ke atas daftar dinasan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </div>
 
 <div class="page" id="pgTrain" hidden role="dialog" aria-modal="true" aria-label="Pilih Kereta">
@@ -1275,7 +1278,7 @@ function depoOf(r){const L=String(r&&r.lanjutan||'');let m=L.match(/masuk\s*dep[
 const STAB_ST=['HAR','DKAL','BHI','HLM','THB'];
 /* CL Joglo (Yogyakarta–Solo): berakhir/kirim rangkaian di sisi Solo -> Depo Solo Jebres */
 const DEPO_LN={'Yogyakarta-Solo':{SK:'Depo Solo Jebres',SLO:'Depo Solo Jebres',PL:'Depo Solo Jebres'}};
-const depoTxt=r=>{const d=depoOf(r);return d.k==='depo'?`kereta pulang ke ${esc(d.t)}`:d.k==='stab'?`kereta stabling di Stasiun ${esc(d.t)}`:`kereta pulang depo atau stabling di Stasiun ${esc(d.t)}`;};
+const depoTxt=r=>{const d=depoOf(r);return d.k==='depo'?`kereta pulang ke ${esc(d.t)}`:d.k==='stab'?`kereta stabling di Stasiun ${esc(d.t)}`:`kereta stabling di Stasiun ${esc(d.t)}`;};
 /* v5.2: loop half day — jeda panjang (≥2 jam) atau masuk depo/stabling di tengah loop memecah loop jadi beberapa bagian.
    Sensus berlaku per bagian (sampai perka pulang depo), karena bagian sesudahnya bisa memakai sarana lain. */
 const HALF_GAP=120;
@@ -2124,17 +2127,19 @@ async function loadTrains(reset){
   const r=await getJ('/api/mobile/assignments/trains',{search:T.q,page:T.page+1});
   if(seq!==T.seq)return;T.loading=false;
   if(r.err){T.err=r.err;paintTrains();return;}
-  const d=Array.isArray(r.j.data)?r.j.data:[];T.items=T.items.concat(d);T.page++;
-  const pg=r.j.pagination||{};T.more=!!pg.has_more&&d.length>0;T.total=pg.total!=null?pg.total:T.items.length;paintTrains();
+  const d=Array.isArray(r.j.data)?r.j.data:[];const f=d.filter(inApp);T.items=T.items.concat(f);T.page++;
+  const pg=r.j.pagination||{};T.more=!!pg.has_more&&d.length>0;T.total=T.items.length;
+  /* v7.8.13: KA di luar aplikasi disaring; ambil halaman berikutnya kalau yang tampil masih sedikit */
+  if(T.more&&f.length<10&&(T.hop=(reset?0:T.hop||0)+1)<6){T.loading=false;return loadTrains(false);}T.hop=0;paintTrains();
 }
 const tCard=(t,i)=>{const a=t.active_assignment;
   return `<button class="tcard" type="button" data-ti="${i}"><span class="ti">${IC.train}</span><span class="tb"><span style="display:flex;gap:8px;flex-wrap:wrap"><span class="kab">${esc(t.train_number)}</span>${a?`<span class="adab">${IC.info}Ada dinasan</span>`:''}</span><span class="tnm">${esc(t.train_name||'')}</span><span class="trl">${esc(t.relation||'')}</span>${a?`<span class="cur"><span class="ln">${IC.train.replace('width="26" height="26"','width="17" height="17"')}<b>${esc((a.locomotive||{}).display_name||'')}</b><span class="by">oleh ${esc((a.reported_by||{}).username||'?')}</span>${(a.reported_by||{}).trusted_user?IC.ok:''}</span><span class="ln by">${IC.clock}sampai ${esc(fmtUntil(a.assigned_until))}</span></span>`:''}</span><span class="chev">${IC.chev}</span></button>`;};
 function paintTrains(){
   const L=$('tList');
   if(T.err&&!T.items.length){L.innerHTML=errBox(T.err,'retryT');return;}
-  const head=T.total!=null?`<div class="cnt"><b>${Number(T.total).toLocaleString('id-ID')}</b>kereta ditemukan</div>`:'';
+  const head=T.items.length||!T.more?`<div class="cnt"><b>${Number(T.items.length).toLocaleString('id-ID')}${T.more?'+':''}</b>kereta ditemukan</div>`:'';
   const body=T.items.map(tCard).join('');
-  const tail=T.loading?'<div class="pg-msg">Memuat kereta…</div>':T.more&&T.items.length?'<button class="more2" type="button" id="tMore">Muat lagi</button>':(!T.items.length&&T.total===0?'<div class="pg-msg">Kereta tidak ditemukan. Coba nomor tanpa huruf, mis. 5051.</div>':'');
+  const tail=T.loading?'<div class="pg-msg">Memuat kereta…</div>':T.more&&T.items.length?'<button class="more2" type="button" id="tMore">Muat lagi</button>':(!T.items.length&&!T.more?'<div class="pg-msg">Kereta tidak ditemukan. Coba nomor tanpa huruf, mis. 5051.</div>':'');
   L.classList.toggle('stag',T.page<=1);L.innerHTML=head+body+tail;
 }
 const errBox=(e,id)=>`<div class="pg-msg">${esc(e.message||'Gagal memuat.')}${e.reason==='login'?`<button class="bbtn go" type="button" data-login style="padding:0 22px">Login 168railway</button>`:`<button class="bbtn" type="button" id="${id}" style="padding:0 22px">Coba lagi</button>`}</div>`;
@@ -3102,6 +3107,10 @@ async function dnVote(id,kind){const it=DN.items.find(x=>String(x.id)===id);if(!
   if(r.ok&&r.status>=200&&r.status<300&&!(r.json&&r.json.success===false)){DN.vote[id]=kind;const ks=kind==='confirm'?['confirmations_count']:['rejections_count'];it[ks[0]]=(kind==='confirm'?dnUp(it):dnDown(it))+1;dnPaint();toast(kind==='confirm'?`Sensus KA ${String((it.train||{}).train_number||'').replace(/^KA\s*/i,'')} dikonfirmasi.`:'Sensus ditolak.');return;}
   let m=r.ok?((r.json&&r.json.message)||'Kode '+r.status):(r.message||'Gagal');if(!r.ok&&r.reason==='login')m='Login 168railway dulu';else if(r.ok&&(r.status===404||r.status===405))m='168railway belum menerima '+kind+' dari aplikasi ('+r.status+')';
   dnPaint();toast('Gagal: '+m);}
+/* v7.8.13: Dinasan & Pilih Kereta hanya menampilkan layanan yang ada di aplikasi (Commuter Line, LRT, MRT, Whoosh + feeder, KA lokal, kereta bandara);
+   KA jarak jauh, KA barang dsb. disembunyikan */
+const APP_TR=/commuter|\bCL\b|\bKRL\b|\bLRT|\bMRT|Ratangga|whoosh|kereta\s*cepat|KCIC|KCJB|feeder|Prameks|Prambanan|Adi\s*Soemarmo|Bandara|Railink|Kalayang|Skytrain|Siliwangi|Pandanwangi|Kedung\s*Sepur|Batara\s*Kresna|Cibatuan|Walahar|Jatiluhur|Bandung\s*Raya|Jenggala|Supas|Dhoho|Penataran|Blorasura|Arjonegoro|Arjosuro|\bLokal\b|Merak|Garut/i,NOT_TR=/barang|peti\s*kemas|petikemas|semen|batu\s*bara|\bBBM\b|ketel|parcel|kricak|klinker/i;
+function inApp(t){const n=String((t&&t.train_name)||'');return APP_TR.test(n)&&!NOT_TR.test(n);}
 async function dnLoad(reset){
   if(reset){DN.q=dnNorm($('dnq').value.trim());DN.page=0;DN.items=[];DN.more=true;DN.err=null;DN.seq++;DN.srv=null;DN.scan=0;}
   if(DN.loading&&!reset)return;if(!DN.more)return;
@@ -3114,9 +3123,9 @@ async function dnLoad(reset){
     if(r.err){DN.err=r.err;break;}
     const d=Array.isArray(r.j.data)?r.j.data:[];DN.page++;DN.scan++;
     if(DN.q&&DN.srv==null&&d.length)DN.srv=d.every(it=>dnMatch(it,DN.q));
-    const m=d.filter(it=>dnMatch(it,DN.q));DN.items=DN.items.concat(m);got+=m.length;
+    const m=d.filter(it=>dnMatch(it,DN.q)&&inApp(it.train));DN.items=DN.items.concat(m);got+=m.length;
     const pg=r.j.pagination||{};DN.more=d.length>0&&pg.has_more!==false&&!(DN.q&&!DN.srv&&DN.scan>=40);
-    if(!DN.more||!DN.q||DN.srv||got>=12)break;
+    if(!DN.more||got>=12||((!DN.q||DN.srv)&&k>=4))break;
     dnPaint();}
   DN.loading=false;dnPaint();}
 /* v7.8.8: buka/tutup kartu dinasan pakai animasi (panel meluncur turun/naik + panah berputar), tanpa menggambar ulang seluruh daftar */
@@ -3158,8 +3167,9 @@ function dnPaint(){const L=$('dList');if(!L)return;
   const scanNote=DN.q&&DN.srv===false?`<div class="dns-note">Dicari di ${DN.scan} halaman laporan terbaru 168railway${DN.more?'':' (semua sudah dicari)'}.</div>`:'';
   const tail=DN.loading?`<div class="pg-msg">${DN.q&&DN.srv===false?'Mencari di laporan lama… (halaman '+DN.scan+')':'Memuat dinasan…'}</div>`:DN.more&&DN.items.length?'<button class="more2" type="button" id="dnMore">Muat lagi</button>':DN.more&&DN.q?'<button class="more2" type="button" id="dnMore">Cari di laporan yang lebih lama</button>':(!DN.items.length?`<div class="pg-msg">${DN.q?'Belum ada sensus untuk '+esc($('dnq').value.trim())+'.':'Belum ada data dinasan.'}</div>`:'');
   L.innerHTML=body+scanNote+tail;if(DN.items.length)setTimeout(dnImgLoad,50);}
-function openDns(){openEl($('pgDns'));if(!DN.items.length||Date.now()-(DN.at||0)>5*60e3){DN.at=Date.now();dnLoad(true);}}
+function openDns(){/* v7.8.13: buka ulang = semua kartu tertutup, daftar dari paling atas */DN.open.clear();DN.cf='';const dl=$('dList');openEl($('pgDns'));if(DN.items.length)dnPaint();if(dl)dl.scrollTop=0;$('dnTop').classList.remove('on');if(!DN.items.length||Date.now()-(DN.at||0)>5*60e3){DN.at=Date.now();dnLoad(true);}}
 {const ic=document.querySelector('#pgDns .dns-ic');if(ic)ic.innerHTML=DNS_IC;}
+{const dl=$('dList'),tb=$('dnTop');dl.addEventListener('scroll',()=>tb.classList.toggle('on',dl.scrollTop>420),{passive:true});tb.addEventListener('click',()=>dl.scrollTo({top:0,behavior:RMk?'auto':'smooth'}));}
 let dDeb=0;$('dnq').addEventListener('input',()=>{togClr('dnq');clearTimeout(dDeb);dDeb=setTimeout(()=>{DN.at=Date.now();dnLoad(true);},450);});
 $('dnq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dnq').blur();hideKb();clearTimeout(dDeb);dnLoad(true);}});
 $('dList').addEventListener('click',e=>{const x=e.target.closest('[data-dx]');if(x){dnToggle(x.dataset.dx);return;}
@@ -5043,7 +5053,7 @@ function paWelcome(S){if(!PA.on||PA.bg)return false;const D=PA.d;if(!D||!D.ph||!
 async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running'||gen!==PA.gen||!PA.on||PA.bg)return;
   if(typeof parts[0]==='function'){if(!parts[0]())return;parts=parts.slice(1);}/* v7.8.8: dilewati kalau sudah tidak relevan (mis. kereta keburu tiba) */
   const bufs=[];for(const p of parts){if(p==='ch'||p==='dd'){bufs.push(p);continue;}const g=[];for(const id of p){if(typeof id==='number'||(id&&typeof id==='object'&&id.at)){g.push(id);continue;}const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
-  if(gen!==PA.gen||!PA.on)return;let t=Math.max(ac.currentTime+.08,(PA.doorUntil||0)+.3);/* v7.8.12: tunggu bunyi pintu selesai */
+  if(gen!==PA.gen||!PA.on)return;let t=Math.max(ac.currentTime+.08,(PA.doorUntil||0)+.3,(PA.busyUntil||0)+PA_GAP);/* v7.8.12: tunggu bunyi pintu selesai */
   for(const b of bufs){if(b==='ch'){t=(PST.k==='jbd'?paChimeJbd(t):paChime(t))+.35;continue;}if(b==='dd'){t=paDingDong(t)+.3;continue;}b.forEach((ab,i)=>{if(typeof ab==='number'){t+=ab;return;}if(ab&&ab.at){const tt=t;setTimeout(()=>{try{ab.at();}catch(e){}},Math.max(0,(tt-ac.currentTime)*1000));return;}const s=ac.createBufferSource(),fg=ac.createGain();s.buffer=ab;s.connect(fg);fg.connect(paOut());const e0=t+ab.duration;fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(1,t+.015);fg.gain.setValueAtTime(1,Math.max(t+.015,e0-.035));fg.gain.linearRampToValueAtTime(0,e0);s.start(t);t+=ab.duration;/* v7.8.8: fade masuk 25 ms / keluar 60 ms, sambungan rapat tanpa jeda mati *//* v7.8.8: tiap potongan fade masuk/keluar */});t+=.45;}/* v7.8.1: potongan sedikit ditumpuk (bagian tepinya sudah fade) supaya sambungan antarkata tidak patah */
   PA.busyUntil=t;await new Promise(r=>{PA.wake=r;setTimeout(r,Math.max(0,(t-ac.currentTime)*1000));});PA.wake=null;}
 /* v7.8.1: pengumuman transit di stasiun integrasi (stasiun berikutnya & tiba), gaya kalimat per layanan:
@@ -5084,19 +5094,20 @@ function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid=''
   const st=npState();if(!st)return;const S=npView().S,tid=(KA.t&&KA.t.train_id)+'|'+S.length;
   if(PA.tid!==tid){PA.tid=tid;PA.nxDone=null;PA.arDone=null;PA.dbDone=null;PA.awDone=null;PA.dcDone=null;PA.prev='';PA.fresh=true;PA.wel=null;PA.arr=null;paLoad();}
   const ty=st.p.type,nx=st.nx,mv=ty==='move';
-  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=PA_AR_M)PA.arDone=nx;if(r!=null&&r<=PA_DOOR_M){PA.awDone=nx;if(PST.k!=='jbd'||r<=(['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation))?100:PA_DOOR_M))PA.dbDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}if((ty==='at'||ty==='before')&&st.cur!=null){const c=S[st.cur];if(c&&c.d!=null&&(c.d-nowM())*60<=20)PA.dcDone=st.cur;}PA.prev=ty;return;}
+  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=paArM(S[nx]))PA.arDone=nx;if(r!=null&&r<=PA_DOOR_M){PA.awDone=nx;if(PST.k!=='jbd'||r<=(['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation))?100:PA_DOOR_M))PA.dbDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}if((ty==='at'||ty==='before')&&st.cur!=null){const c=S[st.cur];if(c&&c.d!=null&&(c.d-nowM())*60<=20)PA.dcDone=st.cur;}PA.prev=ty;return;}
   if(mv&&nx!=null&&PA.nxDone!==nx){PA.nxDone=nx;if(PA.prev!=='after'){if(PST.k==='jbd'&&st.p.i===0&&paWelcome(S))PA.preGap=5;paSay('nx',S[nx]);}}
   /* v7.8.8: pengumuman "akan tiba" dimajukan ke ±1 km sebelum stasiun; ±300 m: layar "perhatikan sisi pintu" + "Hati-hati, pintu akan terbuka".
      Semua pengumuman masuk antrean yang sama (tidak bertabrakan); yang terlambat dilewati kalau kereta keburu tiba. */
   if(mv&&nx!=null){const r=paRemain(st);
-    if(PA.arDone!==nx&&r!=null&&r<=PA_AR_M){PA.arDone=nx;paSay('ar',S[nx]);}
+    if(PA.arDone!==nx&&r!=null&&r<=paArM(S[nx])){PA.arDone=nx;paSay('ar',S[nx]);}
     /* v7.8.8: iE203 + LRT Jabodebek: pintu (layar + pengumuman) 100 m sebelum stasiun (masuknya pelan); selain itu 300 m */
     const jL=PST.k==='jbd'&&['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation)),dM=jL?100:PA_DOOR_M;
     if(PA.awDone!==nx&&r!=null&&r<=PA_DOOR_M){PA.awDone=nx;PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};if(PST.k!=='jbd'){PA.dbDone=nx;paDoor('open',S[nx]);}}
     if(PST.k==='jbd'&&PA.dbDone!==nx&&r!=null&&r<=dM){PA.dbDone=nx;DOOR.jo={nx,t:performance.now(),tid:(KA.t&&KA.t.train_id)||''};paDoor('open',S[nx]);}}
   if((ty==='at'||ty==='before')&&st.cur!=null&&st.cur<S.length-1){const c=S[st.cur],d=c&&c.d;if(d!=null&&PA.dcDone!==st.cur){const rem=(d-nowM())*60;if(rem>11&&rem<=20){PA.dcDone=st.cur;paDoor('close',c);}}}
   PA.prev=ty;}catch(e){}}
-const PA_AR_M=350;/* v7.8.12: "akan tiba" ±350 m sebelum stasiun */const PA_DOOR_M=150;/* v7.8.12: pintu akan dibuka ±150 m (iE203 + LRT Jabodebek tetap 100 m) */window.__paDbg=()=>PA;window.__doorDbg=()=>DOOR;
+const PA_AR_M=500,PA_AR_TR=800,PA_GAP=2.5;/* v7.8.13: "akan tiba" ±500 m, stasiun integrasi (pengumuman panjang) ±800 m; jeda minimal 2,5 detik antar-pengumuman */
+function paArM(s){try{return s&&PA.d&&paTrParts(PA.d,s,'ar','i').length?PA_AR_TR:PA_AR_M;}catch(e){return PA_AR_M;}}const PA_DOOR_M=150;/* v7.8.12: pintu akan dibuka ±150 m (iE203 + LRT Jabodebek tetap 100 m) */window.__paDbg=()=>PA;window.__doorDbg=()=>DOOR;
 setInterval(paTick,700);
 /* v7.8.7: door chime per tampilan PIDS — CLI-225: buzzer dua nada (pintu terbuka: bunyi panjang; pintu tertutup: bunyi panjang lalu bip cepat);
    CLI-125: "pi-po" bergantian saat tiba, dengung pendek-panjang 10 detik sebelum berangkat. Tampilan lain menyusul */

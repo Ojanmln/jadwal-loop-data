@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.12",
+    "version": "7.8.13",
     "minNative": 5,
-    "label": "Pengumuman \"akan tiba\" 350 m & \"pintu dibuka\" 150 m, jeda stasiun berjam sama (BNI City–Sudirman), daftar stasiun bergulir sendiri, pengumuman & bunyi pintu tidak bertabrakan",
+    "label": "Dinasan: kartu tertutup & kembali ke atas saat dibuka ulang, tombol ke atas, hanya kereta yang ada di aplikasi (juga di Pilih Kereta); akhir dinasan \"kereta stabling di Stasiun X\"; \"akan tiba\" 500 m (stasiun integrasi 800 m), jeda minimal 2,5 detik antar-pengumuman",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "1bd9385af7e4575783560b98aba0f1ce699bdd6e0b4020ebff1ee829ad8d58f0",
-        "bytes": 821322
+        "sha256": "3196b013b1487a0dffa6edf1aa26a27bc3df78d2de4d3fd412afc11672b874bf",
+        "bytes": 823415
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "92f9701aef042e2a3512e6f6f8129ded518d7f9fdbc5c89ef8bfe9ac5ee284bd",
-        "bytes": 821812
+        "sha256": "fac5dcd4d8100135390f5bff9589825894b729a4a8467c59fffb32406a96d51f",
+        "bytes": 823905
       }
     }
   }
