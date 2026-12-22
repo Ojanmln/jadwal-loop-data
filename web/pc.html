@@ -562,7 +562,7 @@ button.ka:active{transform:scale(.95)}
 .dns-chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .dcard{display:flex;gap:12px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;background:var(--card)}
 .dcard{display:block;padding:0;overflow:hidden}.dcard .dtop{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;gap:12px;align-items:center;padding:12px 14px}
-.dcard .dv{flex:none;display:flex;align-items:center;gap:8px;color:var(--mut)}.dvc{display:inline-flex;align-items:center;gap:3px;font:800 12.5px var(--mono);opacity:.75}.dvc.u.me{opacity:1;color:#f08a1c}.dvc.d.me{opacity:1;color:var(--red)}
+.dcard .dv{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px;color:var(--mut)}.dcard .dvr{display:flex;align-items:center;gap:8px}.dvc{display:inline-flex;align-items:center;gap:3px;font:800 12.5px var(--mono);opacity:.75}.dvc.u.me{opacity:1;color:#f08a1c}.dvc.d.me{opacity:1;color:var(--red)}
 .dcard .dch{transition:transform .25s}.dcard.open .dch{transform:rotate(180deg)}
 .dexp{border-top:2px solid var(--line);padding:12px 14px 14px;display:grid;gap:10px}
 .drow{display:flex;align-items:center;gap:8px}.davs{display:flex}.dav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px;border:2px solid var(--card);margin-left:-7px}.dav:first-child{margin-left:0}
@@ -570,11 +570,14 @@ button.ka:active{transform:scale(.95)}
 .dtime{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--mut);font-size:13px}
 .dbtn2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dbtn2 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-weight:900;font-size:15px;text-align:center}
 .dbtn2 .dbc{background:#4fc414;color:#fff;box-shadow:0 4px 0 #3a9a0c}.dbtn2 .dbr{background:#f2484b;color:#fff;box-shadow:0 4px 0 #c53033}.dbtn2 .dbc:active,.dbtn2 .dbr:active{transform:translateY(3px);box-shadow:none}.dbtn2 button[disabled]{opacity:1;background:var(--line);color:var(--mut);box-shadow:0 4px 0 color-mix(in srgb,var(--mut) 35%,var(--line));cursor:not-allowed}.dtru{flex:none;font-size:12px;font-weight:900;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card));border-radius:999px;padding:4px 10px}.dwd{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:800;font-size:14.5px;color:var(--mut);border-radius:14px}.dwd:active{background:var(--line)}.dwd[disabled]{opacity:.5}
-.dbtn2.s button{min-height:42px;font-size:13.5px;font-weight:800}.dbtn2 .dbl{background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue)}.dbtn2 .dbg{background:var(--green-bg);color:var(--green)}
+.dbtn2.s button{min-height:42px;font-size:13.5px;font-weight:800;padding:4px 0;line-height:1.2}.dbtn2 button svg{flex:none}/* v7.8.10: ukuran tetap; tulisan baru turun ke baris kedua hanya kalau layarnya memang tidak cukup */.dbtn2 .dbl{background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue)}.dbtn2 .dbg{background:var(--green-bg);color:var(--green)}
 .dcard .dl{flex:none}.dcard .db{flex:1;min-width:0;display:grid;gap:3px}
-.dcard .dh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dcard .dlo{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.3}
+.dcard .dh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dcard .dlo{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
+.dcard .dh{justify-content:flex-start!important}.dcard .dli{flex:none;display:inline-flex;line-height:0}.dcard .dli svg{width:1.25em;height:1.25em}
+.dcard .dpic{flex:none;align-self:center;width:84px;height:60px;border-radius:12px;overflow:hidden;background:var(--chip);display:grid;place-items:center;color:var(--mut)}.dcard .dpic img{width:100%;height:100%;object-fit:cover;display:block}.dcard .dpic svg{width:30px;height:30px}
+@media (max-width:420px){.dcard .dpic{width:72px;height:54px}}/* v7.8.10: foto sarana di kiri, ikon lin di samping nomor KA, status di atas jumlah konfirmasi */
 .dcard .dk{font:800 16px var(--mono);letter-spacing:.3px}
-.dcard .dm{font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard .dm{font-size:12px;font-weight:700;color:var(--mut);line-height:1.35;overflow-wrap:anywhere}
 .dcard .ds{flex:none;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .ds.ok{background:var(--green-bg);color:var(--green)}.ds.exp{background:var(--amber-bg);color:var(--amber)}.ds.bad{background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
 .dns-note{font-size:12px;font-weight:700;color:var(--mut);text-align:center}
@@ -582,7 +585,8 @@ button.ka:active{transform:scale(.95)}
 .updov.on{opacity:1}.updbox{width:min(360px,100%);background:var(--card);border-radius:22px;padding:22px 20px 16px;display:grid;justify-items:center;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);transform:translateY(10px) scale(.97);transition:transform .25s}
 .updov.on .updbox{transform:none}.updic svg{width:64px;height:64px}.updbox h3{margin:0;font-size:19px;font-weight:900}.updbox p{margin:0;font-size:13.5px;line-height:1.45;color:var(--mut);font-weight:600}.updbox p b{color:var(--ink)}
 .updbt{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;width:100%;margin-top:6px}.updbt button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:46px;border-radius:14px;font-weight:900;font-size:14.5px;display:grid;place-items:center}
-.updbt .updlater{background:var(--chip);color:var(--ink)}.updbt .updgo{background:linear-gradient(180deg,#2ee6a6,#13b67d);color:#05301f;box-shadow:0 4px 0 #0c8a5e}.updbt .updgo:active{transform:translateY(3px);box-shadow:none}.updnote{font-size:11.5px!important}
+.updbt .updlater{background:var(--chip);color:var(--ink)}.updbt .updgo{background:linear-gradient(180deg,#2ee6a6,#13b67d);color:#05301f;box-shadow:0 4px 0 #0c8a5e}.updbt .updgo:active{transform:translateY(3px);box-shadow:none}
+.updbt .exgo{color:#fff;text-shadow:0 1px 2px rgba(0,60,35,.35)}/* v7.8.10: tulisan Keluar putih */.updnote{font-size:11.5px!important}
 .qitems{display:grid;gap:8px}.qtool{display:grid;gap:8px}.qbar{display:flex;gap:8px}.qsrch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);color:var(--mut)}.qsrch input{all:unset;flex:1;min-width:0;height:40px;font-weight:800;color:var(--ink)}.qbar select{border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:800 12.5px var(--sans,inherit);padding:0 8px;flex:none;width:118px}.qi .x.qdel{color:var(--red);opacity:.9}.qi .x.qdel.cf{background:var(--red);color:#fff;border-radius:999px;padding:3px 10px}
 .fab .bd{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--amber);color:#fff;font:900 12px/22px var(--sans);text-align:center;padding:0 5px;border:2px solid var(--bg)}
 .fab{position:fixed}
@@ -3051,7 +3055,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isOpen($(
 
 /* ===================== v7.8.8: halaman Dinasan (daftar sensus 168railway + cari nomor KA, tombol + untuk Tambah Dinasan) ===================== */
 const DNS_IC='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="13.5" rx="3.2"/><path d="M5 10h14"/><path d="m9.2 13.3 1.8 1.7 3.6-3.4" stroke-width="2.4"/><path d="M9 20.5 7.6 17M15 20.5l1.4-3.5"/><path d="M9.5 6.6h5"/></svg>';
-const DN={q:'',page:0,items:[],more:true,loading:false,err:null,seq:0,srv:null,scan:0,open:'',vote:{},busy:'',cf:''};
+const DN={q:'',page:0,items:[],more:true,loading:false,err:null,seq:0,srv:null,scan:0,open:new Set(),vote:{},busy:'',cf:''};
 const dnNorm=s=>String(s||'').toLowerCase().replace(/^ka\s*/,'').replace(/[\s\-_.]/g,'');
 function dnMatch(it,q){if(!q)return true;const t=it.train||{},l=it.locomotive||{};
   const ka=dnNorm(t.train_number);if(/^\d+[a-z]?$/.test(q))return ka===q||ka.replace(/[^0-9]/g,'')===q||ka.startsWith(q);
@@ -3074,8 +3078,8 @@ const dnAgo=s=>{if(!s)return'';const d=new Date(/Z$|[+-]\d\d:?\d\d$/.test(s)?s:S
 const DN_FIRE='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.2-1.1 4.9-2.6 6.6C8 10.2 7 11.8 7 14a5 5 0 0 0 10 0c0-1.6-.6-3-1.5-4.1-.2 1.5-1 2.5-2.1 2.9.6-2.6-.1-6.7-1.4-10.8z"/></svg>';
 const DN_DOWN='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h4v11H3zM9 4h8.2a2 2 0 0 1 2 1.6l1.6 7.6A2 2 0 0 1 18.8 16H14l.8 3.6a1.6 1.6 0 0 1-2.9 1.2L9 15.5z"/></svg>';
 function dnCard(it){const t=it.train||{},l=it.locomotive||{},u=it.reported_by||{},k=lineKey(t.train_name,t.relation),[c,st]=dnSt(it.status);
-  const loco=l.display_name||[l.model_name,l.model_number].filter(Boolean).join(' ')||'—',no=String(t.train_number||'?').replace(/^KA\s*/i,''),id=String(it.id),op=DN.open===id,up=dnUp(it),dn=dnDown(it),vt=DN.vote[id]||'';
-  let h=`<div class="dcard${op?' open':''}" data-did="${esc(id)}"><button class="dtop" type="button" data-dx="${esc(id)}" aria-expanded="${op}"><span class="dl">${lineIcon(k,34)}</span><span class="db"><span class="dh"><span class="dk">KA ${esc(no)}</span><span class="ds ${c}">${esc(st)}</span></span><span class="dm">${esc([t.train_name,t.relation].filter(Boolean).join(' · '))}</span><span class="dlo">${esc(loco)}</span><span class="dm">${u.username?'@'+esc(u.username)+' · ':''}${esc(dnAt(it.assigned_at||it.created_at))}</span></span><span class="dv"><span class="dvc u${vt==='confirm'?' me':''}" title="Dikonfirmasi">${DN_FIRE}${up}</span><span class="dvc d${vt==='reject'?' me':''}" title="Ditolak">${DN_DOWN}${dn}</span><svg class="dch" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>`;
+  const loco=l.display_name||[l.model_name,l.model_number].filter(Boolean).join(' ')||'—',no=String(t.train_number||'?').replace(/^KA\s*/i,''),id=String(it.id),op=DN.open.has(id),up=dnUp(it),dn=dnDown(it),vt=DN.vote[id]||'';
+  let h=`<div class="dcard${op?' open':''}" data-did="${esc(id)}"><button class="dtop" type="button" data-dx="${esc(id)}" aria-expanded="${op}">${dnPic(l)}<span class="db"><span class="dh"><span class="dli">${lineIcon(k,20)}</span><span class="dk">KA ${esc(no)}</span></span><span class="dm">${esc([t.train_name,t.relation].filter(Boolean).join(' · '))}</span><span class="dlo">${esc(loco)}</span><span class="dm">${u.username?'@'+esc(u.username)+' · ':''}${esc(dnAt(it.assigned_at||it.created_at))}</span></span><span class="dv"><span class="ds ${c}">${esc(st)}</span><span class="dvr"><span class="dvc u${vt==='confirm'?' me':''}" title="Dikonfirmasi">${DN_FIRE}${up}</span><span class="dvc d${vt==='reject'?' me':''}" title="Ditolak">${DN_DOWN}${dn}</span><svg class="dch" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></span></button>`;
   if(op){const mine=dnMine(it),past=dnPast(it),P=dnPeople(it),ver=/verif|valid/i.test(String(it.status||''))||it.is_verified===true||it.verified===true,busy=DN.busy===id,cf=DN.cf;
     const av=P.slice(0,3).map((n,i)=>`<span class="dav" style="background:${['#2f6fe0','#7a4fe0','#e0693a'][i]}">${esc(n[0].toUpperCase())}</span>`).join('');
     h+=`<div class="dexp"><div class="drow"><span class="davs">${av}</span><span class="dpp">${P.length?esc(P[0])+(P.length>1?` & ${P.length-1} lainnya`:''):'—'}</span>${ver?'<span class="dver">✓ Terverifikasi</span>':''}${dnTrust(it)?'<span class="dtru">✓ TRUSTED</span>':''}</div>
@@ -3088,7 +3092,7 @@ async function dnWithdraw(id){const it=DN.items.find(x=>String(x.id)===id);if(!i
   let r=await api('DELETE','/api/mobile/assignments/'+encodeURIComponent(id));
   if(r.ok&&(r.status===404||r.status===405))r=await api('POST',`/api/mobile/assignments/${encodeURIComponent(id)}/withdraw`,JSON.stringify({}));
   DN.busy='';
-  if(r.ok&&r.status>=200&&r.status<300&&!(r.json&&r.json.success===false)){DN.items=DN.items.filter(x=>String(x.id)!==id);DN.open='';const q=Q.find(x=>x.aid&&String(x.aid)===id);if(q){q.status='deleted';q.delAt=Date.now();q.msg='Laporan ditarik';saveQ();}dnPaint();toast('Laporan sensus ditarik.');return;}
+  if(r.ok&&r.status>=200&&r.status<300&&!(r.json&&r.json.success===false)){DN.items=DN.items.filter(x=>String(x.id)!==id);DN.open.delete(id);const q=Q.find(x=>x.aid&&String(x.aid)===id);if(q){q.status='deleted';q.delAt=Date.now();q.msg='Laporan ditarik';saveQ();}dnPaint();toast('Laporan sensus ditarik.');return;}
   let m=r.ok?((r.json&&r.json.message)||'Kode '+r.status):(r.message||'Gagal');if(!r.ok&&r.reason==='method')m='Perlu aplikasi (APK) versi terbaru';else if(!r.ok&&r.reason==='login')m='Login 168railway dulu';else if(r.ok&&(r.status===404||r.status===405))m='168railway belum menerima penarikan dari aplikasi ('+r.status+')';
   dnPaint();toast('Gagal menarik laporan: '+m);}
 /* v7.8.8: confirm / reject sensus ke 168railway (belum teruji — pengguna yang mencoba pertama kali) */
@@ -3116,17 +3120,50 @@ async function dnLoad(reset){
     if(!DN.more||!DN.q||DN.srv||got>=12)break;
     dnPaint();}
   DN.loading=false;dnPaint();}
+/* v7.8.8: buka/tutup kartu dinasan pakai animasi (panel meluncur turun/naik + panah berputar), tanpa menggambar ulang seluruh daftar */
+const DN_EASE='cubic-bezier(.22,.8,.24,1)';
+function dnCardEl(id){try{return document.querySelector('#dList .dcard[data-did="'+CSS.escape(id)+'"]');}catch(e){return null;}}
+function dnRe(id){const el=dnCardEl(id),it=DN.items.find(x=>String(x.id)===id);if(!el||!it)return null;const w=document.createElement('div');w.innerHTML=dnCard(it);const n=w.firstElementChild;el.replaceWith(n);return n;}
+function dnToggle(id){const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,was=DN.open.has(id);DN.cf='';
+  if(was){DN.open.delete(id);const el=dnCardEl(id),ex=el&&el.querySelector('.dexp');
+    if(ex&&!rm&&ex.animate){el.classList.remove('open');const b=el.querySelector('.dtop');if(b)b.setAttribute('aria-expanded','false');
+      const h=ex.offsetHeight;ex.style.overflow='hidden';ex.style.pointerEvents='none';
+      const a=ex.animate([{height:h+'px',opacity:1,paddingTop:'12px',paddingBottom:'14px',borderTopWidth:'2px'},{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px'}],{duration:240,easing:DN_EASE,fill:'forwards'});
+      a.onfinish=()=>{if(!DN.open.has(id))dnRe(id);};}
+    else dnRe(id);return;}
+  DN.open.add(id);if(!dnCardEl(id)){dnPaint();return;}const n=dnRe(id),ex=n&&n.querySelector('.dexp');
+  if(ex&&!rm&&ex.animate){const h=ex.offsetHeight;ex.style.overflow='hidden';
+    ex.animate([{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px'},{height:h+'px',opacity:1,paddingTop:'12px',paddingBottom:'14px',borderTopWidth:'2px'}],{duration:300,easing:DN_EASE}).onfinish=()=>{ex.style.overflow='';};
+    [...ex.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:260,delay:40+i*35,easing:DN_EASE,fill:'backwards'}));
+    const ch=n.querySelector('.dch');if(ch)ch.animate([{transform:'rotate(0deg)'},{transform:'rotate(180deg)'}],{duration:260,easing:DN_EASE});}}
+/* v7.8.10: foto sarana di kartu dinasan — foto unit itu sendiri; kalau belum ada, foto contoh seri yang sama (unit lain); kalau tidak ada sama sekali, ikon sarana */
+const DNI=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem('dn_img_v1')||'null');}catch(e){}return o&&o.u&&o.m&&o.um?o:{u:{},m:{},um:{}};})();
+function dniSave(){try{localStorage.setItem('dn_img_v1',JSON.stringify(DNI));}catch(e){}}
+function dnImgUrl(l){l=l||{};const d=l.primary_image_url||l.image_url||l.photo_url||l.image||'';if(typeof d==='string'&&/^https?:/.test(d))return d;
+  const id=l.id!=null&&l.id!==''?String(l.id):'';if(id&&DNI.u[id])return DNI.u[id];const mn=l.model_name||'';
+  if(mn){if(DNI.m[mn])return DNI.m[mn];const M=(LC.models||[]).find(x=>x.model_name===mn);if(M&&M.sample_image_url)return M.sample_image_url;}return '';}
+function dnPic(l){l=l||{};const u=dnImgUrl(l);return `<span class="dpic" data-dmodel="${esc(l.model_name||'')}" data-dlid="${esc(l.id!=null?String(l.id):'')}">${u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.innerHTML=IC.loco">`:IC.loco}</span>`;}
+let DNI_busy=false;
+async function dnImgLoad(){if(DNI_busy||!HAS_API)return;DNI_busy=true;try{
+  if(!LC.models){const r=await getJ('/api/mobile/assignments/locomotive-models');if(!r.err&&r.j&&Array.isArray(r.j.data))LC.models=r.j.data;}
+  (LC.models||[]).forEach(m=>{if(m&&m.model_name&&m.sample_image_url)DNI.m[m.model_name]=m.sample_image_url;});dnPicFill();
+  const need=[...new Set(DN.items.map(it=>(it.locomotive||{}).model_name).filter(mn=>mn&&!(DNI.um[mn]>Date.now()-864e5)))].slice(0,12);
+  for(const mn of need){const r=await getJ('/api/mobile/assignments/locomotives',{per_page:200,model:mn});if(r.err)continue;
+    const d=(r.j.data&&r.j.data.data)||r.j.data||[];(Array.isArray(d)?d:[]).forEach(x=>{if(x&&x.id!=null&&x.primary_image_url)DNI.u[String(x.id)]=x.primary_image_url;});
+    DNI.um[mn]=Date.now();dnPicFill();}
+  dniSave();}catch(e){}finally{DNI_busy=false;}}
+function dnPicFill(){document.querySelectorAll('#dList .dpic').forEach(el=>{const has=el.querySelector('img');const u=dnImgUrl({id:el.dataset.dlid||null,model_name:el.dataset.dmodel});if(!u)return;if(has&&has.getAttribute('src')===u)return;if(has&&DNI.u[el.dataset.dlid]!==u)return;el.innerHTML=`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.innerHTML=IC.loco">`;});}
 function dnPaint(){const L=$('dList');if(!L)return;
   if(DN.err&&!DN.items.length){L.innerHTML=errBox(DN.err,'dnRetry');return;}
   const body=DN.items.map(dnCard).join('');
   const scanNote=DN.q&&DN.srv===false?`<div class="dns-note">Dicari di ${DN.scan} halaman laporan terbaru 168railway${DN.more?'':' (semua sudah dicari)'}.</div>`:'';
   const tail=DN.loading?`<div class="pg-msg">${DN.q&&DN.srv===false?'Mencari di laporan lama… (halaman '+DN.scan+')':'Memuat dinasan…'}</div>`:DN.more&&DN.items.length?'<button class="more2" type="button" id="dnMore">Muat lagi</button>':DN.more&&DN.q?'<button class="more2" type="button" id="dnMore">Cari di laporan yang lebih lama</button>':(!DN.items.length?`<div class="pg-msg">${DN.q?'Belum ada sensus untuk '+esc($('dnq').value.trim())+'.':'Belum ada data dinasan.'}</div>`:'');
-  L.innerHTML=body+scanNote+tail;}
+  L.innerHTML=body+scanNote+tail;if(DN.items.length)setTimeout(dnImgLoad,50);}
 function openDns(){openEl($('pgDns'));if(!DN.items.length||Date.now()-(DN.at||0)>5*60e3){DN.at=Date.now();dnLoad(true);}}
 {const ic=document.querySelector('#pgDns .dns-ic');if(ic)ic.innerHTML=DNS_IC;}
 let dDeb=0;$('dnq').addEventListener('input',()=>{togClr('dnq');clearTimeout(dDeb);dDeb=setTimeout(()=>{DN.at=Date.now();dnLoad(true);},450);});
 $('dnq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dnq').blur();hideKb();clearTimeout(dDeb);dnLoad(true);}});
-$('dList').addEventListener('click',e=>{const x=e.target.closest('[data-dx]');if(x){DN.open=DN.open===x.dataset.dx?'':x.dataset.dx;DN.cf='';dnPaint();return;}
+$('dList').addEventListener('click',e=>{const x=e.target.closest('[data-dx]');if(x){dnToggle(x.dataset.dx);return;}
   const v=e.target.closest('[data-dv]');if(v){const key=v.dataset.dv+'|'+v.dataset.id;if(DN.cf===key){DN.cf='';dnVote(v.dataset.id,v.dataset.dv);}else{DN.cf=key;dnPaint();clearTimeout(DN.cft);DN.cft=setTimeout(()=>{if(DN.cf===key){DN.cf='';dnPaint();}},4000);}return;}
   const w=e.target.closest('[data-dwd]');if(w){const key='wd|'+w.dataset.dwd;if(DN.cf===key){DN.cf='';dnWithdraw(w.dataset.dwd);}else{DN.cf=key;dnPaint();clearTimeout(DN.cft);DN.cft=setTimeout(()=>{if(DN.cf===key){DN.cf='';dnPaint();}},4000);}return;}
   const lk=e.target.closest('[data-dlok]');if(lk){closeEl($('pgDns'));openSarana(lk.dataset.dlok);return;}
@@ -5187,6 +5224,32 @@ $('setOpen').addEventListener('click',()=>{setPaint();openEl($('setOv'));setTime
 $('setX').addEventListener('click',()=>closeEl($('setOv'),()=>{try{$('setOpen').focus();}catch(e){}}));
 $('setOv').addEventListener('click',e=>{if(e.target===$('setOv'))closeEl($('setOv'));});
 {const _ab=window.__appBack;window.__appBack=()=>{if(isOpen($('setOv'))){closeEl($('setOv'));return true;}return _ab?_ab():false;};}
+/* v7.8.10: tombol back HP — tutup tampilan paling atas / kembali ke tampilan sebelumnya; di halaman utama tampilkan konfirmasi keluar */
+(()=>{const prev=window.__appBack,OVS=['setOv','paOv','stOv','dupOv','dinOv','pgLoco','pgTrain','pgKA','pgDns'];
+  let arm=0;
+  function exitClose(){const d=document.getElementById('exitOv');if(!d)return;d.classList.remove('on');setTimeout(()=>d.remove(),250);}
+  function exitAsk(){if(document.getElementById('exitOv'))return;const d=document.createElement('div');d.id='exitOv';d.className='updov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','exitT');
+    d.innerHTML=`<div class="updbox"><div class="updic" aria-hidden="true">${((document.querySelector('#boot .bl')||{}).innerHTML||'').replace(/bootG/g,'exitG').replace(/class="bl1"/g,'')}</div><h3 id="exitT">Keluar dari Railoop?</h3><p>Aplikasi akan ditutup.</p><div class="updbt"><button type="button" class="updlater">Batal</button><button type="button" class="updgo exgo">Keluar</button></div></div>`;
+    document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+    d.addEventListener('click',e=>{if(e.target===d)exitClose();});
+    d.querySelector('.updlater').addEventListener('click',exitClose);
+    d.querySelector('.exgo').addEventListener('click',()=>{try{if(window.Android&&typeof window.Android.exitApp==='function'){window.Android.exitApp();return;}}catch(e){}
+      /* APK lama belum punya tombol keluar dari sisi Android: back berikutnya langsung menutup aplikasi */
+      exitClose();arm=Date.now();toast('Tekan tombol back sekali lagi untuk keluar.');});}
+  window.__appBack=()=>{
+    if(arm&&Date.now()-arm<4000){arm=0;return false;}arm=0;
+    if(document.getElementById('exitOv')){exitClose();return true;}
+    const up=document.getElementById('updOv');if(up){const b=up.querySelector('.updlater');if(b)b.click();else up.remove();return true;}
+    if(typeof BOOT!=='undefined'&&!BOOT.done)return true;
+    const dns=$('pgDns'),above=OVS.some(id=>id!=='pgDns'&&$(id)&&isOpen($(id)));
+    if(dns&&isOpen(dns)&&!above){closeEl(dns);return true;}
+    let r=false;try{r=prev?!!prev():false;}catch(e){}
+    if(r)return true;
+    for(const id of OVS){const e=$(id);if(e&&isOpen(e)){closeEl(e);return true;}}
+    if(OVS.some(id=>$(id)&&!$(id).hidden))return true;/* masih animasi menutup */
+    if($('vJadwal')&&$('vJadwal').hidden){const b=document.querySelector('#bnav .bn[data-nv="jadwal"]');if(b)b.click();else go('jadwal');return true;}
+    exitAsk();return true;};
+})();
 /* v7.4: tanda halaman sudah menyala (dipakai penjaga pembaruan tampilan) */
 window.__webBoot=true;setTimeout(()=>{try{window.Android&&typeof window.Android.webOk==='function'&&window.Android.webOk();}catch(e){}},1500);
 window.__lpTest=(num,name,rel)=>{openDin({});DIN.train={train_number:num,train_name:name,relation:rel};setMode('loop');return JSON.stringify({seg:LP.seg,brk:LP.brk,sel:[...LP.sel],n:LP.rows.length,obs:LP.obs});};

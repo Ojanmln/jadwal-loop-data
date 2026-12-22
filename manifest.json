@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.9",
+    "version": "7.8.10",
     "minNative": 5,
-    "label": "Header: logo + nama Railoop, tulisan \"Hunting kereta\" dihapus",
+    "label": "Kartu Dinasan: animasi buka-tutup, foto sarana, bisa buka banyak kartu; tombol back HP kembali ke tampilan sebelumnya + konfirmasi keluar",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "0c4ca65138c1e646bb61b4da9251bfbd9d6df0907934525d9a7af0b59729b1cd",
-        "bytes": 810038
+        "sha256": "c6d36ae3614c94e56cc7c934f5b7a4e01b40e10422bf95f10306538c460e5ab7",
+        "bytes": 818017
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "0b135af3917b6d9f9b2316cf4dd88af202cc90d3b1fb0f90b94b6191098da576",
-        "bytes": 810528
+        "sha256": "839a585aeb92240b913fb67f88168cd859f72c8f291f351c995262ddf4cb02ed",
+        "bytes": 818507
       }
     }
   }
