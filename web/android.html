@@ -66,6 +66,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);ove
 .pa-chs{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.pa-chs .bbtn{height:46px;padding:0 16px;font-size:14.5px;display:inline-flex;align-items:center;gap:7px;flex:none}.pa-chs .bbtn svg{width:14px;height:14px;fill:currentColor}
 .pa-def{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pa-def p{margin:0;flex:1;min-width:150px;color:var(--mut);font-size:14px}.pa-def .bbtn{padding:0 18px;height:48px}.set-sec h3{margin:0;font-size:15px}.set-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}.set-kv b{font-weight:800}.set-kv span{color:var(--mut);overflow-wrap:anywhere}
 .top h1{margin:0;font-size:clamp(26px,4.2vw,38px);line-height:1.1;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
+.top h1#hT{display:flex;align-items:center;gap:.32em}.top h1#hT .hlogo{width:1.15em;height:1.15em;flex:0 0 auto;border-radius:.26em;box-shadow:0 2px 8px rgba(10,138,95,.35)}/* v7.8.8: logo Railoop di header */
 .top p{margin:6px 0 0;color:var(--mut);font-weight:600;max-width:60ch}
 .stats{display:flex;gap:10px;flex-wrap:wrap}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-width:118px;text-align:center}
@@ -924,8 +925,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
   <header class="top">
     <button class="set-btn" type="button" id="setOpen" aria-label="Pengaturan" title="Pengaturan" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <div>
-      <div class="lbl">Hunting kereta</div>
-      <h1 id="hT">Jadwal per loop</h1>
+      <h1 id="hT"><svg class="hlogo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="hdrG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d39a"/><stop offset="1" stop-color="#0a8a5f"/></linearGradient></defs><rect width="100" height="100" rx="23" fill="url(#hdrG)"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M50 17a33 33 0 1 1-29.5 18.2" stroke-width="5.2" opacity=".95"/><path d="M50 17a33 33 0 1 1-29.5 18.2" stroke-width="13" stroke-dasharray="1.6 6.2" opacity=".55"/></g><path d="M13 31.5 24.6 28 27.6 39.6Z" fill="#fff"/><g transform="translate(50 52)"><rect x="-15" y="-19" width="30" height="33" rx="9" fill="#fff"/><rect x="-10.5" y="-14" width="21" height="12" rx="3.2" fill="#0d8f63"/><circle cx="-7.5" cy="6" r="2.6" fill="#0d8f63"/><circle cx="7.5" cy="6" r="2.6" fill="#0d8f63"/><path d="M-9 14-13 21M9 14l4 7" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><rect x="-5" y="-23.5" width="10" height="3.6" rx="1.8" fill="#ffd84a"/></g></svg><span>Railoop</span></h1>
       <p id="hP">Satu loop, satu rangkaian sepanjang hari. Lihat rangkaian yang sudah disensus dan putarannya hari ini.</p>
     </div>
     <div class="stats">
@@ -1883,7 +1883,7 @@ $('sOut').addEventListener('click',e=>{const b=e.target.closest('.run');if(!b)re
 const VIEWS={jadwal:['Jadwal per loop','Satu loop, satu rangkaian sepanjang hari. Lihat rangkaian yang sudah disensus dan putarannya hari ini.'],sarana:['Sarana','Daftar rangkaian lengkap dengan nomor tiap kereta, jumlah SF, depo, seri, dan catatan 168railway. Rangkaian yang sudah disensus hari ini ditandai.']};
 function go(v){if(!VIEWS[v])v='jadwal';$('vJadwal').hidden=v!=='jadwal';$('vSarana').hidden=v!=='sarana';
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.v===v)));
-  $('hT').textContent=VIEWS[v][0];$('hP').textContent=VIEWS[v][1];try{localStorage.setItem('jl_v',v);}catch(e){}
+  $('hP').textContent=VIEWS[v][1];try{localStorage.setItem('jl_v',v);}catch(e){}
   if(v==='sarana')renderS();}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.v)));
 /* v6.9: aplikasi selalu dibuka mulai dari Jadwal per Loop (tidak melanjutkan halaman terakhir) */
@@ -2655,7 +2655,7 @@ document.querySelectorAll('[data-rs]').forEach(b=>b.addEventListener('click',()=
 $('rkList').addEventListener('click',e=>{if(e.target.closest('[data-login]'))openLogin168();});
 /* tab Ranking & tombol Back */
 VIEWS.rank=['Ranking sensus','Siapa yang paling banyak menyensus sarana di 168railway minggu ini, bulan ini, tahun ini, atau sepanjang masa.'];
-const _go=go;go=function(v){$('vRank').hidden=v!=='rank';_go(v==='rank'?'__x':v);if(v==='rank'){$('vJadwal').hidden=true;$('vSarana').hidden=true;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.v==='rank')));$('hT').textContent=VIEWS.rank[0];$('hP').textContent=VIEWS.rank[1];try{localStorage.setItem('jl_v','rank');}catch(e){}loadRank();}};
+const _go=go;go=function(v){$('vRank').hidden=v!=='rank';_go(v==='rank'?'__x':v);if(v==='rank'){$('vJadwal').hidden=true;$('vSarana').hidden=true;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.v==='rank')));$('hP').textContent=VIEWS.rank[1];try{localStorage.setItem('jl_v','rank');}catch(e){}loadRank();}};
 document.querySelectorAll('.tab').forEach(t=>{const n=t.cloneNode(true);t.replaceWith(n);n.addEventListener('click',()=>{if(n.dataset.v==='rank'&&!$('vRank').hidden){loadRank(true);return;}go(n.dataset.v);});});
 
 const _back=window.__appBack;window.__appBack=()=>{
@@ -2673,7 +2673,7 @@ try{const s=JSON.parse(localStorage.getItem('jmx_sel')||'null');if(s){MX.past=tr
 const mxSave=()=>{try{localStorage.setItem('jmx_sel',JSON.stringify({id:MX.sel,dir:MX.dir,stn:MX.stn,past:MX.past}));}catch(e){}};
 const _goS=go;go=function(v){$('vStasiun').hidden=v!=='stasiun';_goS(v==='stasiun'?'__x':v);
   if(v==='stasiun'){['vJadwal','vSarana','vRank'].forEach(id=>{$(id).hidden=true;});document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.v==='stasiun')));
-    $('hT').textContent=VIEWS.stasiun[0];$('hP').textContent=VIEWS.stasiun[1];mxOpen();}};
+    $('hP').textContent=VIEWS.stasiun[1];mxOpen();}};
 /* warna loop, mirip tabel per loop (tiap loop satu warna) */
 const MXPAL=['#5b7fbd','#00b0f0','#e8231c','#8c8c8c','#76933c','#ffe11a','#ff66cc','#00a651','#f4f4f4','#8a6a12','#92d050','#b4a7d6','#f79646','#1d3a7a','#953553','#d0d0d0','#ffc000','#66ffcc','#0070c0','#375623','#7fd4ff','#2fb36a','#ffc7c7','#b00020','#7030a0','#26282b','#c9a227','#4bacc6','#e26b0a','#9bbb59'];
 const mxInk=h=>{const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#111418':'#ffffff';};

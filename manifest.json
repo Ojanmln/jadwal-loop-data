@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.8",
+    "version": "7.8.9",
     "minNative": 5,
-    "label": "Railoop: layar loading + pembaruan, halaman Dinasan, antrean urut/cari/hapus, pengumuman pintu & suara stasiun baru, perbaikan keyboard",
+    "label": "Header: logo + nama Railoop, tulisan \"Hunting kereta\" dihapus",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "0503d870dba1e330596404998dba349d2c3ae4d58490434c63e12dafef674f6e",
-        "bytes": 808974
+        "sha256": "0c4ca65138c1e646bb61b4da9251bfbd9d6df0907934525d9a7af0b59729b1cd",
+        "bytes": 810038
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "a4ee1852bd04c7a93aa2f0e837183f9c1f02c79a37a416ad5a16690ed1b9954e",
-        "bytes": 809464
+        "sha256": "0b135af3917b6d9f9b2316cf4dd88af202cc90d3b1fb0f90b94b6191098da576",
+        "bytes": 810528
       }
     }
   }
