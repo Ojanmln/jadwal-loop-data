@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.13",
+    "version": "7.8.14",
     "minNative": 5,
-    "label": "Dinasan: kartu tertutup & kembali ke atas saat dibuka ulang, tombol ke atas, hanya kereta yang ada di aplikasi (juga di Pilih Kereta); akhir dinasan \"kereta stabling di Stasiun X\"; \"akan tiba\" 500 m (stasiun integrasi 800 m), jeda minimal 2,5 detik antar-pengumuman",
+    "label": "PIDS CLI-225: layar STASIUN BERIKUTNYA selama pengumuman akan tiba (ganti bahasa tiap 10 detik), layar \"Hati-hati, pintu akan menutup\" selama pengumuman pintu ditutup, animasi pintu menutup mulai bersama buzzer",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "3196b013b1487a0dffa6edf1aa26a27bc3df78d2de4d3fd412afc11672b874bf",
-        "bytes": 823415
+        "sha256": "09816d0ef483d95f352070181aec5378c49f4464ce103e88edaf3bffe5a005cb",
+        "bytes": 827833
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "fac5dcd4d8100135390f5bff9589825894b729a4a8467c59fffb32406a96d51f",
-        "bytes": 823905
+        "sha256": "08151c6e182b0a8517627c6c6486192dd885739555336a8c5912e14e2df621de",
+        "bytes": 828323
       }
     }
   }
