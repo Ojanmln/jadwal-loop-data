@@ -889,6 +889,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
 
 /* v4.5: PIDS pilihan + panel PIDS tetap di atas saat daftar stasiun digulir */
 #kaBody .pids{position:sticky;top:-14px;z-index:6}
+#kaBody.kafix{overflow:hidden;padding-bottom:max(14px,env(safe-area-inset-bottom))}#kaBody.kafix .pids{position:relative;top:auto}#kaBody.kafix>.srcchip{flex:none}#kaBody.kafix>.kstops{flex:1 1 auto;min-height:150px;display:flex;flex-direction:column}#kaBody.kafix .stops-h{flex:none;border-radius:var(--r) var(--r) 0 0}#kaBody.kafix .stops{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:0 0 var(--r) var(--r);-webkit-overflow-scrolling:touch}#kaBody.kafix>#kaLapor{flex:none}
 .psw{display:flex;gap:4px;padding:0 0 6px;overflow-x:auto;scrollbar-width:none}.pmode{display:flex;padding:0 0 6px}.pmsel{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:6px 28px 6px 12px;font-family:inherit;font-weight:800;font-size:11px;line-height:1.2;color:#0d1b2a;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230d1b2a' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 11px center;cursor:pointer}.psw button:disabled{opacity:.35;cursor:not-allowed}.pids .prt{display:none}.pids.rt .pids-in,.pids.rt .p2{display:none!important}.pids.rt .prt{display:block}.pids.rt .pghost{display:block!important}.pids .psw-rt{display:none}.pids.rt .psw:not(.psw-rt){display:none}.pids.rt .psw-rt{display:flex}.prtc{display:block;width:100%;height:auto}
 .psw::-webkit-scrollbar{display:none}
 .psw button{flex:1 1 auto;border:0;border-radius:999px;padding:6px 7px;font-weight:800;font-size:10.5px;font-family:inherit;background:rgba(255,255,255,.1);color:#c9d6e2;cursor:pointer;white-space:nowrap}
@@ -2536,7 +2537,7 @@ $('k1Msg').addEventListener('click',e=>{const b=e.target.closest('#k1Swap');if(!
 /* ---------- Detail KA (PIDS) ---------- */
 const KA={t:null,stops:[],ws:null,live:null,timer:0,seq:0,info:null};
 const t2m=s=>{const m=/(\d\d):(\d\d)/.exec(s||'');if(!m)return null;let h=+m[1];if(h<3)h+=24;return h*60+ +m[2];};
-const m2hm=m=>m==null?'':pad2(Math.floor(m/60)%24)+'.'+pad2(m%60);
+const m2hm=m=>{if(m==null)return '';m=Math.floor(m+1e-6);return pad2(Math.floor(m/60)%24)+'.'+pad2(m%60);};/* v7.8.12: jam bisa berdetik (penyesuaian stasiun berjam sama) -> tampil tetap HH.MM */
 const NMF=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const nowM=()=>{const p=NMF.formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{}).value;let h=g('hour');if(h===24)h=0;if(h<3)h+=24;return h*60+g('minute')+(g('second')+(Date.now()%1000)/1000)/60;};
 /* v3.1: Stasiun Karet sudah tutup, tidak ditampilkan */
@@ -2544,7 +2545,11 @@ const nowM=()=>{const p=NMF.formatToParts(new Date());const g=t=>+(p.find(x=>x.t
 const isKaret=s=>{const st=s.station||{};return /^(karet|rawa\s*bebek)$/i.test(String(st.station_name||'').trim())||String(st.station_code||'').toUpperCase()==='KAT';};
 function prepStops(sc){let prev=-1;sc=sc.filter((s,i)=>!(isKaret(s)&&i>0&&i<sc.length-1));return sc.map(s=>{let a=t2m(s.arrival_time),d=t2m(s.departure_time);
   if(a!=null&&a<prev-120)a+=1440;if(d!=null&&d<(a!=null?a:prev)-120)d+=1440;prev=d!=null?d:(a!=null?a:prev);
-  const st=s.station||{};return {nm:st.station_name||st.station_code||'?',code:st.station_code||'',lat:+st.latitude,lng:+st.longitude,a,d,pass:!!s.is_pass_through};});}
+  const st=s.station||{};return {nm:st.station_name||st.station_code||'?',code:st.station_code||'',lat:+st.latitude,lng:+st.longitude,a,d,pass:!!s.is_pass_through};}).reduce((A,s,i,src)=>{A.push(s);if(i===src.length-1)fixSameTime(A);return A;},[]);}
+/* v7.8.12: stasiun berurutan yang jamnya sama di jadwal (mis. BNI City → Sudirman): berhenti 10 detik di tiap stasiun, perjalanan ke stasiun berikutnya ±25 detik; berlaku untuk semua jadwal seperti ini */
+function fixSameTime(S){const DW=10/60,TR=25/60;for(let i=0;i<S.length-1;i++){const s=S[i],n=S[i+1];let d=s.d!=null?s.d:s.a,na=n.a!=null?n.a:n.d;if(d==null||na==null||na>d+1e-6)continue;
+  if(i>0&&!s.pass){const a=s.a!=null?s.a:d;if(d<a+DW){d=a+DW;s.d=d;if(s.a==null)s.a=a;}}
+  na=d+TR;n.a=na;if(n.d==null||n.d<na)n.d=na;if(i+1<S.length-1&&!n.pass&&n.d<na+DW)n.d=na+DW;}return S;}
 function posBySchedule(S,n){if(!S.length)return null;
   const f=S[0],l=S[S.length-1],dep0=f.d!=null?f.d:f.a,arrL=l.a!=null?l.a:l.d;
   if(n<dep0)return {type:'before',i:0,eta:dep0-n};
@@ -2552,7 +2557,7 @@ function posBySchedule(S,n){if(!S.length)return null;
   for(let i=0;i<S.length;i++){const s=S[i],a=s.a!=null?s.a:s.d,d=s.d!=null?s.d:s.a;
     if(n>=a&&n<d&&!s.pass)return {type:'at',i};
     const nx=S[i+1];if(!nx)break;const na=nx.a!=null?nx.a:nx.d;
-    if(n>=d&&n<na)return {type:'move',i,j:i+1,f:(n-d)/Math.max(1,na-d)};}
+    if(n>=d&&n<na)return {type:'move',i,j:i+1,f:(n-d)/Math.max(1/600,na-d)};}
   return {type:'after',i:S.length-1};}
 const dist=(a,b,c,d)=>{const R=6371e3,toR=Math.PI/180,x=(d-b)*toR*Math.cos((a+c)/2*toR),y=(c-a)*toR;return Math.sqrt(x*x+y*y)*R;};
 function posByGps(S,lat,lng){let best=null;
@@ -2563,7 +2568,7 @@ function posByGps(S,lat,lng){let best=null;
     if(!seg||ex<seg.ex)seg={i,j:i+1,ex,f:Math.min(1,Math.max(0,ap/(ap+pb)))};}
   return seg?{type:'move',i:seg.i,j:seg.j,f:seg.f,gps:1}:{type:'at',i:best.i,gps:1};}
 function nextStop(S,from){for(let k=from;k<S.length;k++)if(!S[k].pass)return k;return S.length-1;}
-function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;
+function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;b.classList.remove('kafix');
   if(KA.err){b.innerHTML=`<div class="pg-msg">${esc(KA.err)}</div>`;return;}
   const S=KA.stops;if(!S.length){b.innerHTML='<div class="pg-msg">Memuat jadwal lengkap…</div>';return;}
   const n=nowM(),live=KA.live&&Date.now()-KA.live.at<120e3?KA.live:null;
@@ -2597,7 +2602,9 @@ function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;
     :`<span class="srcchip">Posisi perkiraan menurut jadwal${KA.wsState==='none'?' · belum ada yang live GPS di KA ini':KA.wsState==='err'?' · live GPS tidak tersambung':''}</span>`;
   const rows=S.map((s,i)=>{const done=p.type==='after'||i<curI||(p.type==='move'&&i<=p.i),cur=(p.type==='at'||p.type==='before')&&i===curI;
     return `<li class="stop${done&&!cur?' done':''}${cur?' cur':''}${s.pass?' pass':''}"><span class="dt"></span><span class="nm">${esc(s.nm)}${cur?`<span class="here">Kereta Sedang Disini${live?' (GPS)':''}</span>`:''}${s.pass?'<small>langsung</small>':s.code?`<small>${esc(s.code)}</small>`:''}</span><span class="tm">${esc(m2hm(s.a))}</span><span class="tm">${esc(m2hm(s.d))}</span>${p.type==='move'&&i===p.i?`<span class="betw">Kereta Dalam Perjalanan${live?' (GPS)':''}</span>`:''}</li>`;}).join('');
-  b.innerHTML=pids+src+`<div><div class="stops-h"><span></span><span>Stasiun (${S.length})</span><span>Datang</span><span>Berangkat</span></div><ol class="stops">${rows}</ol></div><button class="bbtn go" type="button" id="kaLapor">+ Lapor dinasan ${esc(t.train_number)}</button>`;}
+  const oL=b.querySelector('.kstops .stops'),oT=oL?oL.scrollTop:0;
+  b.innerHTML=pids+src+`<div class="kstops"><div class="stops-h"><span></span><span>Stasiun (${S.length})</span><span>Datang</span><span>Berangkat</span></div><ol class="stops">${rows}</ol></div><button class="bbtn go" type="button" id="kaLapor">+ Lapor dinasan ${esc(t.train_number)}</button>`;
+  b.classList.add('kafix');b.scrollTop=0;const nL=b.querySelector('.kstops .stops');if(nL&&oT)nL.scrollTop=oT;}/* v7.8.12: PIDS, keterangan posisi, judul kolom dan tombol lapor diam di tempat; yang bergulir hanya daftar stasiun */
 async function openKA(ka,rel,ber){
   try{PA.on=paDefOn();PA.ch=paDefCh();}catch(e){}
   try{PST.m='led';PST.rs='c125';if(PST.k!=='c125'){PST.k='c125';PST.lastKey='';PST.lastH='';PST.tr=null;}}catch(e){}
@@ -4987,7 +4994,7 @@ const paDefOn=()=>{try{return localStorage.getItem('pa_def')!=='0';}catch(e){ret
 const paDefCh=()=>{try{return localStorage.getItem('pa_ch')==='A'?'A':'B';}catch(e){return 'B';}};PA.ch=paDefCh();
 function paOut(){if(!PA.mg){PA.mg=PA.ac.createGain();PA.mg.connect(PA.ac.destination);}return PA.mg;}
 /* hentikan pengumuman yang sedang diputar dengan fade 1 detik */
-function paStop(){PA.gen++;PA.q=Promise.resolve();const g=PA.mg,ac=PA.ac;PA.mg=null;if(PA.wake){try{PA.wake();}catch(e){}PA.wake=null;}
+function paStop(){PA.gen++;PA.q=Promise.resolve();PA.busyUntil=0;const g=PA.mg,ac=PA.ac;PA.mg=null;if(PA.wake){try{PA.wake();}catch(e){}PA.wake=null;}
   if(g&&ac){try{const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+1);}catch(e){}setTimeout(()=>{try{g.disconnect();}catch(e){}},1150);}}
 const paNorm=x=>String(x||'').toLowerCase().replace(/^(lrtj|lrt|mrt|kcic)\s+/,'').replace(/universitas/g,'univ').replace(/[^a-z0-9]/g,'');
 function paUnlock(){try{if(!PA.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;PA.ac=new C();}if(PA.ac.state==='suspended')PA.ac.resume().catch(()=>{});}catch(e){}}
@@ -5044,9 +5051,9 @@ function paWelcome(S){if(!PA.on||PA.bg)return false;const D=PA.d;if(!D||!D.ph||!
 async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running'||gen!==PA.gen||!PA.on||PA.bg)return;
   if(typeof parts[0]==='function'){if(!parts[0]())return;parts=parts.slice(1);}/* v7.8.8: dilewati kalau sudah tidak relevan (mis. kereta keburu tiba) */
   const bufs=[];for(const p of parts){if(p==='ch'||p==='dd'){bufs.push(p);continue;}const g=[];for(const id of p){if(typeof id==='number'||(id&&typeof id==='object'&&id.at)){g.push(id);continue;}const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
-  if(gen!==PA.gen||!PA.on)return;let t=ac.currentTime+.08;
+  if(gen!==PA.gen||!PA.on)return;let t=Math.max(ac.currentTime+.08,(PA.doorUntil||0)+.3);/* v7.8.12: tunggu bunyi pintu selesai */
   for(const b of bufs){if(b==='ch'){t=(PST.k==='jbd'?paChimeJbd(t):paChime(t))+.35;continue;}if(b==='dd'){t=paDingDong(t)+.3;continue;}b.forEach((ab,i)=>{if(typeof ab==='number'){t+=ab;return;}if(ab&&ab.at){const tt=t;setTimeout(()=>{try{ab.at();}catch(e){}},Math.max(0,(tt-ac.currentTime)*1000));return;}const s=ac.createBufferSource(),fg=ac.createGain();s.buffer=ab;s.connect(fg);fg.connect(paOut());const e0=t+ab.duration;fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(1,t+.015);fg.gain.setValueAtTime(1,Math.max(t+.015,e0-.035));fg.gain.linearRampToValueAtTime(0,e0);s.start(t);t+=ab.duration;/* v7.8.8: fade masuk 25 ms / keluar 60 ms, sambungan rapat tanpa jeda mati *//* v7.8.8: tiap potongan fade masuk/keluar */});t+=.45;}/* v7.8.1: potongan sedikit ditumpuk (bagian tepinya sudah fade) supaya sambungan antarkata tidak patah */
-  await new Promise(r=>{PA.wake=r;setTimeout(r,Math.max(0,(t-ac.currentTime)*1000));});PA.wake=null;}
+  PA.busyUntil=t;await new Promise(r=>{PA.wake=r;setTimeout(r,Math.max(0,(t-ac.currentTime)*1000));});PA.wake=null;}
 /* v7.8.1: pengumuman transit di stasiun integrasi (stasiun berikutnya & tiba), gaya kalimat per layanan:
    Commuter Line = gaya KRL, MRT/LRT = singkat, Whoosh/KA Lokal KAI/Feeder = gaya KAI */
 function paTrParts(D,s,kind,lg){try{const k=lineKey(KA.t.train_name,KA.t.relation),sv=p2Svc(k),H=D.ph||{};
@@ -5085,23 +5092,24 @@ function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid=''
   const st=npState();if(!st)return;const S=npView().S,tid=(KA.t&&KA.t.train_id)+'|'+S.length;
   if(PA.tid!==tid){PA.tid=tid;PA.nxDone=null;PA.arDone=null;PA.dbDone=null;PA.awDone=null;PA.dcDone=null;PA.prev='';PA.fresh=true;PA.wel=null;PA.arr=null;paLoad();}
   const ty=st.p.type,nx=st.nx,mv=ty==='move';
-  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=PA_AR_M)PA.arDone=nx;if(r!=null&&r<=300){PA.awDone=nx;if(PST.k!=='jbd'||r<=(['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation))?100:300))PA.dbDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}if((ty==='at'||ty==='before')&&st.cur!=null){const c=S[st.cur];if(c&&c.d!=null&&(c.d-nowM())*60<=20)PA.dcDone=st.cur;}PA.prev=ty;return;}
+  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=PA_AR_M)PA.arDone=nx;if(r!=null&&r<=PA_DOOR_M){PA.awDone=nx;if(PST.k!=='jbd'||r<=(['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation))?100:PA_DOOR_M))PA.dbDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}if((ty==='at'||ty==='before')&&st.cur!=null){const c=S[st.cur];if(c&&c.d!=null&&(c.d-nowM())*60<=20)PA.dcDone=st.cur;}PA.prev=ty;return;}
   if(mv&&nx!=null&&PA.nxDone!==nx){PA.nxDone=nx;if(PA.prev!=='after'){if(PST.k==='jbd'&&st.p.i===0&&paWelcome(S))PA.preGap=5;paSay('nx',S[nx]);}}
   /* v7.8.8: pengumuman "akan tiba" dimajukan ke ±1 km sebelum stasiun; ±300 m: layar "perhatikan sisi pintu" + "Hati-hati, pintu akan terbuka".
      Semua pengumuman masuk antrean yang sama (tidak bertabrakan); yang terlambat dilewati kalau kereta keburu tiba. */
   if(mv&&nx!=null){const r=paRemain(st);
     if(PA.arDone!==nx&&r!=null&&r<=PA_AR_M){PA.arDone=nx;paSay('ar',S[nx]);}
     /* v7.8.8: iE203 + LRT Jabodebek: pintu (layar + pengumuman) 100 m sebelum stasiun (masuknya pelan); selain itu 300 m */
-    const jL=PST.k==='jbd'&&['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation)),dM=jL?100:300;
-    if(PA.awDone!==nx&&r!=null&&r<=300){PA.awDone=nx;PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};if(PST.k!=='jbd'){PA.dbDone=nx;paDoor('open',S[nx]);}}
+    const jL=PST.k==='jbd'&&['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation)),dM=jL?100:PA_DOOR_M;
+    if(PA.awDone!==nx&&r!=null&&r<=PA_DOOR_M){PA.awDone=nx;PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};if(PST.k!=='jbd'){PA.dbDone=nx;paDoor('open',S[nx]);}}
     if(PST.k==='jbd'&&PA.dbDone!==nx&&r!=null&&r<=dM){PA.dbDone=nx;DOOR.jo={nx,t:performance.now(),tid:(KA.t&&KA.t.train_id)||''};paDoor('open',S[nx]);}}
   if((ty==='at'||ty==='before')&&st.cur!=null&&st.cur<S.length-1){const c=S[st.cur],d=c&&c.d;if(d!=null&&PA.dcDone!==st.cur){const rem=(d-nowM())*60;if(rem>11&&rem<=20){PA.dcDone=st.cur;paDoor('close',c);}}}
   PA.prev=ty;}catch(e){}}
-const PA_AR_M=1000;window.__paDbg=()=>PA;window.__doorDbg=()=>DOOR;
+const PA_AR_M=350;/* v7.8.12: "akan tiba" ±350 m sebelum stasiun */const PA_DOOR_M=150;/* v7.8.12: pintu akan dibuka ±150 m (iE203 + LRT Jabodebek tetap 100 m) */window.__paDbg=()=>PA;window.__doorDbg=()=>DOOR;
 setInterval(paTick,700);
 /* v7.8.7: door chime per tampilan PIDS — CLI-225: buzzer dua nada (pintu terbuka: bunyi panjang; pintu tertutup: bunyi panjang lalu bip cepat);
    CLI-125: "pi-po" bergantian saat tiba, dengung pendek-panjang 10 detik sebelum berangkat. Tampilan lain menyusul */
-function doorChime(style,kind){const ac=PA.ac;if(!ac||ac.state!=='running'||!PA.on||PA.bg)return;const t0=ac.currentTime+.05,out=ac.createGain();out.connect(paOut());
+function doorChime(style,kind){const ac=PA.ac;if(!ac||ac.state!=='running'||!PA.on||PA.bg)return;const bz0=Math.max(0,(PA.busyUntil||0)-ac.currentTime),t0=ac.currentTime+.05+(bz0>0&&bz0<15?bz0+.3:0),out=ac.createGain();out.connect(paOut());/* v7.8.12: kalau pengumuman masih berbunyi, bunyi pintu menunggu sampai pengumuman selesai (tidak bertabrakan) */
+  PA.doorUntil=Math.max(PA.doorUntil||0,t0+({c225:{open:4.3,close:4.9},jbd:{arrive:1.1,open:0,close:2.2},c125:{open:3,close:4.3}}[style]||{})[kind]||0);
   const tone=(fs,a0,a1,amp,trem)=>{const g=ac.createGain();g.gain.setValueAtTime(0,a0);g.gain.linearRampToValueAtTime(amp,a0+.012);g.gain.setValueAtTime(amp,Math.max(a0+.013,a1-.03));g.gain.linearRampToValueAtTime(0,a1);
     let dst=g;if(trem){const tg=ac.createGain();tg.gain.value=1-trem/2;const lfo=ac.createOscillator(),ld=ac.createGain();lfo.frequency.value=20;ld.gain.value=trem/2;lfo.connect(ld);ld.connect(tg.gain);lfo.start(a0);lfo.stop(a1+.05);g.connect(tg);dst=tg;}
     dst.connect(out);fs.forEach(([f,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(a0);o.stop(a1+.05);});};
@@ -5122,7 +5130,7 @@ function doorChime(style,kind){const ac=PA.ac;if(!ac||ac.state!=='running'||!PA.
 function doorTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){DOOR.last='';return;}
   const st=npState(),S=npView().S;
   /* v7.8.8 iE203: saat tiba di stasiun hanya buzzer pintu */
-  if(PST.k==='jbd'&&st&&st.p.type==='at'&&st.cur>0){const ka=((KA.t&&KA.t.train_id)||'')+'|'+st.cur;if(DOOR.ja!==ka){const first=!DOOR.ja;DOOR.ja=ka;const s0=S[st.cur],a=s0&&(s0.a!=null?s0.a:s0.d);if(!first&&(st.live||a==null||(nowM()-a)*60<3))doorChime('jbd','arrive');}}
+  if(PST.k==='jbd'&&st&&st.p.type==='at'&&st.cur>0){const ka=((KA.t&&KA.t.train_id)||'')+'|'+st.cur;if(DOOR.ja!==ka){const first=!DOOR.ja;DOOR.ja=ka;const s0=S[st.cur],a=s0&&(s0.a!=null?s0.a:s0.d);if(st.live||a==null||(nowM()-a)*60<3)doorChime('jbd','arrive');/* v7.8.12: juga di stasiun pertama yang dicapai setelah halaman dibuka */}}
   const d=doorSt(st,S,performance.now());if(!d)return;
   const key=((KA.t&&KA.t.train_id)||'')+'|'+d.i+'|'+d.k+'|'+(st.p.type);if(DOOR.last===key)return;DOOR.last=key;
   if(d.pre)return;/* iE203: ding-dong sudah diputar bersama pengumuman 100 m */
