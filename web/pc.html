@@ -1,7 +1,26 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .mx-rel{flex:1 1 100%;max-width:560px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#d6dbe3);background:var(--card,#fff);color:inherit;font:inherit;font-weight:600}
-</style></head><body>
-<title>Data Jadwal per Loop</title>
+</style></head><body><div id="boot" role="status" aria-live="polite"><style>
+#boot{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 25%,#18324a 0%,#0c1622 55%,#070d15 100%);color:#fff;font-family:Inter,Nunito,-apple-system,sans-serif;transition:opacity .7s ease,visibility .7s;overflow:hidden}
+#boot.out{opacity:0;visibility:hidden}
+#boot .bw{display:grid;justify-items:center;gap:14px;width:min(78vw,340px);transform:translateY(-4vh)}
+#boot .bl{filter:drop-shadow(0 14px 28px rgba(16,200,140,.28));animation:bootPop .9s cubic-bezier(.2,1.4,.4,1) both}
+#boot .bl svg .bl1{stroke-dasharray:210;stroke-dashoffset:210;animation:bootLoop 1.6s .2s cubic-bezier(.6,0,.2,1) forwards}
+#boot h1{margin:6px 0 0;font-size:26px;font-weight:900;letter-spacing:-.4px}
+#boot .bs{font-size:12.5px;font-weight:700;color:#9fb3c8;min-height:18px;text-align:center}
+#boot .bb{width:100%;height:12px;border-radius:999px;background:#1b2b3c;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);overflow:hidden;margin-top:18px}
+#boot .bf{height:100%;width:0;border-radius:999px;background:linear-gradient(180deg,#5ff0b8,#13b67d);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.35);transition:width .45s ease}
+#boot .bp{font:800 11px ui-monospace,monospace;color:#6f8aa3;letter-spacing:.06em}
+#boot .bk{all:unset;cursor:pointer;margin-top:8px;font-size:12px;font-weight:800;color:#7fd8ff;opacity:0;transition:opacity .3s;pointer-events:none}
+#boot .bk.on{opacity:1;pointer-events:auto}
+#boot .bt{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:6px;font-size:11px;font-weight:700;color:#5d7389}
+#boot .rail{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));height:8px;background:repeating-linear-gradient(90deg,#26394d 0 10px,transparent 10px 18px);opacity:.7}
+#boot .rail::after{content:'';position:absolute;left:-40%;top:-12px;width:38%;height:14px;border-radius:7px 14px 4px 4px;background:linear-gradient(90deg,transparent,#2ee6a6 70%,#fff);opacity:.35;animation:bootRun 2.4s linear infinite}
+@keyframes bootPop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bootLoop{to{stroke-dashoffset:0}}
+@keyframes bootRun{to{left:110%}}
+</style><div class="bw"><div class="bl"><svg width="112" height="112" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bootG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d39a"/><stop offset="1" stop-color="#0a8a5f"/></linearGradient></defs><rect width="100" height="100" rx="23" fill="url(#bootG)"/><g fill="none" stroke="#fff" stroke-linecap="round"><path class="bl1" d="M50 17a33 33 0 1 1-29.5 18.2" stroke-width="5.2" opacity=".95"/><path d="M50 17a33 33 0 1 1-29.5 18.2" stroke-width="13" stroke-dasharray="1.6 6.2" opacity=".55"/></g><path d="M13 31.5 24.6 28 27.6 39.6Z" fill="#fff"/><g transform="translate(50 52)"><rect x="-15" y="-19" width="30" height="33" rx="9" fill="#fff"/><rect x="-10.5" y="-14" width="21" height="12" rx="3.2" fill="#0d8f63"/><circle cx="-7.5" cy="6" r="2.6" fill="#0d8f63"/><circle cx="7.5" cy="6" r="2.6" fill="#0d8f63"/><path d="M-9 14-13 21M9 14l4 7" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><rect x="-5" y="-23.5" width="10" height="3.6" rx="1.8" fill="#ffd84a"/></g></svg></div><h1 id="bootN">Railoop</h1><div class="bb"><div class="bf" id="bootF"></div></div><div class="bs" id="bootS">Memulai…</div><div class="bp" id="bootP"></div><button class="bk" id="bootK" type="button">Lewati, buka aplikasi</button></div><div class="rail" aria-hidden="true"></div><div class="bt"><span id="bootV"></span><span>Data: 168railway · GAPEKA 2026 · GM-MarKA</span></div></div>
+<title>Railoop</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: railfan logbook UI — header with stat tiles, a filter panel, then a grid of loop cards; each card = one trainset's day. */
@@ -108,6 +127,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible{outline:no
 .trip{display:grid;grid-template-columns:52px auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
 .trip:last-child{border-bottom:0}
 .trip .t{font:700 14px var(--mono);font-variant-numeric:tabular-nums}
+/* v7.8.8: nomor KA dalam kotak tebal; jam berangkat ditulis seperti jam tiba, di kiri stasiun asal */.trip{grid-template-columns:auto minmax(0,1fr) auto}.trip .t.kbx{font:900 13.5px var(--mono);border:1.5px solid var(--line);border-radius:7px;padding:2px 8px;white-space:nowrap;min-width:46px;text-align:center;box-sizing:border-box}.trip .t.kbx.lk{font-size:11.5px;letter-spacing:-.3px;padding:2px 6px}
 .ka{font:700 12px var(--mono);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
 .rel{font-size:12.5px;color:var(--mut);font-weight:600;overflow-wrap:anywhere}
 .st{font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;justify-self:end}
@@ -122,6 +142,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible{outline:no
 .note{font-size:12.5px;color:var(--mut);font-weight:600;line-height:1.6}
 .note a{color:var(--blue)}
 @media (max-width:520px){.trip{grid-template-columns:46px auto minmax(0,1fr);}.trip .st{grid-column:2/-1;justify-self:start}.stats{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.stat.clock{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;padding:10px 14px}.stat{min-width:0;padding:8px 6px}.stat b{font-size:22px}.stat span{font-size:9.5px;letter-spacing:.05em}}
+/* v7.8.8 */@media (max-width:520px){.trip{grid-template-columns:auto minmax(0,1fr)}.trip .st{grid-column:2/-1}}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}.card:hover{border-color:var(--green)}}
 /* view tabs + sarana roster: each card = one trainset, its formation drawn car by car from cab to cab */
 .view{display:grid;gap:16px}
@@ -529,6 +550,39 @@ button.ka:active{transform:scale(.95)}
 .st2.failed,.st2.expired{background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
 .st2.sending{background:var(--blue-bg);color:var(--blue)}
 .qi .x{all:unset;cursor:pointer;color:var(--red);font-weight:900;font-size:12px}
+/* v7.8.8: halaman Dinasan */
+#pgDns{z-index:55}
+#pgDns .pg-h{align-items:center}
+.dns-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--green-bg);color:var(--green);flex:none}
+.dns-row{display:flex;gap:10px;align-items:stretch}.dns-row .sbox{flex:1;min-width:0}
+.dns-add{all:unset;cursor:pointer;flex:none;width:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#2fb4ff,#0b8be0);box-shadow:0 5px 0 #0a6fb6}
+.dns-add:active{transform:translateY(3px);box-shadow:0 2px 0 #0a6fb6}
+.dns-chips{display:flex;gap:8px}.dns-chips button{all:unset;cursor:pointer;font:800 12.5px var(--sans,inherit);padding:7px 14px;border-radius:999px;border:2px solid var(--line);color:var(--mut)}
+.dns-chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.dcard{display:flex;gap:12px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;background:var(--card)}
+.dcard{display:block;padding:0;overflow:hidden}.dcard .dtop{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;gap:12px;align-items:center;padding:12px 14px}
+.dcard .dv{flex:none;display:flex;align-items:center;gap:8px;color:var(--mut)}.dvc{display:inline-flex;align-items:center;gap:3px;font:800 12.5px var(--mono);opacity:.75}.dvc.u.me{opacity:1;color:#f08a1c}.dvc.d.me{opacity:1;color:var(--red)}
+.dcard .dch{transition:transform .25s}.dcard.open .dch{transform:rotate(180deg)}
+.dexp{border-top:2px solid var(--line);padding:12px 14px 14px;display:grid;gap:10px}
+.drow{display:flex;align-items:center;gap:8px}.davs{display:flex}.dav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px;border:2px solid var(--card);margin-left:-7px}.dav:first-child{margin-left:0}
+.dpp{flex:1;min-width:0;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dver{flex:none;font-size:12px;font-weight:900;color:var(--green);background:var(--green-bg);border-radius:999px;padding:4px 10px}
+.dtime{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--mut);font-size:13px}
+.dbtn2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dbtn2 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-weight:900;font-size:15px;text-align:center}
+.dbtn2 .dbc{background:#4fc414;color:#fff;box-shadow:0 4px 0 #3a9a0c}.dbtn2 .dbr{background:#f2484b;color:#fff;box-shadow:0 4px 0 #c53033}.dbtn2 .dbc:active,.dbtn2 .dbr:active{transform:translateY(3px);box-shadow:none}.dbtn2 button[disabled]{opacity:1;background:var(--line);color:var(--mut);box-shadow:0 4px 0 color-mix(in srgb,var(--mut) 35%,var(--line));cursor:not-allowed}.dtru{flex:none;font-size:12px;font-weight:900;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card));border-radius:999px;padding:4px 10px}.dwd{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:800;font-size:14.5px;color:var(--mut);border-radius:14px}.dwd:active{background:var(--line)}.dwd[disabled]{opacity:.5}
+.dbtn2.s button{min-height:42px;font-size:13.5px;font-weight:800}.dbtn2 .dbl{background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue)}.dbtn2 .dbg{background:var(--green-bg);color:var(--green)}
+.dcard .dl{flex:none}.dcard .db{flex:1;min-width:0;display:grid;gap:3px}
+.dcard .dh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dcard .dlo{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.3}
+.dcard .dk{font:800 16px var(--mono);letter-spacing:.3px}
+.dcard .dm{font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard .ds{flex:none;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.ds.ok{background:var(--green-bg);color:var(--green)}.ds.exp{background:var(--amber-bg);color:var(--amber)}.ds.bad{background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
+.dns-note{font-size:12px;font-weight:700;color:var(--mut);text-align:center}
+.updov{position:fixed;inset:0;z-index:998;display:grid;place-items:center;background:rgba(5,10,18,.55);opacity:0;transition:opacity .25s;padding:20px}
+.updov.on{opacity:1}.updbox{width:min(360px,100%);background:var(--card);border-radius:22px;padding:22px 20px 16px;display:grid;justify-items:center;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);transform:translateY(10px) scale(.97);transition:transform .25s}
+.updov.on .updbox{transform:none}.updic svg{width:64px;height:64px}.updbox h3{margin:0;font-size:19px;font-weight:900}.updbox p{margin:0;font-size:13.5px;line-height:1.45;color:var(--mut);font-weight:600}.updbox p b{color:var(--ink)}
+.updbt{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;width:100%;margin-top:6px}.updbt button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:46px;border-radius:14px;font-weight:900;font-size:14.5px;display:grid;place-items:center}
+.updbt .updlater{background:var(--chip);color:var(--ink)}.updbt .updgo{background:linear-gradient(180deg,#2ee6a6,#13b67d);color:#05301f;box-shadow:0 4px 0 #0c8a5e}.updbt .updgo:active{transform:translateY(3px);box-shadow:none}.updnote{font-size:11.5px!important}
+.qitems{display:grid;gap:8px}.qtool{display:grid;gap:8px}.qbar{display:flex;gap:8px}.qsrch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);color:var(--mut)}.qsrch input{all:unset;flex:1;min-width:0;height:40px;font-weight:800;color:var(--ink)}.qbar select{border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:800 12.5px var(--sans,inherit);padding:0 8px;flex:none;width:118px}.qi .x.qdel{color:var(--red);opacity:.9}.qi .x.qdel.cf{background:var(--red);color:#fff;border-radius:999px;padding:3px 10px}
 .fab .bd{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--amber);color:#fff;font:900 12px/22px var(--sans);text-align:center;padding:0 5px;border:2px solid var(--bg)}
 .fab{position:fixed}
 @media (prefers-reduced-motion:no-preference){
@@ -1078,6 +1132,14 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
   </section>
 </div>
 
+<div class="page" id="pgDns" hidden role="dialog" aria-modal="true" aria-label="Dinasan">
+  <div class="pg-top">
+    <div class="pg-h"><button class="back" type="button" data-back aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="dns-ic" aria-hidden="true"></span><h2>Dinasan</h2></div>
+    <div class="dns-row"><div class="sbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg><input id="dnq" type="text" inputmode="search" enterkeyhint="search" placeholder="Cari nomor KA / sarana…" aria-label="Cari dinasan (nomor KA atau sarana)" autocomplete="off"><button class="clr" type="button" data-clr="dnq" aria-label="Hapus pencarian" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button class="dns-add" id="dnsAdd" type="button" aria-label="Tambah Dinasan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  </div>
+  <div class="pg-list" id="dList"></div>
+</div>
+
 <div class="page" id="pgTrain" hidden role="dialog" aria-modal="true" aria-label="Pilih Kereta">
   <div class="pg-top">
     <div class="pg-h"><button class="back" type="button" data-back aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Pilih Kereta</h2></div>
@@ -1292,7 +1354,7 @@ const render=()=>{
     const brkI=loopBreaks(t),K1M=k1Of(t);
     const trips=vis.map(i=>{const r=t[i],d=mins(r.ber)-now,soon=d>=0&&d<=60,past=mins(r.dat)<now,run=!soon&&mins(r.ber)<=now&&now<mins(r.dat);
       const st=x?(ks(r)?`<span class="st y"><span class="d"></span>${pl(r)?esc(pl(r)):'Disensus'}</span>`:'<span class="st n"><span class="d"></span>Belum</span>'):'';
-      return `<li class="trip tap${soon?' soon':''}${past?' past':''}${run?' onway':''}" role="button" tabindex="0" data-ka="${esc(r.ka)}" data-rel="${esc(r.relasi)}" data-ber="${esc(r.ber)}" aria-label="Jadwal lengkap KA ${esc(r.ka)}"><span class="t">${esc(hhmm(r.ber))}</span><span class="ka">${esc(r.ka)}</span><span class="rel">${esc(stn(r.ber))} → ${esc(stn(r.dat))}${(()=>{const vv=rowVia(r);return vv?` <span class="via">Via ${vv}</span>`:'';})()} ${esc(hhmm(r.dat))}${r.du?` · DU ${esc(r.du)}`:''}${r.nama?` · <span class="svn">${esc(r.nama)}</span>`:''}${r.kecuali?` · <span class="xday">tidak jalan hari ${esc(r.kecuali)}</span>`:''}${r.asal?`<span class="asal">(Sebelumnya di ${esc(r.asal)} berdasarkan GAPEKA 2026 sebelum direvisi)</span>`:''}${k1c(K1M,i)}${soon?` · <span class="soon-tag">${d?d+' mnt lagi':'berangkat sekarang'}</span>`:''}${run?`<span class="pos" data-pos="${esc(r.ka)}" data-rel="${esc(r.relasi)}" data-ber="${esc(r.ber)}" data-o="${esc(stn(r.ber))}" data-d="${esc(stn(r.dat))}" data-ta="${esc(hhmm(r.dat))}"><i></i><b>Berjalan</b> <span class="pt">${esc(stn(r.ber))} → ${esc(stn(r.dat))}${(()=>{const vv=rowVia(r);return vv?' Via '+vv:'';})()} · tiba ${esc(hhmm(r.dat))}</span></span>`:''}</span>${st}<span class="go2" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></li>`+(brkI.includes(i)&&vis.includes(i+1)?brkLi(r,true):i===t.length-1&&!/^ke\s*ka/i.test(String(r.lanjutan||'').trim())?brkLi(r,false):'');}).join('');
+      return `<li class="trip tap${soon?' soon':''}${past?' past':''}${run?' onway':''}" role="button" tabindex="0" data-ka="${esc(r.ka)}" data-rel="${esc(r.relasi)}" data-ber="${esc(r.ber)}" aria-label="Jadwal lengkap KA ${esc(r.ka)}"><span class="t kbx${String(r.ka).length>5?' lk':''}">${esc(r.ka)}</span><span class="rel">${esc(hhmm(r.ber))} ${esc(stn(r.ber))} → ${esc(stn(r.dat))}${(()=>{const vv=rowVia(r);return vv?` <span class="via">Via ${vv}</span>`:'';})()} ${esc(hhmm(r.dat))}${r.du?` · DU ${esc(r.du)}`:''}${r.nama?` · <span class="svn">${esc(r.nama)}</span>`:''}${r.kecuali?` · <span class="xday">tidak jalan hari ${esc(r.kecuali)}</span>`:''}${r.asal?`<span class="asal">(Sebelumnya di ${esc(r.asal)} berdasarkan GAPEKA 2026 sebelum direvisi)</span>`:''}${k1c(K1M,i)}${soon?` · <span class="soon-tag">${d?d+' mnt lagi':'berangkat sekarang'}</span>`:''}${run?`<span class="pos" data-pos="${esc(r.ka)}" data-rel="${esc(r.relasi)}" data-ber="${esc(r.ber)}" data-o="${esc(stn(r.ber))}" data-d="${esc(stn(r.dat))}" data-ta="${esc(hhmm(r.dat))}"><i></i><b>Berjalan</b> <span class="pt">${esc(stn(r.ber))} → ${esc(stn(r.dat))}${(()=>{const vv=rowVia(r);return vv?' Via '+vv:'';})()} · tiba ${esc(hhmm(r.dat))}</span></span>`:''}</span>${st}<span class="go2" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></li>`+(brkI.includes(i)&&vis.includes(i+1)?brkLi(r,true):i===t.length-1&&!/^ke\s*ka/i.test(String(r.lanjutan||'').trim())?brkLi(r,false):'');}).join('');
     const nk=t[next<0?t.length-1:next],lap=`<button class="lnk lapor" data-q="${esc(String(nk.ka).replace(/\D/g,''))}">+ Lapor dinasan KA ${esc(nk.ka)}</button>`;
     const sar=x?`<div class="sar"><div><div class="lbl">Rangkaian (sensus)</div><div class="v">${esc(x.sarana)}${(()=>{const n=sfOf(x.sarana);return n&&!/\bsf\b/i.test(x.sarana)?` <span class="sfc">(${n} SF)</span>`:'';})()}</div></div><div style="text-align:right"><div class="lbl">Lapor</div><div class="v">±${esc(x.lapor)}</div></div><div class="meta">via <b class="mono">KA ${esc(x.via)}</b>${x.oleh?` oleh <span class="usr">${esc(x.oleh)}</span>`:''}${r0.sarana?` · rencana ${esc(r0.sarana)}`:''}${(()=>{const m=matchTS(x.sarana);return m.length?`<button class="lnk" data-sar="${esc(m.map(t=>t.nama).join(', '))}">Detail sarana →</button>`:''})()}${lap}</div>${parts.length>1?`<div class="segs">${parts.map(g=>{const y=S.loop[g.k],a=g.rows[0],z=g.rows[g.rows.length-1];return `<div class="sg${y===x?' on':''}"><b>KA ${esc(a.ka)}–${esc(z.ka)}</b> <span class="mono">${esc(hhmm(a.ber))}–${esc(hhmm(z.dat))}</span> · ${y?`${esc(y.sarana)} <span class="mut">via KA ${esc(y.via)}</span>`:'<span class="mut">belum disensus</span>'}</div>`;}).join('')}<div class="mut">Loop half day: sensus hanya berlaku sampai KA pulang depo di tiap bagian.</div></div>`:''}</div>`
       :`<div class="sar"><div><div class="lbl">Rangkaian (rencana)</div><div class="v">${esc(r0.sarana||'Belum ada sensus hari ini')}</div></div><div class="meta">${lap}</div></div>`;
@@ -1397,7 +1459,8 @@ window.__sensusCb=txt=>{
 window.__appResume=()=>{const age=SEN.at?Date.now()-new Date(SEN.at):1e9;if(SEN.status==='login'||age>5*60e3)refreshSensus();};
 $('bRef').addEventListener('click',refreshSensus);
 $('bLog').addEventListener('click',()=>{try{window.Android.openLogin();}catch(e){}});
-setInterval(()=>{if(document.visibilityState==='visible'&&SEN.at&&Date.now()-new Date(SEN.at)>10*60e3)refreshSensus();},60e3);
+/* v7.8.8: sensus diperbarui otomatis tiap 5 menit selama aplikasi terbuka (tombol Perbarui tetap ada) */
+setInterval(()=>{if(document.visibilityState==='visible'&&SEN.status!=='login'&&SEN.status!=='loading'&&(!SEN.at||Date.now()-new Date(SEN.at)>=5*60e3-2e3)&&Date.now()-(window.__senTry||0)>=5*60e3-2e3){window.__senTry=Date.now();refreshSensus();}},20e3);
 /* ---------- v4.4: jadwal baru LRT Jabodebek hari kerja (uji coba 452 perjalanan) ----------
    Disimpan tersembunyi (lrt_baru.json, loop disusun dari jadwal Instagram @lrt_jabodebek) dan baru dipakai
    setelah jadwal simulasi 168railway sudah memakai jadwal baru itu, supaya sensus tetap sinkron. */
@@ -1863,7 +1926,9 @@ const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').match
 const isOpen=el=>!el.hidden&&!el.classList.contains('closing');
 function openEl(el){clearTimeout(el._ct);el.classList.remove('closing');el.hidden=false;lockBody();}
 /* v7.6.2: pindahkan fokus ke elemen bukan kotak ketik supaya WebView Android pasti menurunkan keyboard */
-function kbSink(){let k=document.getElementById('kbSink');if(!k){k=document.createElement('button');k.id='kbSink';k.type='button';k.tabIndex=-1;k.setAttribute('aria-hidden','true');k.style.cssText='position:fixed;left:-20px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0';document.body.appendChild(k);}try{k.focus({preventScroll:true});k.blur();}catch(e){}}
+/* v7.8.8: minta Android menurunkan keyboard (APK 7.6+) */
+function hideKb(){try{if(window.Android&&window.Android.hideKb)window.Android.hideKb();}catch(e){}}
+function kbSink(){hideKb();let k=document.getElementById('kbSink');if(!k){k=document.createElement('button');k.id='kbSink';k.type='button';k.tabIndex=-1;k.setAttribute('aria-hidden','true');k.style.cssText='position:fixed;left:-20px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0';document.body.appendChild(k);}try{k.focus({preventScroll:true});k.blur();}catch(e){}}
 function closeEl(el,after){try{const a=document.activeElement;if(a&&a!==document.body&&el.contains(a)){/* v7.6.1: di WebView Android blur saja kadang tidak menutup keyboard; jadikan readonly sebentar supaya keyboard pasti turun */if(/^(INPUT|TEXTAREA)$/.test(a.tagName)){a.setAttribute('readonly','');a.blur();kbSink();setTimeout(()=>a.removeAttribute('readonly'),300);}else a.blur();}}catch(e){}/* v7.6.0: keyboard langsung tertutup saat halaman ditutup (mis. setelah memilih KA) */
   if(el.hidden||el.classList.contains('closing')){if(after)after();return;}
   el.classList.add('closing');const ms=RM?0:(el.classList.contains('page')?250:240);
@@ -1940,12 +2005,84 @@ function webPaint(){const box=$('webBox');if(!box)return;const inf=webNat();box.
     ${ready?`<p class="up-ok">Versi ${esc(inf.stored)} sudah diunduh.</p>`:''}${WEB.msg?`<p class="up-mut">${esc(WEB.msg)}</p>`:''}
     <div class="up-row">${ready?'<button class="chip up-go" id="webUse" type="button">Pakai sekarang</button>':''}<button class="chip" id="webChk" type="button"${WEB.busy?' disabled':''}>${WEB.busy?'Mengecek…':'Cek pembaruan tampilan & data'}</button>${inf.ota?'<button class="chip" id="webDef" type="button">Pakai versi bawaan</button>':''}</div>`;
   const b1=$('webUse'),b2=$('webChk'),b3=$('webDef');
-  if(b1)b1.addEventListener('click',()=>{try{window.Android.webApply();}catch(e){}});
+  if(b1)b1.addEventListener('click',()=>{bootInstall();});
   if(b2)b2.addEventListener('click',webCheckNow);
   if(b3)b3.addEventListener('click',()=>{try{window.Android.webReset();}catch(e){}});}
 
 
-const lockBody=()=>document.body.classList.toggle('lock',['dinOv','pgTrain','pgLoco','dupOv','pgKA','setOv','paOv'].some(id=>!$(id).hidden));
+
+/* ====== v7.8.8: layar loading saat aplikasi dibuka — cek pembaruan dulu (tampilan & data), unduh, pasang, lalu masuk dengan dissolve ====== */
+const BOOT={t0:Date.now(),done:false,p:0,cr:0};
+function bootSet(p,msg,sub){const f=$('bootF');if(!f)return;BOOT.p=Math.min(100,Math.max(BOOT.p,p));f.style.width=BOOT.p.toFixed(1)+'%';if(msg!=null)$('bootS').textContent=msg;$('bootP').textContent=sub!=null?sub:Math.round(BOOT.p)+'%';}
+function bootCreep(to,ms){const from=BOOT.p,t0=Date.now(),id=++BOOT.cr;const step=()=>{if(id!==BOOT.cr||BOOT.done)return;const k=Math.min(1,(Date.now()-t0)/ms),e=1-Math.pow(1-k,2.2);bootSet(from+(to-from)*e,null);if(k<1)setTimeout(step,120);};step();return()=>{if(id===BOOT.cr)BOOT.cr++;};}
+function bootEnd(msg){if(BOOT.done)return;BOOT.done=true;BOOT.cr++;try{sessionStorage.removeItem('boot_n');}catch(e){}bootSet(100,msg||'Siap!');const wait=Math.max(0,1100-(Date.now()-BOOT.t0));
+  setTimeout(()=>{const b=$('boot');if(!b)return;b.classList.add('out');setTimeout(()=>{if(BOOT.done)b.style.display='none';},800);},wait+380);}
+async function bootRunUpd(force,ap){ap=ap||'';const inf=webNat(),runV=inf&&webVerOk(inf.running)?inf.running:WEB.ver;
+  let stop=bootCreep(ap?55:34,5000);
+  const r=await api('GET','/__ghdata/manifest.json',null,9000);stop();
+  if(BOOT.done)return;
+  if(!r.ok||r.status!==200||!r.json){bootSet(90,'Tidak bisa memeriksa pembaruan, dibuka tanpa cek');return bootEnd('Membuka aplikasi…');}
+  const m=r.json;WEB.m=m;
+  /* tampilan baru? */
+  const A=window.Android,w=m.web,plat=(A&&typeof A.platform==='function'&&A.platform()==='pc')?'pc':'android',wf=w&&w.files&&w.files[plat];
+  const needWeb=!!(inf&&A&&typeof A.webUpdate==='function'&&w&&webVerOk(w.version)&&wf&&webCmp(w.version,runV)>0&&webCmp(w.version,WEB.ver)>0&&(+w.minNative||0)<=(+inf.native||0)&&inf.bad!==w.version&&inf.skip!==w.version);
+  const needApk=!!(w&&webVerOk(w.version)&&webCmp(w.version,runV)>0&&inf&&(+w.minNative||0)>(+inf.native||0));
+  /* data jadwal baru? */
+  let cur=JDAT.built;try{cur=localStorage.getItem('jdat_ver')||JDAT.built;}catch(e){}
+  const needData=m.format===1&&jdatVerOk(m.version)&&m.files&&m.version>cur&&m.version>JDAT.built&&jdatAppOk(m.minApp);
+  if(!needWeb&&!needData){bootSet(100,needApk?`Ada aplikasi versi baru untuk tampilan ${w.version} — unduh APK/PC terbaru`:ap?'Semua sudah terbaru ✓':'Sudah versi terbaru ✓');return bootEnd();}
+  let dv=null;
+  if(needData){bootSet(Math.max(BOOT.p,38),`Mengunduh data jadwal ${m.version}…`);stop=bootCreep(needWeb?58:88,needWeb?9000:12000);
+    try{dv=await jdatCheck(true,true);}catch(e){}stop();if(BOOT.done){if(dv)toast(`Data jadwal ${dv} sudah diunduh. Dipakai saat aplikasi dibuka lagi.`);return;}}
+  if(needWeb){const kb=wf.bytes?Math.round(wf.bytes/1024)+' KB':'';bootSet(Math.max(BOOT.p,needData?60:38),`Mengunduh pembaruan tampilan ${w.version}…`,kb);
+    stop=bootCreep(90,Math.max(5000,(+wf.bytes||800000)/80));
+    const x=await webDl(m,!!force);stop();
+    if(BOOT.done){if(x&&x.ok)toast(`Tampilan ${w.version} sudah diunduh. Dipakai saat aplikasi dibuka lagi.`);return;}
+    if(x&&x.ok){bootSet(95,'Memasang pembaruan…');try{sessionStorage.setItem('boot_ap',w.version);}catch(e){}
+      setTimeout(()=>{try{if(window.Android&&window.Android.webApply)window.Android.webApply();else location.reload();}catch(e){location.reload();}},700);return;}
+    bootSet(92,'Pembaruan tampilan gagal: '+((x&&x.message)||'coba lagi nanti'));}
+  if(dv){bootSet(96,'Memasang data jadwal…');try{sessionStorage.setItem('boot_ap','data');}catch(e){}setTimeout(()=>location.reload(),600);return;}
+  bootEnd('Membuka aplikasi…');}
+async function bootRun(){
+  const inf=webNat(),runV=inf&&webVerOk(inf.running)?inf.running:WEB.ver;
+  try{$('bootV').textContent=`Aplikasi ${JDAT.app} · Tampilan ${runV}`;}catch(e){}
+  let ap='';try{ap=sessionStorage.getItem('boot_ap')||'';sessionStorage.removeItem('boot_ap');}catch(e){}
+  let n=0;try{n=+sessionStorage.getItem('boot_n')||0;sessionStorage.setItem('boot_n',String(n+1));}catch(e){}
+  setTimeout(()=>{const k=$('bootK');if(k&&!BOOT.done)k.classList.add('on');},7000);
+  if(!HAS_API||n>=3){bootSet(70,'Memuat jadwal…');setTimeout(()=>bootEnd(),400);return;}
+  if(ap){bootSet(30,ap==='data'?'Data jadwal baru terpasang ✓':`Pembaruan ${ap} terpasang ✓`);await new Promise(r=>setTimeout(r,500));}
+  bootSet(ap?40:6,'Memeriksa pembaruan…');return bootRunUpd(false,ap);}
+
+/* ====== v7.8.8: pembaruan saat aplikasi sedang terbuka — pop up "Perbarui sekarang / Nanti"; Perbarui -> layar loading (unduh, pasang, masuk lagi) ====== */
+function bootShow(msg){const b=$('boot');if(!b)return;BOOT.done=false;BOOT.p=0;BOOT.t0=Date.now();BOOT.cr++;b.style.display='';b.classList.add('out');void b.offsetWidth;b.classList.remove('out');
+  const k=$('bootK');if(k)k.classList.remove('on');bootSet(4,msg||'Menyiapkan pembaruan…');}
+function bootInstall(){bootShow('Memasang pembaruan…');bootSet(70,'Memasang pembaruan…');const inf=webNat();try{sessionStorage.setItem('boot_ap',(inf&&inf.stored)||'');}catch(e){}
+  setTimeout(()=>{try{if(window.Android&&window.Android.webApply)window.Android.webApply();else location.reload();}catch(e){location.reload();}},900);}
+async function bootUpdateNow(){bootShow('Memeriksa pembaruan…');try{sessionStorage.removeItem('boot_n');}catch(e){}
+  setTimeout(()=>{const k=$('bootK');if(k&&!BOOT.done)k.classList.add('on');},7000);
+  await bootRunUpd(true);}
+const UPD={shown:'',later:''};
+function updKey(m,inf){const w=m&&m.web,runV=inf&&webVerOk(inf.running)?inf.running:WEB.ver,plat=(window.Android&&typeof window.Android.platform==='function'&&window.Android.platform()==='pc')?'pc':'android';
+  const wNew=!!(inf&&w&&webVerOk(w.version)&&w.files&&w.files[plat]&&webCmp(w.version,runV)>0&&webCmp(w.version,WEB.ver)>0&&(+w.minNative||0)<=(+inf.native||0)&&inf.bad!==w.version);
+  let cur=JDAT.built;try{cur=localStorage.getItem('jdat_ver')||JDAT.built;}catch(e){}
+  const dNew=!!(m&&m.format===1&&jdatVerOk(m.version)&&m.files&&m.version>JDAT.built&&jdatAppOk(m.minApp)&&(m.version>cur||(typeof JDAT.ver==='string'&&m.version>JDAT.ver)));
+  return {wNew,dNew,key:(wNew?w.version:'')+'|'+(dNew?m.version:''),w};}
+function updPop(m){if(!BOOT.done||document.getElementById('updOv'))return;const inf=webNat(),u=updKey(m,inf);if(!u.wNew&&!u.dNew)return;if(UPD.later===u.key||UPD.shown===u.key)return;UPD.shown=u.key;
+  const d=document.createElement('div');d.id='updOv';d.className='updov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','updT');
+  d.innerHTML=`<div class="updbox"><div class="updic" aria-hidden="true">${((document.querySelector('#boot .bl')||{}).innerHTML||'').replace(/bootG/g,'updG').replace(/class="bl1"/g,'')}</div><h3 id="updT">Pembaruan tersedia</h3><p>${u.wNew?`Tampilan <b>${esc(u.w.version)}</b>${u.w.label?': '+esc(String(u.w.label).slice(0,140)):''}`:''}${u.wNew&&u.dNew?'<br>':''}${u.dNew?`Data jadwal <b>${esc(m.version)}</b>${m.label?': '+esc(String(m.label).slice(0,100)):''}`:''}</p><div class="updbt"><button type="button" class="updlater">Nanti</button><button type="button" class="updgo">Perbarui sekarang</button></div><p class="updnote">Bisa juga diperbarui kapan saja lewat Pengaturan.</p></div>`;
+  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+  const close=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),250);};
+  d.querySelector('.updlater').addEventListener('click',()=>{UPD.later=u.key;close();});
+  d.querySelector('.updgo').addEventListener('click',()=>{close();bootUpdateNow();});}
+/* cek ringan tiap 10 menit selama aplikasi terbuka */
+async function updPoll(){if(!HAS_API||!BOOT.done||document.visibilityState!=='visible')return;const r=await api('GET','/__ghdata/manifest.json',null,20000);if(!r.ok||r.status!==200||!r.json)return;WEB.m=r.json;updPop(r.json);}
+setInterval(updPoll,10*60e3);setTimeout(updPoll,60e3);
+{const _ru=window.__appResume;window.__appResume=()=>{if(_ru)_ru();setTimeout(updPoll,3000);};}
+$('bootK').addEventListener('click',()=>bootEnd('Membuka aplikasi…'));
+setTimeout(()=>{bootRun().catch(()=>bootEnd());},60);
+/* jaga-jaga: jangan pernah tertahan di layar loading lebih dari 3 menit */
+setTimeout(()=>bootEnd(),180000);
+const lockBody=()=>document.body.classList.toggle('lock',['dinOv','pgTrain','pgLoco','dupOv','pgKA','setOv','paOv','pgDns'].some(id=>!$(id).hidden));
 function setInfo(kind,html){const el=$('dinInfo');el.classList.toggle('bad',kind==='bad');el.innerHTML=html;}
 const INFO0=$('dinInfo').innerHTML;
 function paintFields(){
@@ -1960,7 +2097,7 @@ function paintFields(){
 }
 async function checkElig(){
   DIN.elig=null;setInfo('',INFO0);
-  if(!HAS_API){setInfo('bad','<span aria-hidden="true">📱</span><div><b>Hanya di aplikasi PC</b><br>Laporan dinasan dikirim lewat akun 168railway yang login di aplikasi Jadwal per Loop.</div>');paintFields();return;}
+  if(!HAS_API){setInfo('bad','<span aria-hidden="true">📱</span><div><b>Hanya di aplikasi PC</b><br>Laporan dinasan dikirim lewat akun 168railway yang login di aplikasi Railoop.</div>');paintFields();return;}
   const r=await getJ('/api/mobile/assignments/eligibility');
   if(r.err){if(r.err.reason==='login')setInfo('bad','<span aria-hidden="true">🔑</span><div><b>Login 168railway dulu</b><br>Laporan dikirim atas nama akunmu. <button class="lk" type="button" id="dinLogin">Login sekarang</button></div>');
     else setInfo('bad',`<span aria-hidden="true">⚠️</span><div><b>Belum bisa cek akun</b><br>${esc(r.err.message||'Coba lagi nanti.')}</div>`);paintFields();return;}
@@ -2007,7 +2144,7 @@ const errBox=(e,id)=>`<div class="pg-msg">${esc(e.message||'Gagal memuat.')}${e.
 let tDeb=0;$('tq').addEventListener('input',()=>{togClr('tq');clearTimeout(tDeb);tDeb=setTimeout(()=>loadTrains(true),350);});
 $('tList').addEventListener('scroll',()=>{const L=$('tList');if(L.scrollTop+L.clientHeight>L.scrollHeight-400)loadTrains(false);});
 $('tList').addEventListener('click',e=>{if(e.target.closest('#tMore')){loadTrains(false);return;}if(e.target.closest('#retryT')){loadTrains(true);return;}if(e.target.closest('[data-login]')){openLogin168();return;}
-  const b=e.target.closest('.tcard');if(!b)return;const t=T.items[+b.dataset.ti];if(!t)return;
+  const b=e.target.closest('.tcard');if(!b)return;const t=T.items[+b.dataset.ti];if(!t)return;try{const a=document.activeElement;if(a&&a.blur)a.blur();}catch(_){}hideKb();
   if(t.active_assignment)showDup(t);else pickTrain(t);});
 function pickTrain(t){DIN.train={train_id:t.train_id,train_number:t.train_number,train_name:t.train_name,relation:t.relation};closeEl($('pgTrain'));paintFields();flash('pkTrain');}
 let DUP=null;
@@ -2087,7 +2224,7 @@ $('pkTrain').addEventListener('click',()=>openTrain());
 $('pkLoco').addEventListener('click',openLoco);
 $('dinX').addEventListener('click',closeDin);$('dinCancel').addEventListener('click',closeDin);
 $('dinOv').addEventListener('click',e=>{if(e.target===$('dinOv')&&isOpen($('dinOv')))closeDin();if(e.target.closest('#dinLogin'))openLogin168();});
-$('fabDin').addEventListener('click',()=>openDin());
+$('fabDin').addEventListener('click',()=>{if(typeof openDns==='function')openDns();else openDin();});
 $('fabDin').hidden=false;
 async function submitOne(){
   if(DIN.busy||!DIN.train||!DIN.loco)return;
@@ -2258,7 +2395,7 @@ function qBgSync(){if(!QBG)return;try{const it=Q.filter(x=>x.status==='waiting'&
 /* hasil kiriman latar belakang dimasukkan ke antrean */
 function qMerge(){if(!QBG)return false;let R={};try{R=JSON.parse(window.Android.qTake()||'{}')||{};}catch(e){R={};}let ch=false;
   for(const [id,r] of Object.entries(R)){const x=Q.find(q=>q.id===id);if(!x||!r)continue;
-    if(r.status==='sent'){x.status='sent';x.at=+r.at||Date.now();x.msg='';x.bg=1;}
+    if(r.status==='sent'){x.status='sent';x.at=+r.at||Date.now();x.msg='';x.bg=1;if(r.aid)x.aid=String(r.aid);}
     else if(r.status==='failed'||r.status==='expired'){x.status=r.status;x.msg=r.msg||'';if(r.tries)x.tries=r.tries;}
     else if(r.status==='waiting'){if(x.status!=='sent'){x.status='waiting';x.tries=r.tries||x.tries;x.next=r.next||x.next;x.msg=r.msg||x.msg;}}
     ch=true;}
@@ -2273,14 +2410,49 @@ function qStatus(x){const n=Date.now();
   if(x.status==='sending')return ['sending','Mengirim…'];
   if(x.status==='failed')return ['failed','Gagal'];
   if(x.status==='expired')return ['expired','Kedaluwarsa'];
+  if(x.status==='deleted')return ['expired','Dihapus '+hm(x.delAt||n)];
   return ['waiting',x.dep-n<=WIN?'Siap dikirim':'Kirim ±'+hm(x.dep-WIN)];}
 /* v7.5.2: hari + tanggal di tiap item antrean */
 const qDay=t=>{try{const P=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'numeric'}).formatToParts(new Date(t)).map(p=>[p.type,p.value]));return ({Sun:'Min',Mon:'Sen',Tue:'Sel',Wed:'Rab',Thu:'Kam',Fri:'Jum',Sat:'Sab'}[P.weekday]||P.weekday)+', '+P.day+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+P.month-1];}catch(e){return '';}};
+/* v7.8.8: antrean — cari nomor KA, urutkan (tanggal / nomor KA, naik / turun), hapus sensus terkirim dari 168railway */
+const aidOf=j=>{if(!j||typeof j!=='object')return '';const d=j.data;if(d&&typeof d==='object'){if(d.id!=null)return String(d.id);if(d.assignment&&d.assignment.id!=null)return String(d.assignment.id);}if(j.assignment&&j.assignment.id!=null)return String(j.assignment.id);return j.id!=null?String(j.id):'';};
+const QV={q:'',s:(()=>{try{return JSON.parse(localStorage.getItem('q_sort')||'"dd"');}catch(e){return 'dd';}})(),del:''};
+const kaNum=k=>{const m=String(k||'').match(/\d+/);return m?+m[0]:1e9;};
+function qSorted(){const s=QV.s,q=QV.q.replace(/\s+/g,'').toLowerCase();
+  let L=[...Q];if(q)L=L.filter(x=>String(x.ka).toLowerCase().replace(/\s+/g,'').includes(q)||String(x.loco||'').toLowerCase().replace(/\s+/g,'').includes(q));
+  const byDep=(a,b)=>(+a.dep||0)-(+b.dep||0),byKa=(a,b)=>kaNum(a.ka)-kaNum(b.ka)||String(a.ka).localeCompare(String(b.ka))||byDep(a,b);
+  L.sort(s==='da'?byDep:s==='dd'?(a,b)=>byDep(b,a):s==='ka'?byKa:(a,b)=>byKa(b,a));return L;}
+function qItem(x){const [c,t]=qStatus(x),cf=QV.del===x.id;
+  return `<div class="qi"><div><b>KA ${esc(x.ka)}</b> · ${esc(qDay(x.dep))} · ${esc(hm(x.dep))}<div class="s">${esc(x.loco)}${x.loop?' · '+esc((x.lintas?x.lintas+' ':'')+x.loop):''}${x.succ?' · dari loop':''}</div>${x.msg?`<div class="s" style="color:${x.status==='deleted'?'var(--mut)':'var(--red)'}">${esc(x.msg)}</div>`:''}</div><div style="display:grid;gap:6px;justify-items:end"><span class="st2 ${c}">${esc(t)}</span>${x.status==='waiting'||x.status==='failed'?`<button class="x" type="button" data-qx="${esc(x.id)}">Batalkan</button>`:''}${x.status==='failed'?`<button class="x" style="color:var(--blue)" type="button" data-qr="${esc(x.id)}">Coba lagi</button>`:''}${x.status==='sent'?(x.delBusy?'<span class="x" style="color:var(--mut)">Menghapus…</span>':`<button class="x qdel${cf?' cf':''}" type="button" data-qd="${esc(x.id)}">${cf?'Yakin hapus?':'Hapus dari 168'}</button>`):''}</div></div>`;}
 function paintQueue(){const el=$('qPane');if(el.hidden)return;
-  if(qPrune())saveQ();const L=[...Q].sort((a,b)=>(+b.dep||0)-(+a.dep||0));/* v7.5.3: terbaru di atas */
-  if(!L.length){el.innerHTML='<div class="pg-msg">Antrean kosong. Sensus 1 Loop untuk KA yang berangkat lebih dari 6 jam lagi akan muncul di sini.</div>';return;}
-  el.innerHTML=`<div class="lh" style="display:flex;justify-content:space-between;font-weight:900"><span>${Q.filter(x=>x.status==='waiting').length} menunggu</span><span style="display:flex;gap:4px"><button class="lnk" type="button" id="qNow">Kirim yang siap</button><button class="lnk" type="button" id="qClr">Hapus riwayat</button></span></div>`+
-   L.map(x=>{const [c,t]=qStatus(x);return `<div class="qi"><div><b>KA ${esc(x.ka)}</b> · ${esc(qDay(x.dep))} · ${esc(hm(x.dep))}<div class="s">${esc(x.loco)}${x.loop?' · '+esc((x.lintas?x.lintas+' ':'')+x.loop):''}${x.succ?' · dari loop':''}</div>${x.msg?`<div class="s" style="color:var(--red)">${esc(x.msg)}</div>`:''}</div><div style="display:grid;gap:6px;justify-items:end"><span class="st2 ${c}">${esc(t)}</span>${x.status==='waiting'||x.status==='failed'?`<button class="x" type="button" data-qx="${esc(x.id)}">Batalkan</button>`:''}${x.status==='failed'?`<button class="x" style="color:var(--blue)" type="button" data-qr="${esc(x.id)}">Coba lagi</button>`:''}</div></div>`;}).join('');}
+  if(qPrune())saveQ();
+  if(!Q.length){el.innerHTML='<div class="pg-msg">Antrean kosong. Sensus 1 Loop untuk KA yang berangkat lebih dari 6 jam lagi akan muncul di sini.</div>';return;}
+  let tb=el.querySelector('.qtool'),box=el.querySelector('.qitems');
+  if(!tb||!box){el.innerHTML='';tb=document.createElement('div');tb.className='qtool';
+    tb.innerHTML=`<div class="lh" style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900"><span class="qn"></span><span style="display:flex;gap:4px"><button class="lnk" type="button" id="qNow">Kirim yang siap</button><button class="lnk" type="button" id="qClr">Hapus riwayat</button></span></div>
+<div class="qbar"><label class="qsrch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qQ" type="search" inputmode="numeric" placeholder="Cari no. KA" autocomplete="off" aria-label="Cari nomor KA di antrean"></label><select id="qS" aria-label="Urutkan antrean"><option value="dd">Terbaru ↓</option><option value="da">Terlama ↑</option><option value="ka">No. KA 1→9</option><option value="kd">No. KA 9→1</option></select></div>`;
+    box=document.createElement('div');box.className='qitems';el.append(tb,box);
+    $('qQ').value=QV.q;$('qS').value=QV.s;
+    $('qQ').addEventListener('input',()=>{QV.q=$('qQ').value;paintQueue();});
+    $('qS').addEventListener('change',()=>{QV.s=$('qS').value;try{localStorage.setItem('q_sort',JSON.stringify(QV.s));}catch(e){}paintQueue();});}
+  tb.querySelector('.qn').textContent=`${Q.filter(x=>x.status==='waiting').length} menunggu`;
+  const L=qSorted();
+  box.innerHTML=L.length?L.map(qItem).join(''):`<div class="pg-msg">Tidak ada KA ${esc(QV.q)} di antrean.</div>`;}
+async function qDelete(x){x.delBusy=1;QV.del='';paintQueue();
+  let id=x.aid||'';
+  if(!id&&x.train_id){/* sensus lama (sebelum v7.8.8) belum menyimpan nomor laporan: cari dari dinasan aktif KA itu */
+    const r=await getJ('/api/mobile/assignments/trains',{search:String(x.ka).replace(/\D/g,'')});
+    const t=r.err?null:(Array.isArray(r.j.data)?r.j.data:[]).find(t=>String(t.train_id)===String(x.train_id));const a=t&&t.active_assignment;
+    if(a&&a.id!=null&&(!x.loco_id||!a.locomotive||String(a.locomotive.id)===String(x.loco_id)))id=String(a.id);}
+  if(!id){x.delBusy=0;paintQueue();toast('Nomor laporan sensus ini tidak ditemukan. Hapus lewat 168railway, ya.');return;}
+  const r=await api('DELETE','/api/mobile/assignments/'+encodeURIComponent(id));x.delBusy=0;
+  if(r.ok&&r.status>=200&&r.status<300&&!(r.json&&r.json.success===false)){x.status='deleted';x.delAt=Date.now();x.msg='Sensus dihapus dari 168railway';x.aid=id;saveQ();paintQueue();toast(`Sensus KA ${x.ka} dihapus dari 168railway.`);return;}
+  let m=r.ok?((r.json&&r.json.message)||'Kode '+r.status):(r.message||'Gagal menghapus');
+  if(!r.ok&&r.reason==='method')m='Perlu aplikasi (APK) versi terbaru untuk menghapus';
+  else if(r.ok&&(r.status===404||r.status===405))m='168railway belum menerima penghapusan dari aplikasi ('+r.status+')';
+  paintQueue();toast('Gagal menghapus: '+m);}
+$('qPane').addEventListener('click',e=>{const d=e.target.closest('[data-qd]');if(d){const q=Q.find(q=>q.id===d.dataset.qd);if(!q)return;
+    if(QV.del===q.id){QV.del='';qDelete(q);}else{QV.del=q.id;paintQueue();clearTimeout(QV.dt);QV.dt=setTimeout(()=>{if(QV.del===q.id){QV.del='';paintQueue();}},4000);}return;}});
 $('qPane').addEventListener('click',e=>{const x=e.target.closest('[data-qx]'),r=e.target.closest('[data-qr]');
   if(x){Q=Q.filter(q=>q.id!==x.dataset.qx);saveQ();paintQueue();return;}
   if(r){const q=Q.find(q=>q.id===r.dataset.qr);if(q){q.status='waiting';q.msg='';q.next=0;saveQ();processQueue();paintQueue();}return;}
@@ -2291,7 +2463,7 @@ async function sendItem(x){
   const body={train_id:x.train_id,locomotive_id:Number(x.loco_id),notes:x.notes||null};
   x.status='sending';saveQ();paintQueue();
   const r=await api('POST','/api/mobile/assignments',body);const j=r.json||{};
-  if(r.ok&&r.status>=200&&r.status<300&&j.success!==false){x.status='sent';x.at=Date.now();x.msg='';saveQ();return true;}
+  if(r.ok&&r.status>=200&&r.status<300&&j.success!==false){x.status='sent';x.at=Date.now();x.msg='';x.aid=aidOf(j);saveQ();meLearn(j&&(j.data||j));return true;}
   let msg=r.ok?(j.message||''):(r.message||'');if(r.ok&&j.errors){const f=Object.values(j.errors)[0];if(f)msg=Array.isArray(f)?f[0]:String(f);}
   if(!msg)msg=r.ok?'Kode '+r.status:'Gagal mengirim';
   x.tries=(x.tries||0)+1;x.msg=msg;
@@ -2343,7 +2515,7 @@ goNew.addEventListener('click',()=>{try{k1Save();}catch(e){}if(DMODE==='loop'||D
 /* v7.5.6: isian posisi kereta 1 & nomor kabin depan (set ambigu 205-20+87 / 205-87+20) */
 const k1Amb=l=>{if(!l)return null;const n=norm(l.display_name);const m=/205-\s*(20|87)(?!\d)\s*(?:\(?\+\s*(20|87)(?!\d)\)?)?/.exec(n);if(!m)return null;if(m[2]&&m[2]===m[1])return null;return m[1];};
 function k1Save(){if(!DIN.train||!/^[db]$/.test(DIN.k1pos||''))return;const f=loopFor(DIN.train);if(!f)return;const r=f.rows[f.obs];setK1(lks(r),{ka:r.ka,pos:DIN.k1pos==='d'?1:0,at:Date.now()});try{render();}catch(e){}}
-function paintK1(){const blk=$('k1blk');if(!blk)return;const t=DIN.train,l=DIN.loco,show=!!(t&&l)&&DMODE!=='queue';blk.hidden=!show;if(!show)return;
+function paintK1(){const blk=$('k1blk');if(!blk)return;const t=DIN.train,l=DIN.loco,fx=!!(t&&K1_FIX.includes(lineKey(t.train_name,t.relation))),show=!!(t&&l)&&DMODE!=='queue'&&!fx;blk.hidden=!show;if(!show)return;/* v7.8.8: lin bernomor kereta tetap tidak perlu pilihan kereta 1 */
   document.querySelectorAll('#k1Pos button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===DIN.k1pos)));
   const car1=k1Amb(l);$('k1CabW').hidden=!car1;document.querySelectorAll('#k1Cab button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===DIN.k1cab)));
   const pr=k1ForTrain(t),f=loopFor(t),lp=f?((f.h.lintas?f.h.lintas+' ':'')+f.h.loop):'loop ini';let h='';
@@ -2867,13 +3039,105 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isOpen($(
 /* v7.8.4: keyboard selalu tertutup setelah mengetuk sesuatu di luar kotak isian (mis. memilih nomor KA dari daftar) */
 (()=>{const typ=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/i.test(el.type))||el.isContentEditable);
   const blurIf=e=>{const a=document.activeElement;if(!typ(a))return;const t=e.target;if(t===a||(t.closest&&t.closest('label')&&t.closest('label').control===a))return;if(typ(t))return;
-    if(t.closest&&t.closest('.sbox')&&t.closest('.sbox').contains(a)&&t.closest('.clr'))return;a.blur();};
-  document.addEventListener('pointerdown',blurIf,true);document.addEventListener('click',blurIf,true);})();
+    if(t.closest&&t.closest('.sbox')&&t.closest('.sbox').contains(a)&&t.closest('.clr'))return;a.blur();hideKb();};
+  document.addEventListener('pointerdown',blurIf,true);document.addEventListener('click',blurIf,true);
+  /* v7.8.8: kalau fokus pindah dari kotak ketik ke elemen lain (atau kotaknya hilang), keyboard ikut turun */
+  document.addEventListener('focusout',e=>{if(!typ(e.target))return;const r=e.relatedTarget,bx=e.target.closest&&e.target.closest('.sbox');if(r&&bx&&bx.contains(r))return;setTimeout(()=>{if(!typ(document.activeElement))hideKb();},60);},true);
+  /* v7.8.8: tombol Enter/Cari di keyboard pada kotak pencarian satu baris langsung menurunkan keyboard */
+  document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t||t.tagName!=='INPUT'||!typ(t))return;setTimeout(()=>{if(document.activeElement===t){try{t.blur();}catch(_){}}hideKb();},0);});
+  /* v7.8.8: aplikasi ditinggal ke latar belakang: lepaskan fokus supaya keyboard tidak nyangkut saat kembali */
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){const a=document.activeElement;if(typ(a)){try{a.blur();}catch(_){}}hideKb();}});})();
 /* ===================== v2.1: menu bawah + tombol ke atas ===================== */
+
+/* ===================== v7.8.8: halaman Dinasan (daftar sensus 168railway + cari nomor KA, tombol + untuk Tambah Dinasan) ===================== */
+const DNS_IC='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="13.5" rx="3.2"/><path d="M5 10h14"/><path d="m9.2 13.3 1.8 1.7 3.6-3.4" stroke-width="2.4"/><path d="M9 20.5 7.6 17M15 20.5l1.4-3.5"/><path d="M9.5 6.6h5"/></svg>';
+const DN={q:'',page:0,items:[],more:true,loading:false,err:null,seq:0,srv:null,scan:0,open:'',vote:{},busy:'',cf:''};
+const dnNorm=s=>String(s||'').toLowerCase().replace(/^ka\s*/,'').replace(/[\s\-_.]/g,'');
+function dnMatch(it,q){if(!q)return true;const t=it.train||{},l=it.locomotive||{};
+  const ka=dnNorm(t.train_number);if(/^\d+[a-z]?$/.test(q))return ka===q||ka.replace(/[^0-9]/g,'')===q||ka.startsWith(q);
+  return ka.includes(q)||dnNorm(t.train_name).includes(q)||dnNorm([l.model_name,l.model_number,l.display_name].join(' ')).includes(q)||dnNorm((it.reported_by||{}).username).includes(q);}
+const dnAt=s=>{if(!s)return'';const d=new Date(/Z$|[+-]\d\d:?\d\d$/.test(s)?s:String(s).replace(' ','T')+'Z');if(isNaN(d))return String(s);
+  return d.toLocaleString('id-ID',{timeZone:TZ,weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(/\./g,':').replace(/(\d\d):(\d\d)$/,'$1.$2');};
+const dnSt=s=>{s=String(s||'').toLowerCase();if(/active|aktif|valid|verified/.test(s))return['ok','Aktif'];if(/expire|selesai|kedaluwarsa/.test(s))return['exp','Expired'];if(/disput|reject|tolak|invalid/.test(s))return['bad','Disputed'];return['exp',s?s[0].toUpperCase()+s.slice(1):'—'];};
+/* v7.8.8: kenali akun sendiri — dari nomor laporan yang dikirim lewat aplikasi ini, atau nama pelapor di jawaban 168railway */
+function meLearn(d){try{const u=d&&(d.reported_by||d.user||(d.assignment&&d.assignment.reported_by));const n=u&&(u.username||u.name);if(n)localStorage.setItem('me168',String(n));}catch(e){}}
+const meName=()=>{try{return localStorage.getItem('me168')||'';}catch(e){return '';}};
+function dnMine(it){const id=String(it.id);if(Q.some(x=>x.aid&&String(x.aid)===id)){meLearn(it);return true;}const me=meName(),u=it.reported_by||{};return !!me&&(u.username===me||u.name===me);}
+const dnPast=it=>{const st=String(it.status||'').toLowerCase();if(/expire|selesai|kedaluwarsa|finish|done/.test(st))return true;const s=it.assigned_at||it.created_at;if(!s)return false;const d=new Date(/Z$|[+-]\d\d:?\d\d$/.test(s)?s:String(s).replace(' ','T')+'Z');return !isNaN(d)&&Date.now()-d>24*3600e3;};
+const dnTrust=it=>{const u=it.reported_by||{};return u.is_trusted===true||u.trusted===true||/trust/i.test(String(u.badge||u.role||u.level||''));};
+/* v7.8.8: jumlah konfirmasi (api) & penolakan (jempol bawah) — nama kolom 168railway belum pasti, jadi dicoba beberapa */
+const dnNum=(it,keys)=>{for(const k of keys){const v=k.split('.').reduce((o,x)=>o==null?o:o[x],it);if(Array.isArray(v))return v.length;if(v!=null&&v!==''&&!isNaN(+v))return +v;}return 0;};
+const dnUp=it=>dnNum(it,['confirmations_count','confirm_count','confirms_count','confirmed_count','likes_count','upvotes_count','upvotes','votes_up','fire_count','votes.confirm','votes.up','confirmations','confirmed_by']);
+const dnDown=it=>dnNum(it,['rejections_count','reject_count','rejects_count','rejected_count','dislikes_count','downvotes_count','downvotes','votes_down','votes.reject','votes.down','rejections','rejected_by']);
+const dnPeople=it=>{const L=[];const add=u=>{if(!u)return;u=u.user||u;const n=u.username||u.name;if(n&&!L.includes(n))L.push(n);};add(it.reported_by);['confirmations','confirmed_by','supporters','reporters'].forEach(k=>{if(Array.isArray(it[k]))it[k].forEach(add);});return L;};
+const dnAgo=s=>{if(!s)return'';const d=new Date(/Z$|[+-]\d\d:?\d\d$/.test(s)?s:String(s).replace(' ','T')+'Z');if(isNaN(d))return'';const m=Math.max(0,Math.round((Date.now()-d)/60e3));return m<1?'baru saja':m<60?m+' mnt lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu';};
+const DN_FIRE='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.2-1.1 4.9-2.6 6.6C8 10.2 7 11.8 7 14a5 5 0 0 0 10 0c0-1.6-.6-3-1.5-4.1-.2 1.5-1 2.5-2.1 2.9.6-2.6-.1-6.7-1.4-10.8z"/></svg>';
+const DN_DOWN='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h4v11H3zM9 4h8.2a2 2 0 0 1 2 1.6l1.6 7.6A2 2 0 0 1 18.8 16H14l.8 3.6a1.6 1.6 0 0 1-2.9 1.2L9 15.5z"/></svg>';
+function dnCard(it){const t=it.train||{},l=it.locomotive||{},u=it.reported_by||{},k=lineKey(t.train_name,t.relation),[c,st]=dnSt(it.status);
+  const loco=l.display_name||[l.model_name,l.model_number].filter(Boolean).join(' ')||'—',no=String(t.train_number||'?').replace(/^KA\s*/i,''),id=String(it.id),op=DN.open===id,up=dnUp(it),dn=dnDown(it),vt=DN.vote[id]||'';
+  let h=`<div class="dcard${op?' open':''}" data-did="${esc(id)}"><button class="dtop" type="button" data-dx="${esc(id)}" aria-expanded="${op}"><span class="dl">${lineIcon(k,34)}</span><span class="db"><span class="dh"><span class="dk">KA ${esc(no)}</span><span class="ds ${c}">${esc(st)}</span></span><span class="dm">${esc([t.train_name,t.relation].filter(Boolean).join(' · '))}</span><span class="dlo">${esc(loco)}</span><span class="dm">${u.username?'@'+esc(u.username)+' · ':''}${esc(dnAt(it.assigned_at||it.created_at))}</span></span><span class="dv"><span class="dvc u${vt==='confirm'?' me':''}" title="Dikonfirmasi">${DN_FIRE}${up}</span><span class="dvc d${vt==='reject'?' me':''}" title="Ditolak">${DN_DOWN}${dn}</span><svg class="dch" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>`;
+  if(op){const mine=dnMine(it),past=dnPast(it),P=dnPeople(it),ver=/verif|valid/i.test(String(it.status||''))||it.is_verified===true||it.verified===true,busy=DN.busy===id,cf=DN.cf;
+    const av=P.slice(0,3).map((n,i)=>`<span class="dav" style="background:${['#2f6fe0','#7a4fe0','#e0693a'][i]}">${esc(n[0].toUpperCase())}</span>`).join('');
+    h+=`<div class="dexp"><div class="drow"><span class="davs">${av}</span><span class="dpp">${P.length?esc(P[0])+(P.length>1?` & ${P.length-1} lainnya`:''):'—'}</span>${ver?'<span class="dver">✓ Terverifikasi</span>':''}${dnTrust(it)?'<span class="dtru">✓ TRUSTED</span>':''}</div>
+<div class="dtime"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(dnAgo(it.assigned_at||it.created_at))}</div>
+${past?'':`<div class="dbtn2"><button type="button" class="dbc" data-dv="confirm" data-id="${esc(id)}"${busy||mine?' disabled':''}${mine?' title="Tidak bisa mengonfirmasi sensus sendiri"':''}>${cf==='confirm|'+id?'Yakin konfirmasi?':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.8 12.2 2.8 2.7 5.6-5.6"/></svg>Confirm'}</button><button type="button" class="dbr" data-dv="reject" data-id="${esc(id)}"${busy||mine?' disabled':''}>${cf==='reject|'+id?'Yakin tolak?':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Reject'}</button></div>
+<div class="dbtn2 s"><button type="button" class="dbl" data-dlok="${esc(l.model_number||loco)}">${DNS_IC.replace('width="28" height="28"','width="20" height="20"')}Lokomotif</button><button type="button" class="dbg" data-dchg="${esc(no)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Laporkan pergantian</button></div>`}${mine?`<button type="button" class="dwd" data-dwd="${esc(id)}"${busy?' disabled':''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>${cf==='wd|'+id?'Yakin tarik laporan ini?':'Tarik laporanku'}</button>`:''}</div>`;}
+  return h+'</div>';}
+/* v7.8.8: tarik laporan sendiri (Withdraw my report) — sama dengan menghapus laporan; belum teruji */
+async function dnWithdraw(id){const it=DN.items.find(x=>String(x.id)===id);if(!it)return;DN.busy=id;dnPaint();
+  let r=await api('DELETE','/api/mobile/assignments/'+encodeURIComponent(id));
+  if(r.ok&&(r.status===404||r.status===405))r=await api('POST',`/api/mobile/assignments/${encodeURIComponent(id)}/withdraw`,JSON.stringify({}));
+  DN.busy='';
+  if(r.ok&&r.status>=200&&r.status<300&&!(r.json&&r.json.success===false)){DN.items=DN.items.filter(x=>String(x.id)!==id);DN.open='';const q=Q.find(x=>x.aid&&String(x.aid)===id);if(q){q.status='deleted';q.delAt=Date.now();q.msg='Laporan ditarik';saveQ();}dnPaint();toast('Laporan sensus ditarik.');return;}
+  let m=r.ok?((r.json&&r.json.message)||'Kode '+r.status):(r.message||'Gagal');if(!r.ok&&r.reason==='method')m='Perlu aplikasi (APK) versi terbaru';else if(!r.ok&&r.reason==='login')m='Login 168railway dulu';else if(r.ok&&(r.status===404||r.status===405))m='168railway belum menerima penarikan dari aplikasi ('+r.status+')';
+  dnPaint();toast('Gagal menarik laporan: '+m);}
+/* v7.8.8: confirm / reject sensus ke 168railway (belum teruji — pengguna yang mencoba pertama kali) */
+async function dnVote(id,kind){const it=DN.items.find(x=>String(x.id)===id);if(!it)return;DN.busy=id;dnPaint();
+  let r=await api('POST',`/api/mobile/assignments/${encodeURIComponent(id)}/${kind}`,JSON.stringify({}));
+  if(r.ok&&(r.status===404||r.status===405))r=await api('POST',`/api/mobile/assignments/${encodeURIComponent(id)}/vote`,JSON.stringify({type:kind,vote:kind}));
+  DN.busy='';
+  if(r.ok&&r.status>=200&&r.status<300&&!(r.json&&r.json.success===false)){DN.vote[id]=kind;const ks=kind==='confirm'?['confirmations_count']:['rejections_count'];it[ks[0]]=(kind==='confirm'?dnUp(it):dnDown(it))+1;dnPaint();toast(kind==='confirm'?`Sensus KA ${String((it.train||{}).train_number||'').replace(/^KA\s*/i,'')} dikonfirmasi.`:'Sensus ditolak.');return;}
+  let m=r.ok?((r.json&&r.json.message)||'Kode '+r.status):(r.message||'Gagal');if(!r.ok&&r.reason==='login')m='Login 168railway dulu';else if(r.ok&&(r.status===404||r.status===405))m='168railway belum menerima '+kind+' dari aplikasi ('+r.status+')';
+  dnPaint();toast('Gagal: '+m);}
+async function dnLoad(reset){
+  if(reset){DN.q=dnNorm($('dnq').value.trim());DN.page=0;DN.items=[];DN.more=true;DN.err=null;DN.seq++;DN.srv=null;DN.scan=0;}
+  if(DN.loading&&!reset)return;if(!DN.more)return;
+  const seq=DN.seq;DN.loading=true;dnPaint();
+  let got=0;
+  /* 168railway bisa saja mengabaikan kata kunci: kalau begitu, halaman-halaman berikutnya disaring di aplikasi (maks. 40 halaman per pencarian) */
+  for(let k=0;k<8;k++){
+    const r=await getJ('/sensus-sarana/data',{page:DN.page+1,search:DN.q?$('dnq').value.trim():''});
+    if(seq!==DN.seq)return;
+    if(r.err){DN.err=r.err;break;}
+    const d=Array.isArray(r.j.data)?r.j.data:[];DN.page++;DN.scan++;
+    if(DN.q&&DN.srv==null&&d.length)DN.srv=d.every(it=>dnMatch(it,DN.q));
+    const m=d.filter(it=>dnMatch(it,DN.q));DN.items=DN.items.concat(m);got+=m.length;
+    const pg=r.j.pagination||{};DN.more=d.length>0&&pg.has_more!==false&&!(DN.q&&!DN.srv&&DN.scan>=40);
+    if(!DN.more||!DN.q||DN.srv||got>=12)break;
+    dnPaint();}
+  DN.loading=false;dnPaint();}
+function dnPaint(){const L=$('dList');if(!L)return;
+  if(DN.err&&!DN.items.length){L.innerHTML=errBox(DN.err,'dnRetry');return;}
+  const body=DN.items.map(dnCard).join('');
+  const scanNote=DN.q&&DN.srv===false?`<div class="dns-note">Dicari di ${DN.scan} halaman laporan terbaru 168railway${DN.more?'':' (semua sudah dicari)'}.</div>`:'';
+  const tail=DN.loading?`<div class="pg-msg">${DN.q&&DN.srv===false?'Mencari di laporan lama… (halaman '+DN.scan+')':'Memuat dinasan…'}</div>`:DN.more&&DN.items.length?'<button class="more2" type="button" id="dnMore">Muat lagi</button>':DN.more&&DN.q?'<button class="more2" type="button" id="dnMore">Cari di laporan yang lebih lama</button>':(!DN.items.length?`<div class="pg-msg">${DN.q?'Belum ada sensus untuk '+esc($('dnq').value.trim())+'.':'Belum ada data dinasan.'}</div>`:'');
+  L.innerHTML=body+scanNote+tail;}
+function openDns(){openEl($('pgDns'));if(!DN.items.length||Date.now()-(DN.at||0)>5*60e3){DN.at=Date.now();dnLoad(true);}}
+{const ic=document.querySelector('#pgDns .dns-ic');if(ic)ic.innerHTML=DNS_IC;}
+let dDeb=0;$('dnq').addEventListener('input',()=>{togClr('dnq');clearTimeout(dDeb);dDeb=setTimeout(()=>{DN.at=Date.now();dnLoad(true);},450);});
+$('dnq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dnq').blur();hideKb();clearTimeout(dDeb);dnLoad(true);}});
+$('dList').addEventListener('click',e=>{const x=e.target.closest('[data-dx]');if(x){DN.open=DN.open===x.dataset.dx?'':x.dataset.dx;DN.cf='';dnPaint();return;}
+  const v=e.target.closest('[data-dv]');if(v){const key=v.dataset.dv+'|'+v.dataset.id;if(DN.cf===key){DN.cf='';dnVote(v.dataset.id,v.dataset.dv);}else{DN.cf=key;dnPaint();clearTimeout(DN.cft);DN.cft=setTimeout(()=>{if(DN.cf===key){DN.cf='';dnPaint();}},4000);}return;}
+  const w=e.target.closest('[data-dwd]');if(w){const key='wd|'+w.dataset.dwd;if(DN.cf===key){DN.cf='';dnWithdraw(w.dataset.dwd);}else{DN.cf=key;dnPaint();clearTimeout(DN.cft);DN.cft=setTimeout(()=>{if(DN.cf===key){DN.cf='';dnPaint();}},4000);}return;}
+  const lk=e.target.closest('[data-dlok]');if(lk){closeEl($('pgDns'));openSarana(lk.dataset.dlok);return;}
+  const ch=e.target.closest('[data-dchg]');if(ch){openDin({q:ch.dataset.dchg});return;}
+  if(e.target.closest('#dnMore')){dnLoad(false);return;}if(e.target.closest('#dnRetry')){dnLoad(true);return;}if(e.target.closest('[data-login]')){openLogin168();return;}});
+$('dList').addEventListener('scroll',()=>{const L=$('dList');if(DN.items.length&&L.scrollTop+L.clientHeight>L.scrollHeight-400&&(!DN.q||DN.srv))dnLoad(false);});
+$('dnsAdd').addEventListener('click',()=>{try{document.activeElement.blur();}catch(e){}hideKb();openDin();});
 (()=>{const nav=$('bnav'),fab=$('fabDin');
   $('bnC').replaceWith(fab);
-  fab.innerHTML='<span class="cc"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="t">Tambah Dinasan</span>';
-  fab.setAttribute('aria-label','Tambah Dinasan');paintBadge();
+  fab.innerHTML='<span class="cc">'+DNS_IC+'</span><span class="t">Dinasan</span>';/* v7.8.8: tombol tengah membuka halaman Dinasan */
+  fab.setAttribute('aria-label','Dinasan');paintBadge();
   const sync=()=>{const cur=[...document.querySelectorAll('.tab')].find(t=>t.getAttribute('aria-selected')==='true');const v=cur?cur.dataset.v:'jadwal';
     nav.querySelectorAll('.bn[data-nv]').forEach(b=>{if(b.dataset.nv==='queue')return;if(b.dataset.nv===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});};
   nav.addEventListener('click',e=>{const b=e.target.closest('.bn[data-nv]');if(!b)return;const v=b.dataset.nv;
@@ -3193,7 +3457,7 @@ function bkSave(){try{if(!window.Android||!window.Android.saveBackup)return;
   window.Android.saveBackup(JSON.stringify({app:'JadwalPerLoop',v:1,saved:new Date().toISOString(),q:Q.slice(-300)}));}catch(e){}}
 window.__backupCb=(ok,where)=>{BK.err=ok?'':String(where||'gagal');if(ok){BK.at=Date.now();BK.where=String(where||'');try{localStorage.setItem('q_bk_at',BK.at);localStorage.setItem('q_bk_where',BK.where);}catch(e){}}try{bkPaint();}catch(e){}};
 window.__restoreCb=txt=>{if(txt==null){return;}let j;try{j=JSON.parse(txt);}catch(e){toast('File cadangan tidak terbaca.');return;}
-  const L=Array.isArray(j)?j:(j&&Array.isArray(j.q)?j.q:null);if(!L){toast('Ini bukan file cadangan antrean Jadwal per Loop.');return;}
+  const L=Array.isArray(j)?j:(j&&Array.isArray(j.q)?j.q:null);if(!L){toast('Ini bukan file cadangan antrean Railoop.');return;}
   const have=new Set(Q.map(x=>x.id));let n=0;L.forEach(x=>{if(!x||!x.id||have.has(x.id))return;if(x.status==='sending')x.status='waiting';Q.push(x);have.add(x.id);n++;});
   Q.sort((a,b)=>(a.created||0)-(b.created||0));qRevive();paintQueue();processQueue();toast(n?`${n} item antrean dipulihkan dari cadangan.`:'Semua item di cadangan sudah ada di antrean.');};
 function bkPaint(){const el=$('qPane');if(!el||el.hidden)return;let b=el.querySelector('.qbk');if(!b){b=document.createElement('div');b.className='qbk';el.prepend(b);}
@@ -3566,7 +3830,7 @@ function carStrip(t){const ser=serOf(t.seri+' '+t.nama,t.moda)||'jr205',F=formOf
   return K.map((k,i)=>{const [c,lab0]=carType(k),fc=F&&F[i],lab=fc?TYL[fc]:lab0;let cab='';if(ser==='whoosh'||ser==='whooshcit'||!hasT){cab=i===0?'L':i===n-1?'R':'';}else if(c==='TC')cab=i<n/2?'L':'R';
     return `<li><div class="car2${k.lepas?' out':''}" title="${esc(k.no)}"><span class="p">${i+1}</span><svg viewBox="0 0 100 30" aria-hidden="true">${D(cab,c,i)}</svg><span class="n">${esc(k.no)}</span>${lab?`<span class="ty ${fc||c}">${lab}</span>`:''}</div></li>`;}).join('');}
 /* jumlah kereta & seri: sensus hari ini -> alokasi loop -> default lintas */
-const NP={formKey:'',form:null,t0:0,raf:0,last:0,rk:'',route:null};
+const NP={formKey:'',form:null,t0:0,raf:0,last:0,rk:'',route:null};window.__NP=NP;
 function npForm(){const t=KA.t;if(!t)return {sf:12,series:'jr205',sensus:null};
   const key=[t.train_number,t.train_name,t.relation,S?Object.keys(S.loop||{}).length:0,SR?SR.rangkaian.length:0].join('|');if(NP.formKey===key&&NP.form)return NP.form;
   const k=lineKey(t.train_name,t.relation),moda=modaOf168(t.train_name)||'';let lp=null;try{lp=loopFor(t);}catch(e){}
@@ -3935,7 +4199,17 @@ function npLineSVG(R,st,ts){const lc=(LINES[R.lk]||LINES.B).c,S=npView().S,BAR='
       if(!fits1&&sp2.length>1){body=`<tspan x="${xc}" dy="0">${esc(sp2[0])}</tspan><tspan x="${xc}" dy="1.1em">${esc(sp2[1])}</tspan>`;two=true;}
       const y0=Math.min(s.y+18,(two?159:170)-oy);o+=`<text x="${xc}" y="${y0.toFixed(1)}" text-anchor="middle" font-size="${fK.toFixed(2)}" font-weight="${fw}" fill="${cl}" font-family="Nunito,Inter,sans-serif">${body}</text>`;}});
   return `<g transform="translate(0,${oy.toFixed(1)})">${o}</g>`;}
-function npK1(){const t=KA.t;if(!t)return null;const key=today+'|'+t.train_number+'|'+JSON.stringify(K1S.refs);if(KA.k1k!==key){KA.k1k=key;const r=k1ForTrain(t);KA.k1v=r?r.pos:null;}return KA.k1v;}
+/* v7.8.8: LRT Jabodebek, MRT Jakarta & LRT Jakarta nomor keretanya tetap menurut arah (tujuan akhir) */
+const K1_FIX=['BK','CB','M','S','A'];
+function k1Fixed(t){try{const k=lineKey(t.train_name,t.relation);if(!K1_FIX.includes(k))return null;
+  if(k==='A'){/* CL Basoetta: sampai Duri kereta 1 di depan; di Duri putar arah, Duri–BST (atau Duri–Manggarai/Bogor) kereta 6 di depan */
+    const S=KA.stops||[],iD=S.findIndex(x=>/duri/i.test(String(x.nm||'')));if(iD<0)return 1;const st=npState();if(!st)return 1;
+    const at=st.p.type==='at'||st.p.type==='before',ci=at?st.cur:st.nx;return ci==null?1:(at?ci<iD:ci<=iD)?1:0;}
+  const S=KA.stops||[],last=S.length?String(S[S.length-1].nm||S[S.length-1].station_name||''):'',d=(last+' '+String(t.relation||'').split(/[-–>]/).pop()).toLowerCase();
+  if(k==='BK'||k==='CB')return /dukuh atas/.test(last.toLowerCase()||d)?1:0;
+  if(k==='M')return /lebak bulus/.test(last.toLowerCase()||d)?0:1;
+  return /kelapa gading|pegangsaan/.test(last.toLowerCase()||d)?0:1;}catch(e){return null;}}
+function npK1(){const t=KA.t;if(!t)return null;{const fx=k1Fixed(t);if(fx!=null)return fx;}const key=today+'|'+t.train_number+'|'+JSON.stringify(K1S.refs);if(KA.k1k!==key){KA.k1k=key;const r=k1ForTrain(t);KA.k1v=r?r.pos:null;}return KA.k1v;}
 function npFormSVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),lc=(LINES[k]||LINES.B).c,S=npView().S,f=npForm();let o=NPGRAD+pidsDef(f.series);
   /* v6.6: dwibahasa; "Berhenti di" diganti "Stasiun saat ini" / "Current station" */
   const lab=st.p.type==='at'?(en?'Current station':'Stasiun saat ini'):st.p.type==='before'?(en?'Departing from':'Berangkat dari'):st.p.type==='after'?(en?'Arrived at':'Tiba di'):(en?'Next station':'Stasiun berikutnya');
@@ -3944,8 +4218,8 @@ function npFormSVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation),lc=
   const tw=npTW(lab+' : '+snm,800,hf),PW=Math.min(PWm,Math.max(312,tw+64)),PX=MX-PW/2,IX=PX+20,TX=IX+12+(PW-52-tw)/2;
   o+=`<rect x="${PX.toFixed(1)}" y="5" width="${PW.toFixed(1)}" height="23" rx="11.5" fill="#fff" stroke="#c7d6e2" stroke-width=".8"/><g transform="translate(${IX.toFixed(1)},16.5)"><rect x="-6" y="-6" width="12" height="11" rx="2" fill="none" stroke="${lc}" stroke-width="1.6"/><path d="M-6 0 H6" stroke="${lc}" stroke-width="1.3"/><circle cx="-3" cy="3" r="1" fill="${lc}"/><circle cx="3" cy="3" r="1" fill="${lc}"/></g>`;
   o+=`<text x="${(TX+tw/2).toFixed(1)}" y="${(16.5+hf*.38).toFixed(1)}" text-anchor="middle" font-size="${hf.toFixed(2)}" font-weight="800" fill="#16202b" font-family="Nunito,Inter,sans-serif">${lab} : <tspan fill="${lc}">${esc(snm)}</tspan></text>`;
-  const kp=npK1(),n=f.sf,D=pidsD(f.series),g=2.4,Wd=VW-28,cw=(Wd-(n-1)*g)/n,h=Math.max(20,Math.min(34,cw/2.6)),sx=cw/100,sy=h/30,y0=72-h/2;
-  for(let i=0;i<n;i++){const x=14+i*(cw+g),cab=i===0?'L':i===n-1?'R':'';
+  const kp=npK1(),n=f.sf,D=pidsD(f.series),g=2.4,Wd=VW-28,cw0=(Wd-(n-1)*g)/n,h=Math.max(20,Math.min(34,cw0/2.6)),cw=Math.min(cw0,h*100/30*1.08),sx=cw/100,sy=h/30,y0=72-h/2,x0=MX-(n*cw+(n-1)*g)/2;/* v7.8.8: kereta pendek (mis. LRT Jakarta) tidak ditarik melebar memenuhi layar */
+  for(let i=0;i<n;i++){const x=x0+i*(cw+g),cab=i===0?'L':i===n-1?'R':'';
     if(i<n-1)o+=NPW((x+cw).toFixed(2),(y0+h*.3).toFixed(2),g,(h*.45).toFixed(2),'#5b6672');
     o+=`<g transform="translate(${x.toFixed(2)},${y0.toFixed(2)}) scale(${sx.toFixed(4)},${sy.toFixed(4)})">${D(cab,i,n)}</g>`;
     {const no=kp===0?i+1:n-i,hl=kp!=null&&no===1;/* v7.5.6: nomor kereta mengikuti posisi kereta 1 dari sensus; kereta 1 disorot */
@@ -4058,7 +4332,7 @@ const tick=()=>{if(fmtDay.format(new Date())!==today&&!document.body.classList.c
 tick();setInterval(tick,1000);
 /* ===================== v4.5: PIDS pilihan — CLI-125 (bawaan), CLI-225, LRT Jabodebek, LRT Jakarta ===================== */
 const PSTYLES=[['c125','CLI-125'],['c225','CLI-225'],['jbd','iE203'],['jkt','LRV 1100'],['mrt','MRTJ 1000']];
-const PST={k:'c125',t0:0,m:'led',rs:'c125'};/* v7.5.1: tiap buka jadwal perjalanan, PIDS mulai dari CLI-125 */
+window.__P2=()=>PST;const PST={k:'c125',t0:0,m:'led',rs:'c125'};/* v7.5.1: tiap buka jadwal perjalanan, PIDS mulai dari CLI-125 */
 const P2VB={c225:[800,210],jbd:[800,200],jkt:[800,470],mrt:[800,200]};
 const P2F='Nunito,Inter,sans-serif';
 const p2e=s=>esc(String(s==null?'':s));
@@ -4133,13 +4407,16 @@ function p2Win(C,xs,back){const S=C.S,last=S.length-1,u=C.st.u,m=xs.length,mid=m
   return {N,xOf};}
 const p2From=C=>{const st=C.st;return st.p.type==='move'?st.p.i:st.cur>=0?st.cur:0;};
 /* v7.8.7: status pintu — tiba di stasiun: 10 detik "pintu akan terbuka"; 10 detik sebelum berangkat: "pintu akan tertutup" */
-function doorSt(st,S,now){if(!st||!S||!S.length)return null;const ty=st.p.type;if(ty!=='at'&&ty!=='after'&&ty!=='before')return null;
+function doorSt(st,S,now){if(!st||!S||!S.length)return null;const ty=st.p.type;
+  /* v7.8.8 iE203: layar pintu dibuka diputar bersama pengumumannya (LRT Jabodebek 100 m, lainnya 300 m sebelum tiba), bukan saat tiba */
+  if(PST.k==='jbd'&&DOOR.jo&&DOOR.jo.tid===((KA.t&&KA.t.train_id)||'')){const el=(now-DOOR.jo.t)/1000,i=DOOR.jo.nx;if(el>=0&&el<10&&((ty==='move'&&st.nx===i)||((ty==='at'||ty==='after')&&st.cur===i)))return {k:'open',t:el,i,pre:1};}
+  if(ty!=='at'&&ty!=='after'&&ty!=='before')return null;
   const i=st.cur,s=S[i];if(!s)return null;const key=((KA.t&&KA.t.train_id)||'')+'|'+S.length+'|'+i+'|'+ty;
   if(!DOOR.arr||DOOR.arr.key!==key)DOOR.arr={key,t:now};
-  if(ty!=='before'&&!(ty==='at'&&i===0)){const a=s.a!=null?s.a:s.d,el=st.live||a==null?(now-DOOR.arr.t)/1000:(nowM()-a)*60;if(el>=0&&el<10)return {k:'open',t:el,i};}
+  if(PST.k!=='jbd'&&ty!=='before'&&!(ty==='at'&&i===0)){const a=s.a!=null?s.a:s.d,el=st.live||a==null?(now-DOOR.arr.t)/1000:(nowM()-a)*60;if(el>=0&&el<10)return {k:'open',t:el,i};}
   if(ty!=='after'){const d=s.d!=null?s.d:null;if(d!=null){const rem=(d-nowM())*60;if(rem>0&&rem<=10)return {k:'close',t:10-rem,i};}}
   return null;}
-const DOOR={arr:null,aw:null,last:''};
+const DOOR={arr:null,aw:null,last:'',jo:null,ja:''};
 /* layar pintu CLI-225: pintu terbuka (toska, panah membuka ke tepi) / pintu tertutup (biru, panah menutup ke tengah) */
 function p2Door(C,dr){const W=800,H=210,en=dr.t>=5,t=dr.t%5,op=dr.k==='open';P2CY=(op?'dopen':'dclose')+(en?'|en':'');
   const nm=npShort((C.at?C.cur:C.nx).nm).toUpperCase();
@@ -4172,6 +4449,18 @@ function p2Aware(C,el,ts){const en=Math.floor(el/10)%2===1,half=el%10>=5;P2CY='a
   g+=p2T(467,127,en?'BE AWARE OF WHICH SIDE DOOR WILL OPEN':'PERHATIKAN SISI PINTU YANG AKAN TERBUKA',{fs:17,fw:800,max:440,min:9});
   return g;}
 /* ---------------- CLI-225 (INKA iE305): layar biru lebar ---------------- */
+
+/* v7.8.8: CLI-225 sebelum berangkat (video 0:00–0:09): biru, lencana lin + nama lin di kiri, logo KAI Commuter putih kanan atas,
+   "SELAMAT DATANG DI / KERETA COMMUTER INDONESIA" bergantian 5 detik dengan "WELCOME TO / ..." */
+function p2WelC225(C,en){const W=800,H=210,{k,lc}=C,D=LINES[k]||LINES.B,sv=p2Svc(k);P2CY='w225'+(en?'|en':'');
+  let o=`<defs>${P2WHT}<linearGradient id="w225g" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#1f64d6"/><stop offset="1" stop-color="#2f8ef2"/></linearGradient></defs>`;
+  o+=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#0e1116"/><rect x="8" y="8" width="${W-16}" height="${H-16}" rx="9" fill="url(#w225g)"/>`;
+  o+=`<circle cx="76" cy="98" r="36" fill="#fff"/><circle cx="76" cy="98" r="31" fill="none" stroke="${lc}" stroke-width="8"/><text x="76" y="${D.l.length>1?108:112}" text-anchor="middle" font-size="${D.l.length>1?27:38}" font-weight="900" fill="#2a3442" font-family="${P2F}">${p2e(D.l)}</text>`;
+  {const t=lineEn(k).toUpperCase(),f=p2Fit(t,124,11,700,7);o+=`<text x="76" y="${(156+f.fs*.36).toFixed(1)}" font-size="${f.fs.toFixed(2)}" font-weight="700" fill="#e6efff" text-anchor="middle" font-family="${P2F}">${f.l.map((l,i)=>`<tspan x="76"${i?` dy="${(f.fs*1.2).toFixed(1)}"`:''}>${p2e(l)}</tspan>`).join('')}</text>`;}
+  const lg=p2Logo('kci',772,22,34,'end');o+=`<g filter="url(#p2wht)">${lg.s}</g>`;
+  const nm=sv==='kci'?'KERETA COMMUTER INDONESIA':String(P2SVCN[sv]||'').toUpperCase();
+  o+=p2T(458,92,en?'WELCOME TO':'SELAMAT DATANG DI',{fs:30,fw:800,c:'#fff',max:540,min:14})+p2T(458,134,nm,{fs:30,fw:800,c:'#fff',max:560,min:14});
+  return o;}
 function p2C225(C,el,ts){if(C.door)return p2Door(C,C.door);const W=800,H=210,{st,k,lc}=C,D=LINES[k]||LINES.B;let o='';
   o+=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#0e1116"/><rect x="8" y="8" width="${W-16}" height="${H-16}" rx="9" fill="url(#p2blue)"/>`;
   o+=`<defs><linearGradient id="p2blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a63c4"/><stop offset="1" stop-color="#2c52ad"/></linearGradient></defs>`;
@@ -4208,7 +4497,8 @@ function p2C225(C,el,ts){if(C.door)return p2Door(C,C.door);const W=800,H=210,{st
       g+=`<line x1="${a[1]+11}" y1="${y}" x2="${b[1]-11}" y2="${y}" stroke="#fff" stroke-width="${solidW?6:5}" ${solidW?'':'stroke-dasharray="14 11"'} opacity="${solidW?1:.85}"/>`;}
     let inC='#fff';/* v7.8.6: titik putih di tengah stasiun berikutnya ikut kuning saat ujung panah sudah mendekati */
     if(act){const xn=W.xOf(nxI),xp=W.xOf(pI);g+=`<line x1="${xn+12}" y1="${y}" x2="${xp-10}" y2="${y}" stroke="#f6c41b" stroke-width="7" stroke-linecap="round"/>`;
-      const ax=moving?Math.max(xn+14,Math.min(xp-14,W.xOf(st.u))):xp-10;g+=`<path d="M${(ax-4).toFixed(1)} ${y} l18 -13 v26 Z" fill="#f6c41b"/>`;
+      const ax=moving?Math.max(xn+16,Math.min(xp-36,W.xOf(st.u))):xp-36;/* v7.8.8: panah besar ala CLI-225 asli (mata panah bertakik, garis tepi gelap) */
+      g+=`<path d="M${(ax-2).toFixed(1)} ${y} L${(ax+22).toFixed(1)} ${y-17} Q${(ax+26).toFixed(1)} ${y-19} ${(ax+25).toFixed(1)} ${y-14} L${(ax+17).toFixed(1)} ${y} L${(ax+25).toFixed(1)} ${y+14} Q${(ax+26).toFixed(1)} ${y+19} ${(ax+22).toFixed(1)} ${y+17} Z" fill="#f6c41b" stroke="#5b4616" stroke-width="1.8" stroke-linejoin="round"/>`;
       if(moving){const t=Math.max(0,Math.min(1,(ax-(xn+14))/28)),m=(a,b)=>Math.round(a+(b-a)*t);inC=`rgb(${m(246,255)},${m(196,255)},${m(27,255)})`;}}
     N.forEach(([i,x],q)=>{const isN=i===nxI,s=S[i],ps=s.pass&&!isN,up=q%2===0;
       g+=ps?`<circle cx="${x}" cy="${y}" r="6" fill="#4a68b8" stroke="#9fb0dc" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="${isN?10:8}" fill="${isN?'#f6c41b':'#c8d4ef'}"/><circle cx="${x}" cy="${y}" r="${isN?4.5:3.4}" fill="${isN?inC:'#5a77c4'}"/>`;
@@ -4284,7 +4574,43 @@ function p2C225(C,el,ts){if(C.door)return p2Door(C,C.door);const W=800,H=210,{st
   return o+`<g opacity="${op.toFixed(2)}">${g}</g>`;}
 
 /* ---------------- LRT Jabodebek: layar putih lebar, garis hijau/biru ---------------- */
-function p2Jbd(C,el,ts){const W=800,H=200,{st,k,lc}=C;let o='';const navy='#26306b';
+
+/* v7.8.8: layar pintu iE203 (LRT Jabodebek): putih, panel pintu abu-abu, chevron hijau keluar (buka) / merah masuk (tutup); 5 dtk Indonesia + 5 dtk Inggris, animasi sekali per bahasa */
+function p2JbdDoor(C,dr){const W=800,H=200,en=dr.t>=5,t=dr.t%5,op=dr.k==='open';P2CY=(op?'jdopen':'jdclose')+(en?'|en':'');
+  const e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,pr=op?Math.max(0,Math.min(1,(t-.3)/1.1)):Math.max(0,Math.min(1,(t-.9)/1.4)),o=op?e(pr):1-e(pr);/* 0 = tertutup, 1 = terbuka */
+  const cy=104,ph=68,pw=24,gap=2,px=gap/2+(op?208:268)*o,chx=op?66+232*o:72+(326-72)*o;
+  const navy='#2b2f7a',red='#c9303a',grn='#2db24a',col=op?grn:red,id='jdcl'+Math.round(px*10);
+  let g=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#101317"/><rect x="8" y="8" width="${W-16}" height="${H-16}" rx="8" fill="#eef0f8"/>`;
+  g+=`<defs><clipPath id="${id}"><rect x="${(400-px).toFixed(1)}" y="20" width="${(2*px).toFixed(1)}" height="170"/></clipPath><clipPath id="jdfr"><rect x="8" y="8" width="${W-16}" height="${H-16}" rx="8"/></clipPath></defs>`;
+  const txt=op?(en?['Doors on this side','will open']:['Pintu sisi ini','akan dibuka']):[en?'Doors are Closing':'Pintu Akan Ditutup'];
+  g+=`<g clip-path="url(#${id})">`+(txt.length>1?p2T(400,cy-17,txt[0],{fs:34,fw:800,c:navy,max:380,min:16})+p2T(400,cy+21,txt[1],{fs:34,fw:800,c:navy,max:380,min:16}):p2T(400,cy+2,txt[0],{fs:40,fw:800,c:red,max:470,min:18}))+`</g>`;
+  const panel=x=>`<rect x="${(x-pw/2).toFixed(1)}" y="${cy-ph/2}" width="${pw}" height="${ph}" rx="3" fill="#8c95a3"/><rect x="${(x-4.5).toFixed(1)}" y="${cy-ph/2+12}" width="9" height="30" rx="2" fill="#e4e7ee"/>`;
+  g+=panel(400-px-pw/2)+panel(400+px+pw/2);
+  const chev=(x,dir)=>`<path d="M${(x-dir*14).toFixed(1)} ${cy-30} L${(x+dir*14).toFixed(1)} ${cy} L${(x-dir*14).toFixed(1)} ${cy+30}" fill="none" stroke="${col}" stroke-width="13" stroke-linejoin="miter" stroke-miterlimit="3"/>`;
+  /* buka: chevron menunjuk keluar (< kiri, > kanan); tutup: menunjuk ke dalam (> kiri, < kanan) */
+  g+=`<g clip-path="url(#jdfr)">${chev(400-chx,op?-1:1)+chev(400+chx,op?1:-1)}</g>`;
+  return g;}
+
+/* v7.8.8: iE203 — animasi kereta masuk peron saat pengumuman "akan tiba" (peron saja, tanpa eskalator/tangga karena tiap stasiun beda) */
+function p2JbdArr(C,t){const W=800,H=200,{st,k,lc}=C,navy='#26306b',nxS=C.S[st.nx];P2CY='jarr';
+  let o=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#101317"/><rect x="8" y="8" width="${W-16}" height="${H-16}" rx="8" fill="#f3f5fa"/>`;
+  const sv=p2Svc(k),lg=p2Logo(sv,22,sv==='whoosh'?22:17,sv==='whoosh'?20:30);o+=lg.s;
+  const cd=String(p2CodeAny(k,nxS)||'').split('|'),nm=npShort(nxS.nm),nw=Math.min(300,npTW(nm,800,19));
+  const cx=400-(nw+150)/2;o+=p2T(cx+50,33,'Next Station',{fs:12,fw:600,c:navy})+`<circle cx="${cx+118}" cy="32" r="12" fill="#fff" stroke="${lc}" stroke-width="2.4"/>`+(cd[1]?p2T(cx+118,28,cd[0],{fs:5.5,fw:700,c:navy})+p2T(cx+118,36,cd[1],{fs:7,fw:800,c:navy}):p2T(cx+118,32,cd[0],{fs:7,fw:800,c:navy,max:20}))+p2T(cx+138,33,nm,{fs:19,fw:800,c:navy,a:'start',max:300,min:11});
+  o+=`<rect x="8" y="52" width="${W-16}" height="6" fill="${lc}"/>`;
+  /* peron */
+  const py=150;o+=`<rect x="70" y="${py}" width="660" height="13" fill="${navy}"/><rect x="70" y="${py+13}" width="660" height="20" fill="#dde1ea"/><path d="M70 ${py+13}h660" stroke="#f2c230" stroke-width="2.4" stroke-dasharray="10 6"/>`;
+  /* kereta masuk dari kanan, melambat lalu berhenti (2,6 dtk) */
+  const f=npForm(),n=Math.max(2,Math.min(12,f.sf||6)),gap=4,tw=600,cw=(tw-(n-1)*gap)/n,ch=Math.min(26,Math.max(16,cw*.42)),x0=100,y0=py-ch-3;
+  const p=Math.max(0,Math.min(1,t/2.6)),ease=1-Math.pow(1-p,3),dx=(1-ease)*640;
+  const kp=npK1(),num=i=>kp==null?'':kp?i+1:n-i;/* depan = kiri (arah tujuan) */
+  o+=`<defs><clipPath id="jarrc"><rect x="64" y="60" width="672" height="${py-58}"/></clipPath></defs><g clip-path="url(#jarrc)"><g transform="translate(${dx.toFixed(1)},0)">`;
+  for(let i=0;i<n;i++){const x=x0+i*(cw+gap),r=i===0?`M${x+cw} ${y0}H${x+10}Q${x} ${y0} ${x} ${y0+10}V${y0+ch}H${x+cw}Z`:i===n-1?`M${x} ${y0}H${x+cw-10}Q${x+cw} ${y0} ${x+cw} ${y0+10}V${y0+ch}H${x}Z`:`M${x} ${y0}H${x+cw}V${y0+ch}H${x}Z`;
+    o+=`<path d="${r}" fill="#fff" stroke="#7e8796" stroke-width="2"/>`;if(n<=8&&num(i)!=='')o+=p2T(x+cw/2,y0+ch/2+1,String(num(i)),{fs:Math.min(15,ch*.62),fw:800,c:navy});}
+  o+=`</g></g>`;
+  if(p>=1){const bl=.45+.55*Math.abs(Math.sin(t*2.6));o+=`<g opacity="${bl.toFixed(2)}"><path d="M86 ${y0+ch/2} h-34 m12 -12 l-12 12 l12 12" fill="none" stroke="#d6262d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;}
+  return o;}
+function p2Jbd(C,el,ts){if(C.door)return p2JbdDoor(C,C.door);if(PA.arr&&!C.at&&C.st.p.type==='move'&&(!PA.arr.until||performance.now()<PA.arr.until)&&C.S[C.st.nx]&&C.S[C.st.nx].nm===PA.arr.nm)return p2JbdArr(C,(performance.now()-PA.arr.t0)/1000);const W=800,H=200,{st,k,lc}=C;let o='';const navy='#26306b';
   o+=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#101317"/><rect x="8" y="8" width="${W-16}" height="${H-16}" rx="8" fill="#f3f5fa"/>`;
   const code=s=>p2CodeAny(k,s);const ring=(x,y,r,c2,cd,big)=>{const [a,b]=String(cd||'').split('|');return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${c2}" stroke-width="${big?8:4}"/>${b?p2T(x,y-r*.22,a,{fs:r*.48,fw:700,c:navy})+p2T(x,y+r*.4,b,{fs:r*.6,fw:800,c:navy}):p2T(x,y,a,{fs:r*(String(a).length>3?.42:.55),fw:800,c:navy,max:r*1.6})}`;};
   const S=C.S,moving=st.p.type==='move',fr=moving?(st.p.f||0):0,last=st.nx===S.length-1;
@@ -4637,7 +4963,7 @@ async function paFetch(){let txt=null;
   if(!txt){try{const r=await fetch('pa_audio.json');if(r.ok)txt=await r.text();}catch(e){}}
   if(txt){try{const j=JSON.parse(txt);if(j&&j.c&&j.k&&j.ph){paIdb(true,{at:Date.now(),txt});return j;}}catch(e){}}return null;}
 /* versi suara minimal: cache lebih lama dari ini langsung diunduh ulang (16 Des: BNI City & Blok M BCA baru) */
-const PA_VER='2026.12.16.4';
+const PA_VER='2026.12.22.6';/* v7.8.8: kalimat pintu terbuka/ditutup & selamat datang */
 function paLoad(){if(PA.d)return Promise.resolve(PA.d);if(PA.ld)return PA.ld;
   PA.ld=(async()=>{const c=await paIdb(false);let j=null;
     if(c&&c.txt){try{j=JSON.parse(c.txt);}catch(e){}if(j&&String(j.v||'')<PA_VER){const n=await paFetch();if(n)j=n;}else if(j&&Date.now()-(c.at||0)>3*864e5)paFetch().then(n=>{if(n){PA.d=n;PA.buf.clear();}});}
@@ -4656,10 +4982,31 @@ function paChime(t,ch){const ac=PA.ac,A=(ch||PA.ch)==='A',g0=ac.createGain();g0.
   const T=A?[[727,1.05,1/2.6],[563,1.4,1/2.2]]:[[587,1.0,1/2.3],[494,1.5,1.5/2.3]],H=A?[[1,1],[3,.35],[5,.08]]:[[1,1],[2,.06]];
   T.forEach(([f,d,tc])=>{const g=ac.createGain();g.connect(g0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(A?.008:.012));g.gain.setTargetAtTime(0,t+(A?.008:.03),A?tc:d/2.3);
     H.forEach(([k,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f*k;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(t);o.stop(t+d+.8);});t+=d;});return t;}
+/* v7.8.8: chime LRT Jabodebek untuk tampilan iE203 — tiga nada lonceng naik G4–C5–E5 (393/524/659 Hz, dari video 10:14) */
+function paChimeJbd(t){const ac=PA.ac,g0=ac.createGain();g0.gain.value=.2;g0.connect(paOut());
+  [[393,0],[524,.8],[659,1.55]].forEach(([f,d])=>{const a=t+d,g=ac.createGain();g.connect(g0);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(1,a+.012);g.gain.setTargetAtTime(0,a+.03,.55);/* v7.8.8: diperlambat, lalu sedikit dipercepat lagi */
+    [[1,1],[2,.12],[3,.3],[5,.05]].forEach(([k,am])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f*k;ga.gain.value=am;o.connect(ga);ga.connect(g);o.start(a);o.stop(a+3.0);});});
+  return t+2.7;}
+/* v7.8.8: "ding-dong" pintu iE203 (551/440 Hz) ×3, diperlambat */
+function paDingDong(t){const ac=PA.ac,g0=ac.createGain();g0.gain.value=.2;g0.connect(paOut());/* v7.8.8: tempo asli video 9:05 (±0,55 dtk per pasang) */
+  for(let i=0;i<3;i++){[[551,0,.26],[440,.27,.24]].forEach(([f,d,L])=>{const a=t+i*.55+d,g=ac.createGain();g.connect(g0);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(1,a+.015);g.gain.setValueAtTime(1,a+L-.05);g.gain.linearRampToValueAtTime(0,a+L);
+    [[1,.9],[2,.06]].forEach(([k,am])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f*k;ga.gain.value=am;o.connect(ga);ga.connect(g);o.start(a);o.stop(a+L+.02);});});}
+  return t+1.65;}
+/* v7.8.8 (iE203): berangkat dari stasiun awal -> chime + "Selamat datang di <layanan> <lin>, tujuan akhir <stasiun>" + versi Inggris; layar selamat datang selama pengumuman ini */
+function paWelcome(S){if(!PA.on||PA.bg)return false;const D=PA.d;if(!D||!D.ph||!D.ph.wli||!S.length)return false;
+  const k=lineKey(KA.t.train_name,KA.t.relation),H=D.ph,dst=paFind(D,S[S.length-1]);if(!dst||!H['L_'+k+'_i']||!H['L_'+k+'_e'])return false;
+  const kcl=['A','B','C','R','T','TP','Y','YA'].includes(k),gen=PA.gen;
+  PA.wel={t0:performance.now(),en:1e15,until:performance.now()+60e3};try{const L=window.__paLog||(window.__paLog=[]);L.push(['welcome',S[S.length-1].nm,dst,Date.now(),k]);}catch(e){}
+  /* v7.8.8: LRT Jabodebek pakai kalimat utuh (lebih mulus, "el ar ti"); lin lain dirangkai dengan jeda rapat */
+  const dn=String(S[S.length-1].nm||'').toLowerCase(),dc=/dukuh atas/.test(dn)?'DKA':/jati ?mulya/.test(dn)?'JTM':/harjamukti/.test(dn)?'HJM':'',wf='W_'+k+'_'+dc;
+  const EN={at:()=>{if(PA.wel)PA.wel.en=performance.now();}},END={at:()=>{if(PA.wel)PA.wel.until=performance.now()+5000;}};
+  const P=dc&&H[wf+'_i']&&H[wf+'_e']?['ch',[wf+'_i',.7,EN,wf+'_e',END]]:['ch',['wli',...(kcl?['wcl']:[]),'L_'+k+'_i',.12,'wtj',dst,.7,EN,'wle','L_'+k+'_e',.12,'wbe',dst,END]];
+  PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});return true;}
 async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running'||gen!==PA.gen||!PA.on||PA.bg)return;
-  const bufs=[];for(const p of parts){if(p==='ch'){bufs.push('ch');continue;}const g=[];for(const id of p){if(typeof id==='number'){g.push(id);continue;}const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
+  if(typeof parts[0]==='function'){if(!parts[0]())return;parts=parts.slice(1);}/* v7.8.8: dilewati kalau sudah tidak relevan (mis. kereta keburu tiba) */
+  const bufs=[];for(const p of parts){if(p==='ch'||p==='dd'){bufs.push(p);continue;}const g=[];for(const id of p){if(typeof id==='number'||(id&&typeof id==='object'&&id.at)){g.push(id);continue;}const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
   if(gen!==PA.gen||!PA.on)return;let t=ac.currentTime+.08;
-  for(const b of bufs){if(b==='ch'){t=paChime(t)+.35;continue;}b.forEach((ab,i)=>{if(typeof ab==='number'){t+=ab;return;}const s=ac.createBufferSource();s.buffer=ab;s.connect(paOut());s.start(t);t+=ab.duration+(i<b.length-1?-.03:0);});t+=.45;}/* v7.8.1: potongan sedikit ditumpuk (bagian tepinya sudah fade) supaya sambungan antarkata tidak patah */
+  for(const b of bufs){if(b==='ch'){t=(PST.k==='jbd'?paChimeJbd(t):paChime(t))+.35;continue;}if(b==='dd'){t=paDingDong(t)+.3;continue;}b.forEach((ab,i)=>{if(typeof ab==='number'){t+=ab;return;}if(ab&&ab.at){const tt=t;setTimeout(()=>{try{ab.at();}catch(e){}},Math.max(0,(tt-ac.currentTime)*1000));return;}const s=ac.createBufferSource(),fg=ac.createGain();s.buffer=ab;s.connect(fg);fg.connect(paOut());const e0=t+ab.duration;fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(1,t+.025);fg.gain.setValueAtTime(1,Math.max(t+.025,e0-.06));fg.gain.linearRampToValueAtTime(0,e0);s.start(t);t+=ab.duration;/* v7.8.8: fade masuk 25 ms / keluar 60 ms, sambungan rapat tanpa jeda mati *//* v7.8.8: tiap potongan fade masuk/keluar */});t+=.45;}/* v7.8.1: potongan sedikit ditumpuk (bagian tepinya sudah fade) supaya sambungan antarkata tidak patah */
   await new Promise(r=>{PA.wake=r;setTimeout(r,Math.max(0,(t-ac.currentTime)*1000));});PA.wake=null;}
 /* v7.8.1: pengumuman transit di stasiun integrasi (stasiun berikutnya & tiba), gaya kalimat per layanan:
    Commuter Line = gaya KRL, MRT/LRT = singkat, Whoosh/KA Lokal KAI/Feeder = gaya KAI */
@@ -4672,8 +5019,18 @@ function paTrParts(D,s,kind,lg){try{const k=lineKey(KA.t.train_name,KA.t.relatio
     if(suf)o.push(st==='krl'?.1:0,suf);return o;}catch(e){return[];}}
 async function paSay(kind,s){if(!PA.on||PA.bg)return;const gen=PA.gen,D=await paLoad();if(!D||!s||!PA.on||PA.bg||gen!==PA.gen)return;const id=paFind(D,s);try{const L=window.__paLog||(window.__paLog=[]);L.push([kind,s.nm,id||'',Date.now()]);if(L.length>40)L.shift();}catch(e){}if(!id)return;
   const ti=paTrParts(D,s,kind,'i'),te=paTrParts(D,s,kind,'e');try{if(ti.length)window.__paLog[window.__paLog.length-1].push(ti.filter(x=>typeof x==='string').join(' '));}catch(e){}
-  const P=kind==='nx'?['ch',['nxi',id,...ti],'ch',['nxe',id,...te]]:['ch',[id,...ti,...(ti.length?[.2]:[]),'ari'],'ch',[id,...te,...(te.length?[.2]:[]),'are']];
+  const P=kind==='nx'?['ch',[{at:()=>{PA.wel=null;}},'nxi',id,...ti],'ch',['nxe',id,...te]]:['ch',[{at:()=>{PA.arr={t0:performance.now(),nm:s.nm};}},id,...ti,...(ti.length?[.2]:[]),'ari'],'ch',[id,...te,...(te.length?[.2]:[]),'are',{at:()=>{if(PA.arr)PA.arr.until=performance.now()+2500;}}]];
+  if(kind==='nx'&&PA.preGap){P.unshift([PA.preGap]);PA.preGap=0;}
+  if(kind==='ar')P.unshift(paStill(s));
   PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});}
+/* v7.8.8: masih menuju stasiun s (belum tiba)? */
+function paStill(s){return()=>{try{const st=npState(),S=npView().S;return !!(st&&st.p.type==='move'&&S[st.nx]&&S[st.nx].nm===s.nm);}catch(e){return false;}};}
+/* v7.8.8: "Hati-hati, pintu akan terbuka" (±300 m sebelum tiba) dan "Hati-hati, pintu akan ditutup" (±20 detik sebelum berangkat) */
+function paDoor(kind,s){if(!PA.on||PA.bg)return;const gen=PA.gen;
+  paLoad().then(D=>{if(!D||!D.ph||!D.ph.dbi||gen!==PA.gen)return;
+    const P=kind==='open'?[paStill(s),PST.k==='jbd'?'dd':'ch',['dbi',.35,'dbe']]:[()=>{try{const st=npState();return !!(st&&(st.p.type==='at'||st.p.type==='before')&&(npView().S[st.cur]||{}).nm===s.nm);}catch(e){return false;}},'ch',['dti',.35,'dte']];
+    try{const L=window.__paLog||(window.__paLog=[]);L.push(['door-'+kind,s.nm,'',Date.now()]);}catch(e){}
+    PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});});}
 function paRemain(st){const S=npView().S,nx=st.nx,N=S[nx];if(nx==null||!N||!isFinite(N.lat))return null;
   const L=KA.live&&Date.now()-KA.live.at<120e3?KA.live:null;if(L&&isFinite(L.lat))return dist(L.lat,L.lng,N.lat,N.lng);
   if(st.p.type!=='move')return null;const a=st.p.i,b=Math.min(st.p.j||a+1,S.length-1),A=S[a],B=S[b];if(!isFinite(A.lat)||!isFinite(B.lat))return null;
@@ -4687,12 +5044,21 @@ function paRemain(st){const S=npView().S,nx=st.nx,N=S[nx];if(nx==null||!N||!isFi
   rem=Math.max(0,D-s);}for(let k=b;k<nx&&k<S.length-1;k++)if(isFinite(S[k].lat)&&isFinite(S[k+1].lat))rem+=dist(S[k].lat,S[k].lng,S[k+1].lat,S[k+1].lng);return rem;}
 function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid='';return;}
   const st=npState();if(!st)return;const S=npView().S,tid=(KA.t&&KA.t.train_id)+'|'+S.length;
-  if(PA.tid!==tid){PA.tid=tid;PA.nxDone=null;PA.arDone=null;PA.prev='';PA.fresh=true;paLoad();}
+  if(PA.tid!==tid){PA.tid=tid;PA.nxDone=null;PA.arDone=null;PA.dbDone=null;PA.awDone=null;PA.dcDone=null;PA.prev='';PA.fresh=true;PA.wel=null;PA.arr=null;paLoad();}
   const ty=st.p.type,nx=st.nx,mv=ty==='move';
-  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=300){PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}PA.prev=ty;return;}
-  if(mv&&nx!=null&&PA.nxDone!==nx){PA.nxDone=nx;if(PA.prev!=='after')paSay('nx',S[nx]);}
-  if(mv&&nx!=null&&PA.arDone!==nx){const r=paRemain(st);if(r!=null&&r<=300){PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};paSay('ar',S[nx]);}}
+  if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=PA_AR_M)PA.arDone=nx;if(r!=null&&r<=300){PA.awDone=nx;if(PST.k!=='jbd'||r<=(['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation))?100:300))PA.dbDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}if((ty==='at'||ty==='before')&&st.cur!=null){const c=S[st.cur];if(c&&c.d!=null&&(c.d-nowM())*60<=20)PA.dcDone=st.cur;}PA.prev=ty;return;}
+  if(mv&&nx!=null&&PA.nxDone!==nx){PA.nxDone=nx;if(PA.prev!=='after'){if(PST.k==='jbd'&&st.p.i===0&&paWelcome(S))PA.preGap=5;paSay('nx',S[nx]);}}
+  /* v7.8.8: pengumuman "akan tiba" dimajukan ke ±1 km sebelum stasiun; ±300 m: layar "perhatikan sisi pintu" + "Hati-hati, pintu akan terbuka".
+     Semua pengumuman masuk antrean yang sama (tidak bertabrakan); yang terlambat dilewati kalau kereta keburu tiba. */
+  if(mv&&nx!=null){const r=paRemain(st);
+    if(PA.arDone!==nx&&r!=null&&r<=PA_AR_M){PA.arDone=nx;paSay('ar',S[nx]);}
+    /* v7.8.8: iE203 + LRT Jabodebek: pintu (layar + pengumuman) 100 m sebelum stasiun (masuknya pelan); selain itu 300 m */
+    const jL=PST.k==='jbd'&&['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation)),dM=jL?100:300;
+    if(PA.awDone!==nx&&r!=null&&r<=300){PA.awDone=nx;PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};if(PST.k!=='jbd'){PA.dbDone=nx;paDoor('open',S[nx]);}}
+    if(PST.k==='jbd'&&PA.dbDone!==nx&&r!=null&&r<=dM){PA.dbDone=nx;DOOR.jo={nx,t:performance.now(),tid:(KA.t&&KA.t.train_id)||''};paDoor('open',S[nx]);}}
+  if((ty==='at'||ty==='before')&&st.cur!=null&&st.cur<S.length-1){const c=S[st.cur],d=c&&c.d;if(d!=null&&PA.dcDone!==st.cur){const rem=(d-nowM())*60;if(rem>11&&rem<=20){PA.dcDone=st.cur;paDoor('close',c);}}}
   PA.prev=ty;}catch(e){}}
+const PA_AR_M=1000;window.__paDbg=()=>PA;window.__doorDbg=()=>DOOR;
 setInterval(paTick,700);
 /* v7.8.7: door chime per tampilan PIDS — CLI-225: buzzer dua nada (pintu terbuka: bunyi panjang; pintu tertutup: bunyi panjang lalu bip cepat);
    CLI-125: "pi-po" bergantian saat tiba, dengung pendek-panjang 10 detik sebelum berangkat. Tampilan lain menyusul */
@@ -4704,15 +5070,24 @@ function doorChime(style,kind){const ac=PA.ac;if(!ac||ac.state!=='running'||!PA.
     const F=[[2752,.46],[2660,.44],[5504,.05],[5320,.05]];
     if(kind==='open'){tone(F,t0,t0+2.24,.16,.5);for(let i=0;i<4;i++){const a=t0+2.46+i*.5;tone(F,a,a+.28,.16,.5);}}/* bunyi panjang 2,24 dtk lalu 4 bip pelan (0,28 nyala / 0,22 jeda) */
     else{tone(F,t0,t0+2.0,.16,.5);for(let i=0;i<23;i++){const a=t0+2.12+i*.12;tone(F,a,a+.085,.16,0);}}}/* bunyi panjang lalu bip cepat ±8 kali/detik */
+  else if(style==='jbd'){/* v7.8.8 iE203 (LRT Jabodebek, video 9:05 & 9:54): buka = "ding-dong" 551/440 Hz ×3, lalu buzzer pintu 3.949 Hz saat pintu benar-benar terbuka; tutup = buzzer 3.949 Hz 1,4 dtk + bip pendek */
+    const bz=(a0,a1,amp)=>tone([[3949,1]],a0,a1,amp||.06,0);
+    if(kind==='arrive'){bz(t0,t0+.88);bz(t0+.96,t0+1.08);}
+    else if(kind==='open'){}/* ding-dong diputar lewat pengumuman (paDingDong) */
+    else{bz(t0,t0+1.4);bz(t0+1.96,t0+2.12);}}
   else if(style==='c125'){
     if(kind==='open'){for(let i=0;i<12;i++){const hi=i%2===0,a=t0+i*.25;tone(hi?[[2232,.8],[4464,.04]]:[[1777,.9],[3554,.04]],a,a+.22,hi?.13:.16,0);}}
     else{const F=[[1925,.45],[1942,.4],[1953,.18],[3870,.02]],g=ac.createGain();g.connect(out);
       g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.06,t0+.2);g.gain.setValueAtTime(.06,t0+1.4);g.gain.linearRampToValueAtTime(.17,t0+1.5);g.gain.setValueAtTime(.17,t0+4.1);g.gain.linearRampToValueAtTime(0,t0+4.2);
       F.forEach(([f,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(t0);o.stop(t0+4.3);});}}}
 function doorTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){DOOR.last='';return;}
-  const st=npState(),S=npView().S,d=doorSt(st,S,performance.now());if(!d)return;
+  const st=npState(),S=npView().S;
+  /* v7.8.8 iE203: saat tiba di stasiun hanya buzzer pintu */
+  if(PST.k==='jbd'&&st&&st.p.type==='at'&&st.cur>0){const ka=((KA.t&&KA.t.train_id)||'')+'|'+st.cur;if(DOOR.ja!==ka){const first=!DOOR.ja;DOOR.ja=ka;const s0=S[st.cur],a=s0&&(s0.a!=null?s0.a:s0.d);if(!first&&(st.live||a==null||(nowM()-a)*60<3))doorChime('jbd','arrive');}}
+  const d=doorSt(st,S,performance.now());if(!d)return;
   const key=((KA.t&&KA.t.train_id)||'')+'|'+d.i+'|'+d.k+'|'+(st.p.type);if(DOOR.last===key)return;DOOR.last=key;
-  if(d.t<1.5&&(PST.k==='c225'||PST.k==='c125'))doorChime(PST.k,d.k);}catch(e){}}
+  if(d.pre)return;/* iE203: ding-dong sudah diputar bersama pengumuman 100 m */
+  if(d.t<1.5&&(PST.k==='c225'||PST.k==='c125'||PST.k==='jbd'))doorChime(PST.k,d.k);}catch(e){}}
 setInterval(doorTick,250);
 /* v7.8.2 (khusus HP): aplikasi ditutup/ke latar belakang -> pengumuman yang sedang diputar di-fade 1 detik,
    tidak ada pengumuman baru sampai aplikasi dibuka lagi (yang terlewat tidak diputar ulang) */
@@ -4767,13 +5142,14 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(neu){neu.style.transition='opacity .6s ease';neu.style.opacity='1';}if(ghost){ghost.style.transition='opacity .6s ease';ghost.style.opacity='0';}}));
   clearTimeout(PST.mt);PST.mt=setTimeout(()=>{if(ghost)ghost.remove();if(neu){neu.style.transition='';neu.style.opacity='';}pids.style.height='';pids.style.transition='';},750);});
 function p2Paint(now){const pids=$('kaBody').querySelector('.pids.alt');if(!pids)return;const sv=pids.querySelector('.p2s');if(!sv)return;const C=p2Ctx();if(!C)return;
-  C.door=PST.k==='c225'?doorSt(C.st,C.S,now):null;const wel=npWel(C.st)&&!C.door;if(wel){if(!PST.w0)PST.w0=now;}else if(PST.w0){PST.w0=0;PST.t0=now;PST.ph=null;}/* v7.7.2: berangkat -> tampilan biasa mulai dari layar pertama */
-  const wen=wel&&Math.floor(Math.max(0,now-PST.w0)/1e4)%2===1;
+  C.door=PST.k==='c225'||PST.k==='jbd'?doorSt(C.st,C.S,now):null;if(PA.wel&&now>PA.wel.until)PA.wel=null;const welA=PST.k==='jbd'&&!!PA.wel&&C.st.p.type==='move';const wel=(npWel(C.st)||welA)&&!C.door;if(wel){if(!PST.w0)PST.w0=now;}else if(PST.w0){PST.w0=0;PST.t0=now;PST.ph=null;}/* v7.7.2: berangkat -> tampilan biasa mulai dari layar pertama */
+  const wen=wel&&(welA?now>=PA.wel.en:Math.floor(Math.max(0,now-PST.w0)/1e4)%2===1);
   const el=(now-PST.t0)/1000,ts=now/1000;let h='';
-  try{h=wel?p2Wel(C,wen):PST.k==='c225'?p2C225(C,el,ts):PST.k==='jbd'?p2Jbd(C,el,ts):PST.k==='mrt'?p2Mrt(C,el,ts):p2Jkt(C,el,ts);}catch(e){console.error(e);return;}
+  const wenX=PST.k==='c225'&&wel&&!welA?Math.floor(Math.max(0,now-PST.w0)/5e3)%2===1:wen;
+  try{h=wel?(PST.k==='c225'?p2WelC225(C,wenX):p2Wel(C,wenX)):PST.k==='c225'?p2C225(C,el,ts):PST.k==='jbd'?p2Jbd(C,el,ts):PST.k==='mrt'?p2Mrt(C,el,ts):p2Jkt(C,el,ts);}catch(e){console.error(e);return;}
   /* crossfade halus: layar lama dibekukan di bawah, layar baru muncul perlahan di atasnya */
-  const key=wel?PST.k+'|wel|'+(wen?'en':'id'):PST.k+'|'+P2CY+'|'+st2k(C)+(PST.k==='c225'?'|'+(C.at?C.st.cur:C.st.nx):'');/* v7.5.9: tiap pergantian tampilan (termasuk ganti stasiun) selalu dissolve, juga saat animasi HP dimatikan */
-  if(PST.lastKey&&key!==PST.lastKey&&PST.lastH&&(!RMk||PST.k==='c225'||/\|wel\|/.test(key+PST.lastKey)))PST.tr={from:PST.lastH,t0:now};
+  const key=wel?PST.k+'|wel|'+(wenX?'en':'id'):PST.k+'|'+P2CY+'|'+st2k(C)+'|'+(C.at?C.st.cur:C.st.nx);/* v7.8.8: semua tampilan: tiap ganti layar/stasiun selalu dissolve *//* v7.5.9: tiap pergantian tampilan (termasuk ganti stasiun) selalu dissolve, juga saat animasi HP dimatikan */
+  if(PST.lastKey&&key!==PST.lastKey&&PST.lastH)PST.tr={from:PST.lastH,t0:now};
   PST.lastKey=key;PST.lastH=h;
   let out=h;if(PST.tr){const a=(now-PST.tr.t0)/1000;if(a>=1)PST.tr=null;else{const e=a<.5?2*a*a:1-Math.pow(-2*a+2,2)/2;out=`<g>${PST.tr.from}</g><g opacity="${e.toFixed(3)}">${h}</g>`;}}
   sv.innerHTML=out;}
@@ -4813,6 +5189,10 @@ $('setOv').addEventListener('click',e=>{if(e.target===$('setOv'))closeEl($('setO
 {const _ab=window.__appBack;window.__appBack=()=>{if(isOpen($('setOv'))){closeEl($('setOv'));return true;}return _ab?_ab():false;};}
 /* v7.4: tanda halaman sudah menyala (dipakai penjaga pembaruan tampilan) */
 window.__webBoot=true;setTimeout(()=>{try{window.Android&&typeof window.Android.webOk==='function'&&window.Android.webOk();}catch(e){}},1500);
+window.__lpTest=(num,name,rel)=>{openDin({});DIN.train={train_number:num,train_name:name,relation:rel};setMode('loop');return JSON.stringify({seg:LP.seg,brk:LP.brk,sel:[...LP.sel],n:LP.rows.length,obs:LP.obs});};
+window.__ls=(ka)=>{const r=D.find(x=>x.ka===ka&&x.moda.includes('2026')&&hariMatch(x,'__today'));return r?[lks(r),ls(r)&&ls(r).sarana]:null;};
+window.__RUN=()=>({pos:[...document.querySelectorAll('#out .pos[data-pos]')].map(e=>e.dataset.pos+':'+e.textContent),src:Object.values(RUN.st).map(s=>s.src||'m').join(''),sim:window.__simCalls,mob:window.__mobCalls});
+window.__D=()=>D;window.__pc=f=>pendCheck(f);
 }
 </script>
 

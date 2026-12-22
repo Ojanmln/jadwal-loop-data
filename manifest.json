@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.7",
+    "version": "7.8.8",
     "minNative": 5,
-    "label": "PIDS CLI-225: layar pintu buka/tutup + \"perhatikan sisi pintu\" 300 m, door chime CLI-225 & CLI-125, titik stasiun berikutnya ikut kuning",
+    "label": "Railoop: layar loading + pembaruan, halaman Dinasan, antrean urut/cari/hapus, pengumuman pintu & suara stasiun baru, perbaikan keyboard",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "c6bcdc7b06cfdbd3e878b957c9cf3d351e44af7b3a9e9143f890fede5e2a1e05",
-        "bytes": 752033
+        "sha256": "0503d870dba1e330596404998dba349d2c3ae4d58490434c63e12dafef674f6e",
+        "bytes": 808974
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "deb9c0465dc92e66bcabaf679b765561278d9f98cdc779469b5ab9ad8baeea64",
-        "bytes": 752523
+        "sha256": "a4ee1852bd04c7a93aa2f0e837183f9c1f02c79a37a416ad5a16690ed1b9954e",
+        "bytes": 809464
       }
     }
   }
