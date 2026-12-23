@@ -1,34 +1,34 @@
 {
   "format": 1,
-  "version": "2026.12.21.02",
-  "label": "Revisi loop (mas deeeraaa): Bogor L30 sampai 1447 & L7 sampai 1258; Cikarang L4 sampai 5200A, L17 + 5725/5738 + 5577–5185, L24 lanjut 5739 setelah 5734, L26 baru 5741–5187",
-  "updated": "2026-12-21T14:00:00+07:00",
+  "version": "2026.12.23.01",
+  "label": "Sarana: JR 205-146 kembali 10 SF; 205-74+30 kembali 12 SF (urutan GM-MarKA); 205-26+21 potong sementara diperbarui (07/12, lepas M205-271/M'204-271); 12 rangkaian pindah depo (GM-MarKA & 168railway)",
+  "updated": "2026-12-23T08:30:00+07:00",
   "minApp": "7.1",
   "files": {
     "trips.json": {
       "bytes": 695414
     },
     "sarana.json": {
-      "bytes": 155244
+      "bytes": 154644
     },
     "tt_jbd.json": {
       "bytes": 124854
     }
   },
   "web": {
-    "version": "7.8.15",
+    "version": "7.8.16",
     "minNative": 5,
-    "label": "Dinasan langsung diperbarui setelah sensus terkirim, ikon line perka kirim rangkaian sesuai lintasnya, aturan khusus live GPS (akan tiba 1 km, pintu akan dibuka 500 m, tiba dalam radius 100 m, pintu ditutup saat keluar radius)",
+    "label": "Cek GM-MarKA: format nomor CLI-225 lama disamakan ke format sekarang (tidak ada lagi notifikasi stamformasi palsu)",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "8bb317b0ffb5d0aeff8ee3b6f44c337ee5aa51ac93bb8f70c9984c47ef00c548",
-        "bytes": 833076
+        "sha256": "27c26d34e630801b31503658b652b0077c86e898739af57007920a15dbceff2d",
+        "bytes": 833430
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "7ffb4ee50f04a9b4d253ea2f4187c040949eb1390a66b0bf9dfd4fd33bc61b00",
-        "bytes": 833566
+        "sha256": "2083647ad0210ae3eb719c52713ab3b390c99ad9920747c2b1a4ffead5d80ff9",
+        "bytes": 833920
       }
     }
   }

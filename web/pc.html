@@ -3311,13 +3311,15 @@ function gmmTable(tb){const rows=[...tb.rows];if(!rows.length)return null;
     const o={};groups.forEach(g=>{o[g.n]=(o[g.n]||[]).concat(v.slice(g.a,g.b));});return o;});
   return {groups:groups.map(g=>g.n),data};}
 const gpick=(o,re)=>{const k=Object.keys(o).find(k=>re.test(k));return k?o[k].filter(Boolean):[];};
+/* v7.8.16: GM-MarKA masih memakai format nomor CLI-225 lama (225.1001 / 226.7001) -> disamakan ke format sekarang CLI-225.001.01 sebelum dibandingkan */
+const gmmNo=n=>{const m=/^22[56]\.(\d+?)(\d{3})$/.exec(String(n||'').trim());return m?`CLI-225.${String(+m[1]).padStart(3,'0')}.${String(+m[2]).padStart(2,'0')}`:n;};
 function gmmParse(page,html){const d=new DOMParser().parseFromString(html,'text/html');const out={base:[],tmp:[],tukar:[]};
   [...d.querySelectorAll('table')].forEach((tb,ti)=>{const T=gmmTable(tb);if(!T)return;const H=T.groups.join('|');
     if(/TANGGAL POTONG/.test(H)){T.data.forEach(o=>{const ts=gpick(o,/TRAINSET/)[0];if(!ts)return;
-      out.tmp.push({ts,tanggal:gpick(o,/TANGGAL/)[0]||'',depo:gpick(o,/^DEPO/)[0]||'',kereta:gpick(o,/SEMENTARA/),posisi:gpick(o,/POSISI/).join(' '),dilepas:gpick(o,/DILEPAS/),keterangan:gpick(o,/KETERANGAN/).join(' ')});});return;}
+      out.tmp.push({ts,tanggal:gpick(o,/TANGGAL/)[0]||'',depo:gpick(o,/^DEPO/)[0]||'',kereta:gpick(o,/SEMENTARA/).map(gmmNo),posisi:gpick(o,/POSISI/).join(' '),dilepas:gpick(o,/DILEPAS/).map(gmmNo),keterangan:gpick(o,/KETERANGAN/).join(' ')});});return;}
     if(/TERHITUNG|TUKAR/.test(H)){T.data.forEach(o=>{const vals=T.groups.map(g=>(o[g]||[]).filter(Boolean).join(' ')).filter(Boolean);if(vals.length>1)out.tukar.push(T.groups.map(g=>{const v=(o[g]||[]).filter(Boolean).join(' ');return v?g.charAt(0)+g.slice(1).toLowerCase()+': '+v:'';}).filter(Boolean).join(' · '));});return;}
     T.data.forEach(o=>{const id=gpick(o,/TRAINSET|NOMOR BARU/)[0];if(!id)return;
-      const cars=Object.keys(o).filter(k=>/^\d+$/.test(k)||/^STAMFORMASI$/.test(k)).flatMap(k=>o[k]).filter(Boolean);
+      const cars=Object.keys(o).filter(k=>/^\d+$/.test(k)||/^STAMFORMASI$/.test(k)).flatMap(k=>o[k]).filter(Boolean).map(gmmNo);
       out.base.push({id,lama:gpick(o,/NOMOR LAMA/)[0]||'',d:gpick(o,/^DEPO/)[0]||'',k:cars,tb:page+ti});});});
   return out;}
 const gmmBaseline=()=>{if(GMM.base0)return GMM.base0;const b={base:{},tmp:{}};
