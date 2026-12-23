@@ -4575,7 +4575,7 @@ function p2DcAw(C,el,en,ts){const half=Math.floor(el/5)%2===1;P2CY='dcaw'+(en?'|
     <rect x="-21" y="-14" width="15" height="10" rx="1.6" fill="#2c52ad"/><rect x="6" y="-14" width="15" height="10" rx="1.6" fill="#2c52ad"/></g></g>`;
   g+=door(220)+door(714);/* v7.8.14: tanda seru digeser keluar supaya tidak menumpuk dengan panah */
   g+=`<text x="160" y="143" font-size="40" font-weight="900" fill="#fff" font-family="${P2F}" opacity="${bl}" text-anchor="middle">!</text><text x="774" y="143" font-size="40" font-weight="900" fill="#fff" font-family="${P2F}" opacity="${bl}" text-anchor="middle">!</text>`;
-  g+=p2T(467,127,en?'CAUTION, THE DOOR WILL CLOSE':'HATI-HATI, PINTU AKAN MENUTUP',{fs:20,fw:800,max:410,min:9});
+  g+=p2T(467,127,en?'CAUTION, THE DOOR WILL CLOSE':'HATI-HATI, PINTU AKAN DITUTUP',{fs:20,fw:800,max:410,min:9});
   return g;}
 
 /* v7.8.8: CLI-225 sebelum berangkat (video 0:00–0:09): biru, lencana lin + nama lin di kiri, logo KAI Commuter putih kanan atas,
@@ -4601,7 +4601,7 @@ function p2C225(C,el,ts){if(C.door)return p2Door(C,C.door);const W=800,H=210,{st
   /* v7.8.14: selama pengumuman "akan tiba" -> layar stasiun berikutnya; selama pengumuman pintu akan ditutup -> layar hati-hati pintu akan menutup. Bahasa mengikuti pengumuman */
   {const pn=performance.now(),tid=(KA.t&&KA.t.train_id)||'';
    if(PA.ann&&!C.at&&st.p.type==='move'&&(!PA.ann.until||pn<PA.ann.until)&&C.nx&&C.nx.nm===PA.ann.nm){const e=(pn-PA.ann.t0)/1000;return o+p2ArNx(C,Math.floor(e/10)%2===1,e);}/* bahasa layar ganti tiap 10 detik: Indonesia lalu Inggris */
-   if(PA.dc&&C.at&&PA.dc.tid===tid&&(!PA.dc.until||pn<PA.dc.until)&&C.cur&&C.cur.nm===PA.dc.nm)return o+p2DcAw(C,(pn-PA.dc.t0)/1000,!!PA.dc.en,ts);}
+   if(PA.dc&&C.at&&PA.dc.tid===tid&&(!PA.dc.until||pn<PA.dc.until||C.dcHold)&&C.cur&&C.cur.nm===PA.dc.nm)return o+p2DcAw(C,(pn-PA.dc.t0)/1000,!!PA.dc.en,ts);}
   /* v7.8.7: sejak pengumuman 300 m sebelum tiba -> layar perhatikan sisi pintu */
   if(!C.at&&DOOR.aw&&DOOR.aw.nx===st.nx&&DOOR.aw.tid===(KA.t&&KA.t.train_id))return o+p2Aware(C,(performance.now()-DOOR.aw.t)/1000,ts);
   /* v6.6: berhenti di stasiun -> layar "stasiun saat ini" saja; berjalan -> berikutnya, rute, sarana.
@@ -5199,7 +5199,7 @@ setInterval(paTick,700);
    CLI-125: "pi-po" bergantian saat tiba, dengung pendek-panjang 10 detik sebelum berangkat. Tampilan lain menyusul */
 function doorChime(style,kind){const ac=PA.ac;if(!ac||ac.state!=='running'||!PA.on||PA.bg)return;const bz0=Math.max(0,(PA.busyUntil||0)-ac.currentTime),t0=ac.currentTime+.05+(bz0>0&&bz0<15?bz0+.3:0),out=ac.createGain();out.connect(paOut());/* v7.8.12: kalau pengumuman masih berbunyi, bunyi pintu menunggu sampai pengumuman selesai (tidak bertabrakan) */
   DOOR.lastW={k:kind,w:performance.now()+(t0-ac.currentTime)*1000};
-  PA.doorUntil=Math.max(PA.doorUntil||0,t0+({c225:{open:4.3,close:4.9},jbd:{arrive:1.1,open:0,close:2.2},c125:{open:3,close:4.3}}[style]||{})[kind]||0);
+  PA.doorUntil=Math.max(PA.doorUntil||0,t0+({c225:{open:4.3,close:4.9},jbd:{arrive:1.1,open:0,close:2.2},c125:{open:3,close:6.0}}[style]||{})[kind]||0);
   const tone=(fs,a0,a1,amp,trem)=>{const g=ac.createGain();g.gain.setValueAtTime(0,a0);g.gain.linearRampToValueAtTime(amp,a0+.012);g.gain.setValueAtTime(amp,Math.max(a0+.013,a1-.03));g.gain.linearRampToValueAtTime(0,a1);
     let dst=g;if(trem){const tg=ac.createGain();tg.gain.value=1-trem/2;const lfo=ac.createOscillator(),ld=ac.createGain();lfo.frequency.value=20;ld.gain.value=trem/2;lfo.connect(ld);ld.connect(tg.gain);lfo.start(a0);lfo.stop(a1+.05);g.connect(tg);dst=tg;}
     dst.connect(out);fs.forEach(([f,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(a0);o.stop(a1+.05);});};
@@ -5214,9 +5214,8 @@ function doorChime(style,kind){const ac=PA.ac;if(!ac||ac.state!=='running'||!PA.
     else{bz(t0,t0+1.4);bz(t0+1.96,t0+2.12);}}
   else if(style==='c125'){
     if(kind==='open'){for(let i=0;i<12;i++){const hi=i%2===0,a=t0+i*.25;tone(hi?[[2232,.8],[4464,.04]]:[[1777,.9],[3554,.04]],a,a+.22,hi?.13:.16,0);}}
-    else{const F=[[1925,.45],[1942,.4],[1953,.18],[3870,.02]],g=ac.createGain();g.connect(out);
-      g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.06,t0+.2);g.gain.setValueAtTime(.06,t0+1.4);g.gain.linearRampToValueAtTime(.17,t0+1.5);g.gain.setValueAtTime(.17,t0+4.1);g.gain.linearRampToValueAtTime(0,t0+4.2);
-      F.forEach(([f,a])=>{const o=ac.createOscillator(),ga=ac.createGain();o.frequency.value=f;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(t0);o.stop(t0+4.3);});}}}
+    else{/* v7.8.18: dari rekaman CLI-125 (video 02:26–02:33): nada ±1.928 Hz (+harmonik), bip cepat 37× (0,09 dtk nyala / 0,0725 dtk jeda), ±6 dtk, volume rata */
+      const F=[[1928,1],[3856,.03],[5784,.009]];for(let i=0;i<37;i++){const a=t0+i*.1625;tone(F,a,a+.09,.15,0);}}}}
 function doorTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){DOOR.last='';return;}
   const st=npState(),S=npView().S;
   /* v7.8.8 iE203: saat tiba di stasiun hanya buzzer pintu */
@@ -5281,7 +5280,12 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
 function p2Paint(now){const pids=$('kaBody').querySelector('.pids.alt');if(!pids)return;const sv=pids.querySelector('.p2s');if(!sv)return;const C=p2Ctx();if(!C)return;
   C.door=PST.k==='c225'||PST.k==='jbd'?doorSt(C.st,C.S,now):null;
   /* v7.8.14: animasi pintu menutup mulai bersamaan dengan buzzer yang benar-benar berbunyi (buzzer bisa menunggu pengumuman selesai) */
-  if(C.door&&C.door.k==='close'&&DOOR.cb&&DOOR.cb.i===C.door.i&&DOOR.cb.tid===((KA.t&&KA.t.train_id)||'')){const tt=(now-DOOR.cb.w)/1000;C.door=tt<0?null:{...C.door,t:tt};}if(PA.wel&&now>PA.wel.until)PA.wel=null;const welA=PST.k==='jbd'&&!!PA.wel&&C.st.p.type==='move';const wel=(npWel(C.st)||welA)&&!C.door;if(wel){if(!PST.w0)PST.w0=now;}else if(PST.w0){PST.w0=0;PST.t0=now;PST.ph=null;}/* v7.7.2: berangkat -> tampilan biasa mulai dari layar pertama */
+  /* v7.8.18: tidak ada lagi kedip saat pindah dari layar "pintu akan menutup" ke animasi pintu menutup:
+     selama buzzer belum benar-benar berbunyi (masih menunggu pengumuman selesai / belum dijadwalkan), layar "pintu akan menutup" tetap ditahan */
+  C.dcHold=false;
+  if(C.door&&C.door.k==='close'){const tid0=(KA.t&&KA.t.train_id)||'',cb=DOOR.cb&&DOOR.cb.i===C.door.i&&DOOR.cb.tid===tid0?DOOR.cb:null,snd=PA.on&&PA.ac&&PA.ac.state==='running'&&!PA.bg;
+    if(cb){const tt=(now-cb.w)/1000;if(tt<0){C.door=null;C.dcHold=true;}else C.door={...C.door,t:tt};}
+    else if(snd&&C.door.t<1.5){C.door=null;C.dcHold=true;}}if(PA.wel&&now>PA.wel.until)PA.wel=null;const welA=PST.k==='jbd'&&!!PA.wel&&C.st.p.type==='move';const wel=(npWel(C.st)||welA)&&!C.door;if(wel){if(!PST.w0)PST.w0=now;}else if(PST.w0){PST.w0=0;PST.t0=now;PST.ph=null;}/* v7.7.2: berangkat -> tampilan biasa mulai dari layar pertama */
   const wen=wel&&(welA?now>=PA.wel.en:Math.floor(Math.max(0,now-PST.w0)/1e4)%2===1);
   const el=(now-PST.t0)/1000,ts=now/1000;let h='';
   const wenX=PST.k==='c225'&&wel&&!welA?Math.floor(Math.max(0,now-PST.w0)/5e3)%2===1:wen;
