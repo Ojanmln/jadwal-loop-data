@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.1.0",
+ "version": "4.2.0",
  "minShell": "4.0.0",
  "date": "2026-12-23",
- "label": "Koreo otomatis berdasarkan analisis lagu: mood, nada dasar, struktur (intro/verse/reff/bridge), pukulan drum, kontur melodi, dan stop mendadak",
+ "label": "Analisis lirik: tempel lirik / file LRC atau dengar otomatis dengan AI; koreo ikut tema & kata kunci lirik, lirik tampil di layar air",
  "files": {
   "index.html": {
-   "sha256": "a2b8ca915f90af1770b854fa2fce7c1af29098795232053bece6a16a5b7e0c06",
-   "bytes": 224206
+   "sha256": "fbbe81d6d989c066bb8ce57433b94042810f592baec6304dfa859d3c1fe69aaf",
+   "bytes": 248783
   }
  }
 }

@@ -101,6 +101,7 @@ button,input,select{font:inherit;color:inherit}
     <select class="vsel" id="quality" aria-label="Kualitas"><option value="high">Kualitas tinggi</option><option value="low">Kualitas ringan</option></select>
     <select class="vsel" id="env" aria-label="Latar"><option value="gelap">Latar: gelap (studio)</option><option value="kota">Latar: kota malam</option></select>
   </div>
+  <div class="lyrlive" id="lyrLive" hidden></div>
   <div class="hint" id="hint"><b>Contoh layout &amp; koreo</b> (tempo 120 BPM). Upload lagu di tab Lagu untuk koreo otomatis sesuai beat.</div>
   <div class="legend planbar" id="planBar"><button class="btn" id="pbMode" aria-pressed="false" title="Ubah fungsi seret di area kosong">Seret: pilih area</button><button class="btn" id="pbAll">Pilih semua</button><span class="pbsel" id="pbSel" hidden><span id="pbInfo"></span><button class="btn" id="pbGroup" title="Ctrl+G">Gabung grup</button><button class="btn" id="pbUngroup" title="Ctrl+Shift+G">Pisah grup</button><button class="btn" id="pbDup" title="Ctrl+D">Duplikat</button><button class="btn danger" id="pbDel" title="Delete">Hapus</button></span></div>
 </section>
@@ -162,6 +163,14 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
     <div class="row"><button class="btn" id="btnDemo">Pakai lagu demo (sintetis)</button></div>
     <div class="prog" id="prog" hidden><i></i></div>
     <div class="songinfo" id="songInfo"></div>
+    <h3>Lirik</h3>
+    <div class="row wrap"><label class="btn">Upload .lrc / .txt<input type="file" id="fileLyr" accept=".lrc,.txt,text/plain" hidden></label><button class="btn" id="lyrPasteBtn">Tempel lirik</button></div>
+    <div id="lyrPasteBox" hidden><textarea id="lyrText" rows="8" placeholder="Tempel lirik di sini. Format LRC ([00:12.50] baris lirik) lebih tepat; teks biasa juga bisa — pisahkan tiap bait dengan baris kosong."></textarea><div class="row"><button class="btn primary" id="lyrUse">Pakai lirik</button><button class="btn" id="lyrCancel">Batal</button></div></div>
+    <div class="g2"><label class="fld">Dengar otomatis (AI)<select id="asrModel"><option value="tiny">Cepat · unduh ±41 MB</option><option value="base">Lebih akurat · unduh ±77 MB</option></select></label><label class="fld">Bahasa lagu<select id="asrLang"><option value="indonesian">Indonesia</option><option value="english">Inggris</option><option value="">Deteksi otomatis</option></select></label></div>
+    <div class="row"><button class="btn" id="lyrAuto">Dengar lirik otomatis</button></div>
+    <div class="prog" id="lprog" hidden><i></i></div>
+    <label class="check"><input type="checkbox" id="lyrScreen" checked> Tampilkan lirik di layar air (karaoke)</label>
+    <div id="lyrInfo"></div>
     <h3>Koreo otomatis</h3>
     <label class="fld">Intensitas<input type="range" id="inten" min="0" max="1" step="0.05" value="0.5"><span class="scale"><span>Tenang</span><span>Seimbang</span><span>Heboh</span></span></label>
     <label class="fld">Palet warna<select id="palette"></select></label>
@@ -230,6 +239,12 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
 .cbar{display:grid;grid-template-columns:104px 1fr 78px;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:5px 0}.cbar i{height:6px;border-radius:6px;background:#0c2228;overflow:hidden}.cbar i b{display:block;height:100%;background:linear-gradient(90deg,#2fd5ff,#ff6a5c)}.cbar small{text-align:right}
 .secs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 4px}.secchip{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:13px;color:#e6f6f8;min-height:40px;background:#16404c}.secchip small{color:#cfe;opacity:.7;font-size:11px}
 .secchip.lv1{background:#1d6274}.secchip.lv2{background:#7a4425}.secchip.lv3{background:#8c2f3a}
+.lyrlive{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;max-width:80%;text-align:center;font-size:20px;font-weight:600;color:#fff;text-shadow:0 2px 10px #000,0 0 3px #000;pointer-events:none;transition:opacity .3s}
+.stage.planmode .lyrlive{display:none}
+#lyrText{width:100%;background:#071419;color:var(--ink,#dbeff3);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px;resize:vertical}
+.lyrsum{margin:8px 0;font-size:13px;color:var(--mute)}.lyrsum b{color:#fff}.tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.tags span{font-size:12px;padding:2px 8px;border-radius:20px;background:#12333b;color:#dff}
+.lyrlist{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:3px;margin:6px 0}.lyrrow{display:grid;grid-template-columns:64px 1fr 30px;gap:4px;align-items:center}.lyrrow input{min-height:32px;padding:2px 6px;font-size:13px}.lyrrow button{min-height:32px;border:1px solid var(--line);background:#071419;border-radius:6px;color:#ffb4ac;cursor:pointer}
+.lyrrow.now input{border-color:var(--aqua)}
 .modal{position:fixed;inset:0;background:rgba(0,6,8,.7);display:grid;place-items:center;z-index:15;padding:16px}.modal[hidden]{display:none}
 .mpanel{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mhead h2{margin:0;font-size:20px}
@@ -281,7 +296,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.1.0';
+const APP_VERSION='4.2.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -636,6 +651,7 @@ function sanitize(o){
   p.bpm=clamp(+o.bpm||120,40,220);p.down=clamp(o.down|0,0,3);p.duration=clamp(+o.duration||64,5,1200);
   p.beats=Array.isArray(o.beats)&&o.beats.length>2?o.beats.map(Number).filter(Number.isFinite):null;
   p.song=o.song?String(o.song).slice(0,120):null;
+  if(o.lyrics&&Array.isArray(o.lyrics.lines)){p.lyrics={src:String(o.lyrics.src||'text').slice(0,8),lines:o.lyrics.lines.slice(0,600).map(l=>({s:Math.max(0,+l.s||0),e:Math.max(0,+l.e||0),t:String(l.t||'').slice(0,200),w:Array.isArray(l.w)?l.w.slice(0,60).map(w=>[+w[0]||0,+w[1]||0,String(w[2]||'').slice(0,40)]):null})).filter(l=>l.t.trim())}}
   p.sections=Array.isArray(o.sections)?o.sections.map(s=>({s:+s.s||0,e:+s.e||0,lv:clamp(s.lv|0,-1,3),nm:typeof s.nm==='string'?s.nm.slice(0,16):''})):null;
   return p;
 }
@@ -870,10 +886,10 @@ function songCharacter(D){
     if(s2.quiet)s2.nm=i>lastLoud?'Akhir':'Jeda';
     else if(i===firstLoud&&s2.enN<.7&&secs.length>2)s2.nm='Intro';
     else if(i===lastLoud&&i>firstLoud&&s2.enN<.7)s2.nm='Outro';
-    else if(isC||(s2.enN>=.92&&chorus<0)){s2.nm=edm?'Drop':'Reff';s2.lv=Math.max(s2.lv,2);seen=true}
+    else if(isC||(s2.enN>=.92&&chorus<0)){s2.nm=edm?'Drop':'Reff';s2.lv=Math.max(s2.lv,2);seen=(seen|0)+1}
     else if(nx&&isCh(nx)&&s2.trend>-.1&&s2.enN>=.4&&(s2.trend>.12||s2.enN<nx.enN*.9))s2.nm=edm?'Build-up':'Pre-reff';
     else if(secs.some((o,j)=>j<i&&o.cl===s2.cl&&o.nm==='Verse'))s2.nm='Verse';
-    else if(seen&&s2.enN<.6)s2.nm=s2.perc<.4?'Breakdown':'Bridge';
+    else if(seen>=2&&s2.enN<.6)s2.nm=s2.perc<.4?'Breakdown':'Bridge';
     else s2.nm='Verse';
     s2.label=String.fromCharCode(65+Math.min(25,s2.cl));delete s2.v});
   // gabung bagian berurutan yang namanya & kelompoknya sama
@@ -1018,7 +1034,7 @@ function autoChoreo(sd){
   const A=AN||synthAnalysis(),rnd=mulberry(sd),dur=duration(),shift=ui.intensity>.7?1:ui.intensity<.3?-1:0,I=ui.intensity;
   const mood=A.mood||{k:'santai',valence:.6,arousal:.6},feel=A.feel||{perc:.5,sustain:.5,edm:false},bpm=P.bpm||120;
   const pal=ui.palette==='auto'?(MOODPAL[mood.k]||MOODPAL.santai):(PALETTES[ui.palette]||PALETTES.laut).c;
-  const dark=mood.valence<.42,fast=bpm>135,slow=bpm<92;
+  const lsm=lyricSummary(),vBl=lsm?mood.valence*.7+lsm.val*.3:mood.valence,dark=vBl<.42,fast=bpm>135,slow=bpm<92;
   const out=[],secT=[],memo=new Map();const firstSec=Math.max(0,A.sections.findIndex(S=>!S.quiet));
   // elemen dasar diurutkan untuk dibagi kelompok (kiri-kanan / depan-belakang) — bagian pelan tidak menyalakan semuanya
   const gs=P.groups.filter(g=>!(g.type==='decor'&&!LITDECO.has(g.deco)));
@@ -1098,6 +1114,33 @@ function autoChoreo(sd){
       if(sho.length){let lt2=-9,n=0;for(const t of (snare.length>=2?snare:hits)){if(t-lt2<(fast?.32:.24))continue;lt2=t;const g=sho[n++%sho.length];out.push({id:uid(),g:g.id,s:r3(Math.max(0,t-.02)),d:.14,fx:'hold',h:L===3?1:.8,sp:1,cm:'solid',c:c1,c2,band:'low',md:'none',tx:''})}}
     }
   });
+  // lapisan lirik: tema tiap baris + kata kunci saat dinyanyikan + karaoke di layar air
+  const LY=P.lyrics;
+  if(LY&&LY.lines.length){
+    const by=t=>gs.filter(g=>g.type===t),scr=by('screen').sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)),drn=by('drone'),lig=by('light'),fir=by('fire'),pyr=by('pyro'),mist=by('mist'),blo=gs.filter(g=>g.type==='tulip'||g.type==='bloom'),spin=by('spinner'),wc=by('wcannon');
+    const tall=base.filter(g=>g.maxH>=pct(base.map(x=>x.maxH),.66));
+    const cover=(g,t)=>{for(let i=out.length-1;i>=0;i--){const c=out[i];if(c.g===g.id&&t>=c.s&&t<c.s+c.d&&c.fx!=='burst')return c}return null};
+    const recolor=(g,s,e,c1,c2,cm)=>{const c=cover(g,s+.01);if(!c)return;out.push(Object.assign({},c,{id:uid(),s:r3(s),d:r3(Math.min(e,c.s+c.d)-s),c:c1,c2,cm:cm||'grad'}))};
+    const showScr=ui.lyrScreen!==false;let bi=0;
+    LY.lines.forEach((l,li)=>{const s=l.s,e=Math.max(l.s+.4,Math.min(l.e,(LY.lines[li+1]||{s:1e9}).s-.05));if(s>=dur)return;
+      const th=lyThemes(l.t),sec=(A.sections||[]).find(S=>s>=beatTime(S.b0)&&s<beatTime(S.b1)),Lv=sec?sec.lv:1;
+      const wt=k2=>{const x=th.find(z=>z.k===k2);if(l.w&&l.w.length&&x){const w=l.w.find(w=>x.re?0:lnorm(w[2]).includes(lnorm(x.word).split(' ')[0]));if(w)return w[0]}return x?s+(e-s)*clamp(x.at,0,.9):s};
+      if(showScr&&scr.length)out.push({id:uid(),g:scr[0].id,s:r3(s),d:r3(e-s),fx:'hold',h:1,sp:1,cm:'solid',c:th.length?LYTHEME.find(x=>x[0]===th[0].k)[3][1]:'#ffffff',c2:'#ffffff',band:'low',md:'text',tx:l.t.slice(0,120)});
+      if(blo.length){const g=blo[bi++%blo.length];out.push({id:uid(),g:g.id,s:r3(s),d:r3(Math.min(2.6,e-s)),fx:'rise',h:Lv>=2?1:.8,sp:1,cm:'grad',c:'#ffffff',c2:pal[0],band:'low',md:'none',tx:''})}
+      if(!th.length)return;const T=th[0].k,TC=LYTHEME.find(x=>x[0]===T)[3];
+      // warna baris mengikuti tema utama (gerakan tetap sama)
+      for(const g of base.concat(lig,mist,blo))recolor(g,s,e,TC[0],TC[1],T==='indonesia'||T==='menari'?'alt':'grad');
+      for(const z of th){const t=wt(z.k);
+        if(z.k==='api')fir.forEach((g,i)=>out.push({id:uid(),g:g.id,s:r3(Math.max(0,t+i*.06)),d:.5,fx:'burst',h:1,sp:1,cm:'solid',c:'#ff8a2a',c2:'#ff3a1a',band:'low',md:'none',tx:''}));
+        if(z.k==='ledak')pyr.slice(0,3).forEach((g,i)=>out.push({id:uid(),g:g.id,s:r3(Math.max(0,t-1.2+i*.15)),d:.6,fx:'burst',h:1,sp:1,cm:'rain',c:'#ffd27a',c2:'#ffffff',band:'low',md:'none',tx:''}));
+        if(z.k==='langit'||z.k==='cinta'||z.k==='menari')drn.forEach(g=>out.push({id:uid(),g:g.id,s:r3(s),d:r3(Math.max(1.5,e-s)),fx:'hold',h:1,sp:1,cm:'solid',c:z.k==='cinta'?'#ff4f8b':z.k==='langit'?'#ffffff':'#3ff0ff',c2:'#ffffff',band:'low',md:z.k==='cinta'?'heart':z.k==='langit'?'star':'spiral',tx:''}));
+        if(z.k==='terbang')tall.concat(wc).forEach(g=>out.push({id:uid(),g:g.id,s:r3(t),d:r3(Math.max(1.2,e-t)),fx:'rise',h:1,sp:1,cm:'grad',c:TC[0],c2:'#ffffff',band:'low',md:'none',tx:''}));
+        if(z.k==='air'||z.k==='sedih'){mist.forEach(g=>out.push({id:uid(),g:g.id,s:r3(s),d:r3(e-s),fx:'hold',h:1,sp:1,cm:'solid',c:TC[1],c2:'#ffffff',band:'low',md:'none',tx:''}));tall.forEach(g=>out.push({id:uid(),g:g.id,s:r3(t),d:r3(Math.max(1,e-t)),fx:'fall',h:.9,sp:1,cm:'grad',c:TC[0],c2:TC[1],band:'low',md:'none',tx:''}))}
+        if(z.k==='cahaya')lig.forEach(g=>out.push({id:uid(),g:g.id,s:r3(t),d:r3(Math.max(1,e-t)),fx:'pulse',h:1,sp:1,cm:'solid',c:'#ffffff',c2:'#fff1c9',band:'low',md:'none',tx:''}));
+        if(z.k==='menari')spin.forEach(g=>out.push({id:uid(),g:g.id,s:r3(s),d:r3(e-s),fx:'pulse',h:1,sp:1,cm:'rain',c:'#ffffff',c2:'#ffffff',band:'low',md:'none',tx:''}));
+        if(z.k==='semangat')(by('cannon').length?by('cannon'):wc).forEach(g=>out.push({id:uid(),g:g.id,s:r3(t),d:.5,fx:'burst',h:1,sp:1,cm:'solid',c:'#ffffff',c2:'#ff2b2b',band:'low',md:'none',tx:''}));
+      }});
+  }
   // stop mendadak di lagu => semua elemen ikut berhenti sejenak
   let cues=out;
   for(const[g0,g1]of(A.gaps||[])){const nx=[];for(const c of cues){const e=c.s+c.d;if(e<=g0||c.s>=g1||c.d<.3){nx.push(c);continue}if(c.s<g0-.05)nx.push(Object.assign({},c,{d:r3(g0-c.s)}));if(e>g1+.1)nx.push(Object.assign({},c,{id:uid(),s:r3(g1),d:r3(e-g1),fx:c.fx==='rise'?'hold':c.fx}))}cues=nx}
@@ -2035,9 +2078,133 @@ function charHTML(){
   return `<div class="char"><div class="mood">${esc(m.label)}</div>
   <p class="note">Nada dasar ${esc(AN.key.name)}${AN.key.conf<.35?' (kurang yakin)':''} · tempo ${tempo} · ${esc(f.texture)}${f.edm?' · pola elektronik/dance':''}${f.melody>.55?' · melodi/vokal menonjol':''}</p>
   ${bar('Energi',m.arousal,'tenang','bertenaga')}${bar('Suasana',m.valence,'gelap/sendu','cerah/riang')}${bar('Kecerahan nada',f.bright,'hangat','terang')}${bar('Pukulan beat',f.perc,'halus','kuat')}${bar('Kepadatan',f.density,'lega','rapat')}
+  ${(()=>{const l=lyricSummary();return l?`<p class="note">Lirik: ${l.top.length?'tema '+l.top.slice(0,3).map(x=>esc(x.name.toLowerCase())).join(', ')+' · ':''}nuansa ${l.val>.6?'positif':l.val<.4?'sendu':'netral'} — ikut dipakai menentukan suasana koreo.</p>`:''})()}
   <div class="secs">${secs}</div>
   <p class="note">Koreo mengikuti hasil ini: warna dari mood, gerak mengalun untuk bagian melodis dan menghentak untuk bagian perkusif, bagian yang berulang (mis. reff) dapat koreo yang sama, build-up naik bertahap lalu jeda sesaat sebelum reff/drop, meriam & shooter mengikuti pukulan kick dan snare, efek "Ikut melodi" mengikuti naik-turun nada, dan stop mendadak di lagu ikut dihentikan.</p></div>`;
 }
+
+/* ---------- lirik: format, penyelarasan, tema ---------- */
+const LYTHEME=[
+  ['cinta','Cinta',/\b(cinta\w*|sayang\w*|kasih\w*|rindu\w*|peluk\w*|hati\w*|asmara|kekasih|love\w*|heart\w*|darling|kiss\w*|baby)\b/,['#ff4f8b','#ffd6e8']],
+  ['api','Api',/\b(api|apinya|bakar\w*|terbakar|membakar|membara|bara|nyala\w*|menyala|berkobar|fire\w*|burn\w*|flame\w*|blaze)\b/,['#ff6a1a','#ffd23f']],
+  ['ledak','Ledakan',/\b(ledak\w*|meledak|dentum\w*|kembang api|boom|explod\w*|firework\w*|bang)\b/,['#ffd27a','#ffffff']],
+  ['air','Air & hujan',/\b(hujan|air|laut\w*|lautan|ombak|sungai|gerimis|basah\w*|rain\w*|ocean|sea|wave\w*|river|water)\b/,['#2fa8ff','#bfe9ff']],
+  ['langit','Langit & bintang',/\b(bintang\w*|langit\w*|malam\w*|bulan\w*|angkasa|galaksi|star\w*|sky|skies|night\w*|moon\w*|heaven)\b/,['#9fb8ff','#ffffff']],
+  ['cahaya','Cahaya',/\b(cahaya\w*|terang\w*|bersinar|sinar\w*|matahari|mentari|pagi|fajar|pelangi|light\w*|shine\w*|shining|sun\w*|bright\w*|glow\w*|rainbow)\b/,['#fff1c9','#ffd27a']],
+  ['terbang','Terbang & tinggi',/\b(terbang\w*|tinggi\w*|melayang|sayap\w*|mengangkasa|fly|flying|high\w*|wing\w*|soar\w*|rise|rising)\b/,['#7af7d9','#ffffff']],
+  ['menari','Menari & pesta',/\b(menari|tari\w*|dansa|joget|goyang\w*|pesta|dance\w*|dancing|party|jump\w*|lompat)\b/,['#ff4fa3','#3ff0ff']],
+  ['sedih','Sedih & sepi',/\b(sedih\w*|tangis\w*|menangis|air mata|luka\w*|sakit\w*|sepi\w*|sendiri\w*|hilang\w*|pergi|kecewa|patah\w*|perpisahan|selamat tinggal|sad\w*|cry\w*|tears?|pain\w*|alone|lonely|lost|goodbye|broken|hurt\w*)\b/,['#5c6dff','#bfe9ff']],
+  ['semangat','Semangat',/\b(semangat|bangkit|kuat|menang\w*|juang\w*|berjuang|maju|hebat|pahlawan|strong\w*|fight\w*|win\w*|hero\w*|power\w*|never give up)\b/,['#ff2b2b','#ffd23f']],
+  ['indonesia','Indonesia',/\b(indonesia\w*|merdeka|nusantara|garuda|merah putih|tanah air|pertiwi)\b/,['#ff2b2b','#ffffff']]];
+const LYPOS=/\b(bahagia|senang|gembira|indah|ceria|tawa|tertawa|senyum\w*|harap\w*|mimpi\w*|damai|syukur|happy|joy\w*|smil\w*|hope\w*|dream\w*|beautiful|free\w*|peace|together|bersama|selamanya|forever)\b/g;
+const LYNEG=/\b(sedih|tangis\w*|menangis|luka|sakit|sepi|sendiri|hilang|kecewa|patah|gelap|takut|mati|benci|perih|pilu|sad|cry\w*|tears|pain|alone|lonely|lost|dark\w*|broken|die|fear|hate)\b/g;
+const lnorm=t=>t.toLowerCase().replace(/[’']/g,'').replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
+function lyThemes(t){const n=' '+lnorm(t)+' ',o=[];for(const[k,,re]of LYTHEME){const m=n.match(re);if(m)o.push({k,word:m[0],at:m.index/Math.max(1,n.length)})}return o}
+function lySent(t){const n=lnorm(t);return(n.match(LYPOS)||[]).length-(n.match(LYNEG)||[]).length}
+function lyricSummary(){const L=P.lyrics;if(!L||!L.lines.length)return null;const cnt={};let sp=0;for(const l of L.lines){for(const th of lyThemes(l.t))cnt[th.k]=(cnt[th.k]||0)+1;sp+=lySent(l.t)}
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>({k,n,name:LYTHEME.find(x=>x[0]===k)[1]}));const val=clamp(.5+sp/Math.max(4,L.lines.length)*.6,0,1);return{top,val,n:L.lines.length}}
+function parseLRC(txt){
+  const lines=[],tag=/\[(\d{1,2}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g;let off=0;const om=txt.match(/\[offset:\s*([+-]?\d+)\]/i);if(om)off=+om[1]/1000;
+  for(const raw of txt.split(/\r?\n/)){const ts=[];let m;tag.lastIndex=0;while((m=tag.exec(raw)))ts.push(+m[1]*60+parseFloat(m[2].replace(':','.')));if(!ts.length)continue;
+    let body=raw.replace(tag,'').trim();const w=[];const wt=/<(\d{1,2}):(\d{1,2}(?:\.\d{1,3})?)>\s*([^<]*)/g;let mm;while((mm=wt.exec(body)))if(mm[3].trim())w.push([+mm[1]*60+ +mm[2]-off,0,mm[3].trim()]);
+    if(w.length)body=w.map(x=>x[2]).join(' ');if(!body)continue;for(const t of ts)lines.push({s:Math.max(0,t-off),e:0,t:body,w:w.length?w.map(x=>x.slice()):null})}
+  lines.sort((a,b)=>a.s-b.s);finishLines(lines);return lines}
+function finishLines(lines){const D=duration();lines.forEach((l,i)=>{const nx=lines[i+1];const lim=nx?nx.s-.1:Math.min(D,l.s+6);if(!l.e||l.e>lim||l.e<=l.s)l.e=Math.max(l.s+.4,Math.min(lim,l.s+Math.max(2.2,l.t.split(/\s+/).length*.55)));
+  if(l.w&&l.w.length){l.w.forEach((w,j)=>{if(!w[1]||w[1]<=w[0])w[1]=j+1<l.w.length?l.w[j+1][0]:l.e})}l.s=r3(l.s);l.e=r3(l.e)})}
+// teks biasa: cari posisi tiap baris pada kurva "kemunculan vokal" (pemrograman dinamis), urutan baris tetap
+function syl(t){return Math.max(2,(lnorm(t).match(/[aiueoy]+/g)||[]).length)}
+let vocC=null;
+function vocCurve(){const A=AN;if(!A||!A.env||!A.env.pconf)return null;if(vocC&&vocC.A===A)return vocC;const pc=A.env.pconf,R=A.env.rate,D=duration(),Q=4,T=Math.floor(D*Q);if(T<20)return null;
+  const x=new Float32Array(T);for(let i=0;i<T;i++){let s2=0,c=0;for(let j=Math.floor(i*R/Q);j<Math.floor((i+1)*R/Q)&&j<pc.length;j++){s2+=pc[j];c++}x[i]=c?s2/c:0}
+  const W=24,ex=new Float32Array(T);for(let i=0;i<T;i++){const a=Math.max(0,i-W),b=Math.min(T,i+W),win=Array.from(x.slice(a,b)).sort((p,q)=>p-q);ex[i]=x[i]-win[Math.floor(win.length*.4)]}
+  const pos=Array.from(ex).filter(v=>v>0);if(pos.length<T*.05)return null;const sc=pct(pos,.85)||1e-3,sv=new Float32Array(T);for(let i=0;i<T;i++)sv[i]=clamp(ex[i]/sc,-1,1.5)-.18;
+  const cs=new Float64Array(T+1);for(let i=0;i<T;i++)cs[i+1]=cs[i]+sv[i];vocC={A,Q,T,sv,cs,score:(a,b)=>{const i=clamp(Math.floor(a*Q),0,T),j=clamp(Math.ceil(b*Q),i+1,T);return j>i?(cs[j]-cs[i])/(j-i):0}};return vocC}
+function alignDP(st){
+  const V=vocCurve();if(!V)return null;const{Q,T,sv,cs}=V;
+  const lines=[];st.forEach((b,bi)=>b.forEach((t,j)=>lines.push({t,first:j===0&&bi>0})));const N=lines.length;
+  const E=lines.map(l=>Math.max(5,Math.round(syl(l.t)*.27*Q)));if(E.reduce((a,b)=>a+b,0)>T*.95)return null;
+  const NEG=-1e9,best=[],arg=[];
+  for(let i=0;i<N;i++){const bi=new Float64Array(T).fill(NEG),ai=new Int32Array(T).fill(-1);
+    let pm=NEG,pa=-1,ptr=0;
+    for(let t=0;t+E[i]<=T;t++){const own=cs[t+E[i]]-cs[t];
+      if(i===0){bi[t]=own;continue}
+      const lim=t-Math.round(E[i-1]*.85);while(ptr<=lim){if(best[i-1][ptr]>pm){pm=best[i-1][ptr];pa=ptr}ptr++}
+      if(pa<0)continue;let gapB=0;if(lines[i].first){let g=0;for(let k=Math.max(0,t-8);k<t;k++)if(sv[k]<0)g++;gapB=g*.06}
+      bi[t]=pm+own+gapB;ai[t]=pa}
+    best.push(bi);arg.push(ai)}
+  let bt=-1,bv=NEG;for(let t=0;t<T;t++)if(best[N-1][t]>bv){bv=best[N-1][t];bt=t}if(bt<0)return null;
+  const st2=new Array(N);for(let i=N-1;i>=0;i--){st2[i]=bt;bt=arg[i][bt]}
+  const out=lines.map((l,i)=>({s:r3(st2[i]/Q),e:r3((st2[i]+E[i])/Q+.4),t:l.t,w:null}));finishLines(out);return out}
+function alignText(txt){
+  const st=txt.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(x=>x&&!/^\[.*\]$/.test(x))).filter(b=>b.length);
+  if(!st.length)return[];{const dp=alignDP(st);if(dp)return dp}
+  const D=duration(),key=b=>lnorm(b.join(' ')),freq={};for(const b of st)freq[key(b)]=(freq[key(b)]||0)+1;
+  const isCh=b=>freq[key(b)]>1;const A=AN;const secs=(A&&A.sections||[]).map(S=>({s:beatTime(S.b0),e:Math.min(D,beatTime(S.b1)),nm:S.nm||'',q:S.quiet})).filter(x=>!x.q&&x.e-x.s>3);
+  let voc=secs.filter(x=>!['Intro','Outro','Jeda','Akhir','Breakdown'].includes(x.nm));if(!voc.length)voc=secs.length?secs:[{s:D*.08,e:D*.92,nm:''}];
+  const asg=[];let si=0,skipped=0;
+  for(const S of voc){if(si>=st.length)break;const ch=S.nm==='Reff'||S.nm==='Drop',fit=!Object.values(freq).some(v=>v>1)||isCh(st[si])===ch;
+    if(fit||skipped>=1){asg.push([st[si],S]);si++;skipped=0}else skipped++}
+  if(si<st.length){asg.length=0;const tot=voc.reduce((a,x)=>a+x.e-x.s,0),nl=st.reduce((a,b)=>a+b.length,0);let acc=0,vi=0,pos=0;
+    const tAt=p=>{let r=p*tot;for(const x of voc){const d=x.e-x.s;if(r<=d)return x.s+r;r-=d}return voc[voc.length-1].e};
+    const out=[];for(const b of st)for(const t of b){out.push({s:r3(tAt(pos/nl)),e:0,t,w:null});pos++}finishLines(out);return out}
+  const out=[];for(const[b,S]of asg){const d=(S.e-S.s)/b.length;b.forEach((t,i)=>{const s0=S.s+i*d,bp=Math.round(beatPos(s0));out.push({s:r3(Math.max(S.s,beatTime(bp))),e:r3(S.s+(i+1)*d-.15),t,w:null})})}
+  out.sort((a,b)=>a.s-b.s);finishLines(out);return out}
+function setLyrics(lines,src){if(!lines.length){toast('Tidak ada baris lirik yang terbaca.');return}P.lyrics={src,lines};
+  if($('#autoOnUpload').checked){autoChoreo(seed);ui.selC=null}rebuild();commit();renderLyr();
+  const sm=lyricSummary();toast(`${lines.length} baris lirik dipakai${sm&&sm.top.length?' · tema: '+sm.top.slice(0,3).map(x=>x.name.toLowerCase()).join(', '):''}${$('#autoOnUpload').checked?' · koreo dibuat ulang':''}.`)}
+function renderLyr(){
+  const el=$('#lyrInfo'),L=P.lyrics;if(!L||!L.lines.length){el.innerHTML='<p class="note">Belum ada lirik. Dengan lirik, koreo ikut membaca tema tiap baris (cinta, api, hujan, bintang, terbang, cahaya, menari, sedih, semangat, Indonesia…), memunculkan efek pas kata kuncinya dinyanyikan, dan lirik bisa tampil di layar air.</p>';return}
+  const sm=lyricSummary(),src={lrc:'file LRC',text:'teks (waktu diperkirakan)',auto:'didengar otomatis oleh AI'}[L.src]||L.src;
+  el.innerHTML=`<div class="lyrsum"><b>${sm.n} baris</b> · ${esc(src)} · nuansa lirik ${sm.val>.6?'positif':sm.val<.4?'sendu/negatif':'netral'}</div>
+  ${sm.top.length?`<div class="tags">${sm.top.map(x=>`<span>${esc(x.name)} · ${x.n}</span>`).join('')}</div>`:''}
+  <div class="lyrlist">${L.lines.map((l,i)=>`<div class="lyrrow" data-i="${i}"><input type="number" step="0.1" min="0" data-lk="s" value="${l.s}" aria-label="Mulai baris ${i+1} (detik)"><input type="text" data-lk="t" value="${esc(l.t)}" aria-label="Lirik baris ${i+1}"><button data-ldel="${i}" aria-label="Hapus baris ${i+1}">✕</button></div>`).join('')}</div>
+  <p class="note">Ubah waktu mulai (detik) atau teks bila kurang pas, lalu tekan Terapkan.</p>
+  <div class="row"><button class="btn primary" id="lyrApply">Terapkan ke koreo</button><button class="btn danger" id="lyrClear">Hapus lirik</button></div>`;
+  $('#lyrApply').onclick=()=>{L.lines.sort((a,b)=>a.s-b.s);L.lines.forEach(l=>{l.e=0;if(l.w)l.w=null});finishLines(L.lines);autoChoreo(seed);ui.selC=null;rebuild();commit();renderLyr();toast('Koreo dibuat ulang dengan lirik.')};
+  $('#lyrClear').onclick=()=>{P.lyrics=null;autoChoreo(seed);rebuild();commit();renderLyr();toast('Lirik dihapus, koreo dibuat ulang.')};
+}
+$('#lyrInfo').addEventListener('input',e=>{const r=e.target.closest('.lyrrow');if(!r||!P.lyrics)return;const l=P.lyrics.lines[+r.dataset.i];if(!l)return;if(e.target.dataset.lk==='s'){const v=parseFloat(e.target.value);if(Number.isFinite(v)){l.s=Math.max(0,v);if(l.w)l.w=null}}else{l.t=e.target.value;l.w=null}});
+$('#lyrInfo').addEventListener('click',e=>{const b=e.target.closest('[data-ldel]');if(!b||!P.lyrics)return;P.lyrics.lines.splice(+b.dataset.ldel,1);renderLyr()});
+$('#lyrPasteBtn').onclick=()=>{$('#lyrPasteBox').hidden=false;$('#lyrText').focus()};$('#lyrCancel').onclick=()=>{$('#lyrPasteBox').hidden=true};
+function useLyricText(txt){const lrc=/\[\d{1,2}:\d{1,2}([.:]\d{1,3})?\]/.test(txt);if(!lrc&&!AN)toast('Lirik teks biasa diselaraskan ke struktur lagu — upload lagunya dulu agar waktunya pas.');const lines=lrc?parseLRC(txt):alignText(txt);setLyrics(lines,lrc?'lrc':'text');$('#lyrPasteBox').hidden=true}
+$('#lyrUse').onclick=()=>useLyricText($('#lyrText').value);
+$('#fileLyr').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e6){toast('File lirik terlalu besar.');return}useLyricText(await f.text())};
+$('#lyrScreen').onchange=e=>{ui.lyrScreen=e.target.checked;if(P.lyrics){autoChoreo(seed);rebuild();commit()}};
+// ---------- dengar lirik otomatis: Whisper di perangkat (transformers.js) ----------
+let asrW=null,asrBusy=false;
+const ASR_JUNK=/^(\[.*\]|\(.*\)|♪+|musik|music|terima kasih( telah menonton)?\.?|thank you( for watching)?\.?|subtitle\w*.*|subscribe.*|terjemahan.*|.*amara\.org.*)$/i;
+function asrWorker(){if(asrW)return asrW;const code=`import{pipeline,env}from'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';env.allowLocalModels=false;env.useBrowserCache=true;let pipe=null,cur='';
+self.onmessage=async e=>{const d=e.data;try{if(!pipe||cur!==d.model){pipe=await pipeline('automatic-speech-recognition',d.model,{dtype:{encoder_model:'q8',decoder_model_merged:'q8'},device:'wasm',progress_callback:p=>{if(p.status==='progress')self.postMessage({type:'dl',file:p.file,loaded:p.loaded,total:p.total})}});cur=d.model}
+self.postMessage({type:'ready'});const o=await pipe(d.audio,{language:d.lang||null,task:'transcribe',return_timestamps:'word',chunk_length_s:30});self.postMessage({type:'done',id:d.id,out:o})}catch(err){self.postMessage({type:'error',msg:String(err&&err.message||err)})}};`;
+  asrW=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type:'module'});return asrW}
+function setLProg(p,msg){const el=$('#lprog');if(p==null){el.hidden=true;return}el.hidden=false;el.querySelector('i').style.width=Math.round(p*100)+'%';if(msg)$('#lyrAuto').textContent=msg}
+async function vocal16k(){const sr=16000,len=Math.ceil(abuf.duration*sr),oc=new OfflineAudioContext(1,len,sr),src=oc.createBufferSource();src.buffer=abuf;
+  const hp=oc.createBiquadFilter();hp.type='highpass';hp.frequency.value=160;const lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const pk=oc.createBiquadFilter();pk.type='peaking';pk.frequency.value=2400;pk.gain.value=4;pk.Q.value=.8;
+  src.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(oc.destination);src.start();const r=await oc.startRendering();return r.getChannelData(0)}
+$('#lyrAuto').onclick=async()=>{
+  if(asrBusy)return;if(!abuf){toast('Upload lagunya dulu, baru lirik bisa didengar otomatis.');return}
+  asrBusy=true;const btn=$('#lyrAuto'),lab=btn.textContent;btn.disabled=true;
+  const model=$('#asrModel').value==='base'?'onnx-community/whisper-base_timestamped':'onnx-community/whisper-tiny_timestamped',lang=$('#asrLang').value;
+  try{
+    setLProg(.02,'Menyiapkan audio vokal…');const full=await vocal16k(),sr=16000,W=asrWorker(),CH=28,OV=2,n=Math.max(1,Math.ceil(full.length/sr/CH));const words=[];let ready=false;const dl=new Map();
+    for(let c=0;c<n;c++){const t0=Math.max(0,c*CH-(c?OV:0)),seg=full.slice(Math.floor(t0*sr),Math.min(full.length,Math.floor((c+1)*CH*sr)));
+      const out=await new Promise((res,rej)=>{W.onmessage=e=>{const d=e.data;if(d.type==='dl'){dl.set(d.file,[d.loaded||0,d.total||0]);let a=0,b=0;for(const[x,y]of dl.values()){a+=x;b+=y}setLProg(b?.02+.3*a/b:.05,`Mengunduh model AI… ${b?Math.round(a/b*100):0}% (sekali saja)`)}
+        else if(d.type==='ready'){ready=true;setLProg(.33+.65*c/n,`Mendengarkan lirik… bagian ${c+1}/${n}`)}else if(d.type==='done')res(d.out);else if(d.type==='error')rej(new Error(d.msg))};W.onerror=e=>rej(new Error(e.message||'worker'));W.postMessage({audio:seg,model,lang,id:c})});
+      for(const ch of out.chunks||[]){const ts=ch.timestamp||[];let s0=(ts[0]??0)+t0,s1=(ts[1]??ts[0]??0)+t0;if(c&&s0<c*CH)continue;if(c<n-1&&s0>=(c+1)*CH)continue;const w=String(ch.text||'').trim();if(w)words.push([r3(s0),r3(Math.max(s1,s0+.1)),w])}}
+    setLProg(1,'Merapikan baris lirik…');
+    // kata -> baris (jeda >0,7 s, tanda baca, maks 9 kata); buang halusinasi umum & bagian tanpa vokal
+    const lines=[];let cur=null;for(const w of words){if(cur&&(w[0]-cur.w[cur.w.length-1][1]>.7||cur.w.length>=9||/[.!?]$/.test(cur.w[cur.w.length-1][2]))){lines.push(cur);cur=null}if(!cur)cur={s:w[0],e:w[1],w:[]};cur.w.push(w);cur.e=w[1]}if(cur)lines.push(cur);
+    const pv=AN&&AN.env&&AN.env.pconf;const voiced=(a,b)=>{if(!pv)return 1;let s2=0,c2=0;for(let i=Math.floor(a*50);i<Math.ceil(b*50)&&i<pv.length;i++){s2+=pv[i];c2++}return c2?s2/c2:1};
+    const VC=vocCurve();const out=[];for(const l of lines){const t=l.w.map(w=>w[2]).join(' ').replace(/\s+([,.!?])/g,'$1').trim();if(!t||ASR_JUNK.test(t)||t.length<2)continue;if(voiced(l.s,l.e)<.08&&l.w.length<3)continue;if(VC&&VC.score(l.s,l.e)<-.12&&l.w.length<8)continue;if(l.e-l.s<l.w.length*.12)continue;const prev=out[out.length-1];if(prev&&prev.t===t&&l.s-prev.e<1)continue;out.push({s:r3(l.s),e:r3(l.e),t,w:l.w})}
+    setLProg(null);if(!out.length){toast('AI tidak menangkap lirik yang jelas. Coba model "Lebih akurat", pilih bahasanya, atau tempel liriknya.');return}
+    // waktu dari AI kadang bergeser: bandingkan dengan kurva vokal & geser bila jelas lebih cocok
+    if(VC&&out.length>1){const dp=alignDP([out.map(l=>l.t)]);if(dp)out.forEach((l,i)=>{const d=dp[i],len=l.e-l.s;if(Math.abs(d.s-l.s)>1.5&&VC.score(d.s,d.s+len)>VC.score(l.s,l.e)+.1){const sh=d.s-l.s;l.s=r3(d.s);l.e=r3(l.e+sh);if(l.w)l.w=l.w.map(w=>[r3(w[0]+sh),r3(w[1]+sh),w[2]])}});out.sort((a,b)=>a.s-b.s)}
+    finishLines(out);setLyrics(out,'auto');toast(`${out.length} baris lirik terdengar. Periksa & perbaiki teksnya di daftar bila perlu.`);
+  }catch(e){setLProg(null);console.warn(e);toast('Dengar lirik otomatis gagal: '+(/fetch|network|Failed/i.test(e.message)?'model AI tidak bisa diunduh (perlu internet; di halaman web bisa terblokir — coba di aplikasi PC).':e.message.slice(0,120)))}
+  finally{asrBusy=false;btn.disabled=false;btn.textContent=lab}};
+// lirik berjalan di layar pratinjau
+let lyrLast=-2;function updLyrLive(){const L=P.lyrics,el=$('#lyrLive');if(!L||!L.lines.length){if(lyrLast!==-2){el.hidden=true;lyrLast=-2}return}let k=-1;for(let i=0;i<L.lines.length;i++){const l=L.lines[i];if(curT>=l.s&&curT<l.e+.3){k=i;break}if(l.s>curT)break}
+  if(k!==lyrLast){lyrLast=k;el.hidden=k<0;if(k>=0)el.textContent=L.lines[k].t;document.querySelectorAll('.lyrrow.now').forEach(r=>r.classList.remove('now'));const r=document.querySelector(`.lyrrow[data-i="${k}"]`);if(r)r.classList.add('now')}}
 function songInfo(){
   const el=$('#songInfo');
   if(abuf&&AN){el.innerHTML=`<b>${esc(P.song||'Lagu')}</b><div class="stats"><div><strong>${Math.round(AN.bpm)}</strong>BPM</div><div><strong>${AN.key?esc(AN.key.name):'–'}</strong>nada dasar</div><div><strong>${fmt0(abuf.duration)}</strong>durasi</div></div>${charHTML()}`;
@@ -2186,6 +2353,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='Home')seek(0);
 });
 function rebuild(){
+  if(typeof renderLyr==='function')renderLyr();
   $('#pname').value=P.name;indexCues();rebuildNozzles();if(R3.ready)buildBasin();renderLayout();renderCue();renderTempo();songInfo();sizeTL();tlDirty=true;
 }
 const ro=new ResizeObserver(()=>{resize3D();sizePlan();sizeTL()});ro.observe($('#stage'));ro.observe(tlwrap);
@@ -2199,7 +2367,7 @@ function frame(ts){
   evaluate(curT,dt);
   if(R3.ready)render3D(dt,ui.mode==='3d');
   if(ui.mode==='plan')drawPlan();
-  if(tlDirty)drawTL();
+  if(tlDirty)drawTL();updLyrLive();
   const txt=fmt(curT)+' <small>/ '+fmt0(duration())+'</small>';if(txt!==lastTxt){$('#time').innerHTML=txt;lastTxt=txt}
 }
 
