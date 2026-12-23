@@ -167,7 +167,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
     <label class="fld">Palet warna<select id="palette"></select></label>
     <label class="check"><input type="checkbox" id="autoOnUpload" checked> Langsung buat koreo setelah upload</label>
     <div class="row"><button class="btn primary" id="btnAuto">Buat koreo otomatis</button><button class="btn" id="btnVar">Variasi lain</button></div>
-    <p class="note">Koreo disusun dari beat, energi bass–treble, dan bagian lagu (intro, build-up, drop) memakai elemen yang ada di layout. Hasilnya bisa diedit di timeline.</p>
+    <p class="note">Koreo disusun dari analisis lagu: beat, pukulan drum, energi, nada dasar & mood, tekstur (melodis/perkusif), kontur melodi, dan struktur (intro, verse, pre-reff, reff/drop, bridge, outro). Hasilnya bisa diedit di timeline.</p>
   </div>
   <div class="pane" id="p-layout" hidden>
     <h3>Kolam</h3>
@@ -226,6 +226,10 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
   .transport{margin-left:0;width:100%}
   .pname{flex:1}
 }
+.char{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.char .mood{font-size:18px;font-weight:600;color:#fff;margin-bottom:4px}
+.cbar{display:grid;grid-template-columns:104px 1fr 78px;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:5px 0}.cbar i{height:6px;border-radius:6px;background:#0c2228;overflow:hidden}.cbar i b{display:block;height:100%;background:linear-gradient(90deg,#2fd5ff,#ff6a5c)}.cbar small{text-align:right}
+.secs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 4px}.secchip{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:13px;color:#e6f6f8;min-height:40px;background:#16404c}.secchip small{color:#cfe;opacity:.7;font-size:11px}
+.secchip.lv1{background:#1d6274}.secchip.lv2{background:#7a4425}.secchip.lv3{background:#8c2f3a}
 .modal{position:fixed;inset:0;background:rgba(0,6,8,.7);display:grid;place-items:center;z-index:15;padding:16px}.modal[hidden]{display:none}
 .mpanel{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mhead h2{margin:0;font-size:20px}
@@ -277,7 +281,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.0.0';
+const APP_VERSION='4.1.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -319,7 +323,7 @@ const DSHAPES={grid:'Grid',ring:'Lingkaran',sphere:'Bola',heart:'Hati',star:'Bin
 const ASSETS=new Map();
 const MEDIA={none:'Tanpa gambar (cahaya saja)',text:'Teks',spectrum:'Spektrum musik',rings:'Cincin beat',plasma:'Plasma warna',kaleido:'Grafis laser',flag:'Bendera merah putih'};
 const PATTERNS={single:'Tunggal',line:'Garis',arc:'Busur',circle:'Lingkaran',grid:'Grid',custom:'Bebas (titik manual)'};
-const EFFECTS={hold:'Tahan (stationary)',rise:'Naik',fall:'Turun',pulse:'Denyut beat (jumping)',wave:'Gelombang',chase:'Kejar',alternate:'Selang-seling',sweep:'Ayun (swaying)',warp:'Liuk (warping)',twist:'Putar arah (twisting)',burst:'Ledakan',sparkle:'Kerlip acak',audio:'Ikut lagu'};
+const EFFECTS={hold:'Tahan (stationary)',rise:'Naik',fall:'Turun',pulse:'Denyut beat (jumping)',wave:'Gelombang',chase:'Kejar',alternate:'Selang-seling',sweep:'Ayun (swaying)',warp:'Liuk (warping)',twist:'Putar arah (twisting)',burst:'Ledakan',sparkle:'Kerlip acak',audio:'Ikut lagu',melodi:'Ikut melodi'};
 const CMODES={solid:'Satu warna',grad:'Gradasi',alt:'Ganti tiap beat',rain:'Pelangi'};
 const BANDS={low:'Bass',mid:'Tengah',high:'Treble',all:'Semua'};
 const PALETTES={
@@ -612,7 +616,7 @@ function template(k){
 }
 function newProject(){const t=template('lapangan');return{v:2,id:null,name:'Pertunjukan baruku',tpl:'lapangan',note:'',view:null,basin:t.basin,groups:t.groups,cues:[],bpm:120,down:0,beats:null,duration:64,song:null,sections:null}}
 let P=null,AN=null,seed=7;
-const ui={palette:'laut',intensity:.5,selG:null,selK:null,selC:null,tab:'lagu',mode:'3d',snap:'beat',sel:new Set(),open:new Set(),multi:false,lastPick:'el',drag:matchMedia('(pointer:coarse)').matches?'pan':'box'};
+const ui={palette:'auto',intensity:.5,selG:null,selK:null,selC:null,tab:'lagu',mode:'3d',snap:'beat',sel:new Set(),open:new Set(),multi:false,lastPick:'el',drag:matchMedia('(pointer:coarse)').matches?'pan':'box'};
 
 function sanitize(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.groups))throw new Error('format');
@@ -632,7 +636,7 @@ function sanitize(o){
   p.bpm=clamp(+o.bpm||120,40,220);p.down=clamp(o.down|0,0,3);p.duration=clamp(+o.duration||64,5,1200);
   p.beats=Array.isArray(o.beats)&&o.beats.length>2?o.beats.map(Number).filter(Number.isFinite):null;
   p.song=o.song?String(o.song).slice(0,120):null;
-  p.sections=Array.isArray(o.sections)?o.sections.map(s=>({s:+s.s||0,e:+s.e||0,lv:clamp(s.lv|0,0,3)})):null;
+  p.sections=Array.isArray(o.sections)?o.sections.map(s=>({s:+s.s||0,e:+s.e||0,lv:clamp(s.lv|0,-1,3),nm:typeof s.nm==='string'?s.nm.slice(0,16):''})):null;
   return p;
 }
 
@@ -715,6 +719,7 @@ function envAt(band,t){
   const x=t*E.rate,i=Math.floor(x);if(i<0||i>=arr.length-1)return 0;const f=x-i;return arr[i]*(1-f)+arr[i+1]*f;
 }
 const ease=p=>p<.5?2*p*p:1-(-2*p+2)**2/2;
+function pitchAt(t){if(!AN||!AN.env||!AN.env.pitch)return null;const E=AN.env,i=Math.floor(t*E.rate);if(i<0||i>=E.pitch.length)return null;return{p:E.pitch[i],c:E.pconf[i]}}
 function evaluate(t,dt){
   const bt=beatPos(t),act=new Map();
   for(const z of NOZ){
@@ -736,6 +741,7 @@ function evaluate(t,dt){
         case'twist':h=H;tw=55*Math.sin(Math.PI*x*.5);if(g.type==='laser'||g.type==='light')sw=30*Math.sin(Math.PI*x*.5);break;
         case'burst':h=H*(u<.12?1:Math.exp(-(u-.12)*2.5));break;
         case'sparkle':h=hash(k*7.13+Math.floor(x*2)*3.71)>.5?H:H*.06;break;
+        case'melodi':{const pm=pitchAt(t);if(!pm){h=H*(.5+.5*Math.sin(2*Math.PI*(x*.25-k/N)));break}const e=envAt('mid',t)??1,cc=pm.p*(N-1),w=Math.max(.8,N*.16);h=H*clamp((N>1?.12+.88*Math.exp(-(((k-cc)/w)**2)):.3+.7*pm.p)*(.45+.55*e),0,1);if(g.type==='swing'||g.type==='light'||g.type==='laser'||g.type==='wcannon')sw=(pm.p-.5)*50;break}
         case'audio':{const e=envAt(c.band,t);h=e===null?H*Math.max(.12,1-fr*1.7):H*clamp(.06+.94*Math.pow(e,1.4),0,1);break}
       }
       if(g.type==='laser'&&(c.fx==='chase'||c.fx==='alternate'||c.fx==='sparkle'||c.fx==='wave'))h=H;
@@ -780,6 +786,115 @@ function makeFFT(N){
   };
 }
 const pct=(arr,q)=>{const s=Array.from(arr).sort((a,b)=>a-b);return s[Math.min(s.length-1,Math.floor(q*s.length))]||1e-9};
+
+/* ---------- karakter lagu: nada dasar, mood, tekstur, struktur ---------- */
+const NOTE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const KS_MAJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],KS_MIN=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+function corr(a,b){const n=a.length;let ma=0,mb=0;for(let i=0;i<n;i++){ma+=a[i];mb+=b[i]}ma/=n;mb/=n;let s=0,sa=0,sb=0;for(let i=0;i<n;i++){const x=a[i]-ma,y=b[i]-mb;s+=x*y;sa+=x*x;sb+=y*y}return s/Math.sqrt(sa*sb||1)}
+function songCharacter(D){
+  const {beats,down,bpm,fps,hop,N,sr2,frames,rms,on,chroma,cen,flat,fLo,fMi,fHi,pit,pcf,env,er,en,dur}=D;
+  const B=beats.length;if(B<24)return null;
+  const fi=t=>clamp(Math.round((t*sr2-N/2)/hop),0,frames-1);
+  const mean=(a,i0,i1)=>{let s=0,c=0;for(let i=i0;i<i1;i++){s+=a[i];c++}return c?s/c:0};
+  // --- fitur per beat ---
+  const nb=B,bR=new Float32Array(nb),bC=new Float32Array(nb),bF=new Float32Array(nb),bO=new Float32Array(nb),bL=new Float32Array(nb),bM=new Float32Array(nb),bH=new Float32Array(nb),bP=new Float32Array(nb),bPc=new Float32Array(nb),bChr=new Float32Array(nb*12);
+  const gCh=new Float64Array(12);
+  for(let j=0;j<nb;j++){const t0=beats[j],t1=j+1<nb?beats[j+1]:Math.min(dur,t0+(beats[j]-beats[j-1]||.5)),a=fi(t0),b=Math.max(a+1,fi(t1));
+    bR[j]=mean(rms,a,b);bC[j]=mean(cen,a,b);bF[j]=mean(flat,a,b);bO[j]=mean(on,a,b);bL[j]=mean(fLo,a,b);bM[j]=mean(fMi,a,b);bH[j]=mean(fHi,a,b);
+    let ps=0,pw=0,pc=0;for(let i=a;i<b;i++){const w=pcf[i];if(w>.22){ps+=pit[i]*w;pw+=w}pc+=w}bP[j]=pw?ps/pw:NaN;bPc[j]=pc/(b-a);
+    let cs=0;for(let i=a;i<b;i++)for(let k=0;k<12;k++){const v=chroma[i*12+k];bChr[j*12+k]+=v;cs+=v}
+    if(cs>0)for(let k=0;k<12;k++){bChr[j*12+k]/=cs;gCh[k]+=bChr[j*12+k]*bR[j]}}
+  // --- nada dasar (Krumhansl–Schmuckler) ---
+  let best=-2,key=0,mode='mayor',second=-2;const ch=Array.from(gCh);
+  for(let r=0;r<12;r++){const rot=ch.map((_,i)=>ch[(i+r)%12]);const cM=corr(rot,KS_MAJ),cm=corr(rot,KS_MIN);
+    for(const[c,md]of[[cM,'mayor'],[cm,'minor']]){if(c>best){second=best;best=c;key=r;mode=md}else if(c>second)second=c}}
+  const keyConf=clamp((best-second)*6+(best-.5),0,1);
+  // --- nilai global ---
+  const q=(a,p)=>pct(a,p),rmsMed=q(bR,.5),rmsHi=q(bR,.95)||1e-6,loud=20*Math.log10(Math.max(1e-6,q(bR,.75)));
+  const onHi=q(bO,.9)||1,percB=Array.from(bO,v=>clamp(v/onHi,0,1)),perc=q(percB,.5);
+  const brightHz=q(bC,.5),bright=clamp((brightHz-900)/2600,0,1),noisy=clamp((q(bF,.5)-.05)/.3,0,1);
+  const melB=Array.from(bPc,v=>clamp((v-.12)/.25,0,1)),melody=q(melB,.6);
+  const density=clamp(D.accents.length/Math.max(1,dur)/4,0,1);
+  // kick tiap beat? (indikasi musik elektronik / four-on-the-floor)
+  const kHi=q(bL,.8)||1e-6;let kickOn=0;for(let j=0;j<nb;j++)if(bL[j]>kHi*.45)kickOn++;const four=kickOn/nb;
+  const loudN=clamp((loud+34)/22,0,1),tN=clamp((bpm-70)/90,0,1),ms=(mode==='mayor'?1:-1)*keyConf;
+  const arousal=clamp(.3*loudN+.22*tN+.18*density+.18*perc+.12*bright,0,1);
+  const valence=clamp(.5+.26*ms+.16*(bright-.5)+.12*(tN-.5)-.06*(noisy-.5),0,1);
+  const sustain=clamp(1-perc*.85+melody*.25,0,1);
+  let mood,moodK;
+  if(arousal>=.58){if(valence>=.56){mood='Ceria & bersemangat';moodK='ceria'}else if(valence<.44){mood=sustain>.55?'Megah & dramatis':'Tegang & gelap';moodK=sustain>.55?'megah':'tegang'}else{mood='Megah & bertenaga';moodK='megah'}}
+  else if(arousal<.42){if(valence>=.55){mood='Tenang & hangat';moodK='tenang'}else if(valence<.45){mood='Sedih & melankolis';moodK='sedih'}else{mood='Lembut & romantis';moodK='tenang'}}
+  else{mood=valence>=.52?'Santai & ceria':'Sendu & emosional';moodK=valence>=.52?'santai':'sendu'}
+  const edm=four>.7&&perc>.55&&melody<.4;
+  const texture=perc>.62?'Perkusif (beat kuat)':sustain>.62?'Melodis (mengalun)':'Seimbang (beat + melodi)';
+  // --- struktur: matriks kemiripan per bar + kurva kebaruan ---
+  const edges=[0];for(let b=down;b<nb;b+=4)if(b>0)edges.push(b);edges.push(nb);
+  const bars=[];for(let i=0;i<edges.length-1;i++)if(edges[i+1]>edges[i])bars.push([edges[i],edges[i+1]]);
+  const NB=bars.length;
+  const tim=[bR,bC,bF,bL,bM,bH,bO];const tz=tim.map(a=>{let m=0;for(const v of a)m+=v;m/=a.length;let sd=0;for(const v of a)sd+=(v-m)**2;sd=Math.sqrt(sd/a.length)||1;return[m,sd]});
+  const vec=bars.map(([a,b])=>{const v=new Float32Array(12+tim.length);for(let j=a;j<b;j++)for(let k=0;k<12;k++)v[k]+=bChr[j*12+k]/(b-a);
+    let cm=0;for(let k=0;k<12;k++)cm+=v[k];cm/=12;for(let k=0;k<12;k++)v[k]=(v[k]-cm)*6;
+    tim.forEach((a2,t)=>{let s2=0;for(let j=a;j<b;j++)s2+=a2[j];v[12+t]=((s2/(b-a))-tz[t][0])/tz[t][1]*.6});return v});
+  const cos=(a,b)=>{let s2=0,x=0,y=0;for(let i=0;i<a.length;i++){s2+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i]}return s2/Math.sqrt(x*y||1)};
+  const barR=bars.map(([a,b])=>mean(bR,a,b));
+  let secB=[0];
+  if(NB>=10){
+    const nov=new Float32Array(NB);
+    for(const W of[2,Math.min(4,Math.floor(NB/4))])for(let i=W;i<=NB-W;i++){let s2=0,wt=0;for(let a=-W;a<W;a++)for(let b=-W;b<W;b++){const g=Math.exp(-((a+.5)**2+(b+.5)**2)/(W*W)),sg=(a<0)===(b<0)?1:-1;s2+=sg*g*cos(vec[i+a],vec[i+b]);wt+=g}nov[i]+=s2/wt*.5}
+    // lonjakan energi juga jadi kandidat batas
+    for(let i=2;i<NB-1;i++){const r0=(barR[i-1]+barR[i-2])/2,r1=(barR[i]+barR[i+1])/2;const jump=Math.abs(Math.log((r1+1e-6)/(r0+1e-6)));if(jump>.2)nov[i]+=jump*1.2}
+    const inner=Array.from(nov.slice(2,NB-1)),md=pct(inner,.5),mad=pct(inner.map(v=>Math.abs(v-md)),.5)*1.4826||.05,thr=md+Math.max(.06,mad);
+    const cand=[];for(let i=2;i<NB-1;i++)if(nov[i]>thr&&nov[i]>=nov[i-1]&&nov[i]>=nov[i+1])cand.push([i,nov[i]]);
+    cand.sort((a,b)=>b[1]-a[1]);const maxS=Math.max(3,Math.round(dur/9)),pick=[];
+    for(const[i]of cand){if(pick.length>=maxS)break;if(pick.every(p=>Math.abs(p-i)>=4))pick.push(i)}
+    // rapikan ke kelipatan 2 bar bila dekat (frase musik biasanya 4/8 bar)
+    secB=[0,...pick.sort((a,b)=>a-b).map(i=>{const d2=i%2;return d2&&i+1<NB&&nov[i+1]>nov[i]*.8?i+1:i})].filter((v,i,a)=>i===0||v-a[i-1]>=3);
+  }else{for(let i=4;i<NB;i+=4)secB.push(i)}
+  secB.push(NB);
+  // --- deskripsi tiap bagian ---
+  const secs=[];for(let i=0;i<secB.length-1;i++){const a=bars[secB[i]][0],b=bars[secB[i+1]-1][1];if(b<=a)continue;
+    const en2=mean(bR,a,b),q4=Math.max(1,Math.floor((b-a)/4)),e0=mean(bR,a,a+q4),e1=mean(bR,b-q4,b);
+    const v=new Float32Array(vec[0].length);for(let k=secB[i];k<secB[i+1];k++)for(let t=0;t<v.length;t++)v[t]+=vec[k][t];
+    let pr=0;for(let j=a;j<b;j++)pr+=percB[j];pr/=(b-a);let ml=0;for(let j=a;j<b;j++)ml+=melB[j];ml/=(b-a);
+    secs.push({b0:a,b1:b,en:en2,trend:clamp((e1-e0)/(en2||1e-6),-1,1),br:clamp((mean(bC,a,b)-900)/2600,0,1),perc:pr,mel:ml,v})}
+  const enMax=Math.max(...secs.map(s2=>s2.en),1e-6);
+  for(const s2 of secs){s2.enN=s2.en/enMax;s2.quiet=s2.enN<.07;s2.sus=clamp(1-s2.perc*.85+s2.mel*.25,0,1)}
+  // kelompokkan bagian yang mirip (A, B, C…) agar bagian yang berulang dapat koreo yang sama
+  const cl=[];for(const s2 of secs){let bi=-1,bs=.8;cl.forEach((c,i)=>{const sim=cos(c.v,s2.v);if(sim>bs){bs=sim;bi=i}});if(bi<0){cl.push({v:Float32Array.from(s2.v),n:1,e:s2.enN});s2.cl=cl.length-1}else{const c=cl[bi];for(let t=0;t<c.v.length;t++)c.v[t]=(c.v[t]*c.n+s2.v[t])/(c.n+1);c.n++;c.e=(c.e*(c.n-1)+s2.enN)/c.n;s2.cl=bi}}
+  let chorus=-1,cs=-1;cl.forEach((c,i)=>{const mx=Math.max(...secs.filter(s2=>s2.cl===i).map(s2=>s2.enN)),sc=mx+.06*Math.min(3,c.n-1);if(mx>=.78&&sc>cs){cs=sc;chorus=i}});
+  if(chorus<0){let mi=0;secs.forEach((s2,i)=>{if(s2.enN>secs[mi].enN)mi=i});chorus=secs[mi].cl}
+  const es=secs.filter(s2=>!s2.quiet).map(s2=>s2.en),q1=pct(es,.25),q2=pct(es,.5),q3=pct(es,.78);let seen=false;
+  const firstLoud=secs.findIndex(s2=>!s2.quiet);let lastLoud=secs.length-1;while(lastLoud>0&&secs[lastLoud].quiet)lastLoud--;
+  const isCh=s2=>!s2.quiet&&((s2.cl===chorus&&s2.enN>=.7)||(s2.enN>=.92&&chorus<0));
+  secs.forEach((s2,i)=>{s2.lv=s2.en<q1?0:s2.en<q2?1:s2.en<q3?2:3;const nx=secs[i+1],isC=isCh(s2);
+    if(s2.quiet)s2.nm=i>lastLoud?'Akhir':'Jeda';
+    else if(i===firstLoud&&s2.enN<.7&&secs.length>2)s2.nm='Intro';
+    else if(i===lastLoud&&i>firstLoud&&s2.enN<.7)s2.nm='Outro';
+    else if(isC||(s2.enN>=.92&&chorus<0)){s2.nm=edm?'Drop':'Reff';s2.lv=Math.max(s2.lv,2);seen=true}
+    else if(nx&&isCh(nx)&&s2.trend>-.1&&s2.enN>=.4&&(s2.trend>.12||s2.enN<nx.enN*.9))s2.nm=edm?'Build-up':'Pre-reff';
+    else if(secs.some((o,j)=>j<i&&o.cl===s2.cl&&o.nm==='Verse'))s2.nm='Verse';
+    else if(seen&&s2.enN<.6)s2.nm=s2.perc<.4?'Breakdown':'Bridge';
+    else s2.nm='Verse';
+    s2.label=String.fromCharCode(65+Math.min(25,s2.cl));delete s2.v});
+  // gabung bagian berurutan yang namanya & kelompoknya sama
+  const ms2=[];for(const s2 of secs){const l=ms2[ms2.length-1];if(l&&l.nm===s2.nm&&l.cl===s2.cl){const w1=l.b1-l.b0,w2=s2.b1-s2.b0;for(const k of['en','enN','br','perc','mel','sus'])l[k]=(l[k]*w1+s2[k]*w2)/(w1+w2);l.trend=Math.max(l.trend,s2.trend);l.b1=s2.b1}else ms2.push(s2)}
+  ms2.forEach((s2,i)=>{const pv=ms2[i-1];s2.drop=!!pv&&!s2.quiet&&((s2.lv-pv.lv>=2)||((s2.nm==='Reff'||s2.nm==='Drop')&&(pv.nm==='Pre-reff'||pv.nm==='Build-up'||pv.lv<=1)))});
+  // --- jeda / stop mendadak di tengah lagu ---
+  const gaps=[];{const W2=Math.round(er*2);let i=0;const R=env.rms;while(i<en){let loc=0,c=0;for(let j=Math.max(0,i-W2);j<Math.min(en,i+W2);j++){loc+=R[j];c++}loc/=c;
+    if(R[i]<loc*.22&&loc>.15){let j=i;while(j<en&&R[j]<loc*.3)j++;if((j-i)/er>=.22&&i/er>2&&j/er<dur-2)gaps.push([r3(i/er),r3(j/er)]);i=j+1}else i++}}
+  // --- pukulan drum: kick (bass), snare (tengah), hi-hat (treble) ---
+  const pick=(a,minGap,qq)=>{const th=pct(a,qq),o=[];let lt=-9;for(let i=1;i<frames-1;i++)if(a[i]>th&&a[i]>=a[i-1]&&a[i]>=a[i+1]){const t=(i*hop+N/2)/sr2;if(t-lt>=minGap){o.push(r3(t));lt=t}}return o};
+  const kicks=pick(fLo,.18,.9),snares=pick(fMi,.16,.93),hats=pick(fHi,.08,.9);
+  // --- kontur melodi 50 Hz (0 = rendah … 1 = tinggi) ---
+  const pitch=new Float32Array(en),pconf=new Float32Array(en);{const vals=[];for(let i=0;i<frames;i++)if(pcf[i]>.3)vals.push(pit[i]);const lo2=vals.length?pct(vals,.05):60,hi2=vals.length?pct(vals,.95):72,rg=Math.max(4,hi2-lo2);
+    let last=.5;for(let i=0;i<en;i++){const a=Math.floor(i/er*fps),b=Math.max(a+1,Math.floor((i+1)/er*fps));let s2=0,w=0,c2=0;for(let j=a;j<b&&j<frames;j++){c2=Math.max(c2,pcf[j]);if(pcf[j]>.25){s2+=pit[j]*pcf[j];w+=pcf[j]}}
+      const p=w?clamp((s2/w-lo2)/rg,0,1):last;last=last+(p-last)*.35;pitch[i]=last;pconf[i]=c2}}
+  const sections=ms2.map(s2=>({b0:s2.b0,b1:s2.b1,lv:s2.lv,quiet:s2.quiet,drop:s2.drop,nm:s2.nm,label:s2.label,cl:s2.cl,en:r3(s2.enN),trend:r3(s2.trend),br:r3(s2.br),perc:r3(s2.perc),mel:r3(s2.mel),sus:r3(s2.sus)}));
+  return{sections,pitch,pconf,top:{key:{root:key,name:NOTE[key]+(mode==='mayor'?' mayor':' minor'),mode,conf:r3(keyConf)},
+    mood:{label:mood,k:moodK,valence:r3(valence),arousal:r3(arousal)},
+    feel:{texture,edm,perc:r3(perc),sustain:r3(sustain),bright:r3(bright),melody:r3(melody),density:r3(density),loud:Math.round(loud),four:r3(four)},
+    gaps,kicks,snares,hats}};
+}
 async function analyze(buf,prog){
   const sr=buf.sampleRate,len=buf.length,nc=buf.numberOfChannels;
   const mono=new Float32Array(len);for(let c=0;c<nc;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)mono[i]+=d[i]/nc}
@@ -791,13 +906,22 @@ async function analyze(buf,prog){
   for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/(N-1));
   const re=new Float32Array(N),im=new Float32Array(N),prev=new Float32Array(N/2),flux=new Float32Array(frames),rms=new Float32Array(frames),lo=new Float32Array(frames),mi=new Float32Array(frames),hi=new Float32Array(frames);
   const bHz=sr2/N,b1=Math.max(2,Math.round(150/bHz)),b2=Math.round(2000/bHz);
+  // fitur tambahan: kroma (nada), kecerahan, kebisingan, fluks per pita (kick/snare/hi-hat), melodi
+  const H2=N/2,mag=new Float32Array(H2),pcB=new Int8Array(H2).fill(-1),kM=Math.round(2500/bHz),kH=Math.round(5000/bHz),kF=Math.min(H2-1,Math.round(8000/bHz)),kP0=Math.round(140/bHz),kP1=Math.round(1100/bHz);
+  for(let k=1;k<H2;k++){const fq=k*bHz;if(fq>=170&&fq<=4200)pcB[k]=((Math.round(12*Math.log2(fq/440))+9)%12+12)%12}
+  const chroma=new Float32Array(frames*12),cen=new Float32Array(frames),flat=new Float32Array(frames),fLo=new Float32Array(frames),fMi=new Float32Array(frames),fHi=new Float32Array(frames),pit=new Float32Array(frames),pcf=new Float32Array(frames);
   for(let fr=0;fr<frames;fr++){
     const o=fr*hop;let ss=0;
     for(let i=0;i<N;i++){const v=x[o+i]||0;ss+=v*v;re[i]=v*win[i];im[i]=0}
     rms[fr]=Math.sqrt(ss/N);fft(re,im);
     let fl=0,el=0,em=0,eh=0;
-    for(let k=1;k<N/2;k++){const m=Math.hypot(re[k],im[k]),lm=Math.log(1+100*m),d=lm-prev[k];if(d>0)fl+=d;prev[k]=lm;const p=m*m;if(k<b1)el+=p;else if(k<b2)em+=p;else eh+=p}
-    flux[fr]=fl;lo[fr]=Math.sqrt(el);mi[fr]=Math.sqrt(em);hi[fr]=Math.sqrt(eh);
+    let dl=0,dm=0,dh=0,sm=0,sfm=0,lg=0,sp=0;const cb=fr*12;
+    for(let k=1;k<N/2;k++){const m=Math.hypot(re[k],im[k]),lm=Math.log(1+100*m),d=lm-prev[k];mag[k]=m;if(d>0){fl+=d;if(k<b1)dl+=d;else if(k<kM)dm+=d;else if(k>=kH)dh+=d}prev[k]=lm;const p=m*m;if(k<b1)el+=p;else if(k<b2)em+=p;else eh+=p;
+      sm+=m;sfm+=m*k;if(k>=4&&k<=kF){lg+=Math.log(p+1e-12);sp+=p}const pc=pcB[k];if(pc>=0)chroma[cb+pc]+=m}
+    flux[fr]=fl;lo[fr]=Math.sqrt(el);mi[fr]=Math.sqrt(em);hi[fr]=Math.sqrt(eh);fLo[fr]=dl;fMi[fr]=dm;fHi[fr]=dh;
+    cen[fr]=sm>0?sfm/sm*bHz:0;const nf=kF-3;flat[fr]=sp>0?Math.exp(lg/nf)/(sp/nf):1;
+    {let bk=-1,bs=0,tot=1e-9;for(let k=kP0;k<=kP1;k++){const s2=mag[k]+(2*k<H2?.6*mag[2*k]:0)+(3*k<H2?.4*mag[3*k]:0);tot+=mag[k];if(s2>bs){bs=s2;bk=k}}
+     if(bk>0){const a=mag[bk-1],b=mag[bk],c=mag[bk+1],den=a-2*b+c,dk=den<0?.5*(a-c)/den:0;pit[fr]=69+12*Math.log2((bk+dk)*bHz/440);pcf[fr]=clamp(bs/(tot*1.6),0,1)}}
     if(fr%500===0){prog(.05+.6*fr/frames);await new Promise(r=>setTimeout(r,0))}
   }
   prog(.7);await new Promise(r=>setTimeout(r,0));
@@ -847,13 +971,16 @@ async function analyze(buf,prog){
   // aksen
   const accents=[];const th=2.4;let lastA=-1;
   for(let i=1;i<frames-1;i++)if(on[i]>th&&on[i]>=on[i-1]&&on[i]>=on[i+1]){const t=toT(i);if(t-lastA>.22){accents.push(r3(t));lastA=t}}
+  let deep=null;try{deep=songCharacter({beats,down,bpm,fps,hop,N,sr2,frames,rms,on,flux,chroma,cen,flat,fLo,fMi,fHi,pit,pcf,env,er,en,dur:buf.duration,accents})}catch(e){console.warn('analisis karakter gagal',e)}
   prog(1);
-  return{bpm:Math.round(bpm*10)/10,beats,down,env,peaks:{rate:pr,data:peaks},sections,accents,dur:buf.duration};
+  const out={v:2,bpm:Math.round(bpm*10)/10,beats,down,env,peaks:{rate:pr,data:peaks},sections,accents,dur:buf.duration};
+  if(deep){Object.assign(out,deep.top);if(deep.sections&&deep.sections.length)out.sections=deep.sections;env.pitch=deep.pitch;env.pconf=deep.pconf}
+  return out;
 }
 function synthAnalysis(){
   const n=Math.ceil(P.duration*P.bpm/60),secs=[],pat=[0,1,2,3,1,2,3,0];let i=0;
   for(let b=0;b<n;b+=32,i++)secs.push({b0:b,b1:Math.min(n,b+32),lv:pat[i%pat.length],quiet:false});
-  secs.forEach((s,j)=>{const pv=secs[j-1];s.drop=!!pv&&(s.lv-pv.lv>=2||(s.lv===3&&pv.lv<=1))});
+  const NMS=['Intro','Verse','Pre-reff','Reff','Verse','Pre-reff','Reff','Outro'];secs.forEach((s,j)=>{const pv=secs[j-1];s.drop=!!pv&&(s.lv-pv.lv>=2||(s.lv===3&&pv.lv<=1));s.nm=NMS[j%NMS.length];s.cl=j%NMS.length===3||j%NMS.length===6?2:j;s.sus=.5;s.perc=.6;s.en=[.35,.55,.8,1][s.lv]});
   const accents=[];for(const s of secs)if(s.lv===3)for(let b=s.b0;b<s.b1;b+=2)accents.push(beatTime(b));
   return{sections:secs,accents,env:null};
 }
@@ -877,48 +1004,109 @@ const PLAN={
   decor:[[{fx:'hold',h:.3}],[{fx:'hold',h:.6}],[{fx:'alternate',h:.9,sp:.5}],[{fx:'pulse',h:1,sp:1}]],
   screen:[[{fx:'hold',h:.8,md:'plasma'}],[{fx:'hold',h:.9,md:'rings'},{fx:'hold',h:.9,md:'plasma'}],[{fx:'hold',h:1,md:'spectrum'},{fx:'hold',h:1,md:'kaleido'}],[{fx:'audio',h:1,md:'spectrum',band:'all'},{fx:'hold',h:1,md:'kaleido'}]]
 };
+const MOODPAL={
+  ceria:['#ffd23f','#ff4fa3','#3ff0ff','#7cff6b','#ff8a3d','#ffffff'],
+  megah:['#ffd27a','#2a6bff','#ffffff','#ffb347','#7a9dff','#fff1c9'],
+  tegang:['#ff2b2b','#8a2bff','#ff5f1f','#ffffff','#c3003c','#4d2bff'],
+  tenang:['#7af7d9','#ffc8a8','#9fd8ff','#ffffff','#ffd6e8','#46dcff'],
+  sedih:['#2a6bff','#9f8cff','#bfe9ff','#ffffff','#5c4dff','#46a3ff'],
+  santai:['#2fd5ff','#ff8a3d','#7af7d9','#ffd166','#ffffff','#5c8dff'],
+  sendu:['#5c4dff','#ff3d7f','#2fd5ff','#ffffff','#c33cff','#ff8a3d']};
+const SECCOL={Reff:[0,1],Drop:[0,1],Verse:[2,3],'Pre-reff':[1,4],'Build-up':[1,4],Bridge:[4,5],Breakdown:[5,2],Intro:[2,5],Outro:[5,2],Jeda:[5,5]};
+const ROLE=t=>['jet','arcjet','swing','fan'].includes(t)?'base':['cannon','shooter','fire','pyro'].includes(t)?'accent':['mist','bloom','tulip','dome'].includes(t)?'soft':t==='wcannon'?'big':t==='spinner'?'spin':t;
 function autoChoreo(sd){
-  const A=AN||synthAnalysis(),rnd=mulberry(sd),pal=(PALETTES[ui.palette]||PALETTES.laut).c,shift=ui.intensity>.7?1:ui.intensity<.3?-1:0;
-  const base=[],top=[],dur=duration();let si=0;const firstSec=Math.max(0,A.sections.findIndex(S=>!S.quiet));
-  const secT=[];
-  for(const S of A.sections){
-    const L=clamp(S.lv+shift,0,3),s0=beatTime(S.b0),s1=Math.min(dur,beatTime(S.b1));secT.push({s:r3(s0),e:r3(s1),lv:S.quiet?-1:L});
-    if(S.quiet||s1-s0<.2){si++;continue}
-    const c1=pal[(si*2)%pal.length],c2=pal[(si*2+1)%pal.length];
-    for(let b=S.b0,ph=0;b<S.b1;b+=16,ph++){
-      const s=Math.max(0,beatTime(b)),e=Math.min(dur,beatTime(Math.min(b+16,S.b1)));if(e-s<.2)continue;
-      const off=Math.floor(rnd()*3);
-      for(const g of P.groups){
-        const tb=PLAN[g.type];if(!tb||(g.type==='decor'&&!LITDECO.has(g.deco)))continue;const opts=tb[L],pl=opts[(ph+off)%opts.length];if(!pl)continue;
-        const cm=L===0?'solid':L===1?'grad':(L===3&&rnd()<.45)?'rain':'alt';
-        const col=(g.type==='mist'||g.type==='bloom')&&L<3?c2:c1;
-        let md=pl.md||'none',tx='';
-        if(g.type==='drone'&&si===firstSec&&ph===0){md='text';tx=(P.name||'').slice(0,14)}
-        if(g.type==='screen'){const as=[...ASSETS.keys()];if(si===firstSec&&ph===0){md='text';tx=P.name||''}else if(as.length&&L>=1&&rnd()<.5)md='a:'+as[Math.floor(rnd()*as.length)]}
-        base.push({id:uid(),g:g.id,s:r3(s),d:r3(e-s),fx:pl.fx,h:pl.h,sp:pl.sp||1,cm,c:col,c2:col===c1?c2:c1,band:pl.band||'low',md,tx});
+  const A=AN||synthAnalysis(),rnd=mulberry(sd),dur=duration(),shift=ui.intensity>.7?1:ui.intensity<.3?-1:0,I=ui.intensity;
+  const mood=A.mood||{k:'santai',valence:.6,arousal:.6},feel=A.feel||{perc:.5,sustain:.5,edm:false},bpm=P.bpm||120;
+  const pal=ui.palette==='auto'?(MOODPAL[mood.k]||MOODPAL.santai):(PALETTES[ui.palette]||PALETTES.laut).c;
+  const dark=mood.valence<.42,fast=bpm>135,slow=bpm<92;
+  const out=[],secT=[],memo=new Map();const firstSec=Math.max(0,A.sections.findIndex(S=>!S.quiet));
+  // elemen dasar diurutkan untuk dibagi kelompok (kiri-kanan / depan-belakang) — bagian pelan tidak menyalakan semuanya
+  const gs=P.groups.filter(g=>!(g.type==='decor'&&!LITDECO.has(g.deco)));
+  const base=gs.filter(g=>ROLE(g.type)==='base'),acc=t=>gs.filter(g=>g.type===t);
+  const push=(g,s,e,o)=>{if(e-s<.12)return;out.push(Object.assign({id:uid(),g:g.id,s:r3(s),d:r3(e-s),fx:'hold',h:.8,sp:1,cm:'solid',c:g.color,c2:'#ffffff',band:'low',md:'none',tx:''},o))};
+  const choose=(arr,r)=>arr[Math.floor(r*arr.length)%arr.length];
+  A.sections.forEach((S,si)=>{
+    const s0=Math.max(0,beatTime(S.b0)),s1=Math.min(dur,beatTime(S.b1)),nm=S.nm||(S.lv>=3?'Reff':S.lv<=0?'Intro':'Verse');
+    let L=clamp(S.lv+shift,0,3);if(nm==='Reff'||nm==='Drop')L=Math.max(L,2);if(nm==='Intro'||nm==='Outro')L=Math.min(L,1+(shift>0?1:0));
+    secT.push({s:r3(s0),e:r3(s1),lv:S.quiet?-1:L,nm});if(S.quiet||s1-s0<.25)return;
+    const tex=S.sus!=null?(S.sus>.58?'mel':S.perc>.58?'perc':'mix'):'mix',en=S.en!=null?S.en:[.35,.55,.8,1][S.lv];
+    const ci=SECCOL[nm]||[0,1],c1=pal[ci[0]%pal.length],c2=pal[ci[1]%pal.length];
+    const hgt=v=>r3(clamp(v*(.5+.5*en)*(.85+.3*I),.15,1));
+    // bagian yang berulang (kelompok sama) memakai pilihan efek yang sama
+    const mk='c'+(S.cl??si)+nm;if(!memo.has(mk))memo.set(mk,rnd());const r0=memo.get(mk);const R2=mulberry(Math.floor(r0*1e6));
+    const nxt=A.sections[si+1],preDrop=nxt&&(nxt.drop||nxt.nm==='Reff'||nxt.nm==='Drop')&&(nm==='Pre-reff'||nm==='Build-up');
+    const sub=tex==='mel'||slow?16:8,span=S.b1-S.b0;
+    // pembagian elemen dasar yang aktif
+    const frac=nm==='Intro'||nm==='Outro'?.35:nm==='Breakdown'||nm==='Bridge'?.45:nm==='Verse'?[.45,.6,.8,1][L]:nm==='Pre-reff'||nm==='Build-up'?.75:1;
+    const nAct=Math.max(1,Math.round(base.length*frac)),rot=Math.floor(r0*base.length);
+    const active=new Set(base.map((g,i)=>[g,(i*7+rot)%base.length]).sort((a2,b2)=>a2[1]-b2[1]).slice(0,nAct).map(x=>x[0].id));
+    for(let b=S.b0,ph=0;b<S.b1;b+=sub,ph++){
+      const s=Math.max(0,beatTime(b)),e=Math.min(dur,beatTime(Math.min(b+sub,S.b1))),k=ph/Math.max(1,Math.ceil(span/sub)-1),lastSub=b+sub>=S.b1;
+      for(const g of gs){
+        const ty=g.type,role=ROLE(ty),r=R2();let o=null;
+        const cm=tex==='mel'?(L>=2?'grad':'solid'):L>=3&&!dark&&R2()<.4?'rain':L>=2?'alt':'grad';
+        if(role==='base'){
+          if(!active.has(g.id))continue;
+          let opts;
+          if(nm==='Intro')opts=[{fx:'rise',h:.5}];
+          else if(nm==='Outro')opts=lastSub?[{fx:'fall',h:.6}]:[{fx:'wave',h:.5,sp:.5}];
+          else if(nm==='Pre-reff'||nm==='Build-up')opts=[{fx:k<.5?'rise':'chase',h:.45+.5*k,sp:k<.5?.5:k<.8?1:2}];
+          else if(tex==='mel')opts=ty==='swing'?[{fx:'sweep',sp:.5},{fx:'warp',sp:.5},{fx:'melodi'}]:ty==='arcjet'?[{fx:'wave',sp:.5},{fx:'twist',sp:.5},{fx:'melodi'}]:[{fx:'melodi'},{fx:'wave',sp:.5},{fx:L>=2?'audio':'hold',band:'mid'}];
+          else if(tex==='perc')opts=ty==='swing'?[{fx:'sweep',sp:1},{fx:'pulse',sp:1}]:ty==='fan'?[{fx:'pulse',sp:1},{fx:'alternate',sp:1}]:L>=3?[{fx:'pulse',sp:1},{fx:'audio',band:'low'},{fx:'sparkle',sp:feel.density>.6?2:1},{fx:'chase',sp:fast?1:2}]:[{fx:'alternate',sp:fast?.5:1},{fx:'chase',sp:fast?.5:1},{fx:'pulse',sp:1}];
+          else opts=ty==='swing'?[{fx:'sweep',sp:.5},{fx:'wave',sp:1}]:[{fx:'wave',sp:.5},{fx:'melodi'},{fx:'alternate',sp:1},{fx:'audio',band:'mid'}];
+          const pl=opts[(ph+Math.floor(r0*7))%opts.length];o={fx:pl.fx,h:hgt(pl.h||[.55,.7,.85,1][L]),sp:pl.sp||1,band:pl.band||'low'};
+        }else if(role==='soft'){
+          if(nm==='Reff'||nm==='Drop'){o=ty==='mist'?{fx:'audio',h:.7,band:'high'}:{fx:'pulse',h:hgt(1),sp:tex==='perc'?1:.5}}
+          else if(ty==='mist')o={fx:'hold',h:nm==='Intro'||nm==='Breakdown'||nm==='Bridge'?.95:.7};
+          else if(nm==='Intro'||nm==='Outro'||nm==='Breakdown'||nm==='Bridge'||tex==='mel')o={fx:ty==='tulip'?'rise':tex==='mel'?'audio':'hold',h:hgt(.8),band:'mid'};
+          else if(L>=2)o={fx:'pulse',h:hgt(.9),sp:.5};
+          else continue;
+        }else if(role==='big'){
+          if(L<2&&nm!=='Breakdown')continue;o={fx:tex==='mel'||nm==='Breakdown'?'sweep':'pulse',h:hgt(L>=3?1:.8),sp:tex==='mel'?.25:.5};
+        }else if(role==='spin'){if(L<1)continue;o={fx:tex==='perc'?'pulse':'hold',h:hgt(.85),sp:fast?.5:1}}
+        else if(ty==='laser'){if(L<2&&!(nm==='Bridge'&&!dark))continue;o=tex==='mel'?{fx:'sweep',h:1,sp:.25}:{fx:choose(['chase','sweep','sparkle','wave'],R2()),h:1,sp:fast?.5:1}}
+        else if(ty==='light'){o=L<=1?{fx:'sweep',h:.5,sp:slow?.125:.25}:tex==='perc'&&L>=2?{fx:choose(['pulse','alternate','sweep'],r),h:1,sp:1}:{fx:'sweep',h:.85,sp:.5}}
+        else if(ty==='screen'){
+          let md=tex==='perc'||L>=3?choose(['spectrum','kaleido','rings'],r):choose(['plasma','rings'],r),tx='';
+          if(si===firstSec&&ph===0){md='text';tx=P.name||''}else{const as=[...ASSETS.keys()];if(as.length&&L>=1&&R2()<.5)md='a:'+as[Math.floor(R2()*as.length)]}
+          o={fx:L>=3&&tex==='perc'?'audio':'hold',h:[.75,.85,.95,1][L],md,tx,band:'all'};
+        }else if(ty==='drone'){
+          const sh=mood.k==='tenang'||mood.k==='sedih'?['heart','ring','wave']:mood.k==='tegang'?['star','spiral','sphere']:['star','ship','heart','spiral'];
+          let md=nm==='Intro'?'ring':choose(sh,r),tx='';if(si===firstSec&&ph===0){md='text';tx=(P.name||'').slice(0,14)}o={fx:L>=3?'sparkle':'hold',h:L>=1?1:.7,md,tx};
+        }else if(ty==='decor'){o={fx:L>=3?'pulse':L>=2?'alternate':'hold',h:[.3,.6,.9,1][L],sp:L>=3?1:.5}}
+        else continue;
+        const col=role==='soft'||ty==='light'||ty==='screen'?c2:c1;
+        // build-up: jeda 1 beat sebelum drop/reff agar ledakannya terasa
+        let e2=e;if(preDrop&&lastSub&&['base','soft','big','spin'].includes(role))e2=Math.min(e,beatTime(S.b1-1));
+        push(g,s,e2,Object.assign({cm:ty==='screen'||ty==='decor'?(L>=2?'alt':'solid'):cm,c:col,c2:col===c1?c2:c1},o));
       }
     }
-    if(S.drop)for(const g of P.groups)if(['jet','bloom','tulip','fan','cannon','wcannon','shooter','fire','dome','arcjet','laser','pyro','spinner'].includes(g.type))top.push({id:uid(),g:g.id,s:r3(s0),d:r3(Math.max(.4,beatTime(S.b0+2)-s0)),fx:'burst',h:1,sp:1,cm:'solid',c:'#ffffff',c2:c1,band:'low'});
-    // aksen meriam & api
-    const can=P.groups.filter(g=>g.type==='cannon'),fire=P.groups.filter(g=>g.type==='fire'),pyr=P.groups.filter(g=>g.type==='pyro');
-    if(L>=2&&(can.length||fire.length||pyr.length)){
-      let hits=[];
-      if(L===3&&A.accents.length)hits=A.accents.filter(t=>t>=s0&&t<s1);
+    // ledakan saat drop/reff mulai
+    if(S.drop)for(const g of gs)if(['base','soft','big','accent','spin'].includes(ROLE(g.type))||g.type==='laser')out.push({id:uid(),g:g.id,s:r3(s0),d:r3(Math.max(.4,beatTime(S.b0+2)-s0)),fx:'burst',h:1,sp:1,cm:'solid',c:'#ffffff',c2:c1,band:'low',md:'none',tx:''});
+    // aksen dari pukulan drum asli lagu
+    const inS=t=>t>=s0&&t<s1-.05,kick=(A.kicks||[]).filter(inS),snare=(A.snares||[]).filter(inS);
+    const can=acc('cannon'),sho=acc('shooter'),fir=acc('fire'),pyr=acc('pyro');
+    if(L>=2&&(can.length||sho.length||fir.length||pyr.length)){
+      let hits=kick.length>=2?kick:(L===3&&A.accents&&A.accents.length?A.accents.filter(inS):[]);
       if(hits.length<2){hits=[];const d=P.down||0;for(let b=S.b0;b<S.b1;b++)if(((b-d)%(L===3?4:8)+8)%(L===3?4:8)===0)hits.push(beatTime(b))}
-      let lt=-9,ci=0,fi=0;
-      for(const t of hits){if(t-lt<(L===3?.45:1.2))continue;lt=t;
-        if(can.length)top.push({id:uid(),g:can[ci++%can.length].id,s:r3(Math.max(0,t-.03)),d:.5,fx:'burst',h:L===3?1:.75,sp:1,cm:'solid',c:'#ffffff',c2:c1,band:'low'});
-        if(pyr.length&&L===3&&(ci%3===0))top.push({id:uid(),g:pyr[(ci/3|0)%pyr.length].id,s:r3(Math.max(0,t-1.2)),d:.6,fx:'burst',h:.8+.2*rnd(),sp:1,cm:rnd()<.3?'rain':'solid',c:pal[(ci+si)%pal.length],c2:'#ffffff',band:'low'});
-        if(fire.length&&L===3&&(ci%2===0))top.push({id:uid(),g:fire[fi++%fire.length].id,s:r3(Math.max(0,t-.03)),d:.45,fx:'burst',h:1,sp:1,cm:'solid',c:'#ff8a2a',c2:'#ff3a1a',band:'low'});
+      const minGap=L===3?(fast?.5:.4):1.1;let lt=-9,ci2=0,fi=0,pi=0;
+      for(const t of hits){if(t-lt<minGap)continue;lt=t;ci2++;
+        if(can.length)out.push({id:uid(),g:can[ci2%can.length].id,s:r3(Math.max(0,t-.03)),d:.5,fx:'burst',h:L===3?1:.75,sp:1,cm:'solid',c:'#ffffff',c2:c1,band:'low',md:'none',tx:''});
+        if(fir.length&&L===3&&ci2%2===0&&!(mood.k==='tenang'||mood.k==='sedih'))out.push({id:uid(),g:fir[fi++%fir.length].id,s:r3(Math.max(0,t-.03)),d:.45,fx:'burst',h:1,sp:1,cm:'solid',c:'#ff8a2a',c2:'#ff3a1a',band:'low',md:'none',tx:''});
+        if(pyr.length&&L===3&&ci2%4===0)out.push({id:uid(),g:pyr[pi++%pyr.length].id,s:r3(Math.max(0,t-1.2)),d:.6,fx:'burst',h:.8+.2*R2(),sp:1,cm:!dark&&R2()<.3?'rain':'solid',c:pal[(ci2+si)%pal.length],c2:'#ffffff',band:'low',md:'none',tx:''});
       }
+      if(sho.length){let lt2=-9,n=0;for(const t of (snare.length>=2?snare:hits)){if(t-lt2<(fast?.32:.24))continue;lt2=t;const g=sho[n++%sho.length];out.push({id:uid(),g:g.id,s:r3(Math.max(0,t-.02)),d:.14,fx:'hold',h:L===3?1:.8,sp:1,cm:'solid',c:c1,c2,band:'low',md:'none',tx:''})}}
     }
-    si++;
-  }
-  P.cues=base.concat(top).filter(c=>c.s<dur);
+  });
+  // stop mendadak di lagu => semua elemen ikut berhenti sejenak
+  let cues=out;
+  for(const[g0,g1]of(A.gaps||[])){const nx=[];for(const c of cues){const e=c.s+c.d;if(e<=g0||c.s>=g1||c.d<.3){nx.push(c);continue}if(c.s<g0-.05)nx.push(Object.assign({},c,{d:r3(g0-c.s)}));if(e>g1+.1)nx.push(Object.assign({},c,{id:uid(),s:r3(g1),d:r3(e-g1),fx:c.fx==='rise'?'hold':c.fx}))}cues=nx}
+  // penutup: lagu berakhir keras => satu ledakan terakhir
+  const lastS=A.sections[A.sections.length-1];if(lastS&&!lastS.quiet&&lastS.lv>=2){const t=Math.max(0,dur-2.2);for(const g of gs)if(['base','big','accent','soft'].includes(ROLE(g.type)))cues.push({id:uid(),g:g.id,s:r3(t),d:2,fx:'fall',h:1,sp:1,cm:'solid',c:'#ffffff',c2:'#ffffff',band:'low',md:'none',tx:''})}
+  P.cues=cues.filter(c=>c.s<dur);
   P.sections=secT;
   indexCues();
 }
-
 /* ---------- lagu demo ---------- */
 async function demoSong(){
   const sr=44100,bpm=128,bt=60/bpm,bars=56,dur=bars*4*bt+2,oc=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
@@ -1507,10 +1695,11 @@ function drawTL(){
   c.save();c.beginPath();c.rect(LW,0,tW-LW,tH);c.clip();
   c.fillStyle='#0a1b20';c.fillRect(LW,0,tW,RH);
   // bagian lagu
-  if(P.sections)for(const s of P.sections){if(s.lv<0)continue;c.fillStyle=LVC[s.lv];c.globalAlpha=.45;c.fillRect(TX(s.s),RH,TX(s.e)-TX(s.s),WH);c.globalAlpha=1}
+  if(P.sections)for(const s of P.sections){if(s.lv<0)continue;c.fillStyle=LVC[s.lv];c.globalAlpha=.45;c.fillRect(TX(s.s),RH,TX(s.e)-TX(s.s),WH);c.globalAlpha=1;c.fillStyle='rgba(255,255,255,.18)';c.fillRect(Math.round(TX(s.s)),RH,1,WH)}
   // gelombang
   if(AN&&AN.peaks){const pk=AN.peaks,mid=RH+WH/2;c.fillStyle='#7fd8ea';for(let x=LW;x<tW;x++){const a=Math.floor(TT(x)*pk.rate),b=Math.max(a+1,Math.floor(TT(x+1)*pk.rate));let m=0;for(let i=Math.max(0,a);i<b&&i<pk.data.length;i++)m=Math.max(m,pk.data[i]);if(m>0){const h=Math.min(WH/2-3,m*(WH/2-3)*1.3);c.fillRect(x,mid-h,1,h*2)}}}
   else{c.fillStyle='#5b7a81';c.font='13px Outfit,sans-serif';c.textAlign='left';c.fillText(P.song?`Lagu "${P.song}" belum dimuat ulang`:'Belum ada lagu · grid tempo '+P.bpm+' BPM',LW+8,RH+WH/2+4)}
+  if(P.sections){c.font='600 11px Outfit,sans-serif';c.textAlign='left';for(const s of P.sections){if(!s.nm)continue;const w=TX(s.e)-TX(s.s);if(w<34)continue;c.save();c.beginPath();c.rect(TX(s.s),RH,w-2,WH);c.clip();c.fillStyle='rgba(255,255,255,.85)';c.fillText(s.nm,TX(s.s)+5,RH+13);c.restore()}}
   // beat
   const bl=60/(P.bpm||120)*pps;
   if(bl>5){let n=Math.floor(beatPos(Math.max(0,t0)));for(;;n++){const t=beatTime(n);if(t>t1||t>dur)break;if(t<t0)continue;const dn=((n-(P.down||0))%4+4)%4===0;c.fillStyle=dn?'rgba(255,255,255,.55)':'rgba(255,255,255,.2)';c.fillRect(Math.round(TX(t)),RH+WH-(dn?12:6),1,dn?12:6)}}
@@ -1581,7 +1770,7 @@ $('#snap').onchange=e=>{ui.snap=e.target.value};
 function setTab(t){ui.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['lagu','layout','koreo'].forEach(k=>$('#p-'+k).hidden=k!==t)}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 const opt=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
-$('#palette').innerHTML=Object.entries(PALETTES).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');
+$('#palette').innerHTML='<option value="auto">Otomatis (ikut mood lagu)</option>'+Object.entries(PALETTES).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');
 $('#adds').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button data-add="${k}"><span class="dot" style="background:${t.color};color:${t.color}"></span>${esc(t.name)}</button>`).join('');
 $('#adds').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;const ty=b.dataset.add,n=P.groups.filter(g=>g.type===ty).length;
   const one=ty!=='drone',bb=basinBox(),bd=bb.d/2;
@@ -1837,9 +2026,22 @@ $('#pname').onchange=e=>{P.name=e.target.value.slice(0,80);commit()};
 
 /* ---------- lagu ---------- */
 function setProg(f,msg){const p=$('#prog');if(f===null){p.hidden=true;return}p.hidden=false;p.firstElementChild.style.width=Math.round(f*100)+'%';if(msg)$('#songInfo').textContent=msg}
+
+function charHTML(){
+  if(!AN||!AN.mood)return '<p class="note">Analisis karakter lagu belum ada — upload ulang lagu untuk analisis lengkap.</p>';
+  const f=AN.feel,m=AN.mood,bar=(l,v,a,b)=>`<div class="cbar"><span>${l}</span><i><b style="width:${Math.round(clamp(v,0,1)*100)}%"></b></i><small>${v<.4?a:v>.6?b:'sedang'}</small></div>`;
+  const tempo=AN.bpm<80?'lambat':AN.bpm<105?'sedang-lambat':AN.bpm<128?'sedang':AN.bpm<150?'cepat':'sangat cepat';
+  const secs=(AN.sections||[]).filter(S=>S.nm).map(S=>{const t=beatTime(S.b0);return`<button class="secchip lv${S.quiet?0:S.lv}" data-seek="${r3(t)}" title="${S.label?'Pola '+S.label+' · ':''}energi ${Math.round((S.en||0)*100)}%">${esc(S.nm)}<small>${fmt0(t)}</small></button>`}).join('');
+  return `<div class="char"><div class="mood">${esc(m.label)}</div>
+  <p class="note">Nada dasar ${esc(AN.key.name)}${AN.key.conf<.35?' (kurang yakin)':''} · tempo ${tempo} · ${esc(f.texture)}${f.edm?' · pola elektronik/dance':''}${f.melody>.55?' · melodi/vokal menonjol':''}</p>
+  ${bar('Energi',m.arousal,'tenang','bertenaga')}${bar('Suasana',m.valence,'gelap/sendu','cerah/riang')}${bar('Kecerahan nada',f.bright,'hangat','terang')}${bar('Pukulan beat',f.perc,'halus','kuat')}${bar('Kepadatan',f.density,'lega','rapat')}
+  <div class="secs">${secs}</div>
+  <p class="note">Koreo mengikuti hasil ini: warna dari mood, gerak mengalun untuk bagian melodis dan menghentak untuk bagian perkusif, bagian yang berulang (mis. reff) dapat koreo yang sama, build-up naik bertahap lalu jeda sesaat sebelum reff/drop, meriam & shooter mengikuti pukulan kick dan snare, efek "Ikut melodi" mengikuti naik-turun nada, dan stop mendadak di lagu ikut dihentikan.</p></div>`;
+}
 function songInfo(){
   const el=$('#songInfo');
-  if(abuf&&AN){const ns=(P.sections||[]).filter(s=>s.lv>=0).length;el.innerHTML=`<b>${esc(P.song||'Lagu')}</b><div class="stats"><div><strong>${Math.round(AN.bpm)}</strong>BPM</div><div><strong>${AN.beats.length}</strong>beat</div><div><strong>${fmt0(abuf.duration)}</strong>durasi</div></div>`}
+  if(abuf&&AN){el.innerHTML=`<b>${esc(P.song||'Lagu')}</b><div class="stats"><div><strong>${Math.round(AN.bpm)}</strong>BPM</div><div><strong>${AN.key?esc(AN.key.name):'–'}</strong>nada dasar</div><div><strong>${fmt0(abuf.duration)}</strong>durasi</div></div>${charHTML()}`;
+    el.querySelectorAll('[data-seek]').forEach(b=>b.onclick=()=>seek(+b.dataset.seek))}
   else if(P.song)el.innerHTML=`Proyek ini memakai lagu <b>${esc(P.song)}</b>. Upload file yang sama agar bunyi dan efek "Ikut lagu" aktif.`;
   else el.textContent='Belum ada lagu. Contoh koreo memakai tempo 120 BPM tanpa suara.';
 }
@@ -1847,7 +2049,7 @@ async function useSong(buf,name,blob,demo){
   pause();abuf=buf;songBlob=blob||null;songDemo=!!demo;P.song=name;P.duration=r3(buf.duration);curT=0;
   try{AN=await analyze(buf,f=>setProg(f,'Menganalisis beat dan energi lagu… '+Math.round(f*100)+'%'))}catch(e){setProg(null);toast('Analisis lagu gagal.');return}
   P.beats=AN.beats.map(r3);P.bpm=AN.bpm;P.down=AN.down;
-  if($('#autoOnUpload').checked){seed=1;autoChoreo(seed)}else{const A=AN;P.sections=A.sections.map(S=>({s:r3(beatTime(S.b0)),e:r3(Math.min(duration(),beatTime(S.b1))),lv:S.quiet?-1:S.lv}));indexCues()}
+  if($('#autoOnUpload').checked){seed=1;autoChoreo(seed)}else{const A=AN;P.sections=A.sections.map(S=>({s:r3(beatTime(S.b0)),e:r3(Math.min(duration(),beatTime(S.b1))),lv:S.quiet?-1:S.lv,nm:S.nm||''}));indexCues()}
   setProg(null);$('#hint').hidden=true;rebuild();fitTL();commit();
   toast(`Terdeteksi ±${Math.round(AN.bpm)} BPM, ${AN.beats.length} beat${$('#autoOnUpload').checked?' · koreo otomatis dibuat':''}. Tekan Putar!`);
 }
@@ -1930,8 +2132,8 @@ async function openProject(id){
   const rec=await IDB.op('readonly',st=>st.get(id),'projects');if(!rec){toast('Proyek tidak ditemukan.');return}
   let p;try{p=sanitize(JSON.parse(rec.data))}catch(e){toast('Data proyek rusak.');return}
   $('#hint').hidden=true;pause();P=p;P.id=rec.id;curT=0;abuf=null;AN=null;songBlob=null;songDemo=false;ui.selG=ui.selK=ui.selC=null;pv.zoom=1;pv.px=pv.pz=0;
-  if(rec.song&&rec.song.blob){try{ensureCtx();const buf=await actx.decodeAudioData(await rec.song.blob.arrayBuffer());abuf=buf;songBlob=rec.song.blob;AN=rec.an||await analyze(buf,f=>setProg(f,'Menganalisis lagu… '+Math.round(f*100)+'%'))}catch(e){toast('Lagu di proyek ini gagal dibuka.')}}
-  else if(rec.demo){try{ensureCtx();abuf=await demoSong();songDemo=true;AN=rec.an||await analyze(abuf,()=>{})}catch(e){}}
+  if(rec.song&&rec.song.blob){try{ensureCtx();const buf=await actx.decodeAudioData(await rec.song.blob.arrayBuffer());abuf=buf;songBlob=rec.song.blob;AN=rec.an&&rec.an.v>=2?rec.an:await analyze(buf,f=>setProg(f,'Menganalisis lagu… '+Math.round(f*100)+'%'))}catch(e){toast('Lagu di proyek ini gagal dibuka.')}}
+  else if(rec.demo){try{ensureCtx();abuf=await demoSong();songDemo=true;AN=rec.an&&rec.an.v>=2?rec.an:await analyze(abuf,()=>{})}catch(e){}}
   setProg(null);rebuild();fitTL();last='';commit();libSaved=JSON.stringify(P);libTime=rec.updated;setSaveState();closeProj();if(R3.ready)setCam($('#cam').value);
   toast(`Proyek "${P.name}" dibuka.`+(P.song&&!abuf?' Upload lagunya untuk bunyi.':''));
 }
@@ -2033,8 +2235,8 @@ init3D();loadAssets();
 })();
 
 (async()=>{if(!P.id)return setSaveState();const r=await IDB.op('readonly',st=>st.get(P.id),'projects');if(!r)return setSaveState();libSaved=r.data;libTime=r.updated;
-  if(r.song&&r.song.blob&&!abuf){try{ensureCtx();abuf=await actx.decodeAudioData(await r.song.blob.arrayBuffer());songBlob=r.song.blob;AN=r.an||null;if(!AN)AN=await analyze(abuf,()=>{});songInfo();renderTempo();sizeTL();tlDirty=true}catch(e){}}
-  else if(r.demo&&!abuf){try{ensureCtx();abuf=await demoSong();songDemo=true;AN=r.an||null;songInfo();renderTempo();sizeTL();tlDirty=true}catch(e){}}
+  if(r.song&&r.song.blob&&!abuf){try{ensureCtx();abuf=await actx.decodeAudioData(await r.song.blob.arrayBuffer());songBlob=r.song.blob;AN=r.an&&r.an.v>=2?r.an:null;if(!AN)AN=await analyze(abuf,()=>{});songInfo();renderTempo();sizeTL();tlDirty=true}catch(e){}}
+  else if(r.demo&&!abuf){try{ensureCtx();abuf=await demoSong();songDemo=true;AN=r.an&&r.an.v>=2?r.an:await analyze(abuf,()=>{});songInfo();renderTempo();sizeTL();tlDirty=true}catch(e){}}
   setSaveState()})();
 }
 </script>

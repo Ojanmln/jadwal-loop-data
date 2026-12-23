@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.0.0",
+ "version": "4.1.0",
  "minShell": "4.0.0",
  "date": "2026-12-23",
- "label": "Elemen satuan, grup/pisah grup, hapus, water cannon, water shooter, bloom tulip, formasi Waltzing Waters, layout World of Color baru",
+ "label": "Koreo otomatis berdasarkan analisis lagu: mood, nada dasar, struktur (intro/verse/reff/bridge), pukulan drum, kontur melodi, dan stop mendadak",
  "files": {
   "index.html": {
-   "sha256": "34d6ce1b096a28b9da4484cf688fcb1a25c57b51409de16d3381f36f1296f3da",
-   "bytes": 200435
+   "sha256": "a2b8ca915f90af1770b854fa2fce7c1af29098795232053bece6a16a5b7e0c06",
+   "bytes": 224206
   }
  }
 }
