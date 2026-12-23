@@ -5198,9 +5198,11 @@ function paWelcome(S){if(!PA.on||PA.bg)return false;const D=PA.d;if(!D||!D.ph||!
   const P=dc&&H[wf+'_i']&&H[wf+'_e']?['ch',[wf+'_i',.7,EN,wf+'_e',END]]:['ch',['wli',...(kcl?['wcl']:[]),'L_'+k+'_i',.14,'wtj',.1,dst,.7,EN,'wle','L_'+k+'_e',.14,'wbe',.03,dst,END]];
   PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});return true;}
 async function paPlay(parts,gen){const D=PA.d,ac=PA.ac;if(!D||!ac||ac.state!=='running'||gen!==PA.gen||!PA.on||PA.bg)return;
-  if(typeof parts[0]==='function'){if(!parts[0]())return;parts=parts.slice(1);}/* v7.8.8: dilewati kalau sudah tidak relevan (mis. kereta keburu tiba) */
+  let dl=null;while(parts.length&&(typeof parts[0]==='function'||(parts[0]&&parts[0].dl))){const c=parts[0];parts=parts.slice(1);if(typeof c==='function'){if(!c())return;}else dl=c;}/* v7.8.8: dilewati kalau sudah tidak relevan (mis. kereta keburu tiba) */
   const bufs=[];for(const p of parts){if(p==='ch'||p==='dd'){bufs.push(p);continue;}const g=[];for(const id of p){if(typeof id==='number'||(id&&typeof id==='object'&&id.at)){g.push(id);continue;}const b=await paBuf(D,id);if(b)g.push(b);}bufs.push(g);}
   if(gen!==PA.gen||!PA.on)return;let t=Math.max(ac.currentTime+.08,(PA.doorUntil||0)+.3,(PA.busyUntil||0)+PA_GAP);/* v7.8.12: tunggu bunyi pintu selesai */
+  /* v7.8.23: jadwal (bukan live GPS) — pengumuman selama berjalan harus selesai ±1 dtk sebelum tiba; "akan tiba" juga menyisakan waktu untuk "pintu akan terbuka". Yang tidak muat dilewati (tidak menabrak urutan pintu dibuka) */
+  if(dl){const rem=dl.dl();if(rem!=null){let ex=0;try{ex=dl.ex?await dl.ex():0;}catch(e){}const need=(t-ac.currentTime)+paDur(bufs)+ex+1;if(need>rem){try{(window.__paLog||(window.__paLog=[])).push(['skip',dl.k||'',Math.round(need*10)/10,Math.round(rem*10)/10,Date.now()]);}catch(e){}return;}}}
   for(const b of bufs){if(b==='ch'){t=(PST.k==='jbd'?paChimeJbd(t):paChime(t))+.35;continue;}if(b==='dd'){t=paDingDong(t)+.3;continue;}b.forEach((ab,i)=>{if(typeof ab==='number'){t+=ab;return;}if(ab&&ab.at){const tt=t;setTimeout(()=>{try{ab.at();}catch(e){}},Math.max(0,(tt-ac.currentTime)*1000));return;}const s=ac.createBufferSource(),fg=ac.createGain();s.buffer=ab;s.connect(fg);fg.connect(paOut());const e0=t+ab.duration;fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(1,t+.015);fg.gain.setValueAtTime(1,Math.max(t+.015,e0-.035));fg.gain.linearRampToValueAtTime(0,e0);s.start(t);t+=ab.duration;/* v7.8.8: fade masuk 25 ms / keluar 60 ms, sambungan rapat tanpa jeda mati *//* v7.8.8: tiap potongan fade masuk/keluar */});t+=.45;}/* v7.8.1: potongan sedikit ditumpuk (bagian tepinya sudah fade) supaya sambungan antarkata tidak patah */
   PA.busyUntil=t;await new Promise(r=>{PA.wake=r;setTimeout(r,Math.max(0,(t-ac.currentTime)*1000));});PA.wake=null;}
 /* v7.8.1: pengumuman transit di stasiun integrasi (stasiun berikutnya & tiba), gaya kalimat per layanan:
@@ -5212,18 +5214,23 @@ function paTrParts(D,s,kind,lg){try{const k=lineKey(KA.t.train_name,KA.t.relatio
     if(!H[pre]||(suf&&!H[suf])||!H[dan])return[];
     const o=[.32,pre];L.forEach((x,i)=>{const b='L_'+x+'_'+lg,last=i===L.length-1,v=last?(st==='mrt'&&H[b+'_f']?b+'_f':b):(H[b+'_m']?b+'_m':b);o.push(v);if(i<L.length-2)o.push(.12);else if(i===L.length-2)o.push(dan);});/* v7.8.11: nama lin di tengah kalimat pakai rekaman bernada lanjut (_m), di akhir kalimat MRT/LRT pakai nada turun (_f) */
     if(suf)o.push(st==='krl'?.1:0,suf);return o;}catch(e){return[];}}
+/* v7.8.23: perkiraan lama pengumuman "akan tiba" untuk stasiun s (detik), disimpan per stasiun */
+async function paArEst(s){try{const D=await paLoad();if(!D||!s)return null;const id=paFind(D,s);if(!id)return null;const ti=paTrParts(D,s,'ar','i'),te=paTrParts(D,s,'ar','e');
+  const P=['ch',[id,...ti,ti.length?.3:.32,'ari'],[],'ch',[id,...te,te.length?.3:.32,'are']],bufs=[];for(const p of P){if(p==='ch'){bufs.push(p);continue;}const g=[];for(const x of p){if(typeof x==='number'){g.push(x);continue;}const b=await paBuf(D,x);if(b)g.push(b);}bufs.push(g);}
+  return paDur(bufs);}catch(e){return null;}}
 async function paSay(kind,s){if(!PA.on||PA.bg)return;const gen=PA.gen,D=await paLoad();if(!D||!s||!PA.on||PA.bg||gen!==PA.gen)return;const id=paFind(D,s);try{const L=window.__paLog||(window.__paLog=[]);L.push([kind,s.nm,id||'',Date.now()]);if(L.length>40)L.shift();}catch(e){}if(!id)return;
   const ti=paTrParts(D,s,kind,'i'),te=paTrParts(D,s,kind,'e');try{if(ti.length)window.__paLog[window.__paLog.length-1].push(ti.filter(x=>typeof x==='string').join(' '));}catch(e){}
   const P=kind==='nx'?['ch',[{at:()=>{PA.wel=null;}},'nxi',.14,id,...ti],'ch',['nxe',.1,id,...te]]:[[{at:()=>{PA.ann={nm:s.nm,en:false,t0:performance.now()};}}],'ch',[{at:()=>{PA.arr={t0:performance.now(),nm:s.nm};}},id,...ti,ti.length?.3:.32,'ari'],[{at:()=>{if(PA.ann)PA.ann.en=true;}}],'ch',[id,...te,te.length?.3:.32,'are',{at:()=>{const u=performance.now();if(PA.arr)PA.arr.until=u+2500;if(PA.ann)PA.ann.until=u+2000;}}]];/* v7.8.14: layar PIDS ikut bahasa pengumuman (mulai dari chime) */
   if(kind==='nx'&&PA.preGap){P.unshift([PA.preGap]);PA.preGap=0;}
-  if(kind==='ar')P.unshift(paStill(s));
+  if(kind==='ar')P.unshift({dl:()=>paArrRem(s),ex:()=>PA.awDone!=null&&(npView().S[PA.awDone]||{}).nm===s.nm?0:paDoorDur(),k:'ar'},paNoDoorYet(s),paStill(s));
+  if(kind==='nx')P.unshift({dl:()=>paArrRem(s),k:'nx'});
   PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});}
 /* v7.8.8: masih menuju stasiun s (belum tiba)? */
 function paStill(s){return()=>{try{const st=npState(),S=npView().S;return !!(st&&st.p.type==='move'&&S[st.nx]&&S[st.nx].nm===s.nm);}catch(e){return false;}};}
 /* v7.8.8: "Hati-hati, pintu akan terbuka" (±300 m sebelum tiba) dan "Hati-hati, pintu akan ditutup" (±20 detik sebelum berangkat) */
 function paDoor(kind,s){if(!PA.on||PA.bg)return;const gen=PA.gen;
   paLoad().then(D=>{if(!D||!D.ph||!D.ph.dbi||gen!==PA.gen)return;
-    const P=kind==='open'?[paStill(s),PST.k==='jbd'?'dd':'ch',['dbi',.35,'dbe']]:[()=>{try{const st=npState();return !!(st&&(st.p.type==='at'||st.p.type==='before')&&(npView().S[st.cur]||{}).nm===s.nm);}catch(e){return false;}},[{at:()=>{PA.dc={nm:s.nm,tid:(KA.t&&KA.t.train_id)||'',t0:performance.now(),en:false};}}],'ch',['dti',.35,{at:()=>{if(PA.dc)PA.dc.en=true;}},'dte',{at:()=>{if(PA.dc)PA.dc.until=performance.now()+1500;}}]];
+    const P=kind==='open'?[{dl:()=>paArrRem(s),k:'door-open'},paStill(s),[{at:()=>{if(PST.k!=='jbd'&&PA.awP&&PA.awP.nm===s.nm){DOOR.aw={nx:PA.awP.nx,t:performance.now(),tid:PA.awP.tid};PA.awP=null;}}}],PST.k==='jbd'?'dd':'ch',['dbi',.35,'dbe']]:[()=>{try{const st=npState();return !!(st&&(st.p.type==='at'||st.p.type==='before')&&(npView().S[st.cur]||{}).nm===s.nm);}catch(e){return false;}},[{at:()=>{PA.dc={nm:s.nm,tid:(KA.t&&KA.t.train_id)||'',t0:performance.now(),en:false};}}],'ch',['dti',.35,{at:()=>{if(PA.dc)PA.dc.en=true;}},'dte',{at:()=>{if(PA.dc)PA.dc.until=performance.now()+1500;}}]];
     try{const L=window.__paLog||(window.__paLog=[]);L.push(['door-'+kind,s.nm,'',Date.now()]);}catch(e){}
     PA.q=PA.q.then(()=>paPlay(P,gen)).catch(()=>{});});}
 function paRemain(st){const S=npView().S,nx=st.nx,N=S[nx];if(nx==null||!N||!isFinite(N.lat))return null;
@@ -5245,20 +5252,31 @@ function paTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){PA.tid=''
   if(PA.fresh){PA.fresh=false;if(mv){PA.nxDone=nx;const r=paRemain(st);if(r!=null&&r<=arM(S[nx]))PA.arDone=nx;if(r!=null&&r<=drM){PA.awDone=nx;if(PST.k!=='jbd'||r<=(['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation,KA.t&&KA.t.train_number))?(G?GPS_DOOR_M:100):drM))PA.dbDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};}}if(!G&&(ty==='at'||ty==='before')&&st.cur!=null){const c=S[st.cur];if(c&&c.d!=null&&(c.d-nowM())*60<=20)PA.dcDone=st.cur;}PA.prev=ty;return;}
   /* v7.8.15b live GPS: kalau stasiun berikutnya tinggal <1 km saat mulai jalan, "stasiun berikutnya" dilewati -> langsung "akan tiba" */
   if(mv&&nx!=null&&PA.nxDone!==nx&&G){const r0=paRemain(st);if(r0!=null&&r0<GPS_AR_M)PA.nxDone=nx;}
+  if(mv&&nx!=null&&PA.nxDone!==nx&&!G&&S[nx]){const nm=S[nx].nm;PA.est={nm,ar:null,dr:null};paArEst(S[nx]).then(v=>{if(PA.est&&PA.est.nm===nm)PA.est.ar=v;});paDoorDur().then(v=>{if(PA.est&&PA.est.nm===nm)PA.est.dr=v;});}
   if(mv&&nx!=null&&PA.nxDone!==nx){PA.nxDone=nx;if(PA.prev!=='after'){if(PST.k==='jbd'&&st.p.i===0&&paWelcome(S))PA.preGap=5;paSay('nx',S[nx]);}}
   /* v7.8.8: pengumuman "akan tiba" dimajukan ke ±1 km sebelum stasiun; ±300 m: layar "perhatikan sisi pintu" + "Hati-hati, pintu akan terbuka".
      Semua pengumuman masuk antrean yang sama (tidak bertabrakan); yang terlambat dilewati kalau kereta keburu tiba. */
   if(mv&&nx!=null){const r=paRemain(st);
-    if(PA.arDone!==nx&&r!=null&&r<=arM(S[nx])){PA.arDone=nx;paSay('ar',S[nx]);}
+    /* v7.8.23 (jadwal): antarstasiun yang pendek -> "akan tiba" dimajukan supaya selesai sebelum "pintu akan terbuka" (±150 m), tidak menabrak */
+    let early=false;if(!G&&PA.arDone!==nx&&PA.est&&S[nx]&&PA.est.nm===S[nx].nm&&PA.est.ar!=null&&PA.est.dr!=null){const rt=paArrRem(S[nx]);const busy=PA.ac?Math.max(0,(PA.busyUntil||0)-PA.ac.currentTime):0;if(rt!=null&&busy<.5&&rt<=PA.est.ar+PA.est.dr+PA_GAP+14)early=true;}
+    if(PA.arDone!==nx&&((r!=null&&r<=arM(S[nx]))||early)){PA.arDone=nx;paSay('ar',S[nx]);}
     /* v7.8.8: iE203 + LRT Jabodebek: pintu (layar + pengumuman) 100 m sebelum stasiun (masuknya pelan); selain itu 300 m */
     const jL=PST.k==='jbd'&&['BK','CB'].includes(lineKey(KA.t&&KA.t.train_name,KA.t&&KA.t.relation,KA.t&&KA.t.train_number)),dM=G?GPS_DOOR_M:jL?100:PA_DOOR_M;
-    if(PA.awDone!==nx&&r!=null&&r<=drM){PA.awDone=nx;PA.arDone=nx;DOOR.aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};if(PST.k!=='jbd'){PA.dbDone=nx;paDoor('open',S[nx]);}}
+    if(PA.awDone!==nx&&r!=null&&r<=drM){PA.awDone=nx;PA.arDone=nx;const aw={nx,t:performance.now(),tid:KA.t&&KA.t.train_id};/* v7.8.23: kalau suara aktif, layar perhatikan sisi pintu mulai bersama pengumumannya */if(PST.k!=='jbd'&&PA.on&&!PA.bg&&PA.ac&&PA.ac.state==='running'&&!G){PA.awP={nm:S[nx].nm,nx,tid:aw.tid};}else DOOR.aw=aw;if(PST.k!=='jbd'){PA.dbDone=nx;paDoor('open',S[nx]);}}
     if(PST.k==='jbd'&&PA.dbDone!==nx&&r!=null&&r<=dM){PA.dbDone=nx;DOOR.jo={nx,t:performance.now(),tid:(KA.t&&KA.t.train_id)||''};paDoor('open',S[nx]);}}
   /* live GPS: pintu akan ditutup diputar oleh urutan berangkat (gpsDepTick), bukan dari jam jadwal */
   if(!G&&(ty==='at'||ty==='before')&&st.cur!=null&&st.cur<S.length-1){const c=S[st.cur],d=c&&c.d;if(d!=null&&PA.dcDone!==st.cur){const rem=(d-nowM())*60;if(rem>11&&rem<=20){PA.dcDone=st.cur;paDoor('close',c);}}}
   PA.prev=ty;}catch(e){}}
 const PA_AR_M=500,PA_AR_TR=800,PA_GAP=2.5;/* v7.8.13: "akan tiba" ±500 m, stasiun integrasi (pengumuman panjang) ±800 m; jeda minimal 2,5 detik antar-pengumuman */
-function paArM(s){try{return s&&PA.d&&paTrParts(PA.d,s,'ar','i').length?PA_AR_TR:PA_AR_M;}catch(e){return PA_AR_M;}}const PA_DOOR_M=150;/* v7.8.12: pintu akan dibuka ±150 m (iE203 + LRT Jabodebek tetap 100 m) */window.__paDbg=()=>PA;window.__doorDbg=()=>DOOR;
+function paArM(s){try{return s&&PA.d&&paTrParts(PA.d,s,'ar','i').length?PA_AR_TR:PA_AR_M;}catch(e){return PA_AR_M;}}const PA_DOOR_M=150;/* v7.8.12: pintu akan dibuka ±150 m (iE203 + LRT Jabodebek tetap 100 m) */
+/* v7.8.23: lama satu urutan pengumuman (sama dengan hitungan di paPlay) */
+function paDur(bufs){let d=0;for(const b of bufs){if(b==='ch'){d+=(PST.k==='jbd'?2.7:2.5)+.35;continue;}if(b==='dd'){d+=1.65+.3;continue;}b.forEach(ab=>{if(typeof ab==='number')d+=ab;else if(ab&&ab.duration)d+=ab.duration;});d+=.45;}return d;}
+/* sisa detik sampai tiba di stasiun s menurut jadwal (null kalau live GPS / tidak diketahui) */
+function paArrRem(s){try{const st=npState();if(!st||st.live||KA.live&&Date.now()-KA.live.at<120e3)return null;if(st.p.type!=='move')return null;const S=npView().S,N=S[st.nx];if(!N||N.nm!==s.nm)return null;const a=N.a!=null?N.a:N.d;return a==null?null:(a-nowM())*60;}catch(e){return null;}}
+/* lama urutan "pintu akan terbuka" (chime/ding-dong + dbi + dbe) + jeda antarpengumuman */
+async function paDoorDur(){const D=PA.d;if(!D)return 0;const a=await paBuf(D,'dbi'),b=await paBuf(D,'dbe');return (PST.k==='jbd'?1.65+.3:2.5+.35)+(a?a.duration:0)+.35+(b?b.duration:0)+.45+PA_GAP;}
+/* "akan tiba" basi kalau pengumuman pintu untuk stasiun yang sama sudah dipicu */
+const paNoDoorYet=s=>()=>{try{const S=npView().S;return !(PA.awDone!=null&&S[PA.awDone]&&S[PA.awDone].nm===s.nm);}catch(e){return true;}};window.__paDbg=()=>PA;window.__doorDbg=()=>DOOR;
 setInterval(paTick,700);
 /* v7.8.7: door chime per tampilan PIDS — CLI-225: buzzer dua nada (pintu terbuka: bunyi panjang; pintu tertutup: bunyi panjang lalu bip cepat);
    CLI-125: "pi-po" bergantian saat tiba, dengung pendek-panjang 10 detik sebelum berangkat. Tampilan lain menyusul */

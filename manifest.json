@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.22",
+    "version": "7.8.23",
     "minNative": 5,
-    "label": "Dinasan & Pilih Kereta: relasi KA dari jadwal aplikasi (Via MRI/PSE untuk Cikarang Line) beserta jam berangkat dan tiba",
+    "label": "Pengumuman & PIDS (jadwal): antarstasiun pendek tidak tabrakan lagi — \"akan tiba\" dimajukan atau dilewati kalau tidak muat, \"pintu akan terbuka\" selesai sebelum tiba, layar perhatikan sisi pintu mulai bersama pengumumannya",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "5287588b6902074a289966cf76c723983fa3ac14e789301c5b6c1665093dda0c",
-        "bytes": 845831
+        "sha256": "431e9475ac62afdec7d80c8faadfaa7b51edff53dcccdea64f3ed78c04e5dc16",
+        "bytes": 849489
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "9ecfd273fb432ed4e57a606bb7b30e55e3e8151e72e62066d501ddf10c12f3d0",
-        "bytes": 846321
+        "sha256": "5b55801bc4b6968cfb49b657b2340cfddafec3cd9d3efa0708494ed6a63dbc01",
+        "bytes": 849979
       }
     }
   }
