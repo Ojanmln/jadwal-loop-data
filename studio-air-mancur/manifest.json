@@ -1,0 +1,13 @@
+{
+ "app": "studio-air-mancur",
+ "version": "4.0.0",
+ "minShell": "4.0.0",
+ "date": "2026-12-23",
+ "label": "Elemen satuan, grup/pisah grup, hapus, water cannon, water shooter, bloom tulip, formasi Waltzing Waters, layout World of Color baru",
+ "files": {
+  "index.html": {
+   "sha256": "34d6ce1b096a28b9da4484cf688fcb1a25c57b51409de16d3381f36f1296f3da",
+   "bytes": 200435
+  }
+ }
+}
