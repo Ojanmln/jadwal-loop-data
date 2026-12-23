@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "version": "2026.12.23.02",
-  "label": "JR 205-146 tetap 10 SF: potongan lama GM-MarKA 29/06/2026 diabaikan (sudah normal dari pantauan lapangan)",
-  "updated": "2026-12-23T09:05:00+07:00",
+  "version": "2026.12.23.03",
+  "label": "6 KA kirim rangkaian masuk loop: D1/R1120-1 (Bogor L35), R5012 (Cikarang L22), R5099 & R5102 (Cikarang L25), R1766 & R1801 (Rangkasbitung L3)",
+  "updated": "2026-12-23T13:20:00+07:00",
   "minApp": "7.1",
   "files": {
     "trips.json": {
-      "bytes": 695414
+      "bytes": 696911
     },
     "sarana.json": {
       "bytes": 154677
@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.19",
+    "version": "7.8.20",
     "minNative": 5,
-    "label": "PIDS: daftar stasiun tidak lompat scroll sendiri; CLI-125 animasi pintu terbuka/akan ditutup + tulisan; gerak pintu CLI-125/CLI-225 halus mengikuti buzzer; saat urutan pintu semua tulisan 3 dtk Indonesia / 3 dtk Inggris, lalu tiap 10 dtk",
+    "label": "Sensus Whoosh tanpa pilihan posisi kereta 1 (ke Halim kereta 1 di depan, ke Tegalluar Summarecon paling belakang); nama stasiun Citeras; KA Angke-Kampung Bandan tanpa label Via",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "cb75f9d19ea42c0734093ebb903314c49ede8703f3c53a7b865b21f8dc58fcc2",
-        "bytes": 843684
+        "sha256": "f70770e65c05c358ca1a37a3031d94a463ba189e0cf01be9dac778a10a6721f5",
+        "bytes": 844306
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "de7de82be1e030e50d161d0b47448670e92536ee7156bc850639e9ff126c207a",
-        "bytes": 844174
+        "sha256": "d6741a296f2f401818e867b0e07758abd791ec47f312aeab055443c130415951",
+        "bytes": 844796
       }
     }
   }

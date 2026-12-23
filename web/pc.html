@@ -1257,14 +1257,16 @@ const lk=r=>[r._m,r.lintas,r.hari,r.loop].join('|'),kk=r=>[r._m,r.lintas,r.hari,
    dan Via PSE (Pondok Jati–Kramat–Gang Sentiong–Pasar Senen–Kemayoran–Rajawali). Dipakai untuk menulis tujuan "… Via MRI/PSE". */
 const VIA_M=new Set(['MRI','MTR','SUD','SUDB','THB','DU','AK']),VIA_P=new Set(['PSE','KMO','RJW','GST','KMT','POK']),VIA_D=new Set(['AK','KPB','BKS','CKR']);
 const VIA_MN=/^(matraman|manggarai|sudirman|sudirman baru bni city|bni city|tanah abang|duri|angke)$/i,VIA_PN=/^(pasar senen|kemayoran|rajawali|gang sentiong|kramat|pondok jati)$/i,VIA_DN=/^(angke|kampung bandan|bekasi|cikarang)$/i;
-function npVia(S,k){if(k!=='C'||!S||S.length<2)return '';const d=S[S.length-1],dc=String(d.code||'').toUpperCase();if(!VIA_D.has(dc)&&!VIA_DN.test(String(d.nm||'').trim()))return '';
+/* v7.8.20: KA langsung Angke <-> Kampung Bandan (mis. kirim rangkaian R5099/R5102) tidak lewat Manggarai maupun Pasar Senen -> tanpa label Via */
+const viaAKKPB=(a,b)=>{const n=x=>String(x||'').trim().toUpperCase().replace(/^ANGKE$/,'AK').replace(/^KAMPUNG BANDAN$/,'KPB');a=n(a);b=n(b);return (a==='AK'&&b==='KPB')||(a==='KPB'&&b==='AK');};
+function npVia(S,k){if(k!=='C'||!S||S.length<2)return '';if(S.length===2&&viaAKKPB(S[0].code||S[0].nm,S[1].code||S[1].nm))return '';const d=S[S.length-1],dc=String(d.code||'').toUpperCase();if(!VIA_D.has(dc)&&!VIA_DN.test(String(d.nm||'').trim()))return '';
   if(S.some(s=>VIA_M.has(String(s.code||'').toUpperCase())||VIA_MN.test(String(s.nm||'').trim())))return 'MRI';
   if(S.some(s=>VIA_P.has(String(s.code||'').toUpperCase())||VIA_PN.test(String(s.nm||'').trim())))return 'PSE';return '';}
 const npDstNm=(S,k)=>{const v=npVia(S,k);return npShort(S[S.length-1].nm)+(v?' Via '+v:'');};
 /* jalur untuk baris KA di Jadwal per Loop: dari kode asal/tujuan, atau dari jadwal simulasi 168railway kalau asal dan tujuannya sama-sama ada di kedua jalur (mis. KPB–BKS) */
 const VIA={m:{},q:new Set(),tried:new Set(),t:0,busy:false};
 try{const c=JSON.parse(localStorage.getItem('via_v1')||'null');if(c&&c.day===today)VIA.m=c.m||{};}catch(e){}
-function rowVia(r){if(r.lintas!=='Cikarang')return '';const o=stn(r.ber).trim().toUpperCase(),d=stn(r.dat).trim().toUpperCase();if(!VIA_D.has(d))return '';
+function rowVia(r){if(r.lintas!=='Cikarang')return '';const o=stn(r.ber).trim().toUpperCase(),d=stn(r.dat).trim().toUpperCase();if(!VIA_D.has(d)||viaAKKPB(o,d))return '';
   if(VIA_M.has(o)||VIA_M.has(d))return 'MRI';if(VIA_P.has(o)||VIA_P.has(d))return 'PSE';
   /* v6.1: jalur KA KPB/BKS/CKR yang bisa lewat dua-duanya sudah dicatat di data jadwal (dari rute 168railway) */
   if(r.via==='MRI'||r.via==='PSE')return r.via;if(r.via==='-')return '';
@@ -1281,7 +1283,7 @@ async function viaFetch(){if(VIA.busy||!VIA.q.size||!window.Android||!window.And
   catch(e){}finally{VIA.busy=false;if(VIA.q.size)setTimeout(viaFetch,200);}}
 /* v5.9: penanda akhir dinasan di daftar KA kartu loop (half day dan akhir loop) */
 let STNM=null;
-const STNM0={DKAL:'Dukuh Atas BSI',BHI:'Bundaran HI',LBB:'Lebak Bulus',BLM:'Blok M',KPG:'Kelapa Gading',MGI:'Manggarai',RK:'Rangkasbitung',TNG:'Tangerang',PDL:'Padalarang',YK:'Yogyakarta',BD:'Bandung',TPK:'Tanjung Priok',PRP:'Parung Panjang',TGR:'Tegalluar',YIA:'Bandara YIA',PL:'Palur',CCL:'Cicalengka',SBI:'Surabaya Pasarturi',TGS:'Tigaraksa',SB:'Surabaya Kota',KTS:'Kertosono',PWK:'Purwakarta',SRP:'Serpong',MER:'Merak',SMO:'Bandara Adi Soemarmo',KTA:'Kutoarjo',MR:'Mojokerto',PWS:'Purwosari',MN:'Madiun',IDO:'Indro',WNG:'Wonogiri',CRB:'Cirebon',SDA:'Sidoarjo',CKP:'Cikampek',SI:'Sukabumi',WLR:'Walahar',SLO:'Solo Balapan',SK:'Solo Jebres',STA:'Solo Kota',GRT:'Garut',BL:'Blitar',ML:'Malang',CU:'Cepu',JR:'Jember',NBO:'Ngrombo',CB:'Cibatu',BJ:'Bojonegoro',SMC:'Semarang Poncol',PS:'Pasuruan',PB:'Probolinggo',BBT:'Babat',SDT:'Sidotopo'};
+const STNM0={DKAL:'Dukuh Atas BSI',BHI:'Bundaran HI',LBB:'Lebak Bulus',BLM:'Blok M',KPG:'Kelapa Gading',MGI:'Manggarai',RK:'Rangkasbitung',TNG:'Tangerang',PDL:'Padalarang',YK:'Yogyakarta',BD:'Bandung',TPK:'Tanjung Priok',PRP:'Parung Panjang',TGR:'Tegalluar',YIA:'Bandara YIA',PL:'Palur',CCL:'Cicalengka',SBI:'Surabaya Pasarturi',TGS:'Tigaraksa',CTR:'Citeras',SB:'Surabaya Kota',KTS:'Kertosono',PWK:'Purwakarta',SRP:'Serpong',MER:'Merak',SMO:'Bandara Adi Soemarmo',KTA:'Kutoarjo',MR:'Mojokerto',PWS:'Purwosari',MN:'Madiun',IDO:'Indro',WNG:'Wonogiri',CRB:'Cirebon',SDA:'Sidoarjo',CKP:'Cikampek',SI:'Sukabumi',WLR:'Walahar',SLO:'Solo Balapan',SK:'Solo Jebres',STA:'Solo Kota',GRT:'Garut',BL:'Blitar',ML:'Malang',CU:'Cepu',JR:'Jember',NBO:'Ngrombo',CB:'Cibatu',BJ:'Bojonegoro',SMC:'Semarang Poncol',PS:'Pasuruan',PB:'Probolinggo',BBT:'Babat',SDT:'Sidotopo'};
 const stNm=c=>{c=String(c||'').trim().toUpperCase();if(!STNM){try{const m={...STNM0};Object.values(NETS).forEach(n=>(n&&n.nodes||[]).forEach(s=>{if(s&&s.c&&s.n&&!m[s.c])m[s.c]=s.n;}));STNM=m;}catch(e){return c;}}return STNM[c]||c;};
 /* v7.5.5: titik ganti rangkaian (field ganti di data loop) */
 const brkLi=(r,half)=>r.ganti&&half?`<li class="dbrk swap" aria-label="Ganti rangkaian"><span><b>Ganti rangkaian di Stasiun ${esc(npShort(stNm(stn(r.dat))))}</b><br>${esc(r.ganti)}<small>(Pola dari hasil sensus, bisa berubah. Realisasi cek di lapangan.)</small></span></li>`:`<li class="dbrk${half?' half':''}" aria-label="Akhir dinasan"><span>${half?'Akhir dinasan half day':'Akhir dinasan'}, ${depoTxt(r)}${half&&r.lket?`<small class="lket2">${esc(r.lket)}</small>`:''}</span></li>`;
@@ -4315,7 +4317,7 @@ function npLineSVG(R,st,ts){const lc=(LINES[R.lk]||LINES.B).c,S=npView().S,BAR='
       const y0=Math.min(s.y+18,(two?159:170)-oy);o+=`<text x="${xc}" y="${y0.toFixed(1)}" text-anchor="middle" font-size="${fK.toFixed(2)}" font-weight="${fw}" fill="${cl}" font-family="Nunito,Inter,sans-serif">${body}</text>`;}});
   return `<g transform="translate(0,${oy.toFixed(1)})">${o}</g>`;}
 /* v7.8.8: LRT Jabodebek, MRT Jakarta & LRT Jakarta nomor keretanya tetap menurut arah (tujuan akhir) */
-const K1_FIX=['BK','CB','M','S','A'];
+const K1_FIX=['BK','CB','M','S','A','W'];/* v7.8.20: Whoosh juga tetap: ke Halim kereta 1 di depan, ke Tegalluar Summarecon kereta 1 paling belakang */
 function k1Fixed(t){try{const k=lineKey(t.train_name,t.relation,t.train_number);if(!K1_FIX.includes(k))return null;
   if(k==='A'){/* CL Basoetta: sampai Duri kereta 1 di depan; di Duri putar arah, Duri–BST (atau Duri–Manggarai/Bogor) kereta 6 di depan */
     const S=KA.stops||[],iD=S.findIndex(x=>/duri/i.test(String(x.nm||'')));if(iD<0)return 1;const st=npState();if(!st)return 1;
@@ -4323,6 +4325,7 @@ function k1Fixed(t){try{const k=lineKey(t.train_name,t.relation,t.train_number);
   const S=KA.stops||[],last=S.length?String(S[S.length-1].nm||S[S.length-1].station_name||''):'',d=(last+' '+String(t.relation||'').split(/[-–>]/).pop()).toLowerCase();
   if(k==='BK'||k==='CB')return /dukuh atas/.test(last.toLowerCase()||d)?1:0;
   if(k==='M')return /lebak bulus/.test(last.toLowerCase()||d)?0:1;
+  if(k==='W')return /halim/.test(last.toLowerCase()||d)?1:0;
   return /kelapa gading|pegangsaan/.test(last.toLowerCase()||d)?0:1;}catch(e){return null;}}
 function npK1(){const t=KA.t;if(!t)return null;{const fx=k1Fixed(t);if(fx!=null)return fx;}const key=today+'|'+t.train_number+'|'+JSON.stringify(K1S.refs);if(KA.k1k!==key){KA.k1k=key;const r=k1ForTrain(t);KA.k1v=r?r.pos:null;}return KA.k1v;}
 function npFormSVG(st,ts,en){const t=KA.t,k=lineKey(t.train_name,t.relation,t.train_number),lc=(LINES[k]||LINES.B).c,S=npView().S,f=npForm();let o=NPGRAD+pidsDef(f.series);
