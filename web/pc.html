@@ -920,6 +920,14 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
 .pids .np-fx .np-mid>div{justify-content:flex-start;gap:8px}
 .pids .np-fx .np-st{height:34px;padding:0 14px;flex:1 1 0}
 .pids .np-fx .np-hB .sp{flex:1 1 0}
+/* v7.8.19: CLI-125 — pemberitahuan pintu di header (seperti PIDS asli): pintu terbuka di sisi ini / pintu akan ditutup */
+.np-hB .sp{display:grid;place-items:center start;min-width:0;overflow:hidden;padding-left:16px}
+.np-door{grid-area:1/1}
+/* v7.8.19d: posisi ikon & tulisan tetap (rata kiri), tidak bergeser saat ganti tulisan/bahasa */
+.npDT2{display:grid}.npDT2>span{grid-area:1/1}
+.np-door{display:inline-flex;align-items:center;gap:7px;color:#fff;font:800 15px var(--sans);white-space:nowrap;letter-spacing:-.1px}
+.np-door[hidden]{display:none}
+.np-door svg{width:46px;height:32px;flex:none;overflow:visible}
 .pids .np-fx .np-st small{font-size:11px}
 .pids .np-fx .np-st b{font-size:14.5px;font-weight:700;letter-spacing:0}/* v7.6.9: nama stasiun berikutnya/tujuan lebih tipis */
 @font-face{font-family:'NPClock2';src:url(data:font/woff2;base64,d09GMgABAAAAABH0ABEAAAAAIQwAABGTAAMD1wAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcXAZgP1NUQVRMADwIgX4JnwYRDAqMCIsxATYCJAM+CyIABCAFiCAHIAyFThtqH0VHaNg4AEP0ViT7vz7QjrBw8VsfPER4YG/tYUGHxbATC6KXCK7A4sxsQZeILWI4/TjoWYobfFtiKRAFg+ij/Zc0Tunu1AhJZu15mrN531YjBLMF6qHqW5dwbMVQaT2VwHl6cKK256YLAuo918AUmjH8e/p/AY3JiILptrQppJRIigsYv4/8Pn5vzbJ7CHsCpEDpVVj2nofAbQzYLHkDktv2ZA+34HnnVW6Xr2BPbkiY3jUp4gtMAEYwoL3V77d7mCfTN7sZscjMZcQkNOpnOq0TH/2hAaT+p7l67ZsstvwBVSmqLBwpWWPy3mQueTPJbi6fdvYI97Z0x0lxt7R7RVA1EvCgQKi+sJWVtkK4b+v6WuqJq2PTlCYuUGlevcbmgbEKVgXsCRH1jVX8EhAAE0UoAc2dv3QtdAgACADGvuzSUZgBMV9Qs7e7dTnc0F3Xcrh16472ACwopObIzjbohlgklgjXZjDBEEbkmzIYsCDEsXQZJCDPkWMBKiU5/hLqGQBWRh/tfJ8FK1YsgAsHUxT+h3rtHCY/IqZIv+2Ag1y2OYAsQz+3Emx37Y5GGgjsbmjcQUNATTu2ttIYMAhEdS9mNBi1loOl3iFugSk7ZJWWqYDMqPxp5gkhhgSjZoOP9hV/QS1kSx9ZrCqmuEDwm4nvwf8SZ6fsr4D7POj85567nWkGD1rHuNe1zU7neMUtzs6HOIN8uatjodcNLnKC093lark4Vbp8Eodd7P2R891ugS+LcAmW/MDOVq9+55iPv9krTna2693i/jxF/9m1C3CWWtpGeesLXc3X42iHnZb4tuFWuViJGuzBARwp8Enav+clbvCq9zMISRzvVOe73K3tQ9RdfPZZQps2Llq4YP68uXNmz5o5Y/q0qVMmFwv5HElkM+lUMhGPRSPhUDDg9+Fej9vldNhtVovZZDTotBq1SqmQy6QScSPkTGQ725U0WqE7vlvsVCtJNMNbuOuWpVAK7cRPwQpDcHtWd/o2rymtnWINFwI5mw1zqTkZOiUnO1Io9Z06A+70ppZy2UKw6RvuKVn9mK/WDTBNFvNNvHcLFnSEmy0UlRdtyQSMJT2PcEOaclWk1YdL/dnDCuMY2wxrtgtdJuqyVxn6u3PZ3iqlBphSGU1meEsx4ZJIZmrh+KVrKqfgAqYrBiXa/O32W3k4BREUeNa1UgY6s9rf07e8/UVJGWtyrgzulAd/EutqJTK5jRXpw6ropg9rpraMJnAe1tpfmFm587cuDpA9AZyC67gopB2nfHGyJO30ncC4U6U7V0g5HuP2p4qS5LgQgMcqSZFFiUScQSgKVhS1PlCIol50SkOELqJeasNlEoz8cRpRKR91vbN+vXW9fb23sr+iIh3yL+4d/yJJDJP8apv9lINUoT9eknOT7pgqrcT9vnDoWDhqeDaTexsJ3cPPdM/I+zsmpvZXW/aNmuNQ345foVrJIxsartMeNsDAAE16p3gXOJOdhDuwsAmvtHslrraPGtY3JssLxS5mvSSdOVYYjls33vdGahgNG5ydQg4crYLrXmoh8OJWnSnG5LHNm22Csrr0mk4RgL8Lycjc70XyvJdeJpeRXBt7MO3iFpa95e6/Sq4cBdowKInx6cg5p9eeSQ3PiOB27b1augCngMsBwt6qKORWa/daWq1QHjE0tW+204vu56b71DZAF5Gka7Sw9n4oQryqphVrOf3yilrNgcPctvzrUPhhNXfSFDPzofM40BxuDwIEzHhLp1P4zxlOrdh3nvPARvdatlIRFBVOiVfgO16rVtIXJD3r9yIV6pUr3KJYvleWTjLzPDt4aTi+s+k94aWig6bcTkouC9SSxZzPh8TC4HNc+1bT3AGmGBjfJe5f97o0ReAwPCrRs70SocPjS4h/H1a+0XV2sYfAExmmJKP30GhWaHVGvF1AakbiZHzKM6koGtBg+c2ligAGqGaHlWhvJDtT2kHQ1qSxeQ7LwMmL0W7MbcMEmlsNhqxkkeqSd+S9AJNEKxKySctQs+gmq7t5wc+eqSUbZM2+FJsrZgLa3E41FqwLOvYePvLk34cLtIGZBXKSZvHTTcP1yRxBEoqtBR5znYbDAo53FTqG9HAmEmTI0rzKWTsWA+FIhTZZMpnN/qpCKgJhozeQOJKYOCdS/YhDlkCwGHvDmjKqkwHLQRVHxcla0+6sWjmrakDqyuk9iDYTN26+d+ST4x3mzLN1riVgarFSbDQKMuxqLEsddyjjDZpOD0aUUgouSlp+D7ipVppTBDansRjollqkjpQKEe3Gjh7wtWCpBI2aFmwwQE/ajfF+USKtZWXAntyeWGngwKOu1BOlZGLiOjL2O02BxcB/+FHqYTAJNzDbRpXBba2F65mlziVt9EQILM0aiSmz1Ht4vRiIG0wdS7fS33nKmNRo/qKsstMnCz1AbqQMbqOGQXWIO8Lx/IpU1xzUQWM014g37t6WqDgOUdF7t8g8tVqz3lSMYCsDYY2RmnxFzxGN2ncGXO9GaZ2TOmSYQzIBbDOdjScOyA+C5cE6x78wSQN83Ibg0sjMJih5I9ol29+TGpYaP38sL+5aoKfOeSoIMISxPbHLMDC362rNtULVRLvLM+IcuwMhivhjTUNR66Qi1JUEFCiaE3n4LY3nIL2VEOjGmmqDyDvRs+BWP1otnaE2xCJascptJErXcyrp21ozbjy4Oq3NI2nxCzBxAg3JQ4nLwn4DjJM1+pFsp0Obidgqs0HsspzpzN/1GnOhgYoUAI+2DMA/K6AqAAQa4VGJlCYNtUbZeV1n7O+6TvyrCAFsmnbe8QPTYBDtIqizIXrI19ka7SWR7McN7ZpadzBJGThOsZzgLrQykSldjxRxJLBRSe/e+ylsP0Lc5FXyJbGRgzcCB0y1IumtKHfTLY7Zj1QF1/eXdEJdCgumwtJ3Fw4abZT+qieQ+On/+81TCBSKI58CnDP6GvR7HpgnO4xeiVBfauxO9wztT4SS/R+MBDUlNdOq2MiRbN4nOsxrLf+kSdFrCpdrEj0LEJpyusVvrRNIiUd5g7OSDowOG/+jJXzNp53+u/Aug6nljNLz5PzTJ+avittZgoBl8icOdC6Dn8vvVRSkaLBFQ3EoO+Kz4rwAuuBo40vC8PEtTFAE4Iq345KGkOe5vRVZMoDg91e443nHB59Tz/gsI9KkmwfZEm/+VuOwqMSRv9PcIoZDX9iZLYA/Bm86SdNTV3w7HR/bOQmAoEYvJE9IzaBQ6OcDiPwD8dNLGRwrWbusfMWH1jXpeeHGXxdCUO/mcnpMadhUD7CpwFq5XSwbZB1r7ujiSPlC+xAbgmDPiXSq/DuxR4eeiwAgRDGuOvhGGQD1AexYAAUAigCSEFzTXLUuJAgTjD/ATvM0p7hUF8MmahnRx4dMPqLnDevwa0hdM/168qNfbSEkRKx+o4XQrOY9h57FQRMsRT1A2DK51zS2UEcSUWrJPbUvH4bZoyVNNVbWJtP9EkyZJsj+vZx6JaQC8DskEatKWtWNyb3ba2up2hxBuPqeN8i+Kus1PyIHHkRIqYPO0/bVtVWXTnU/p7u+88YnSewxk1FKpjhB7mtr/VZe1TcL70cY1TgLop5X0/CEikSv3tNDT9EGs6+OMn3OlCk4MXrU9Fn0v+4scxZf9tEZ9789G67W+Nr+odmNK08b+r7/o5vdv6xrytojaNS8qjFjU69tfnu/D/ZOWNMcQlFDBQP1dQhC1Ycnw97xa1ujPZgRogl8FCwBHx3bPv5SL/nn/Qdd809OejxMtbt331j2bdTI41lYF2dJ2EQK07iny7rmme5PTzz/sHfbsgfeyKkCv3meYk5g1o7CppJJJGuRe1o3LyXWMVJJtlFBctG4/EEme+F5bMHCx87UxcUc2vR4/AhW2NeS27fkAhpNtM7DQsIdM5NHWEH3IcackHSj776Mn5rSpTdM5qA5q11GLGQ6m0WUv3aX9yYb5/2262jn7pUN925D4n4viYrAme0Nsg//nlW1zAtNrdcEd2OZWci5TIR9iph7Qlqw7aRMDyo3DgpeH6IRJbIsJd/Xihmri3JhLSk1RTtEDjelgt7/3NgDo1bdc+S20u+Fvnha16h8OJXV7e3AzNVFCR/K9zi9dIFyjlRX6F/zDtiLy7dnA6s6dYkduuBiylFHBDlHLjqiSOfPePK7kYdR+3ZBw/bfRkmZYMPpVF1e8KpuMWr47rF8/rKF0y6/9cyf/9Yz9fJCC7ZmWuwIN7ToXWjKuQcpLTZlCqbTFzH+FK0eJad0GYzFLpTc938sc+QuPmPmPTx1JDY7feauK4Uu80H35kmRRKxbIolwuUmFDJMoAp45wyDJqs49Y7ffN8fXNl0LfYe3bFAEcRqrG6cI7NVTJGhlEXV7WfyuaIdO3xlutPbrozuIOVtUjvgOfXBZ53FHhHuBWHZUlZ52Gs8cZLzNSnLwz8a32/f95zq7bjLLxCCw30EDC/7gbULB+ItSsABoAI7aX2mnWIh9wW8tkregw37ZLPnoLdywuhEfM2q0a8RVaUx2q1Dp+SRjbFxymxLdZPexd5EdjdrZE7y0lAENPBwcM5L9kjmFRSWlAigujo0dOXJoqDsUMmKyj70wfvSmFk0eOTaWO9l/RJhrmmJMGna3JQVN4rFOONlLsutgw2DF+fmZoW7JBEoRzcZQuDKvvLySg40qfSOiM1rzBkmpLudwWx5+YjQ0ffrA4dnZYvxw2V0sQobCWIhjbjaGMCmnrGySHe95705T/6pm/gkCwPkbn3xSPXJzZNpveqEOAHj0HY0A8MV5oQPjg9+6Rj4KwAADABCgtf5vA6IX4zFSrNEx3jrCT0At/QusHP0K7kJxbWmDGC9OFz1iqeho1dBfjqKhfejwqR3FLAjKLGVH4hxgn0d2RpJkM/E1DhIGHLgZXIKNm12GMO53OYrw7HWFKzEIX7oKRRR2Nbg0zNVhU7NrYBDtci1k0XnXtd0QlZPvhjGBvdyT79cqGgiT68QdDJvHxHGhVIv1x7QwaRlTEKLCInJgVJ0oTwszNiLIegX7UORaMC2COCYaP9Ty5Y2NSIcFEqzRBgJnCsvV8WyGRaWoafm080ed5CBxOrQSgkJXTo2ZlHoJR7aNfxTigJGjqa/JDzTtoLC8tJ/gbga32FwYQp9ctGE07TkcZkByi9jP1H7kbZZNNJd7cDATxAGdSUJsHBw4FHoleetv32tjIgh9mxON9RS++IeEAJFOsEKMKkO5jcRo4SoMImSKrutBz0wi4KCCSeBAw/kkAoKIc9XaMpBR0pBGBtZhtV+pDa3dMQQKMdVM7svlvXHiApookuy7EjcuNgmSkMsmn26LLXC7N6A47V0Uiru5MO1N7/EIa7BFMAE/jPqIqpETth68JliGMa55rK/xTYGYgHdEd+bMME3vBtMQqE7tOg1TEJQgk39Q/LugwjFQ/gW5Nwz5aCAekD1B5n6RvkHqcpO8UjVxfYH41QbFrklQdAeRFYRXqRrakuBi/hMGZuCfj/HNYfAReMfZPBNwT+u4BuDsgaMD9vaFrQXWdjhLA8wBmHwtZPRtkMG60Vugs8doHdC42dQGqHQLpNTHKDSQazMy3QJJFZAIIBYEIgmEkgADCOp1+DVAK9BTDrqQdTsPoUNcxggcJgGbqYHFrIaYjHVoVBRKJ0FHu5yWZpSGkn7q6xqhOlpZidOUjoFq+lfiVCWgCu6CYPakCU4mtUGVE0HFBFA+YaAyWkm5I6VPKHfksZOccaKS7gkHg60bOzqWyBgdTcS8qBcaZyfkOJGwPeGVis2CRcQh8YPgkU3hhDXOTGjjVIJGIxH2TE95hxSNVCtUh+Iz1WZ1SHF4I0Ej0YEfcGOcnuDjWEL3mFfKNjMWYYfYD4xz15V0J53kz1uW3KkFqzu+sXK9T8f5MCz0Rz7x1flLS2Ld+uqbiPq9BX0/KZ69xD9pZr2ZYws9aLA5qzpVwTPkDsQRj8cJsbkT8ZhCdVLt91JAPU2tPYgDH2ogSedGUUWD035HEQfdA50HAAAA) format('woff2');font-weight:400;font-style:normal;font-display:block}
@@ -2573,7 +2581,7 @@ function posByGps(S,lat,lng,atM){if(atM==null)atM=400;let best=null;
     if(!seg||ex<seg.ex)seg={i,j:i+1,ex,f:Math.min(1,Math.max(0,ap/(ap+pb)))};}
   return seg?{type:'move',i:seg.i,j:seg.j,f:seg.f,gps:1}:{type:'at',i:best.i,gps:1};}
 function nextStop(S,from){for(let k=from;k<S.length;k++)if(!S[k].pass)return k;return S.length-1;}
-function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;b.classList.remove('kafix');
+function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;/* v7.8.19: posisi gulir daftar stasiun dibaca SEBELUM kafix dilepas (setelah dilepas daftar tidak bisa digulir -> terbaca 0 -> lompat ke atas tiap 15 detik) */const _oL=b.querySelector('.kstops .stops'),_oT=_oL?_oL.scrollTop:0;b.classList.remove('kafix');
   if(KA.err){b.innerHTML=`<div class="pg-msg">${esc(KA.err)}</div>`;return;}
   const S=KA.stops;if(!S.length){b.innerHTML='<div class="pg-msg">Memuat jadwal lengkap…</div>';return;}
   const n=nowM(),live=KA.live&&Date.now()-KA.live.at<120e3?KA.live:null;
@@ -2607,13 +2615,22 @@ function renderKA(){const b=$('kaBody'),t=KA.t;if(!t)return;b.classList.remove('
     :`<span class="srcchip">Posisi perkiraan menurut jadwal${KA.wsState==='none'?' · belum ada yang live GPS di KA ini':KA.wsState==='err'?' · live GPS tidak tersambung':''}</span>`;
   const rows=S.map((s,i)=>{const done=p.type==='after'||i<curI||(p.type==='move'&&i<=p.i),cur=(p.type==='at'||p.type==='before')&&i===curI;
     return `<li class="stop${done&&!cur?' done':''}${cur?' cur':''}${s.pass?' pass':''}"><span class="dt"></span><span class="nm">${esc(s.nm)}${cur?`<span class="here">Kereta Sedang Disini${live?' (GPS)':''}</span>`:''}${s.pass?'<small>langsung</small>':s.code?`<small>${esc(s.code)}</small>`:''}</span><span class="tm">${esc(m2hm(s.a))}</span><span class="tm">${esc(m2hm(s.d))}</span>${p.type==='move'&&i===p.i?`<span class="betw">Kereta Dalam Perjalanan${live?' (GPS)':''}</span>`:''}</li>`;}).join('');
-  const oL=b.querySelector('.kstops .stops'),oT=oL?oL.scrollTop:0;
+  const oT=_oT;
   b.innerHTML=pids+src+`<div class="kstops"><div class="stops-h"><span></span><span>Stasiun (${S.length})</span><span>Datang</span><span>Berangkat</span></div><ol class="stops">${rows}</ol></div><button class="bbtn go" type="button" id="kaLapor">+ Lapor dinasan ${esc(t.train_number)}</button>`;
-  b.classList.add('kafix');b.scrollTop=0;const nL=b.querySelector('.kstops .stops');if(nL&&oT)nL.scrollTop=oT;}/* v7.8.12: PIDS, keterangan posisi, judul kolom dan tombol lapor diam di tempat; yang bergulir hanya daftar stasiun */
+  b.classList.add('kafix');b.scrollTop=0;const nL=b.querySelector('.kstops .stops');if(nL)kaListScroll(nL,oT);}
+/* v7.8.19: daftar stasiun — posisi gulir disimpan di memori (bukan dibaca dari layar, yang bisa 0 saat aplikasi di latar belakang),
+   dan daftar otomatis mengikuti posisi kereta (stasiun sebelumnya tetap terlihat di atas) selama 20 detik terakhir tidak digulir manual */
+function kaListScroll(L,oT){const st=KA.ls||(KA.ls={top:0,user:0,key:''});
+  const row=L.querySelector('li.cur')||(L.querySelector('li .betw')||{}).parentElement||null;
+  const key=row?[...L.children].indexOf(row)+'|'+(row.classList.contains('cur')?'a':'m'):'';
+  let top=st.top;
+  if(row&&(st.key!==key)&&Date.now()-st.user>20000){const prev=row.previousElementSibling;top=Math.max(0,(prev||row).offsetTop-L.offsetTop);}
+  st.key=key;st.prog=true;L.scrollTop=top;st.top=L.scrollTop||top;clearTimeout(st.pt);st.pt=setTimeout(()=>{st.prog=false;},150);
+  L.addEventListener('scroll',()=>{if(st.prog)return;st.top=L.scrollTop;st.user=Date.now();},{passive:true});}/* v7.8.12: PIDS, keterangan posisi, judul kolom dan tombol lapor diam di tempat; yang bergulir hanya daftar stasiun */
 async function openKA(ka,rel,ber){
   try{PA.on=paDefOn();PA.ch=paDefCh();}catch(e){}
   try{PST.m='led';PST.rs='c125';if(PST.k!=='c125'){PST.k='c125';PST.lastKey='';PST.lastH='';PST.tr=null;}}catch(e){}
-  KS.seg='';KS.x=null;KA.win=null;
+  KS.seg='';KS.x=null;KA.win=null;KA.ls={top:0,user:0,key:''};
   const seq=++KA.seq;KA.t={train_number:'KA '+String(ka).replace(/^KA\s*/i,''),train_name:'',relation:rel||''};KA.stops=[];KA.err='';KA.live=null;KA.liveV=null;KA.wsState='';
   $('kaH').innerHTML=`<b>${esc(KA.t.train_number)}</b><span>${esc(rel||'')}</span>`;$('kaBody').innerHTML='<div class="pg-msg">Mencari KA di 168railway…</div>';
   openEl($('pgKA'));$('kaBody').scrollTop=0;
@@ -4389,7 +4406,7 @@ function npMount(){const pin=$('kaBody').querySelector('.pids-in');if(!pin||pin.
   const rk=t.train_number+'|'+S.length;if(NP.rk!==rk){NP.rk=rk;NP.t0=performance.now();NP.cv=null;NP.mv0=null;NP.ph0=null;}
   const top=pin.querySelector('.pids-top'),mid=pin.querySelector('.pids-mid'),line=pin.querySelector('.pids-line'),bot=pin.querySelector('.pids-bot');
   const hd=document.createElement('div');hd.className='np-hd';
-  hd.innerHTML=`<div class="np-pill np-line">${npLogoImg(k)}${k==='W'?`<img class="np-whl" src="${p2WhI().d}" alt="Whoosh" style="height:${p2WhH(21).toFixed(1)}px;width:auto;flex:none;display:block">`:`<span>${esc(npLineName(k))}</span>`}${lineIcon(k,20)}</div><div class="np-mid">${[['Stasiun berikutnya','Stasiun tujuan',''],['Next station','Destination station',' en']].map(([a1,a2,c])=>`<div class="np-hA${c}"><div class="np-pill np-st"><small>${a1}</small><b class="npNx">–</b></div><div class="np-pill np-st dst"><small>${a2}</small><b class="npDst">${esc(npDstNm(S,k))}</b></div></div><div class="np-hB${c}"><span class="sp"></span><div class="np-pill np-st dst"><small>${a2}</small><b class="npDst">${esc(npDstNm(S,k))}</b></div></div>`).join('')}</div><div class="np-clk">${npClock()}</div>`;
+  hd.innerHTML=`<div class="np-pill np-line">${npLogoImg(k)}${k==='W'?`<img class="np-whl" src="${p2WhI().d}" alt="Whoosh" style="height:${p2WhH(21).toFixed(1)}px;width:auto;flex:none;display:block">`:`<span>${esc(npLineName(k))}</span>`}${lineIcon(k,20)}</div><div class="np-mid">${[['Stasiun berikutnya','Stasiun tujuan',''],['Next station','Destination station',' en']].map(([a1,a2,c])=>`<div class="np-hA${c}"><div class="np-pill np-st"><small>${a1}</small><b class="npNx">–</b></div><div class="np-pill np-st dst"><small>${a2}</small><b class="npDst">${esc(npDstNm(S,k))}</b></div></div><div class="np-hB${c}"><span class="sp"></span><div class="np-pill np-st dst"><small>${a2}</small><b class="npDst">${esc(npDstNm(S,k))}</b></div></div>`).join('')}<div class="np-hB np-hD"><span class="sp"><span class="np-door o" style="opacity:0"><svg viewBox="0 0 44 30" aria-hidden="true"><g class="ndL"><rect x="5" y="2" width="16" height="26" rx="2" fill="#f4f6f9" stroke="#fff" stroke-width="1"/><rect x="8.5" y="5.5" width="9" height="9" rx="1.2" fill="#c3ccd6"/></g><g class="ndR"><rect x="23" y="2" width="16" height="26" rx="2" fill="#f4f6f9" stroke="#fff" stroke-width="1"/><rect x="26.5" y="5.5" width="9" height="9" rx="1.2" fill="#c3ccd6"/></g><g class="ndA" fill="#fff"><path class="nda0" d="M22 22.5l-2.6 3.5h5.2z"/><path class="nda1" d="M22 16.5l-2.6 3.5h5.2z"/><path class="nda2" d="M22 10.5l-2.6 3.5h5.2z"/></g></svg><b class="npDoorT npDT2"><span class="ti">Pintu terbuka di sisi ini</span><span class="te">Doors open on this side</span></b></span><span class="np-door c" style="opacity:0"><svg viewBox="0 0 44 30" aria-hidden="true"><g class="ndL"><rect x="5" y="2" width="16" height="26" rx="2" fill="#f4f6f9" stroke="#fff" stroke-width="1"/><rect x="8.5" y="5.5" width="9" height="9" rx="1.2" fill="#c3ccd6"/></g><g class="ndR"><rect x="23" y="2" width="16" height="26" rx="2" fill="#f4f6f9" stroke="#fff" stroke-width="1"/><rect x="26.5" y="5.5" width="9" height="9" rx="1.2" fill="#c3ccd6"/></g><g class="ndA" fill="#fff"><path class="nda0" d="M22 22.5l-2.6 3.5h5.2z"/><path class="nda1" d="M22 16.5l-2.6 3.5h5.2z"/><path class="nda2" d="M22 10.5l-2.6 3.5h5.2z"/></g></svg><b class="npDoorT npDT2"><span class="ti">Pintu akan ditutup</span><span class="te">Doors will be closed</span></b></span></span><div class="np-pill np-st dst" style="visibility:hidden"><small>Destination station</small><b>${esc(npDstNm(S,k))}</b></div></div></div><div class="np-clk">${npClock()}</div>`;
   const bd=document.createElement('div');bd.className='np-bd';const l0=document.createElement('div');l0.className='np-l np-l0';
   [mid,line,bot].forEach(e=>{if(e)l0.appendChild(e);});
   bd.appendChild(l0);const vw0=NP.vw||400;bd.insertAdjacentHTML('beforeend',`<svg class="np-l np-l1" viewBox="0 24 ${vw0} 150" aria-hidden="true"></svg><svg class="np-l np-l2" viewBox="0 0 ${vw0} 140" aria-hidden="true"></svg><svg class="np-l np-l3" viewBox="0 0 ${vw0} 140" aria-hidden="true"></svg><svg class="np-l np-l1e" viewBox="0 24 ${vw0} 150" aria-hidden="true"></svg><svg class="np-l np-l2e" viewBox="0 0 ${vw0} 140" aria-hidden="true"></svg><svg class="np-l np-l3e" viewBox="0 0 ${vw0} 140" aria-hidden="true"></svg><svg class="np-l np-lw" viewBox="0 0 800 166" aria-hidden="true"></svg><svg class="np-l np-lwe" viewBox="0 0 800 166" aria-hidden="true"></svg>`);
@@ -4401,11 +4418,16 @@ function npPaint(now,force){const pin=$('kaBody').querySelector('.pids-in[data-n
      v6.6: tiap tampilan 10 detik bahasa Indonesia lalu 10 detik bahasa Inggris, pergantian dissolve. Indeks lapisan +4 = versi Inggris */
   const ts=now/1000,per=10,F=.9,moving=st.p.type==='move',wel=npWel(st),md=wel?'w':moving?'m':'s';/* v7.7.2: belum berangkat -> layar Selamat Datang (lapisan 8 = Indonesia, 9 = Inggris) */
   if(NP.mvS!==md||NP.ph0==null){NP.mvS=md;NP.ph0=now;}
-  const q=Math.floor(Math.max(0,now-NP.ph0)/1000/per),/* v6.8: waktu rAF bisa sedikit lebih kecil dari performance.now() -> jangan negatif (penyebab transisi tanpa dissolve) */tv=wel?8+q%2:(moving?[1,3][Math.floor(q/2)%2]:2)+(q%2?4:0);
+  /* v7.8.19g: selama urutan pintu (6 dtk sejak buzzer buka/tutup) SEMUA tulisan layar ganti bahasa tiap 3 dtk; setelah selesai kembali tiap 10 dtk (mulai dari bahasa Indonesia), selalu dissolve */
+  let dsq=null;if(md==='s'){try{const d0=npDoorState(st,npView().S,now);if(d0&&d0.t<6)dsq=d0;}catch(e){}}
+  if(dsq)NP.seq=1;else if(NP.seq){NP.seq=0;NP.ph0=now;}
+  const q=Math.floor(Math.max(0,now-NP.ph0)/1000/per),/* v6.8: waktu rAF bisa sedikit lebih kecil dari performance.now() -> jangan negatif (penyebab transisi tanpa dissolve) */tv=wel?8+q%2:dsq?2+(Math.floor(dsq.t/3)%2?4:0):(moving?[1,3][Math.floor(q/2)%2]:2)+(q%2?4:0);
   if(NP.cv==null){NP.cv=tv;NP.pv=tv;NP.ct=now-1e4;}if(tv!==NP.cv){NP.pv=NP.cv;NP.cv=tv;NP.ct=now;}
   let op=[0,0,0,0,0,0,0,0,0,0];const fa=RMk&&!(NP.pv>=8||NP.cv>=8)?1:Math.max(0,Math.min(1,(now-NP.ct)/1000/F));op[NP.cv]=fa;if(NP.pv!==NP.cv)op[NP.pv]=1-fa;
   const L=['.np-l0','.np-l1','.np-l2','.np-l3','.np-l0e','.np-l1e','.np-l2e','.np-l3e','.np-lw','.np-lwe'].map(s=>pin.querySelector(s));L.forEach((e,i)=>{if(e)e.style.opacity=op[i];});
   const hS=[['.np-hA:not(.en)',op[1]],['.np-hA.en',op[5]],['.np-hB:not(.en)',op[0]+op[2]+op[3]+op[8]],['.np-hB.en',op[4]+op[6]+op[7]+op[9]]];hS.forEach(([s,o])=>{const e=pin.querySelector(s);if(e)e.style.opacity=o;});
+  {const hd=pin.querySelector('.np-hD');if(hd)hd.style.opacity=Math.min(1,op[0]+op[2]+op[3]+op[8]+op[4]+op[6]+op[7]+op[9]).toFixed(3);}/* v7.8.19f: pemberitahuan pintu = satu lapisan sendiri (tidak ikut dissolve ganti bahasa header) */
+  NP.enF=Math.min(1,op[4]+op[5]+op[6]+op[7]+op[9]);try{npDoorPaint(pin,st,now);}catch(e){}
   const S=npView().S;const nxt=st.p.type==='after'?'–':npShort(S[st.p.type==='before'?0:st.nx].nm);pin.querySelectorAll('.npNx').forEach(nx=>npFit(nx,nxt));pin.querySelectorAll('.npDst').forEach(b=>npFit(b,b.dataset.t||(b.dataset.t=b.textContent)));
   const c=pin.querySelector('.np-clk');const ck=npClock();if(c&&c.textContent!==ck)c.textContent=ck;
   npScale(pin);const bdE=pin.querySelector('.np-bd');if(bdE){const r=bdE.getBoundingClientRect();if(r.height>0){const vw=Math.max(400,Math.round(150*r.width/r.height)),vf=Math.max(400,Math.round(140*r.width/r.height)),v3=Math.max(300,Math.round(104*r.width/r.height));if(vw!==NP.vw||vf!==NP.vwF||v3!==NP.vw3||!pin.dataset.vb){NP.vw=vw;NP.vwF=vf;NP.vw3=v3;NP.route=null;NPCK.R=null;pin.dataset.vb='1';pin.querySelectorAll('.np-l1,.np-l1e').forEach(e=>e.setAttribute('viewBox',`0 24 ${vw} 150`));pin.querySelectorAll('.np-l2,.np-l2e').forEach(e=>e.setAttribute('viewBox',`0 0 ${vf} 140`));pin.querySelectorAll('.np-l3,.np-l3e').forEach(e=>e.setAttribute('viewBox',`0 20 ${v3} 104`));force=true;}}}
@@ -4415,6 +4437,38 @@ function npPaint(now,force){const pin=$('kaBody').querySelector('.pids-in[data-n
     for(const i of [3,7])if(op[i]>0&&L[i]){try{L[i].innerHTML=npStn3SVG(st,ts,i>4);}catch(e){console.error(e);}}
     for(const i of [8,9])if(op[i]>0&&L[i]){const wk=KA.t.train_number+'|'+i;if(L[i].dataset.k!==wk){try{L[i].innerHTML=npWelSVG(i===9);L[i].dataset.k=wk;}catch(e){console.error(e);}}}}
   return true;}
+/* v7.8.19 CLI-125: di stasiun -> ikon pintu membuka sekali + panah berulang, "Pintu terbuka di sisi ini" / "Doors open on this side";
+   saat buzzer pintu menutup -> pintu menutup sekali, "Pintu akan ditutup" / "Doors will be closed" sampai berangkat */
+function npDoorState(st,S,now){const ty=st.p.type;if(ty!=='at'&&ty!=='before')return null;const i=st.cur,s=S[i];if(!s||(ty==='at'&&i===S.length-1&&false))return null;
+  let d=null;try{d=doorSt(st,S,now);}catch(e){}
+  if(d&&d.k==='close'){const tid0=(KA.t&&KA.t.train_id)||'',cb=DOOR.cb&&DOOR.cb.i===d.i&&DOOR.cb.tid===tid0?DOOR.cb:null,snd=PA.on&&PA.ac&&PA.ac.state==='running'&&!PA.bg;
+    if(cb){const tt=(now-cb.w)/1000;if(tt>=0)return {k:'close',t:tt};}else if(!(snd&&d.t<1.5))return {k:'close',t:d.t};}
+  let el=99;if(ty==='at'&&i>0){const a=s.a!=null?s.a:s.d;el=st.live||a==null?(DOOR.arr?(now-DOOR.arr.t)/1000:99):(nowM()-a)*60;
+    const ob=DOOR.ob;if(ob&&ob.i===i&&ob.tid===((KA.t&&KA.t.train_id)||'')){const tt=(now-ob.w)/1000;if(tt>=0)el=tt;}}
+  return {k:'open',t:Math.max(0,el)};}
+/* v7.8.19b: pemberitahuan pintu CLI-125 muncul/berganti/hilang dengan dissolve 0,9 detik (pintu terbuka <-> pintu akan ditutup) */
+const NPD={cur:null,prev:null,t:0,ot:0,ct:0,key:''};
+function npDoorPaint(pin,st,now){const O=[...pin.querySelectorAll('.np-door.o')],Cl=[...pin.querySelectorAll('.np-door.c')];if(!O.length)return;const S=npView().S;const d=npDoorState(st,S,now);
+  const key=((KA.t&&KA.t.train_id)||'')+'|'+(st.cur!=null?st.cur:'');const k=d?d.k:null;
+  if(NPD.key!==key&&k){NPD.key=key;NPD.prev=NPD.cur&&NPD.cur!==k?NPD.cur:null;NPD.cur=k;NPD.t=now;}
+  else if(k!==NPD.cur){NPD.prev=NPD.cur;NPD.cur=k;NPD.t=now;}
+  if(d&&d.k==='open')NPD.ot=d.t;if(d&&d.k==='close')NPD.ct=d.t;
+  const fa=RMk?1:Math.max(0,Math.min(1,(now-NPD.t)/900)),opOf=w=>(NPD.cur===w?fa:0)+(NPD.prev===w?1-fa:0);
+  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  const paint=(E,w,op)=>E.forEach(el=>{el.style.opacity=op.toFixed(3);el.style.visibility=op>0.001?'visible':'hidden';if(op<=0.001)return;
+    if(!pin.dataset.dfit){const all=[...pin.querySelectorAll('.np-door')],sp=el.parentElement;if(sp.clientWidth>0){let fs=15;const vis=all.map(x=>[x.style.visibility,x.style.opacity]);all.forEach(x=>{x.style.visibility='hidden';x.style.fontSize=fs+'px';});
+      const over=()=>all.some(x=>x.scrollWidth>sp.clientWidth-20);while(fs>9&&over()){fs-=.5;all.forEach(x=>x.style.fontSize=fs+'px');}all.forEach((x,i)=>{x.style.visibility=vis[i][0];});pin.dataset.dfit='1';}}
+    let off,arr=-1;
+    /* v7.8.19c: pintu baru membuka setelah dissolve hampir selesai (0,7 dtk); saat ditutup, daun pintu masih terbuka 3 dtk dulu (seperti aslinya) baru menutup */
+    /* v7.8.19d: gerak pintu mengikuti bunyi buzzer CLI-125 — membuka bersama "pi-po" (setelah dissolve), menutup bersama bip cepat mulai detik ke-3 */
+    if(w==='open'){const t=NPD.cur==='open'&&NPD.ot<60?NPD.ot:99,p=doorSteps(t,DST.c125o,.22);off=4.5*p;if(p>=.999)arr=Math.floor((t<60?t-3:now/1000)/.25)%4;
+      /* v7.8.19f: tulisan pintu terbuka juga 3 dtk Indonesia / 3 dtk Inggris bergantian, dissolve tulisan saja */
+      const LM=[1-(NP.enF||0),NP.enF||0],ti=el.querySelector('.ti'),te=el.querySelector('.te');if(ti&&te){ti.style.opacity=LM[0].toFixed(3);te.style.opacity=LM[1].toFixed(3);}}
+    else{const t=NPD.cur==='close'?NPD.ct:99,p=doorSteps(t,DST.c125c,.09);off=4.5*(1-p);
+      const LM=[1-(NP.enF||0),NP.enF||0],ti=el.querySelector('.ti'),te=el.querySelector('.te');if(ti&&te){ti.style.opacity=LM[0].toFixed(3);te.style.opacity=LM[1].toFixed(3);}}
+    el.querySelector('.ndL').setAttribute('transform',`translate(${(-off).toFixed(2)} 0)`);el.querySelector('.ndR').setAttribute('transform',`translate(${off.toFixed(2)} 0)`);
+    for(let q=0;q<3;q++){const a=el.querySelector('.nda'+q);if(a)a.setAttribute('opacity',arr>q?1:0);}});
+  paint(O,'open',opOf('open'));paint(Cl,'close',opOf('close'));}
 function npFrame(now){NP.raf=0;if(PST.m==='rt'&&isOpen($('pgKA'))&&!document.hidden){try{rtPaint(now);}catch(e){console.error(e);}NP.raf=requestAnimationFrame(npFrame);return;}if(!isOpen($('pgKA'))||document.hidden)return;if(!npPaint(now))return;NP.raf=requestAnimationFrame(npFrame);}
 const _rk24=renderKA;renderKA=function(force){_rk24(force);try{npMount();}catch(e){console.error(e);}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isOpen($('pgKA'))&&!NP.raf)NP.raf=requestAnimationFrame(npFrame);});
@@ -4517,17 +4571,22 @@ function doorSt(st,S,now){if(!st||!S||!S.length)return null;const ty=st.p.type;
   return null;}
 const DOOR={arr:null,aw:null,last:'',jo:null,ja:''};
 /* layar pintu CLI-225: pintu terbuka (toska, panah membuka ke tepi) / pintu tertutup (biru, panah menutup ke tengah) */
-function p2Door(C,dr){const W=800,H=210,en=dr.t>=5,t=dr.t%5,op=dr.k==='open';P2CY=(op?'dopen':'dclose')+(en?'|en':'');
+/* v7.8.19e: gerak pintu halus (tidak per bip), hanya waktunya mengikuti bagian bip buzzer: mulai di bip pertama, selesai di akhir bip terakhir */
+function doorSteps(t,starts,dur){if(!starts.length)return 1;const a=starts[0],b=starts[starts.length-1]+dur,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return e(Math.max(0,Math.min(1,(t-a)/(b-a))));}
+/* dissolve bahasa: per=detik per bahasa, f=lama dissolve -> [opacity Indonesia, opacity Inggris] */
+function langMix(t,per,alt,f){f=f||.9;const seg=Math.floor(Math.max(0,t)/per);const en=alt?seg%2===1:seg>=1;const loc=Math.max(0,t)-seg*per;const k=seg===0?1:Math.min(1,loc/f);const prevEn=alt?(seg-1)%2===1:seg-1>=1;const a=en?k:0,b=prevEn?1-k:0;const oE=en?k+(prevEn?1-k:0):(prevEn?1-k:0);return [1-oE,oE];}
+const DST={c225o:[0,1,2,3].map(i=>2.46+i*.5),c225c:Array.from({length:23},(_,i)=>2.12+i*.12),c125o:Array.from({length:9},(_,i)=>(i+3)*.25),c125c:Array.from({length:18},(_,i)=>(i+19)*.1625)};
+function p2Door(C,dr){const W=800,H=210,op=dr.k==='open';/* v7.8.19e: ganti bahasa di dalam layar (dissolve judul header saja), animasi pintu tetap jalan tanpa terpotong; buka dan tutup pintu: 3 dtk Indonesia / 3 dtk Inggris bergantian */const LM=langMix(dr.t,3,true);P2CY=op?'dopen':'dclose';
   const nm=npShort((C.at?C.cur:C.nx).nm).toUpperCase();
-  const e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,pr=op?Math.max(0,Math.min(1,(dr.t-2.3)/2.4)):Math.max(0,Math.min(1,(dr.t-2.1)/2.8)),o=op?e(pr):1-e(pr);/* v7.8.7: sekali saja dalam 10 detik, mengikuti buzzer — diam selama bunyi panjang, bergerak bersama bip, lalu ditahan. 0 = tertutup di tengah, 1 = terbuka di tepi */
+  const pr=op?doorSteps(dr.t,DST.c225o,.28):doorSteps(dr.t,DST.c225c,.085),o=op?pr:1-pr;/* v7.8.7: sekali saja dalam 10 detik, mengikuti buzzer — diam selama bunyi panjang, bergerak bersama bip, lalu ditahan. 0 = tertutup di tengah, 1 = terbuka di tepi */
   const xl=371-(371-62)*o,xr=429+(738-429)*o,y=129;
   let g=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#0e1116"/>`;
   g=`<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#0e1116"/><defs><linearGradient id="p2dbg${op?'o':'c'}" x1="0" y1="0" x2="1" y2="1">${op?'<stop offset="0" stop-color="#33c3b6"/><stop offset="1" stop-color="#1fa99f"/>':'<stop offset="0" stop-color="#2f8fe6"/><stop offset=".6" stop-color="#2a74d6"/><stop offset="1" stop-color="#3a9ff0"/>'}</linearGradient>
     <clipPath id="p2dcl${Math.round(xl*10)}"><rect x="${(xl+31).toFixed(1)}" y="70" width="${Math.max(0,xr-xl-62).toFixed(1)}" height="120"/></clipPath></defs>
     <rect x="8" y="8" width="${W-16}" height="${H-16}" rx="9" fill="url(#p2dbg${op?'o':'c'})"/>
     <rect x="22" y="18" width="756" height="36" rx="10" fill="${op?'#ffffff':'#b8c3f2'}" opacity="${op?.26:.55}"/>`;
-  const title=op?(en?'DOOR WILL BE OPENED':'PINTU AKAN TERBUKA'):(en?'DOOR WILL BE CLOSED':'PINTU AKAN TERTUTUP');
-  g+=p2T(40,36,npClock().replace('.',':'),{fs:17,fw:800,a:'start'})+p2T(400,36,title,{fs:19,fw:800,max:420})+p2T(762,36,C.t.train_number,{fs:15,fw:800,a:'end',max:90});
+  const tI=op?'PINTU AKAN TERBUKA':'PINTU AKAN TERTUTUP',tE=op?'DOOR WILL BE OPENED':'DOOR WILL BE CLOSED';
+  g+=p2T(40,36,npClock().replace('.',':'),{fs:17,fw:800,a:'start'})+(LM[0]>.001?`<g opacity="${LM[0].toFixed(3)}">${p2T(400,36,tI,{fs:19,fw:800,max:420})}</g>`:'')+(LM[1]>.001?`<g opacity="${LM[1].toFixed(3)}">${p2T(400,36,tE,{fs:19,fw:800,max:420})}</g>`:'')+p2T(762,36,C.t.train_number,{fs:15,fw:800,a:'end',max:90});
   g+=`<g clip-path="url(#p2dcl${Math.round(xl*10)})">${p2T(400,y,nm,{fs:40,fw:900,max:560,min:20})}</g>`;
   /* lingkaran panah: saat membuka menunjuk keluar, saat menutup menunjuk ke tengah */
   const arw=(cx,dir)=>`<g transform="translate(${cx.toFixed(1)},${y})"><circle r="28" fill="#ffffff" fill-opacity=".22" stroke="#fff" stroke-width="4"/><circle r="21" fill="#ffffff" fill-opacity=".16"/>
@@ -5223,7 +5282,7 @@ function doorTick(){try{if(!isOpen($('pgKA'))||!KA.stops.length||KA.err){DOOR.la
   const d=doorSt(st,S,performance.now());if(!d)return;
   const key=((KA.t&&KA.t.train_id)||'')+'|'+d.i+'|'+d.k+'|'+(st.p.type);if(DOOR.last===key)return;DOOR.last=key;
   if(d.pre)return;/* iE203: ding-dong sudah diputar bersama pengumuman 100 m */
-  if(d.t<1.5&&(PST.k==='c225'||PST.k==='c125'||PST.k==='jbd')){DOOR.lastW=null;doorChime(PST.k,d.k);if(d.k==='close'&&DOOR.lastW)DOOR.cb={i:d.i,tid:(KA.t&&KA.t.train_id)||'',w:DOOR.lastW.w};}}catch(e){}}
+  if(d.t<1.5&&(PST.k==='c225'||PST.k==='c125'||PST.k==='jbd')){DOOR.lastW=null;doorChime(PST.k,d.k);if(d.k==='close'&&DOOR.lastW)DOOR.cb={i:d.i,tid:(KA.t&&KA.t.train_id)||'',w:DOOR.lastW.w};if(d.k==='open'&&DOOR.lastW)DOOR.ob={i:d.i,tid:(KA.t&&KA.t.train_id)||'',w:DOOR.lastW.w};}}catch(e){}}
 setInterval(doorTick,250);
 /* v7.8.2 (khusus HP): aplikasi ditutup/ke latar belakang -> pengumuman yang sedang diputar di-fade 1 detik,
    tidak ada pengumuman baru sampai aplikasi dibuka lagi (yang terlewat tidak diputar ulang) */
@@ -5285,7 +5344,8 @@ function p2Paint(now){const pids=$('kaBody').querySelector('.pids.alt');if(!pids
   C.dcHold=false;
   if(C.door&&C.door.k==='close'){const tid0=(KA.t&&KA.t.train_id)||'',cb=DOOR.cb&&DOOR.cb.i===C.door.i&&DOOR.cb.tid===tid0?DOOR.cb:null,snd=PA.on&&PA.ac&&PA.ac.state==='running'&&!PA.bg;
     if(cb){const tt=(now-cb.w)/1000;if(tt<0){C.door=null;C.dcHold=true;}else C.door={...C.door,t:tt};}
-    else if(snd&&C.door.t<1.5){C.door=null;C.dcHold=true;}}if(PA.wel&&now>PA.wel.until)PA.wel=null;const welA=PST.k==='jbd'&&!!PA.wel&&C.st.p.type==='move';const wel=(npWel(C.st)||welA)&&!C.door;if(wel){if(!PST.w0)PST.w0=now;}else if(PST.w0){PST.w0=0;PST.t0=now;PST.ph=null;}/* v7.7.2: berangkat -> tampilan biasa mulai dari layar pertama */
+    else if(snd&&C.door.t<1.5){C.door=null;C.dcHold=true;}}
+  if(C.door&&C.door.k==='open'&&!C.door.pre&&DOOR.ob&&DOOR.ob.i===C.door.i&&DOOR.ob.tid===((KA.t&&KA.t.train_id)||'')){const tt=(now-DOOR.ob.w)/1000;if(tt>=0&&tt<10)C.door={...C.door,t:tt};}if(PA.wel&&now>PA.wel.until)PA.wel=null;const welA=PST.k==='jbd'&&!!PA.wel&&C.st.p.type==='move';const wel=(npWel(C.st)||welA)&&!C.door;if(wel){if(!PST.w0)PST.w0=now;}else if(PST.w0){PST.w0=0;PST.t0=now;PST.ph=null;}/* v7.7.2: berangkat -> tampilan biasa mulai dari layar pertama */
   const wen=wel&&(welA?now>=PA.wel.en:Math.floor(Math.max(0,now-PST.w0)/1e4)%2===1);
   const el=(now-PST.t0)/1000,ts=now/1000;let h='';
   const wenX=PST.k==='c225'&&wel&&!welA?Math.floor(Math.max(0,now-PST.w0)/5e3)%2===1:wen;

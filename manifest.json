@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.18",
+    "version": "7.8.19",
     "minNative": 5,
-    "label": "PIDS: transisi pintu akan ditutup -> animasi pintu menutup tanpa kedip, tulisan \"HATI-HATI, PINTU AKAN DITUTUP\", buzzer pintu menutup CLI-125 baru (37 bip cepat ±6 detik)",
+    "label": "PIDS: daftar stasiun tidak lompat scroll sendiri; CLI-125 animasi pintu terbuka/akan ditutup + tulisan; gerak pintu CLI-125/CLI-225 halus mengikuti buzzer; saat urutan pintu semua tulisan 3 dtk Indonesia / 3 dtk Inggris, lalu tiap 10 dtk",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "41d256b5881e227fa380b9f1674a089aaf8b00de5844224546d3590a565a2416",
-        "bytes": 834120
+        "sha256": "cb75f9d19ea42c0734093ebb903314c49ede8703f3c53a7b865b21f8dc58fcc2",
+        "bytes": 843684
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "a0a51f95cde087a177b99d4a827f986b19108cd1fe8a697842ce7568a12a604e",
-        "bytes": 834610
+        "sha256": "de7de82be1e030e50d161d0b47448670e92536ee7156bc850639e9ff126c207a",
+        "bytes": 844174
       }
     }
   }
