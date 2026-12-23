@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.21",
+    "version": "7.8.22",
     "minNative": 5,
-    "label": "Kotak \"Sudah disensus hari ini\" di halaman KA menampilkan jumlah SF trainset yang dipakai",
+    "label": "Dinasan & Pilih Kereta: relasi KA dari jadwal aplikasi (Via MRI/PSE untuk Cikarang Line) beserta jam berangkat dan tiba",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "71b14720f3acdef33e02d70b215d226af583351a7e230d9828362087a1222315",
-        "bytes": 844502
+        "sha256": "5287588b6902074a289966cf76c723983fa3ac14e789301c5b6c1665093dda0c",
+        "bytes": 845831
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "b080fe5a3452b60dcd9c1bd3357a2986458a33e8f6f76b4ed9a8c99174222884",
-        "bytes": 844992
+        "sha256": "9ecfd273fb432ed4e57a606bb7b30e55e3e8151e72e62066d501ddf10c12f3d0",
+        "bytes": 846321
       }
     }
   }
