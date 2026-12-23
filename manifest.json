@@ -1,34 +1,34 @@
 {
   "format": 1,
-  "version": "2026.12.23.01",
-  "label": "Sarana: JR 205-146 kembali 10 SF; 205-74+30 kembali 12 SF (urutan GM-MarKA); 205-26+21 potong sementara diperbarui (07/12, lepas M205-271/M'204-271); 12 rangkaian pindah depo (GM-MarKA & 168railway)",
-  "updated": "2026-12-23T08:30:00+07:00",
+  "version": "2026.12.23.02",
+  "label": "JR 205-146 tetap 10 SF: potongan lama GM-MarKA 29/06/2026 diabaikan (sudah normal dari pantauan lapangan)",
+  "updated": "2026-12-23T09:05:00+07:00",
   "minApp": "7.1",
   "files": {
     "trips.json": {
       "bytes": 695414
     },
     "sarana.json": {
-      "bytes": 154644
+      "bytes": 154677
     },
     "tt_jbd.json": {
       "bytes": 124854
     }
   },
   "web": {
-    "version": "7.8.16",
+    "version": "7.8.17",
     "minNative": 5,
-    "label": "Cek GM-MarKA: format nomor CLI-225 lama disamakan ke format sekarang (tidak ada lagi notifikasi stamformasi palsu)",
+    "label": "Potongan GM-MarKA yang sudah dinyatakan selesai (gm_abaikan_potong) tidak menimpa data sarana lagi",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "27c26d34e630801b31503658b652b0077c86e898739af57007920a15dbceff2d",
-        "bytes": 833430
+        "sha256": "f812953d2582901b776b81fa02ebf11d837efc2c4eb6f60d7997af84a691a494",
+        "bytes": 833876
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "2083647ad0210ae3eb719c52713ab3b390c99ad9920747c2b1a4ffead5d80ff9",
-        "bytes": 833920
+        "sha256": "76aea861752947c25d4dfa882e4104a188a5f5a3eb521208ba5c08d69c81d6e8",
+        "bytes": 834366
       }
     }
   }

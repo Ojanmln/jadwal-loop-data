@@ -3337,7 +3337,7 @@ async function gmmSync(manual){if(GMM.busy||!SR)return;GMM.busy=true;GMM.err='';
       chg.push({id,m:`${nm(id)} stamformasi berubah${A.length!==B.length?` (SF ${A.length} → SF ${B.length})`:''}${add.length?' · masuk '+add.join(', '):''}${rem.length?' · keluar '+rem.join(', '):''}${!add.length&&!rem.length?' · urutan kereta berubah':''}`});}});
   Object.entries(prev.base).forEach(([id,o])=>{if(!live.base[id]&&okPages.includes(o.p))chg.push({id,m:`${nm(id)} tidak lagi tercantum di GM-MarKA`});});
   if(okPages.includes('potong')){
-    Object.entries(live.tmp).forEach(([id,v])=>{const o=prev.tmp[id];const [tg,kr,dl,kt]=JSON.parse(v);
+    Object.entries(live.tmp).forEach(([id,v])=>{const o=prev.tmp[id];const [tg,kr,dl,kt]=JSON.parse(v);const tt=SR.rangkaian.find(x=>x.id===id);if(tt&&tt.gm_abaikan_potong===tg)return;
       if(!o)chg.push({id,m:`${nm(id)} dipotong sementara sejak ${tg}: jalan SF ${kr.length}${dl.length?', dilepas '+dl.join(', '):''}${kt?' · '+kt:''}`});
       else if(o!==v)chg.push({id,m:`${nm(id)}: info formasi sementara diperbarui (SF ${kr.length}${kt?' · '+kt:''})`});});
     Object.keys(prev.tmp).forEach(id=>{if(!live.tmp[id])chg.push({id,m:`${nm(id)} kembali ke stamformasi normal`});});
@@ -3360,6 +3360,8 @@ function gmmApply(snap){if(!SR||!snap)return;const by={};SR.rangkaian.forEach(t=
     if(v.k&&!t.kunci_nomor&&(!o||v.k!==o.k)){t.kereta=v.k.split(',').map(no=>({no,t:carT(no)}));t.sf=t.kereta.length;delete t.sensus_sf;t.gmmUp=1;}});
   SR.rangkaian.forEach(t=>{if(!t.sumber||t.sumber==='168')return;const v=snap.tmp[t.id];
     (t.kereta||[]).forEach(k=>delete k.lepas);delete t.sementara;
+    /* v7.8.17: potongan GM-MarKA yang sudah dinyatakan selesai dari pantauan lapangan (gm_abaikan_potong = tanggal potong) tidak diterapkan lagi */
+    if(v&&t.gm_abaikan_potong&&JSON.parse(v)[0]===t.gm_abaikan_potong)return;
     if(v){const [tanggal,kereta,dilepas,keterangan,posisi]=JSON.parse(v);      t.sementara={tanggal,sf:kereta.length,kereta,dilepas,posisi:posisi||'',keterangan};(t.kereta||[]).forEach(k=>{if(dilepas.includes(k.no))k.lepas=true;});}});
   try{renderS();}catch(e){}try{if(isOpen($('pgLoco')))paintLoco();}catch(e){}}
 function gmmPaint(){const st=$('gmmSt');if(!st)return;const btn=$('gmmRef');btn.disabled=GMM.busy;btn.classList.toggle('spin',GMM.busy);
@@ -3369,7 +3371,7 @@ function gmmPaint(){const st=$('gmmSt');if(!st)return;const btn=$('gmmRef');btn.
   /* v4.5: status & depo EMU juga dicek dari 168railway */
   {const c=C168.snap,a2=c&&c.emu&&c.emu.length&&c.at;st.innerHTML+=C168.busy?` · <span class="dotl busy"></span>${esc(C168.prog||'Mengecek 168railway…')}`:a2?` · 168railway dicek ${esc(hm(new Date(c.at).getTime()))} WIB (status &amp; depo)`:' · 168railway: tekan Cek';}
   const snap=lsG(GK.snap,null);
-  const tmp=snap?Object.entries(snap.tmp):(SR?SR.rangkaian.filter(t=>t.sementara).map(t=>[t.id,JSON.stringify([t.sementara.tanggal,t.sementara.kereta,t.sementara.dilepas,t.sementara.keterangan,t.sementara.posisi||''])]):[]);
+  const tmp=snap?Object.entries(snap.tmp).filter(([id,v])=>{const t=SR&&SR.rangkaian.find(x=>x.id===id);return !(t&&t.gm_abaikan_potong&&JSON.parse(v)[0]===t.gm_abaikan_potong);}):(SR?SR.rangkaian.filter(t=>t.sementara).map(t=>[t.id,JSON.stringify([t.sementara.tanggal,t.sementara.kereta,t.sementara.dilepas,t.sementara.keterangan,t.sementara.posisi||''])]):[]);
   $('gmmTmpS').hidden=!tmp.length;
   $('gmmTmp').innerHTML=tmp.map(([id,v])=>{const [tg,kr,dl,kt]=JSON.parse(v);const t=SR&&SR.rangkaian.find(x=>x.id===id);
     return `<button class="gmm-chip" type="button" data-ts="${esc(id)}">${esc(t?t.nama:id)} · SF ${kr.length}<small>sejak ${esc(tg)}${kt?' · '+esc(kt):''}</small></button>`;}).join('');
