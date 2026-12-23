@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.20",
+    "version": "7.8.21",
     "minNative": 5,
-    "label": "Sensus Whoosh tanpa pilihan posisi kereta 1 (ke Halim kereta 1 di depan, ke Tegalluar Summarecon paling belakang); nama stasiun Citeras; KA Angke-Kampung Bandan tanpa label Via",
+    "label": "Kotak \"Sudah disensus hari ini\" di halaman KA menampilkan jumlah SF trainset yang dipakai",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "f70770e65c05c358ca1a37a3031d94a463ba189e0cf01be9dac778a10a6721f5",
-        "bytes": 844306
+        "sha256": "71b14720f3acdef33e02d70b215d226af583351a7e230d9828362087a1222315",
+        "bytes": 844502
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "d6741a296f2f401818e867b0e07758abd791ec47f312aeab055443c130415951",
-        "bytes": 844796
+        "sha256": "b080fe5a3452b60dcd9c1bd3357a2986458a33e8f6f76b4ed9a8c99174222884",
+        "bytes": 844992
       }
     }
   }
