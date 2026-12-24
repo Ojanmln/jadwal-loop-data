@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "version": "2026.12.23.03",
-  "label": "6 KA kirim rangkaian masuk loop: D1/R1120-1 (Bogor L35), R5012 (Cikarang L22), R5099 & R5102 (Cikarang L25), R1766 & R1801 (Rangkasbitung L3)",
-  "updated": "2026-12-23T13:20:00+07:00",
+  "version": "2026.12.25.01",
+  "label": "R6070A-1 diganti R6070-1 (sesuai 168railway)",
+  "updated": "2026-12-25T05:12:00+07:00",
   "minApp": "7.1",
   "files": {
     "trips.json": {
-      "bytes": 696911
+      "bytes": 696910
     },
     "sarana.json": {
       "bytes": 154677
@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.23",
+    "version": "7.8.24",
     "minNative": 5,
-    "label": "Pengumuman & PIDS (jadwal): antarstasiun pendek tidak tabrakan lagi — \"akan tiba\" dimajukan atau dilewati kalau tidak muat, \"pintu akan terbuka\" selesai sebelum tiba, layar perhatikan sisi pintu mulai bersama pengumumannya",
+    "label": "Dinasan: buka ulang = pencarian kosong & dari atas, urutan Terbaru/Terlama/No. KA 1→9/9→1 (bawaan Terbaru); Antrean: pencarian direset saat Tambah Dinasan ditutup, urutan bawaan Terbaru",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "431e9475ac62afdec7d80c8faadfaa7b51edff53dcccdea64f3ed78c04e5dc16",
-        "bytes": 849489
+        "sha256": "3f3fc0de53b881b1b2c883f560db0b25dd39388dce14eae8ae986f034415359c",
+        "bytes": 852128
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "5b55801bc4b6968cfb49b657b2340cfddafec3cd9d3efa0708494ed6a63dbc01",
-        "bytes": 849979
+        "sha256": "ef75e58c7efcefd01f6df25e96ab21ff5a57adf03a0ddc3393cfdcae80a5b42d",
+        "bytes": 852618
       }
     }
   }

@@ -556,6 +556,8 @@ button.ka:active{transform:scale(.95)}
 #pgDns .pg-h{align-items:center}
 .dns-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--green-bg);color:var(--green);flex:none}
 .dns-row{display:flex;gap:10px;align-items:stretch}.dns-row .sbox{flex:1;min-width:0}
+.dns-sort{flex:none;width:112px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:800 13px var(--sans,inherit);padding:0 8px}
+@media (max-width:600px){.dns-row{flex-wrap:wrap;row-gap:8px}.dns-row .sbox{flex:1 1 0}.dns-sort{order:3;flex:1 1 100%;width:auto;height:40px;border-radius:12px;padding:0 10px}}
 .dns-add{all:unset;cursor:pointer;flex:none;width:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#2fb4ff,#0b8be0);box-shadow:0 5px 0 #0a6fb6}
 .dns-add:active{transform:translateY(3px);box-shadow:0 2px 0 #0a6fb6}
 .dns-chips{display:flex;gap:8px}.dns-chips button{all:unset;cursor:pointer;font:800 12.5px var(--sans,inherit);padding:7px 14px;border-radius:999px;border:2px solid var(--line);color:var(--mut)}
@@ -1151,7 +1153,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
 <div class="page" id="pgDns" hidden role="dialog" aria-modal="true" aria-label="Dinasan">
   <div class="pg-top">
     <div class="pg-h"><button class="back" type="button" data-back aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="dns-ic" aria-hidden="true"></span><h2>Dinasan</h2></div>
-    <div class="dns-row"><div class="sbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg><input id="dnq" type="text" inputmode="search" enterkeyhint="search" placeholder="Cari nomor KA / sarana…" aria-label="Cari dinasan (nomor KA atau sarana)" autocomplete="off"><button class="clr" type="button" data-clr="dnq" aria-label="Hapus pencarian" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button class="dns-add" id="dnsAdd" type="button" aria-label="Tambah Dinasan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="dns-row"><div class="sbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg><input id="dnq" type="text" inputmode="search" enterkeyhint="search" placeholder="Cari nomor KA / sarana…" aria-label="Cari dinasan (nomor KA atau sarana)" autocomplete="off"><button class="clr" type="button" data-clr="dnq" aria-label="Hapus pencarian" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><select id="dnS" class="dns-sort" aria-label="Urutkan dinasan"><option value="dd">Terbaru ↓</option><option value="da">Terlama ↑</option><option value="ka">No. KA 1→9</option><option value="kd">No. KA 9→1</option></select><button class="dns-add" id="dnsAdd" type="button" aria-label="Tambah Dinasan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>
   <div class="pg-list" id="dList"></div>
   <button class="totop" id="dnTop" type="button" aria-label="Ke atas daftar dinasan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -2399,7 +2401,7 @@ paintFields=function(){_paintFields();
   if((DMODE==='loop'||DMODE==='lanj')&&!DIN.busy){const n=LP&&LP.sel?LP.sel.size:0;go.textContent=n>1?`Tambah Dinasan (${n} KA)`:'Tambah Dinasan';go.disabled=go.disabled||!LP||!LP.sel||!n;}
   if(DIN.busyText)go.textContent=DIN.busyText;};
 const _resetDin=resetDin;
-resetDin=function(){_resetDin();LP=null;DIN.busyText='';DMODE='one';document.querySelectorAll('#dinSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='one')));$('dinForm').hidden=false;$('qPane').hidden=true;$('dinInfo').hidden=false;$('loopBox').hidden=true;try{$('lanjFld').hidden=true;}catch(e){}paintFields();};
+resetDin=function(){_resetDin();/* v7.8.24: tutup/buka lagi = pencarian antrean kosong, urutan Terbaru */QV.q='';QV.s='dd';QV.del='';try{if($('qQ'))$('qQ').value='';if($('qS'))$('qS').value='dd';}catch(e){}LP=null;DIN.busyText='';DMODE='one';document.querySelectorAll('#dinSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='one')));$('dinForm').hidden=false;$('qPane').hidden=true;$('dinInfo').hidden=false;$('loopBox').hidden=true;try{$('lanjFld').hidden=true;}catch(e){}paintFields();};
 const _pickTrain=pickTrain;
 pickTrain=function(t){_pickTrain(t);if(DMODE==='loop'){buildLoop();paintLoop();paintFields();}else if(DMODE==='lanj'){buildLanj();paintLoop();paintFields();}};
 /* ---------- antrean ---------- */
@@ -2437,7 +2439,7 @@ function qStatus(x){const n=Date.now();
 const qDay=t=>{try{const P=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'numeric'}).formatToParts(new Date(t)).map(p=>[p.type,p.value]));return ({Sun:'Min',Mon:'Sen',Tue:'Sel',Wed:'Rab',Thu:'Kam',Fri:'Jum',Sat:'Sab'}[P.weekday]||P.weekday)+', '+P.day+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+P.month-1];}catch(e){return '';}};
 /* v7.8.8: antrean — cari nomor KA, urutkan (tanggal / nomor KA, naik / turun), hapus sensus terkirim dari 168railway */
 const aidOf=j=>{if(!j||typeof j!=='object')return '';const d=j.data;if(d&&typeof d==='object'){if(d.id!=null)return String(d.id);if(d.assignment&&d.assignment.id!=null)return String(d.assignment.id);}if(j.assignment&&j.assignment.id!=null)return String(j.assignment.id);return j.id!=null?String(j.id):'';};
-const QV={q:'',s:(()=>{try{return JSON.parse(localStorage.getItem('q_sort')||'"dd"');}catch(e){return 'dd';}})(),del:''};
+const QV={q:'',s:'dd',del:''};/* v7.8.24: urutan antrean bawaan Terbaru, tidak diingat */
 const kaNum=k=>{const m=String(k||'').match(/\d+/);return m?+m[0]:1e9;};
 function qSorted(){const s=QV.s,q=QV.q.replace(/\s+/g,'').toLowerCase();
   let L=[...Q];if(q)L=L.filter(x=>String(x.ka).toLowerCase().replace(/\s+/g,'').includes(q)||String(x.loco||'').toLowerCase().replace(/\s+/g,'').includes(q));
@@ -2455,7 +2457,7 @@ function paintQueue(){const el=$('qPane');if(el.hidden)return;
     box=document.createElement('div');box.className='qitems';el.append(tb,box);
     $('qQ').value=QV.q;$('qS').value=QV.s;
     $('qQ').addEventListener('input',()=>{QV.q=$('qQ').value;paintQueue();});
-    $('qS').addEventListener('change',()=>{QV.s=$('qS').value;try{localStorage.setItem('q_sort',JSON.stringify(QV.s));}catch(e){}paintQueue();});}
+    $('qS').addEventListener('change',()=>{QV.s=$('qS').value;paintQueue();});}
   tb.querySelector('.qn').textContent=`${Q.filter(x=>x.status==='waiting').length} menunggu`;
   const L=qSorted();
   box.innerHTML=L.length?L.map(qItem).join(''):`<div class="pg-msg">Tidak ada KA ${esc(QV.q)} di antrean.</div>`;}
@@ -3123,7 +3125,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isOpen($(
 
 /* ===================== v7.8.8: halaman Dinasan (daftar sensus 168railway + cari nomor KA, tombol + untuk Tambah Dinasan) ===================== */
 const DNS_IC='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="13.5" rx="3.2"/><path d="M5 10h14"/><path d="m9.2 13.3 1.8 1.7 3.6-3.4" stroke-width="2.4"/><path d="M9 20.5 7.6 17M15 20.5l1.4-3.5"/><path d="M9.5 6.6h5"/></svg>';
-const DN={q:'',page:0,items:[],more:true,loading:false,err:null,seq:0,srv:null,scan:0,open:new Set(),vote:{},busy:'',cf:''};
+const DN={sort:'dd',q:'',page:0,items:[],more:true,loading:false,err:null,seq:0,srv:null,scan:0,open:new Set(),vote:{},busy:'',cf:''};
 const dnNorm=s=>String(s||'').toLowerCase().replace(/^ka\s*/,'').replace(/[\s\-_.]/g,'');
 function dnMatch(it,q){if(!q)return true;const t=it.train||{},l=it.locomotive||{};
   const ka=dnNorm(t.train_number);if(/^\d+[a-z]?$/.test(q))return ka===q||ka.replace(/[^0-9]/g,'')===q||ka.startsWith(q);
@@ -3193,7 +3195,8 @@ async function dnLoad(reset){
   const seq=DN.seq;DN.loading=true;dnPaint();
   let got=0;
   /* 168railway bisa saja mengabaikan kata kunci: kalau begitu, halaman-halaman berikutnya disaring di aplikasi (maks. 40 halaman per pencarian) */
-  for(let k=0;k<8;k++){
+  const da=dnAll();
+  for(let k=0;k<(da?40:8);k++){
     const r=await getJ('/sensus-sarana/data',{page:DN.page+1,search:DN.q?$('dnq').value.trim():''});
     if(seq!==DN.seq)return;
     if(r.err){DN.err=r.err;break;}
@@ -3201,8 +3204,10 @@ async function dnLoad(reset){
     if(DN.q&&DN.srv==null&&d.length)DN.srv=d.every(it=>dnMatch(it,DN.q));
     const m=d.filter(it=>dnMatch(it,DN.q)&&inApp(it.train));DN.items=DN.items.concat(m);got+=m.length;
     const pg=r.j.pagination||{};DN.more=d.length>0&&pg.has_more!==false&&!(DN.q&&!DN.srv&&DN.scan>=40);
-    if(!DN.more||got>=12||((!DN.q||DN.srv)&&k>=4))break;
+    if(da){const ts=d.map(dnTime).filter(x=>!isNaN(x));if(ts.length&&dnDay(Math.min(...ts))<dnDay(Date.now()))DN.more=false;}
+    if(!DN.more||(!da&&(got>=12||((!DN.q||DN.srv)&&k>=4))))break;
     dnPaint();}
+  if(da)DN.more=false;
   DN.loading=false;dnPaint();}
 /* v7.8.8: buka/tutup kartu dinasan pakai animasi (panel meluncur turun/naik + panah berputar), tanpa menggambar ulang seluruh daftar */
 const DN_EASE='cubic-bezier(.22,.8,.24,1)';
@@ -3237,17 +3242,29 @@ async function dnImgLoad(){if(DNI_busy||!HAS_API)return;DNI_busy=true;try{
     DNI.um[mn]=Date.now();dnPicFill();}
   dniSave();}catch(e){}finally{DNI_busy=false;}}
 function dnPicFill(){document.querySelectorAll('#dList .dpic').forEach(el=>{const has=el.querySelector('img');const u=dnImgUrl({id:el.dataset.dlid||null,model_name:el.dataset.dmodel});if(!u)return;if(has&&has.getAttribute('src')===u)return;if(has&&DNI.u[el.dataset.dlid]!==u)return;el.innerHTML=`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.innerHTML=IC.loco">`;});}
+/* v7.8.24: urutan Dinasan — Terbaru (bawaan) / Terlama (dinasan hari ini, dari yang paling awal) */
+const dnTime=it=>{const x=it.assigned_at||it.created_at;if(!x)return NaN;return +new Date(/Z$|[+-]\d\d:?\d\d$/.test(x)?x:String(x).replace(' ','T')+'Z');};
+const dnDay=ms=>new Date(ms-3*3600e3).toLocaleDateString('en-CA',{timeZone:TZ});/* hari operasi: sampai pukul 03.00 masih dihitung hari sebelumnya */
+const dnToday=it=>{const t=dnTime(it);return isNaN(t)||dnDay(t)===dnDay(Date.now());};
+const dnAll=()=>DN.sort!=='dd';/* Terlama & No. KA: semua dinasan hari ini dimuat dulu, lalu diurutkan */
+const dnNo=it=>kaNum(String(((it.train||{}).train_number)||'').replace(/^KA\s*/i,'').replace(/^D\d+\//i,''));
+function dnList(){if(!dnAll())return DN.items;const so=DN.sort,L=DN.items.filter(dnToday).map((x,i)=>[x,i]);
+  L.sort((a,b)=>so==='da'?(((dnTime(a[0])||0)-(dnTime(b[0])||0))||(b[1]-a[1])):((so==='ka'?dnNo(a[0])-dnNo(b[0]):dnNo(b[0])-dnNo(a[0]))||((dnTime(b[0])||0)-(dnTime(a[0])||0))||(a[1]-b[1])));
+  return L.map(a=>a[0]);}
 function dnPaint(){const L=$('dList');if(!L)return;
   if(DN.err&&!DN.items.length){L.innerHTML=errBox(DN.err,'dnRetry');return;}
-  const body=DN.items.map(dnCard).join('');
+  const LS=dnList(),body=LS.map(dnCard).join('');
   const scanNote=DN.q&&DN.srv===false?`<div class="dns-note">Dicari di ${DN.scan} halaman laporan terbaru 168railway${DN.more?'':' (semua sudah dicari)'}.</div>`:'';
   const tail=DN.loading?`<div class="pg-msg">${DN.q&&DN.srv===false?'Mencari di laporan lama… (halaman '+DN.scan+')':'Memuat dinasan…'}</div>`:DN.more&&DN.items.length?'<button class="more2" type="button" id="dnMore">Muat lagi</button>':DN.more&&DN.q?'<button class="more2" type="button" id="dnMore">Cari di laporan yang lebih lama</button>':(!DN.items.length?`<div class="pg-msg">${DN.q?'Belum ada sensus untuk '+esc($('dnq').value.trim())+'.':'Belum ada data dinasan.'}</div>`:'');
-  L.innerHTML=body+scanNote+tail;if(DN.items.length)setTimeout(dnImgLoad,50);}
+  const daNote=dnAll()&&!DN.loading&&!DN.err?`<div class="dns-note">${LS.length?(DN.sort==='da'?'Dinasan hari ini, dari yang paling awal.':'Dinasan hari ini, urut nomor KA '+(DN.sort==='ka'?'dari terkecil.':'dari terbesar.')):'Belum ada dinasan hari ini'+(DN.q?' untuk '+esc($('dnq').value.trim()):'')+'.'}</div>`:'';
+  L.innerHTML=dnAll()?(body+daNote+(DN.loading?tail:'')):(body+scanNote+tail);if(LS.length)setTimeout(dnImgLoad,50);}
 /* v7.8.15: setelah sensus berhasil terkirim, daftar Dinasan dimuat ulang (langsung kalau halaman Dinasan terbuka, atau saat dibuka berikutnya) */
 let dnRfT=0;function dnRefresh(){clearTimeout(dnRfT);DN.at=0;const go=()=>{if(isOpen($('pgDns'))&&!isOpen($('dinOv'))){DN.at=Date.now();dnLoad(true);}};go();dnRfT=setTimeout(go,5000);}
-function openDns(){/* v7.8.13: buka ulang = semua kartu tertutup, daftar dari paling atas */DN.open.clear();DN.cf='';const dl=$('dList');openEl($('pgDns'));if(DN.items.length)dnPaint();if(dl)dl.scrollTop=0;$('dnTop').classList.remove('on');if(!DN.items.length||Date.now()-(DN.at||0)>5*60e3){DN.at=Date.now();dnLoad(true);}}
+function openDns(){/* v7.8.13: buka ulang = semua kartu tertutup, daftar dari paling atas */DN.open.clear();DN.cf='';
+  /* v7.8.24: buka ulang = pencarian kosong + urutan Terbaru */{const q=$('dnq'),ch=!!(q&&q.value)||DN.q||DN.sort!=='dd';if(q){q.value='';try{togClr('dnq');}catch(e){}}clearTimeout(dDeb);if($('dnS'))$('dnS').value='dd';if(ch){DN.sort='dd';DN.q='';DN.items=[];DN.at=0;}}const dl=$('dList');openEl($('pgDns'));if(DN.items.length)dnPaint();if(dl)dl.scrollTop=0;$('dnTop').classList.remove('on');if(!DN.items.length||Date.now()-(DN.at||0)>5*60e3){DN.at=Date.now();dnLoad(true);}}
 {const ic=document.querySelector('#pgDns .dns-ic');if(ic)ic.innerHTML=DNS_IC;}
 {const dl=$('dList'),tb=$('dnTop');dl.addEventListener('scroll',()=>tb.classList.toggle('on',dl.scrollTop>420),{passive:true});tb.addEventListener('click',()=>dl.scrollTo({top:0,behavior:RMk?'auto':'smooth'}));}
+$('dnS').addEventListener('change',()=>{DN.sort=$('dnS').value;$('dList').scrollTop=0;DN.at=Date.now();dnLoad(true);});
 let dDeb=0;$('dnq').addEventListener('input',()=>{togClr('dnq');clearTimeout(dDeb);dDeb=setTimeout(()=>{DN.at=Date.now();dnLoad(true);},450);});
 $('dnq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dnq').blur();hideKb();clearTimeout(dDeb);dnLoad(true);}});
 $('dList').addEventListener('click',e=>{const x=e.target.closest('[data-dx]');if(x){dnToggle(x.dataset.dx);return;}
