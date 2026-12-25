@@ -330,7 +330,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.5.0';
+const APP_VERSION='4.6.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -542,26 +542,29 @@ function template(k){
       G_('pyro','Kembang api','line',8,{spacing:15,z:-25,maxH:60})]};
   }
   if(k==='saloka'){
-    const fr=[];for(let i=0;i<34;i++)fr.push([r3(-19.8+i*1.2),5.2]);
-    return{basin:{shape:'rect',w:46,d:20},view:{x:0,y:4,z:44,tx:0,ty:9,tz:-6},
-    note:'Baru Klinthing Spectacular Show, Saloka Theme Park (Semarang): kolam persegi di depan tribun beratap kanopi melengkung (dicek dari citra satelit), kapal Baru Klinthing berlampu emas di kolam belakang dan bianglala Cakrawala menjulang di belakangnya. Dari video: layar air kipas di tengah (menutupi kapal), deret jet putih tinggi selebar kolam, menara jet biru/toska di kedua ujung, laser hijau, lampu LED biru di bibir kolam depan.',
-    groups:[G_('decor','Bianglala Cakrawala','single',1,{deco:'wheel',z:-24,width:5,maxH:34,color:'#ff8a3d'}),
-      G_('decor','Kapal Baru Klinthing','single',1,{deco:'ship',z:-11,width:22,maxH:14,color:'#e9a64a'}),
-      G_('decor','Tribun kanopi','single',1,{deco:'stage',z:20,width:48,maxH:6,color:'#d9d2c2'}),
-      G_('screen','Layar air kipas','single',1,{z:-6,width:24,maxH:12}),
-      G_('jet','Deret jet tinggi (34)','custom',34,{pts:fr,maxH:14}),
-      G_('jet','Menara jet kiri','line',6,{spacing:.6,x:-21,z:2,maxH:12,taper:.5}),
-      G_('jet','Menara jet kanan','line',6,{spacing:.6,x:21,z:2,maxH:12,taper:.5}),
-      G_('jet','Jet tengah','single',1,{z:-3,maxH:20}),
-      G_('swing','Jet ayun','line',16,{spacing:2.4,z:2,maxH:9}),
-      G_('mist','Kabut','line',14,{spacing:1.8,z:-4,maxH:2.5}),
-      G_('laser','Laser hijau','line',2,{spacing:30,z:-14,y:4,maxH:120,tilt:10,rot:180,beams:8,fan:50}),
-      G_('light','LED bibir kolam','line',24,{spacing:1.9,z:9.5,y:.1,maxH:20,tilt:80,beamAng:5,color:'#3f6bff'})]};
+    // diukur dari citra satelit Google Maps (zoom 20): kolam pertunjukan ±34 × 24 m berisi kisi nozzle, kolam kapal oval ±22 × 15 m di belakangnya, bianglala di belakang-kiri; tribun kanopi melengkung menghadap kolam
+    const grid=[];for(let r=0;r<4;r++)for(let c=0;c<17;c++)grid.push([r3(-15.2+c*1.9),r3(-6+r*2.4)]);
+    const front=[];for(let i=0;i<34;i++)front.push([r3(-16.5+i*1),4.5]);
+    return{basin:polyB([[-17,6.5],[17,6.5],[17,-9],[11,-12],[11,-31],[-11,-31],[-11,-12],[-17,-9]]),view:{x:0,y:4.5,z:40,tx:0,ty:9,tz:-10},
+    note:'Baru Klinthing Spectacular Show, Saloka Theme Park (Tuntang, Kab. Semarang) — pertunjukan cerita rakyat terbentuknya Rawa Pening dengan animasi 3D, laser, musik dan air mancur menari. Tata letak diukur dari citra satelit: tribun kanopi melengkung di timur menghadap barat, kolam pertunjukan ±34 × 24 m dengan kisi nozzle, kolam kapal oval di belakangnya berisi kapal Baru Klinthing, bianglala Cakrawala di belakang. Dari video: layar air kipas tepat di depan kapal (proyeksi naga), deret jet putih tinggi selebar kolam, menara jet biru di kedua ujung, laser hijau, LED biru di bibir depan. Jumlah nozzle per baris perkiraan dari video & kisi yang terlihat di satelit.',
+    groups:[G_('decor','Bianglala Cakrawala','single',1,{deco:'wheel',x:-9,z:-48,width:5,maxH:36,color:'#ff8a3d'}),
+      G_('decor','Kapal Baru Klinthing','single',1,{deco:'ship',z:-21,width:16,maxH:11,color:'#e9a64a'}),
+      G_('decor','Tribun kanopi','single',1,{deco:'stage',z:16,width:44,maxH:8,color:'#d9d2c2'}),
+      G_('screen','Layar air kipas (proyeksi animasi 3D)','single',1,{z:-11,width:22,maxH:13}),
+      G_('jet',`Kisi nozzle kolam (${grid.length})`,'custom',grid.length,{pts:grid,maxH:9}),
+      G_('jet','Deret jet tinggi depan (34)','custom',34,{pts:front,maxH:14}),
+      G_('jet','Menara jet kiri','circle',8,{radius:.7,x:-15.5,z:-8,maxH:12,tilt:6,tiltMode:'out'}),
+      G_('jet','Menara jet kanan','circle',8,{radius:.7,x:15.5,z:-8,maxH:12,tilt:6,tiltMode:'out'}),
+      G_('jet','Jet tengah','single',1,{z:-8,maxH:22}),
+      G_('swing','Jet ayun','line',16,{spacing:1.9,z:1.5,maxH:9}),
+      G_('mist','Kabut dasar layar','line',14,{spacing:1.6,z:-9.5,maxH:2.5}),
+      G_('laser','Laser hijau','line',2,{spacing:28,z:-26,y:5,maxH:120,tilt:9,rot:180,beams:8,fan:50}),
+      G_('light','LED bibir kolam','line',22,{spacing:1.55,z:6.2,y:.1,maxH:18,tilt:80,beamAng:5,color:'#3f6bff'})]};
   }
   if(k==='bali'){
     const rings=[];for(let i=0;i<7;i++)rings.push([r3(-12+i*4),-2]);
     return{basin:polyB([[-36,14],[36,14],[40,-6],[30,-24],[-30,-24],[-40,-6]]),view:{x:0,y:4,z:46,tx:0,ty:10,tz:-6},
-    note:'Imajinasi Tirta, Taman Festival Bali (Padang Galak) — karya Georgia Fountain Company. Dari video highlight: layar air lebar dengan proyeksi (penyu, penari Bali/barong), deret jet tinggi bergradasi merah-ungu, jet raksasa tengah, laser hijau/kuning yang menggambar di layar, pola cincin & ombak yang diproyeksikan, kembang api kecil di samping. Ukuran danau perkiraan.',
+    note:'Imajinasi Tirta, Taman Festival Bali (Padang Galak, Sanur) — pertunjukan multimedia malam 1997–1998 karya Georgia Fountain Company; taman ini kini terbengkalai dan kolamnya kosong. Dari video highlight: layar air lebar dengan proyeksi (penyu, penari Bali/barong), deret jet tinggi bergradasi merah-ungu, jet raksasa tengah, laser hijau/kuning yang menggambar di layar, pola cincin & ombak yang diproyeksikan, kembang api kecil di samping. Ukuran danau perkiraan.',
     groups:[G_('screen','Layar air utama','single',1,{z:-8,width:34,maxH:16}),
       G_('jet','Deret jet tinggi','line',9,{spacing:4,z:-3,maxH:16,taper:-.4}),
       G_('jet','Jet raksasa tengah','single',1,{z:-4,maxH:28}),
@@ -574,42 +577,67 @@ function template(k){
       G_('decor','Pepohonan','line',5,{deco:'trees',spacing:22,z:-34,width:18,maxH:12,color:'#3f7a4c'})]};
   }
   if(k==='mbs'){
-    const fan=[];for(let i=0;i<8;i++){const x=-28+i*8;fan.push([x-1.2,0,0,24,1],[x+1.2,0,180,24,1])}
-    return{basin:polyB([[-70,10],[70,10],[70,-80],[-70,-80]]),view:{x:-8,y:9,z:105,tx:10,ty:48,tz:-150},
-    note:'Spectra / Wonder Full, Marina Bay Sands (Singapura): air mancur & layar kabut di teluk tepat di depan Event Plaza (penonton duduk di tangga plaza), hotel 3 menara + SkyPark di belakang kanan dengan laser & lampu sorot dari atap, museum ArtScience (teratai) di kiri. Dari video: pasangan jet bersilang membentuk X sepanjang deret, layar kabut lebar dengan proyeksi, lampu biru LED di bibir depan, laser hijau dari SkyPark menyapu teluk.',
+    // Aquatique Show (2017): 3 platform apung masing-masing 120 m; 18 fountain besar 20 m dengan mekanisme miring; piramida, giroskop, lengkung, jet lurus & bergerak, efek lava & kabut; 3 layar air ±2.000 m² total, tinggi 12 m; prisma kaca 12 m di Event Plaza; laser dari puncak MBS
+    const big=[];for(let i=0;i<18;i++)big.push([r3(-59.5+i*7),-34]);
+    const arch=[];for(let i=0;i<20;i++){const x=-57+i*6;arch.push([x-1.1,0,0,26,1],[x+1.1,0,180,26,1])}
+    const pyr=[],gyro=[];for(let i=0;i<10;i++)pyr.push([r3(-54+i*12),-22]);for(let i=0;i<8;i++)gyro.push([r3(-49+i*14),-22]);
+    return{basin:polyB([[-75,10],[75,10],[75,-75],[-75,-75]]),view:{x:-8,y:9,z:90,tx:10,ty:40,tz:-150},
+    note:'Spectra – A Light & Water Show (dulu Wonder Full), Marina Bay Sands, Singapura. Data resmi & pembuat (Aquatique Show, 2017): seluruh air mancur terpasang di 3 platform apung masing-masing 120 m; 18 fountain yang dikendalikan sendiri-sendiri setinggi 20 m dengan mekanisme miring; efek piramida, jet giroskop, lengkung, jet lurus & bergerak, lava dan kabut; lampu LED RGBW 500 W; 3 layar air (total ±2.000 m², tinggi 12 m); prisma kaca 12 m di Event Plaza; laser ditembakkan dari puncak MBS. Dari citra satelit: Event Plaza berupa promenade melengkung dengan tangga penonton, platform apung terlihat sebagai garis gelap sejajar di teluk. Jarak antarplatform perkiraan.',
     groups:[G_('decor','Marina Bay Sands','single',1,{deco:'mbs',x:60,z:-320,width:110,maxH:195,color:'#c9d4dc'}),
       G_('decor','ArtScience Museum (bentuk disederhanakan)','single',1,{deco:'statue',x:-90,z:-160,width:22,maxH:22,color:'#f0e6d8'}),
-      G_('screen','Layar kabut','single',1,{z:-10,width:60,maxH:18}),
-      G_('arcjet','Jet bersilang (X)','custom',16,{pts:fan,z:-2,maxH:14,tilt:24}),
-      G_('jet','Jet tinggi','line',9,{spacing:7,z:-6,maxH:30}),
-      G_('jet','Jet depan','line',50,{spacing:1.2,z:4,maxH:5}),
-      G_('mist','Kabut','line',30,{spacing:2,z:-8,maxH:3}),
-      G_('light','LED bibir depan','line',24,{spacing:5,z:8,y:.1,maxH:20,tilt:80,beamAng:5,color:'#2f6bff'}),
-      G_('laser','Laser SkyPark','line',6,{spacing:16,x:64,z:-318,y:196,maxH:500,tilt:-8,rot:0,beams:10,fan:70,color:'#3cff7a'}),
+      G_('decor','Prisma kaca 12 m','single',1,{deco:'tower',x:0,z:14,width:3,maxH:12,color:'#bfe9ff'}),
+      G_('decor','Tangga penonton Event Plaza','single',1,{deco:'stage',z:20,width:120,maxH:14,color:'#8f8a80'}),
+      G_('decor','Platform apung 1 (120 m)','single',1,{deco:'barge',z:-22,width:120,maxH:3,color:'#30383d'}),
+      G_('decor','Platform apung 2 (120 m)','single',1,{deco:'barge',z:-34,width:120,maxH:3,color:'#30383d'}),
+      G_('decor','Platform apung 3 (120 m)','single',1,{deco:'barge',z:-46,width:120,maxH:3,color:'#30383d'}),
+      G_('screen','Layar air kiri','single',1,{x:-40,z:-46,width:40,maxH:12,shape:'flat'}),
+      G_('screen','Layar air tengah','single',1,{z:-46,width:40,maxH:12,shape:'flat'}),
+      G_('screen','Layar air kanan','single',1,{x:40,z:-46,width:40,maxH:12,shape:'flat'}),
+      G_('swing','18 fountain besar 20 m (miring)','custom',18,{pts:big,maxH:20,tilt:10}),
+      G_('arcjet','Jet lengkung bersilang (X)','custom',40,{pts:arch,z:-22,maxH:12,tilt:26}),
+      G_('fan','Piramida','custom',10,{pts:pyr,maxH:9}),
+      G_('spinner','Jet giroskop','custom',8,{pts:gyro,maxH:8,beams:3}),
+      G_('jet','Jet lurus','line',60,{spacing:2,z:-22,maxH:6}),
+      G_('dome','Efek lava','line',6,{spacing:20,z:-34,maxH:3,color:'#ff5a1f'}),
+      G_('mist','Kabut','line',40,{spacing:3,z:-44,maxH:3}),
+      G_('light','LED RGBW 500 W bibir platform','line',30,{spacing:4,z:-20,y:.1,maxH:20,tilt:82,beamAng:5,color:'#2f6bff'}),
+      G_('laser','Laser dari puncak MBS','line',6,{spacing:16,x:64,z:-318,y:196,maxH:500,tilt:-8,rot:0,beams:10,fan:70,color:'#3cff7a'}),
       G_('light','Lampu sorot SkyPark','line',8,{spacing:13,x:64,z:-318,y:195,maxH:400,tilt:70,beamAng:3})]};
   }
   if(k==='tds'){
-    const barge=(nm,x,z)=>[G_('decor',nm,'single',1,{deco:'barge',x,z,width:14,maxH:9,color:'#6d7f8f'}),
-      G_('fan',nm+' · kipas kerang','line',4,{spacing:3,x,z,y:1.2,maxH:12}),G_('jet',nm+' · jet tengah','single',1,{x,z,y:1.2,maxH:22})];
-    return{basin:polyB([[-90,20],[90,20],[96,-60],[60,-130],[-60,-130],[-96,-60]]),view:{x:0,y:6,z:45,tx:0,ty:16,tz:-50},
-    note:'BraviSEAmo! (2004–2010), Mediterranean Harbor, Tokyo DisneySea: pertunjukan di teluk dengan gunung berapi Mount Prometheus di belakang (kawahnya menyemburkan api), dua kapal/tongkang ponton (Bellisea – air, Prometeo – api) dengan semburan kipas air seperti kerang dan jet tengah, api besar, lampu sorot ke langit dari tepian, kembang api. Posisi tongkang perkiraan dari video.',
-    groups:[G_('decor','Mount Prometheus','single',1,{deco:'volcano',z:-150,width:120,maxH:55,color:'#7a4a3a'}),
-      G_('fire','Api kawah','single',1,{z:-150,y:55,maxH:12}),
-      G_('decor','Fortress & pelabuhan','line',4,{deco:'castle',spacing:40,z:-110,width:24,maxH:18,color:'#d8b48a'}),
-      ...barge('Tongkang Bellisea',-28,-30),...barge('Tongkang Prometeo',28,-30),
-      G_('arcjet','Kipas air tepian','line',12,{spacing:12,z:-8,maxH:10,tilt:30,tiltMode:'out'}),
-      G_('fire','Api tongkang','line',6,{spacing:10,z:-40,y:1.2,maxH:14}),
-      G_('light','Lampu sorot tepian','line',6,{spacing:30,z:12,maxH:150,tilt:84}),
-      G_('pyro','Kembang api','line',5,{spacing:30,z:-130,maxH:70})]};
+    // Live Design & Wikipedia: 4 tongkang fountain (diposisikan dengan GPS, lalu ditambatkan), 9 tongkang kembang api kecil (4 di satu ujung, 5 di ujung lain), 40 proyektor api untuk Prometeo; Prometeo 14 m × 32 m, Bellisea 11 m dengan 17 artikulasi
+    const wing=(row)=>{const n=8,y=1.5+row*2.4,half=4+row*2.6,o=[];for(let i=0;i<n/2;i++){o.push([r3(-half+i*.6),0],[r3(half-i*.6),0])}return G_('fire',`Prometeo · sayap api baris ${row+1}`,'custom',n,{pts:o,x:18,z:-55,y,maxH:4+row})};
+    const pyroL=[[-95,-40],[-95,-60],[-95,-80],[-95,-100]],pyroR=[[95,-30],[95,-50],[95,-70],[95,-90],[95,-110]];
+    return{basin:polyB([[-120,10],[120,10],[128,-70],[100,-150],[-100,-150],[-128,-70]]),view:{x:0,y:6,z:45,tx:0,ty:16,tz:-60},
+    note:'BraviSEAmo! (17 Juli 2004 – 13 November 2010), Mediterranean Harbor, Tokyo DisneySea; sutradara Yves Pépin. Data: 4 tongkang fountain yang diposisikan dengan GPS lalu ditambatkan dengan kaki hidrolik; 9 tongkang kembang api kecil (4 di satu ujung laguna, 5 di ujung lain); 40 proyektor api Groupe F membentuk Prometeo (14 m tinggi × 32 m lebar); Bellisea — sosok perempuan dari air setinggi 11 m dengan 17 artikulasi di tongkang terbesar yang bergerak. Dari citra satelit: laguna bundar-memanjang ±250 m, Mount Prometheus & Fortress Explorations di barat, Hotel MiraCosta di timur. Posisi tongkang di dalam laguna perkiraan dari video.',
+    groups:[G_('decor','Mount Prometheus','single',1,{deco:'volcano',x:-40,z:-200,width:140,maxH:51,color:'#7a4a3a'}),
+      G_('fire','Api kawah Mount Prometheus','single',1,{x:-40,z:-200,y:51,maxH:12}),
+      G_('decor','Fortress Explorations','single',1,{deco:'castle',x:-70,z:-130,width:40,maxH:22,color:'#d8b48a'}),
+      G_('decor','Hotel MiraCosta','line',3,{deco:'castle',spacing:40,x:90,z:-120,width:36,maxH:26,color:'#e8c79a'}),
+      G_('decor','Tongkang Bellisea (terbesar, bergerak)','single',1,{deco:'barge',x:-18,z:-50,width:16,maxH:10,color:'#5d6f7f'}),
+      G_('tulip','Bellisea · tubuh & rok air (11 m)','single',1,{x:-18,z:-50,y:1.2,maxH:11}),
+      G_('swing','Bellisea · lengan & rambut air','circle',17,{radius:2.6,x:-18,z:-50,y:1.2,maxH:9,tilt:26,tiltMode:'out'}),
+      G_('decor','Tongkang Prometeo','single',1,{deco:'barge',x:18,z:-55,width:34,maxH:10,color:'#4a3f3a'}),
+      wing(0),wing(1),wing(2),wing(3),wing(4),
+      G_('decor','Tongkang fountain 3','single',1,{deco:'barge',x:-55,z:-80,width:12,maxH:8,color:'#5d6f7f'}),
+      G_('fan','Tongkang 3 · kipas kerang','line',4,{spacing:2.6,x:-55,z:-80,y:1.2,maxH:12}),
+      G_('jet','Tongkang 3 · jet tengah','single',1,{x:-55,z:-80,y:1.2,maxH:24}),
+      G_('decor','Tongkang fountain 4','single',1,{deco:'barge',x:55,z:-80,width:12,maxH:8,color:'#5d6f7f'}),
+      G_('fan','Tongkang 4 · kipas kerang','line',4,{spacing:2.6,x:55,z:-80,y:1.2,maxH:12}),
+      G_('jet','Tongkang 4 · jet tengah','single',1,{x:55,z:-80,y:1.2,maxH:24}),
+      G_('pyro','Tongkang kembang api (4) · ujung kiri','custom',4,{pts:pyroL,maxH:60}),
+      G_('pyro','Tongkang kembang api (5) · ujung kanan','custom',5,{pts:pyroR,maxH:60}),
+      G_('light','Lampu sorot tepian laguna','line',6,{spacing:36,z:6,maxH:160,tilt:84})]};
   }
   if(k==='dufan'){
-    return{basin:polyB([[-40,6],[40,6],[44,-10],[34,-30],[-34,-30],[-44,-10]]),view:{x:0,y:4,z:44,tx:0,ty:10,tz:-14},
-    note:'Fantastique Magic Fountain Show 1.0, Dunia Fantasi Ancol (Jakarta): gabungan teater & air mancur — panggung penari di depan penonton, kastil dengan projection mapping di sisi danau, layar air hijau/merah muda di tengah danau dengan deret jet berlampu merah muda di bibirnya, laser warna-warni ke arah penonton, asap panggung. Ukuran perkiraan dari video.',
+    return{basin:polyB([[-40,6],[40,6],[44,-10],[34,-34],[-34,-34],[-44,-10]]),view:{x:0,y:4,z:44,tx:0,ty:10,tz:-14},
+    note:'Fantastique Magic Fountain Show (Juni 2011 – kini tutup), Ocean Ecopark, Taman Impian Jaya Ancol. Dari ulasan pengunjung: panggung ada di tengah danau dengan latar benteng kerajaan, air mancur dipadukan 3D mapping & laser, dibuka drama musikal "Timun Mas & Buto Ijo" sekitar 30 menit setiap pukul 19.00. Dari video: benteng dengan satu menara tinggi di kiri diproyeksi mapping, layar air di danau dengan deret jet berlampu merah muda di bibirnya, laser warna-warni ke arah penonton, panggung penari & asap. Ukuran danau perkiraan (lokasi tidak lagi ada di citra satelit terbaru).',
     groups:[G_('decor','Panggung penari','single',1,{deco:'stage',z:14,width:40,maxH:14,color:'#7a6a55'}),
-      G_('decor','Kastil (projection mapping)','single',1,{deco:'castle',x:-22,z:-36,width:26,maxH:24,color:'#e8c28a'}),
-      G_('screen','Layar air danau','single',1,{x:8,z:-18,width:34,maxH:14}),
-      G_('jet','Deret jet bibir layar','line',40,{spacing:.9,x:8,z:-13,maxH:5,color:'#ff4fa3'}),
-      G_('swing','Jet ayun','line',14,{spacing:2.4,x:8,z:-10,maxH:9}),
+      G_('decor','Benteng kerajaan (3D mapping)','single',1,{deco:'castle',x:-4,z:-32,width:34,maxH:18,color:'#e8c28a'}),
+      G_('decor','Menara benteng','single',1,{deco:'tower',x:-22,z:-32,width:5,maxH:30,color:'#e8c28a'}),
+      G_('screen','Layar air danau','single',1,{x:6,z:-18,width:34,maxH:14}),
+      G_('jet','Deret jet bibir layar','line',40,{spacing:.9,x:6,z:-13,maxH:5,color:'#ff4fa3'}),
+      G_('swing','Jet ayun','line',14,{spacing:2.4,x:6,z:-10,maxH:9}),
       G_('mist','Asap panggung','line',12,{spacing:3,z:10,maxH:2}),
       G_('laser','Laser ke penonton','line',3,{spacing:16,z:-22,y:4,maxH:90,tilt:-4,rot:0,beams:12,fan:80}),
       G_('light','Lampu panggung','line',8,{spacing:5,z:20,y:6,maxH:30,tilt:-40,beamAng:10})]};

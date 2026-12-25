@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.5.0",
+ "version": "4.6.0",
  "minShell": "4.0.0",
  "date": "2026-12-25",
- "label": "Template baru: Baru Klinthing (Saloka), Imajinasi Tirta (Taman Festival Bali), Spectra/Wonder Full (Marina Bay Sands), BraviSEAmo! (Tokyo DisneySea), Fantastique (Dufan); Grand Indonesia & Magical Sentosa diperbarui dari video",
+ "label": "Saloka, Marina Bay Sands (Spectra), Tokyo DisneySea (BraviSEAmo!) dan Dufan dibangun ulang dari dokumentasi resmi pembuat & ukuran citra satelit",
  "files": {
   "index.html": {
-   "sha256": "5f2ac832457149ecb334ca962cb21237cfb1bf5d44b131827b0822b99c970dd7",
-   "bytes": 277770
+   "sha256": "1544244286e7cda22464d02702f07a16c5ff37c0fe27f40fd6268bd4081948ca",
+   "bytes": 282470
   }
  }
 }
