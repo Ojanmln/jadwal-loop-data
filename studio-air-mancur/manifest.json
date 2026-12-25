@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.8.2",
+ "version": "4.9.0",
  "minShell": "4.0.0",
  "date": "2026-12-26",
- "label": "Layar air Tirta berdiri dari permukaan air (tidak melayang) + bilah geser kiri-kanan di timeline",
+ "label": "Tirta Cerita: Danau Archipelago TMII + pulau-pulaunya, posisi drone asli, bloom/garis gelombang/mist sprayer/layar air sesuai revisi",
  "files": {
   "index.html": {
-   "sha256": "724d01dc62d2f475d2d39a33fc0eeb44293877c0e009abaab0e35c0e0ee1b0d1",
-   "bytes": 544911
+   "sha256": "d3f147877d4f211986807d3875b4e7afed18e45820733e5ed51e90b3833926f2",
+   "bytes": 559060
   }
  }
 }
