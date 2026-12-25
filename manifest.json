@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.24",
+    "version": "7.8.25",
     "minNative": 5,
-    "label": "Dinasan: buka ulang = pencarian kosong & dari atas, urutan Terbaru/Terlama/No. KA 1→9/9→1 (bawaan Terbaru); Antrean: pencarian direset saat Tambah Dinasan ditutup, urutan bawaan Terbaru",
+    "label": "Antrean: tombol ke paling atas; filter layanan & line (bawaan Semua layanan) di Dinasan, Pilih Kereta, dan Antrean",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "3f3fc0de53b881b1b2c883f560db0b25dd39388dce14eae8ae986f034415359c",
-        "bytes": 852128
+        "sha256": "64c5de09ff4110c093ad2923c0d53a77113c0b6c37bd8fa989ba52429162807c",
+        "bytes": 856853
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "ef75e58c7efcefd01f6df25e96ab21ff5a57adf03a0ddc3393cfdcae80a5b42d",
-        "bytes": 852618
+        "sha256": "f5cee18e887411f01acf15f30483468865db0a671add9c30c1c1981de21d3639",
+        "bytes": 857343
       }
     }
   }

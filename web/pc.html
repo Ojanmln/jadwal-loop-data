@@ -555,9 +555,11 @@ button.ka:active{transform:scale(.95)}
 #pgDns{z-index:55}
 #pgDns .pg-h{align-items:center}
 .dns-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--green-bg);color:var(--green);flex:none}
+.lf-sel{border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:800 13px var(--sans,inherit);padding:0 10px;height:42px;width:100%;min-width:0}
 .dns-row{display:flex;gap:10px;align-items:stretch}.dns-row .sbox{flex:1;min-width:0}
 .dns-sort{flex:none;width:112px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:800 13px var(--sans,inherit);padding:0 8px}
-@media (max-width:600px){.dns-row{flex-wrap:wrap;row-gap:8px}.dns-row .sbox{flex:1 1 0}.dns-sort{order:3;flex:1 1 100%;width:auto;height:40px;border-radius:12px;padding:0 10px}}
+.dns-lf{width:190px}
+@media (max-width:600px){.dns-row{flex-wrap:wrap;row-gap:8px}.dns-row .sbox{flex:1 1 0}.dns-sort{order:3;flex:1 1 0;min-width:0;width:auto;height:40px;border-radius:12px;padding:0 8px}.dns-row::after{content:'';order:2;flex-basis:100%;height:0}}
 .dns-add{all:unset;cursor:pointer;flex:none;width:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#2fb4ff,#0b8be0);box-shadow:0 5px 0 #0a6fb6}
 .dns-add:active{transform:translateY(3px);box-shadow:0 2px 0 #0a6fb6}
 .dns-chips{display:flex;gap:8px}.dns-chips button{all:unset;cursor:pointer;font:800 12.5px var(--sans,inherit);padding:7px 14px;border-radius:999px;border:2px solid var(--line);color:var(--mut)}
@@ -590,7 +592,7 @@ button.ka:active{transform:scale(.95)}
 .updbt{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;width:100%;margin-top:6px}.updbt button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:46px;border-radius:14px;font-weight:900;font-size:14.5px;display:grid;place-items:center}
 .updbt .updlater{background:var(--chip);color:var(--ink)}.updbt .updgo{background:linear-gradient(180deg,#2ee6a6,#13b67d);color:#05301f;box-shadow:0 4px 0 #0c8a5e}.updbt .updgo:active{transform:translateY(3px);box-shadow:none}
 .updbt .exgo{color:#fff;text-shadow:0 1px 2px rgba(0,60,35,.35)}/* v7.8.10: tulisan Keluar putih */.updnote{font-size:11.5px!important}
-.qitems{display:grid;gap:8px}.qtool{display:grid;gap:8px}.qbar{display:flex;gap:8px}.qsrch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);color:var(--mut)}.qsrch input{all:unset;flex:1;min-width:0;height:40px;font-weight:800;color:var(--ink)}.qbar select{border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:800 12.5px var(--sans,inherit);padding:0 8px;flex:none;width:118px}.qi .x.qdel{color:var(--red);opacity:.9}.qi .x.qdel.cf{background:var(--red);color:#fff;border-radius:999px;padding:3px 10px}
+.qitems{display:grid;gap:8px}.qtool{display:grid;gap:8px}.qbar{display:flex;gap:8px;flex-wrap:wrap}.qbar .lf-sel{flex:1 1 100%;height:40px}.qsrch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);color:var(--mut)}.qsrch input{all:unset;flex:1;min-width:0;height:40px;font-weight:800;color:var(--ink)}.qbar select{border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:800 12.5px var(--sans,inherit);padding:0 8px;flex:none;width:118px}.qi .x.qdel{color:var(--red);opacity:.9}.qi .x.qdel.cf{background:var(--red);color:#fff;border-radius:999px;padding:3px 10px}
 .fab .bd{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--amber);color:#fff;font:900 12px/22px var(--sans);text-align:center;padding:0 5px;border:2px solid var(--bg)}
 .fab{position:fixed}
 @media (prefers-reduced-motion:no-preference){
@@ -681,6 +683,7 @@ button.ka:active{transform:scale(.95)}
 .totop.on{opacity:1;transform:none;pointer-events:auto}
 .totop:active{transform:scale(.9)}
 #dnTop{bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:3}
+#dinOv .sheet{position:relative}#qTop{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:5}
 #dList{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 /* PIDS: tanpa kotak di stasiun aktif, rel menggeser halus */
 .pst.cur{background:none;padding:0;border-radius:0;max-width:none;gap:6px;font-size:inherit}
@@ -1153,7 +1156,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
 <div class="page" id="pgDns" hidden role="dialog" aria-modal="true" aria-label="Dinasan">
   <div class="pg-top">
     <div class="pg-h"><button class="back" type="button" data-back aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="dns-ic" aria-hidden="true"></span><h2>Dinasan</h2></div>
-    <div class="dns-row"><div class="sbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg><input id="dnq" type="text" inputmode="search" enterkeyhint="search" placeholder="Cari nomor KA / sarana…" aria-label="Cari dinasan (nomor KA atau sarana)" autocomplete="off"><button class="clr" type="button" data-clr="dnq" aria-label="Hapus pencarian" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><select id="dnS" class="dns-sort" aria-label="Urutkan dinasan"><option value="dd">Terbaru ↓</option><option value="da">Terlama ↑</option><option value="ka">No. KA 1→9</option><option value="kd">No. KA 9→1</option></select><button class="dns-add" id="dnsAdd" type="button" aria-label="Tambah Dinasan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="dns-row"><div class="sbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg><input id="dnq" type="text" inputmode="search" enterkeyhint="search" placeholder="Cari nomor KA / sarana…" aria-label="Cari dinasan (nomor KA atau sarana)" autocomplete="off"><button class="clr" type="button" data-clr="dnq" aria-label="Hapus pencarian" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><select id="dnL" class="dns-sort dns-lf" aria-label="Filter layanan dan line"><option value="">Semua layanan</option></select><select id="dnS" class="dns-sort" aria-label="Urutkan dinasan"><option value="dd">Terbaru ↓</option><option value="da">Terlama ↑</option><option value="ka">No. KA 1→9</option><option value="kd">No. KA 9→1</option></select><button class="dns-add" id="dnsAdd" type="button" aria-label="Tambah Dinasan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>
   <div class="pg-list" id="dList"></div>
   <button class="totop" id="dnTop" type="button" aria-label="Ke atas daftar dinasan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -1163,6 +1166,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
   <div class="pg-top">
     <div class="pg-h"><button class="back" type="button" data-back aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Pilih Kereta</h2></div>
     <div class="sbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg><input id="tq" type="text" enterkeyhint="search" placeholder="Cari nama kereta, nomor, atau relasi..." aria-label="Cari kereta" autocomplete="off"><button class="clr" type="button" data-clr="tq" aria-label="Hapus pencarian" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <select id="tL" class="lf-sel" aria-label="Filter layanan dan line"><option value="">Semua layanan</option></select>
   </div>
   <div class="pg-list" id="tList"></div>
 </div>
@@ -2139,8 +2143,8 @@ function resetDin(){DIN.train=null;DIN.loco=null;DIN.busy=false;DIN.k1pos='';DIN
   LC.seq++;LC.model=null;LC.units=null;LC.err=null;LC.loading=false;$('lq').value='';togClr('lq');$('lList').innerHTML='';
   paintFields();}
 /* --- Pilih Kereta --- */
-const T={q:'',page:0,items:[],more:true,loading:false,total:null,err:null,seq:0};
-function openTrain(q){openEl($('pgTrain'));const i=$('tq');i.removeAttribute('readonly');i.value=q!=null?q:'';togClr('tq');$('tList').innerHTML='';$('tList').scrollTop=0;loadTrains(true);setTimeout(()=>i.focus(),50);}
+const T={lf:'',q:'',page:0,items:[],more:true,loading:false,total:null,err:null,seq:0};
+function openTrain(q){openEl($('pgTrain'));T.lf='';lfFill($('tL'),'');const i=$('tq');i.removeAttribute('readonly');i.value=q!=null?q:'';togClr('tq');$('tList').innerHTML='';$('tList').scrollTop=0;loadTrains(true);setTimeout(()=>i.focus(),50);}
 async function loadTrains(reset){
   if(reset){T.q=$('tq').value.trim();T.page=0;T.items=[];T.more=true;T.total=null;T.err=null;T.seq++;}
   if(T.loading&&!reset)return;if(!T.more)return;
@@ -2148,10 +2152,10 @@ async function loadTrains(reset){
   const r=await getJ('/api/mobile/assignments/trains',{search:T.q,page:T.page+1});
   if(seq!==T.seq)return;T.loading=false;
   if(r.err){T.err=r.err;paintTrains();return;}
-  const d=Array.isArray(r.j.data)?r.j.data:[];const f=d.filter(inApp);T.items=T.items.concat(f);T.page++;
+  const d=Array.isArray(r.j.data)?r.j.data:[];const f=d.filter(t=>inApp(t)&&lfOk(T.lf,(()=>{try{return lineKey(t.train_name,t.relation,t.train_number);}catch(e){return '';}})()));T.items=T.items.concat(f);T.page++;
   const pg=r.j.pagination||{};T.more=!!pg.has_more&&d.length>0;T.total=T.items.length;
   /* v7.8.13: KA di luar aplikasi disaring; ambil halaman berikutnya kalau yang tampil masih sedikit */
-  if(T.more&&f.length<10&&(T.hop=(reset?0:T.hop||0)+1)<6){T.loading=false;return loadTrains(false);}T.hop=0;paintTrains();
+  if(T.more&&f.length<10&&(T.hop=(reset?0:T.hop||0)+1)<(T.lf?20:6)){T.loading=false;return loadTrains(false);}T.hop=0;paintTrains();
 }
 const tCard=(t,i)=>{const a=t.active_assignment;
   return `<button class="tcard" type="button" data-ti="${i}"><span class="ti">${IC.train}</span><span class="tb"><span style="display:flex;gap:8px;flex-wrap:wrap"><span class="kab">${esc(t.train_number)}</span>${a?`<span class="adab">${IC.info}Ada dinasan</span>`:''}</span><span class="tnm">${esc(t.train_name||'')}</span><span class="trl">${esc(kaRute(t)||t.relation||'')}</span>${a?`<span class="cur"><span class="ln">${IC.train.replace('width="26" height="26"','width="17" height="17"')}<b>${esc((a.locomotive||{}).display_name||'')}</b><span class="by">oleh ${esc((a.reported_by||{}).username||'?')}</span>${(a.reported_by||{}).trusted_user?IC.ok:''}</span><span class="ln by">${IC.clock}sampai ${esc(fmtUntil(a.assigned_until))}</span></span>`:''}</span><span class="chev">${IC.chev}</span></button>`;};
@@ -2160,10 +2164,11 @@ function paintTrains(){
   if(T.err&&!T.items.length){L.innerHTML=errBox(T.err,'retryT');return;}
   const head=T.items.length||!T.more?`<div class="cnt"><b>${Number(T.items.length).toLocaleString('id-ID')}${T.more?'+':''}</b>kereta ditemukan</div>`:'';
   const body=T.items.map(tCard).join('');
-  const tail=T.loading?'<div class="pg-msg">Memuat kereta…</div>':T.more&&T.items.length?'<button class="more2" type="button" id="tMore">Muat lagi</button>':(!T.items.length&&!T.more?'<div class="pg-msg">Kereta tidak ditemukan. Coba nomor tanpa huruf, mis. 5051.</div>':'');
+  const tail=T.loading?'<div class="pg-msg">Memuat kereta…</div>':T.more&&T.items.length?'<button class="more2" type="button" id="tMore">Muat lagi</button>':T.more&&T.lf?'<button class="more2" type="button" id="tMore">Cari lagi</button>':(!T.items.length&&!T.more?`<div class="pg-msg">${T.lf?'Tidak ada kereta untuk layanan/line ini.':'Kereta tidak ditemukan. Coba nomor tanpa huruf, mis. 5051.'}</div>`:'');
   L.classList.toggle('stag',T.page<=1);L.innerHTML=head+body+tail;
 }
 const errBox=(e,id)=>`<div class="pg-msg">${esc(e.message||'Gagal memuat.')}${e.reason==='login'?`<button class="bbtn go" type="button" data-login style="padding:0 22px">Login 168railway</button>`:`<button class="bbtn" type="button" id="${id}" style="padding:0 22px">Coba lagi</button>`}</div>`;
+$('tL').addEventListener('change',()=>{T.lf=$('tL').value;$('tList').scrollTop=0;loadTrains(true);});
 let tDeb=0;$('tq').addEventListener('input',()=>{togClr('tq');clearTimeout(tDeb);tDeb=setTimeout(()=>loadTrains(true),350);});
 $('tList').addEventListener('scroll',()=>{const L=$('tList');if(L.scrollTop+L.clientHeight>L.scrollHeight-400)loadTrains(false);});
 $('tList').addEventListener('click',e=>{if(e.target.closest('#tMore')){loadTrains(false);return;}if(e.target.closest('#retryT')){loadTrains(true);return;}if(e.target.closest('[data-login]')){openLogin168();return;}
@@ -2343,7 +2348,7 @@ const FORM_HTML_DONE=(()=>{
   body.appendChild(form);
   const qp=document.createElement('div');qp.id='qPane';qp.className='qlist';qp.hidden=true;body.appendChild(qp);
   return true;})();
-function setMode(m){DMODE=m;document.querySelectorAll('#dinSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+function setMode(m){DMODE=m;try{window.__qTopUp&&window.__qTopUp();}catch(e){}document.querySelectorAll('#dinSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
   $('dinForm').hidden=m==='queue';$('qPane').hidden=m!=='queue';$('dinInfo').hidden=m==='queue';
   if(m==='loop')buildLoop();else if(m==='lanj')buildLanj();paintLoop();paintQueue();paintFields();}
 $('dinSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)setMode(b.dataset.m);});
@@ -2401,7 +2406,13 @@ paintFields=function(){_paintFields();
   if((DMODE==='loop'||DMODE==='lanj')&&!DIN.busy){const n=LP&&LP.sel?LP.sel.size:0;go.textContent=n>1?`Tambah Dinasan (${n} KA)`:'Tambah Dinasan';go.disabled=go.disabled||!LP||!LP.sel||!n;}
   if(DIN.busyText)go.textContent=DIN.busyText;};
 const _resetDin=resetDin;
-resetDin=function(){_resetDin();/* v7.8.24: tutup/buka lagi = pencarian antrean kosong, urutan Terbaru */QV.q='';QV.s='dd';QV.del='';try{if($('qQ'))$('qQ').value='';if($('qS'))$('qS').value='dd';}catch(e){}LP=null;DIN.busyText='';DMODE='one';document.querySelectorAll('#dinSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='one')));$('dinForm').hidden=false;$('qPane').hidden=true;$('dinInfo').hidden=false;$('loopBox').hidden=true;try{$('lanjFld').hidden=true;}catch(e){}paintFields();};
+resetDin=function(){_resetDin();try{const q=$('qTop');if(q)q.classList.remove('on');}catch(e){}/* v7.8.24: tutup/buka lagi = pencarian antrean kosong, urutan Terbaru */QV.q='';QV.s='dd';QV.lf='';QV.del='';try{if($('qQ'))$('qQ').value='';if($('qS'))$('qS').value='dd';if($('qL'))$('qL').value='';}catch(e){}LP=null;DIN.busyText='';DMODE='one';document.querySelectorAll('#dinSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='one')));$('dinForm').hidden=false;$('qPane').hidden=true;$('dinInfo').hidden=false;$('loopBox').hidden=true;try{$('lanjFld').hidden=true;}catch(e){}paintFields();};
+/* v7.8.25: tombol ke paling atas di halaman Antrean (Tambah Dinasan) */
+{const sh=document.querySelector('#dinOv .sheet'),bd=document.querySelector('#dinOv .sh-body');if(sh&&bd&&!$('qTop')){
+  const b=document.createElement('button');b.className='totop';b.id='qTop';b.type='button';b.setAttribute('aria-label','Ke atas daftar antrean');
+  b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';sh.appendChild(b);
+  const up=()=>b.classList.toggle('on',DMODE==='queue'&&bd.scrollTop>420);window.__qTopUp=up;
+  bd.addEventListener('scroll',up,{passive:true});b.addEventListener('click',()=>bd.scrollTo({top:0,behavior:RMk?'auto':'smooth'}));}}
 const _pickTrain=pickTrain;
 pickTrain=function(t){_pickTrain(t);if(DMODE==='loop'){buildLoop();paintLoop();paintFields();}else if(DMODE==='lanj'){buildLanj();paintLoop();paintFields();}};
 /* ---------- antrean ---------- */
@@ -2439,10 +2450,12 @@ function qStatus(x){const n=Date.now();
 const qDay=t=>{try{const P=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'numeric'}).formatToParts(new Date(t)).map(p=>[p.type,p.value]));return ({Sun:'Min',Mon:'Sen',Tue:'Sel',Wed:'Rab',Thu:'Kam',Fri:'Jum',Sat:'Sab'}[P.weekday]||P.weekday)+', '+P.day+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+P.month-1];}catch(e){return '';}};
 /* v7.8.8: antrean — cari nomor KA, urutkan (tanggal / nomor KA, naik / turun), hapus sensus terkirim dari 168railway */
 const aidOf=j=>{if(!j||typeof j!=='object')return '';const d=j.data;if(d&&typeof d==='object'){if(d.id!=null)return String(d.id);if(d.assignment&&d.assignment.id!=null)return String(d.assignment.id);}if(j.assignment&&j.assignment.id!=null)return String(j.assignment.id);return j.id!=null?String(j.id):'';};
-const QV={q:'',s:'dd',del:''};/* v7.8.24: urutan antrean bawaan Terbaru, tidak diingat */
+const QV={q:'',s:'dd',lf:'',del:''};/* v7.8.24: urutan antrean bawaan Terbaru, tidak diingat */
 const kaNum=k=>{const m=String(k||'').match(/\d+/);return m?+m[0]:1e9;};
+/* line KA di antrean: dari jadwal aplikasi (lintas loop), kalau tidak ada dari relasi */
+function qLK(x){try{const k=kaKey(x.ka),r=(D||[]).find(r=>kaKey(r.ka)===k&&(!x.lintas||r.lintas===x.lintas));if(r)return lineKey(kaRowName(r),r.relasi,r.ka);return lineKey(x.lintas?'Commuter Line '+x.lintas:'',x.rel,x.ka);}catch(e){return '';}}
 function qSorted(){const s=QV.s,q=QV.q.replace(/\s+/g,'').toLowerCase();
-  let L=[...Q];if(q)L=L.filter(x=>String(x.ka).toLowerCase().replace(/\s+/g,'').includes(q)||String(x.loco||'').toLowerCase().replace(/\s+/g,'').includes(q));
+  let L=[...Q];if(QV.lf)L=L.filter(x=>lfOk(QV.lf,qLK(x)));if(q)L=L.filter(x=>String(x.ka).toLowerCase().replace(/\s+/g,'').includes(q)||String(x.loco||'').toLowerCase().replace(/\s+/g,'').includes(q));
   const byDep=(a,b)=>(+a.dep||0)-(+b.dep||0),byKa=(a,b)=>kaNum(a.ka)-kaNum(b.ka)||String(a.ka).localeCompare(String(b.ka))||byDep(a,b);
   L.sort(s==='da'?byDep:s==='dd'?(a,b)=>byDep(b,a):s==='ka'?byKa:(a,b)=>byKa(b,a));return L;}
 function qItem(x){const [c,t]=qStatus(x),cf=QV.del===x.id;
@@ -2453,14 +2466,14 @@ function paintQueue(){const el=$('qPane');if(el.hidden)return;
   let tb=el.querySelector('.qtool'),box=el.querySelector('.qitems');
   if(!tb||!box){el.innerHTML='';tb=document.createElement('div');tb.className='qtool';
     tb.innerHTML=`<div class="lh" style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900"><span class="qn"></span><span style="display:flex;gap:4px"><button class="lnk" type="button" id="qNow">Kirim yang siap</button><button class="lnk" type="button" id="qClr">Hapus riwayat</button></span></div>
-<div class="qbar"><label class="qsrch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qQ" type="search" inputmode="numeric" placeholder="Cari no. KA" autocomplete="off" aria-label="Cari nomor KA di antrean"></label><select id="qS" aria-label="Urutkan antrean"><option value="dd">Terbaru ↓</option><option value="da">Terlama ↑</option><option value="ka">No. KA 1→9</option><option value="kd">No. KA 9→1</option></select></div>`;
+<div class="qbar"><label class="qsrch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qQ" type="search" inputmode="numeric" placeholder="Cari no. KA" autocomplete="off" aria-label="Cari nomor KA di antrean"></label><select id="qS" aria-label="Urutkan antrean"><option value="dd">Terbaru ↓</option><option value="da">Terlama ↑</option><option value="ka">No. KA 1→9</option><option value="kd">No. KA 9→1</option></select><select id="qL" class="lf-sel" aria-label="Filter layanan dan line"><option value="">Semua layanan</option></select></div>`;
     box=document.createElement('div');box.className='qitems';el.append(tb,box);
-    $('qQ').value=QV.q;$('qS').value=QV.s;
+    $('qQ').value=QV.q;$('qS').value=QV.s;lfFill($('qL'),QV.lf);$('qL').addEventListener('change',()=>{QV.lf=$('qL').value;paintQueue();});
     $('qQ').addEventListener('input',()=>{QV.q=$('qQ').value;paintQueue();});
     $('qS').addEventListener('change',()=>{QV.s=$('qS').value;paintQueue();});}
   tb.querySelector('.qn').textContent=`${Q.filter(x=>x.status==='waiting').length} menunggu`;
   const L=qSorted();
-  box.innerHTML=L.length?L.map(qItem).join(''):`<div class="pg-msg">Tidak ada KA ${esc(QV.q)} di antrean.</div>`;}
+  box.innerHTML=L.length?L.map(qItem).join(''):`<div class="pg-msg">${QV.q?'Tidak ada KA '+esc(QV.q)+' di antrean'+(QV.lf?' untuk layanan/line ini':'')+'.':'Tidak ada KA di antrean untuk layanan/line ini.'}</div>`;}
 async function qDelete(x){x.delBusy=1;QV.del='';paintQueue();
   let id=x.aid||'';
   if(!id&&x.train_id){/* sensus lama (sebelum v7.8.8) belum menyimpan nomor laporan: cari dari dinasan aktif KA itu */
@@ -3125,7 +3138,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isOpen($(
 
 /* ===================== v7.8.8: halaman Dinasan (daftar sensus 168railway + cari nomor KA, tombol + untuk Tambah Dinasan) ===================== */
 const DNS_IC='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="13.5" rx="3.2"/><path d="M5 10h14"/><path d="m9.2 13.3 1.8 1.7 3.6-3.4" stroke-width="2.4"/><path d="M9 20.5 7.6 17M15 20.5l1.4-3.5"/><path d="M9.5 6.6h5"/></svg>';
-const DN={sort:'dd',q:'',page:0,items:[],more:true,loading:false,err:null,seq:0,srv:null,scan:0,open:new Set(),vote:{},busy:'',cf:''};
+const DN={sort:'dd',lf:'',q:'',page:0,items:[],more:true,loading:false,err:null,seq:0,srv:null,scan:0,open:new Set(),vote:{},busy:'',cf:''};
 const dnNorm=s=>String(s||'').toLowerCase().replace(/^ka\s*/,'').replace(/[\s\-_.]/g,'');
 function dnMatch(it,q){if(!q)return true;const t=it.train||{},l=it.locomotive||{};
   const ka=dnNorm(t.train_number);if(/^\d+[a-z]?$/.test(q))return ka===q||ka.replace(/[^0-9]/g,'')===q||ka.startsWith(q);
@@ -3156,6 +3169,18 @@ function kaRute(t){if(!t||!t.train_number)return '';const key=[t.train_number,t.
 /* pastikan baris jadwal memang KA yang sama (nomor KA bisa kembar antar layanan, mis. KA lokal vs Commuter Line) */
 const kaRowName=h=>h.nama?String(h.nama).replace(/^CL\s+/,'Commuter Line '):h._m==='KRL Commuter Line'||h.moda.indexOf('KRL')===0?'Commuter Line '+h.lintas:h.lintas&&h.lintas!=='Whoosh'?(h.moda+' '+h.lintas):h.moda;
 const kaLG=k=>k==='CB'?'BK':k;
+/* v7.8.25: filter layanan & line (judul = layanan, di bawahnya line-nya). Bawaan: Semua layanan */
+const LGRP=[['krl','Commuter Line Jabodetabek',['B','C','R','T','TP','A']],['lrtjb','LRT Jabodebek',['BK','CB']],['lrtj','LRT Jakarta',['S']],['mrt','MRT Jakarta',['M']],['wh','Whoosh',['W','KC']],
+  ['yk','Commuter Line Yogyakarta & Solo',['Y','YA','P','AS']],['bdg','Commuter Line Bandung',['BR','G','CT']],['mwj','Commuter Line Merak, Walahar & Jatiluhur',['LM','LW','LJ']],['sby','Commuter Line Surabaya',['DH','PN','SP','BS','AJ','JG']],['lok','KA Lokal',['SL','PW','KS','BT']]];
+let LF_SET=null,LF_N=-1;
+function lfKeys(){const n=Array.isArray(D)?D.length:0;if(LF_SET&&LF_N===n)return LF_SET;const S=new Set();try{(D||[]).forEach(r=>{try{S.add(lineKey(kaRowName(r),r.relasi,r.ka));}catch(e){}});}catch(e){}LF_SET=S;LF_N=n;return S;}
+function lfOpts(){const K=lfKeys();let h='<option value="">Semua layanan</option>';
+  for(const [g,n,ks] of LGRP){const L=ks.filter(k=>!K.size||K.has(k));if(!L.length)continue;h+=`<optgroup label="${esc(n)}">`;
+    if(L.length>1)h+=`<option value="g:${g}">Semua ${esc(n)}</option>`;
+    h+=L.map(k=>`<option value="l:${k}">${esc((LINES[k]||{}).n||k)}</option>`).join('')+'</optgroup>';}
+  return h;}
+function lfFill(sel,v){if(!sel)return;const n=Array.isArray(D)?D.length:0;if(sel.dataset.n!==String(n)){sel.innerHTML=lfOpts();sel.dataset.n=String(n);}sel.value=v||'';if(sel.value!==(v||''))sel.value='';}
+function lfOk(v,k){if(!v)return true;if(v.startsWith('l:'))return k===v.slice(2);const g=LGRP.find(x=>'g:'+x[0]===v);return !!g&&g[2].includes(k);}
 function kaRuteOk(t,h){try{const kt=lineKey(t.train_name,t.relation,t.train_number),kr=lineKey(kaRowName(h),h.relasi,h.ka);return !kt||!kr||kaLG(kt)===kaLG(kr);}catch(e){return true;}}
 function dnCard(it){const t=it.train||{},l=it.locomotive||{},u=it.reported_by||{},k=lineKey(t.train_name,t.relation,t.train_number),[c,st]=dnSt(it.status);
   const loco=l.display_name||[l.model_name,l.model_number].filter(Boolean).join(' ')||'—',no=String(t.train_number||'?').replace(/^KA\s*/i,''),id=String(it.id),op=DN.open.has(id),up=dnUp(it),dn=dnDown(it),vt=DN.vote[id]||'';
@@ -3196,16 +3221,16 @@ async function dnLoad(reset){
   let got=0;
   /* 168railway bisa saja mengabaikan kata kunci: kalau begitu, halaman-halaman berikutnya disaring di aplikasi (maks. 40 halaman per pencarian) */
   const da=dnAll();
-  for(let k=0;k<(da?40:8);k++){
+  for(let k=0;k<(da||DN.lf?40:8);k++){
     const r=await getJ('/sensus-sarana/data',{page:DN.page+1,search:DN.q?$('dnq').value.trim():''});
     if(seq!==DN.seq)return;
     if(r.err){DN.err=r.err;break;}
     const d=Array.isArray(r.j.data)?r.j.data:[];DN.page++;DN.scan++;
     if(DN.q&&DN.srv==null&&d.length)DN.srv=d.every(it=>dnMatch(it,DN.q));
-    const m=d.filter(it=>dnMatch(it,DN.q)&&inApp(it.train));DN.items=DN.items.concat(m);got+=m.length;
+    const m=d.filter(it=>dnMatch(it,DN.q)&&inApp(it.train)&&lfOk(DN.lf,dnLK(it)));DN.items=DN.items.concat(m);got+=m.length;
     const pg=r.j.pagination||{};DN.more=d.length>0&&pg.has_more!==false&&!(DN.q&&!DN.srv&&DN.scan>=40);
     if(da){const ts=d.map(dnTime).filter(x=>!isNaN(x));if(ts.length&&dnDay(Math.min(...ts))<dnDay(Date.now()))DN.more=false;}
-    if(!DN.more||(!da&&(got>=12||((!DN.q||DN.srv)&&k>=4))))break;
+    if(!DN.more||(!da&&(got>=12||(!DN.lf&&(!DN.q||DN.srv)&&k>=4))))break;
     dnPaint();}
   if(da)DN.more=false;
   DN.loading=false;dnPaint();}
@@ -3246,7 +3271,8 @@ function dnPicFill(){document.querySelectorAll('#dList .dpic').forEach(el=>{cons
 const dnTime=it=>{const x=it.assigned_at||it.created_at;if(!x)return NaN;return +new Date(/Z$|[+-]\d\d:?\d\d$/.test(x)?x:String(x).replace(' ','T')+'Z');};
 const dnDay=ms=>new Date(ms-3*3600e3).toLocaleDateString('en-CA',{timeZone:TZ});/* hari operasi: sampai pukul 03.00 masih dihitung hari sebelumnya */
 const dnToday=it=>{const t=dnTime(it);return isNaN(t)||dnDay(t)===dnDay(Date.now());};
-const dnAll=()=>DN.sort!=='dd';/* Terlama & No. KA: semua dinasan hari ini dimuat dulu, lalu diurutkan */
+const dnAll=()=>DN.sort!=='dd';
+const dnLK=it=>{const t=it.train||{};try{return lineKey(t.train_name,t.relation,t.train_number);}catch(e){return '';}};/* Terlama & No. KA: semua dinasan hari ini dimuat dulu, lalu diurutkan */
 const dnNo=it=>kaNum(String(((it.train||{}).train_number)||'').replace(/^KA\s*/i,'').replace(/^D\d+\//i,''));
 function dnList(){if(!dnAll())return DN.items;const so=DN.sort,L=DN.items.filter(dnToday).map((x,i)=>[x,i]);
   L.sort((a,b)=>so==='da'?(((dnTime(a[0])||0)-(dnTime(b[0])||0))||(b[1]-a[1])):((so==='ka'?dnNo(a[0])-dnNo(b[0]):dnNo(b[0])-dnNo(a[0]))||((dnTime(b[0])||0)-(dnTime(a[0])||0))||(a[1]-b[1])));
@@ -3255,15 +3281,16 @@ function dnPaint(){const L=$('dList');if(!L)return;
   if(DN.err&&!DN.items.length){L.innerHTML=errBox(DN.err,'dnRetry');return;}
   const LS=dnList(),body=LS.map(dnCard).join('');
   const scanNote=DN.q&&DN.srv===false?`<div class="dns-note">Dicari di ${DN.scan} halaman laporan terbaru 168railway${DN.more?'':' (semua sudah dicari)'}.</div>`:'';
-  const tail=DN.loading?`<div class="pg-msg">${DN.q&&DN.srv===false?'Mencari di laporan lama… (halaman '+DN.scan+')':'Memuat dinasan…'}</div>`:DN.more&&DN.items.length?'<button class="more2" type="button" id="dnMore">Muat lagi</button>':DN.more&&DN.q?'<button class="more2" type="button" id="dnMore">Cari di laporan yang lebih lama</button>':(!DN.items.length?`<div class="pg-msg">${DN.q?'Belum ada sensus untuk '+esc($('dnq').value.trim())+'.':'Belum ada data dinasan.'}</div>`:'');
+  const tail=DN.loading?`<div class="pg-msg">${DN.q&&DN.srv===false?'Mencari di laporan lama… (halaman '+DN.scan+')':'Memuat dinasan…'}</div>`:DN.more&&DN.items.length?'<button class="more2" type="button" id="dnMore">Muat lagi</button>':DN.more&&DN.q?'<button class="more2" type="button" id="dnMore">Cari di laporan yang lebih lama</button>':(!DN.items.length?`<div class="pg-msg">${DN.q?'Belum ada sensus untuk '+esc($('dnq').value.trim())+'.':(DN.lf?'Belum ada dinasan untuk layanan/line ini.':'Belum ada data dinasan.')}</div>`:'');
   const daNote=dnAll()&&!DN.loading&&!DN.err?`<div class="dns-note">${LS.length?(DN.sort==='da'?'Dinasan hari ini, dari yang paling awal.':'Dinasan hari ini, urut nomor KA '+(DN.sort==='ka'?'dari terkecil.':'dari terbesar.')):'Belum ada dinasan hari ini'+(DN.q?' untuk '+esc($('dnq').value.trim()):'')+'.'}</div>`:'';
   L.innerHTML=dnAll()?(body+daNote+(DN.loading?tail:'')):(body+scanNote+tail);if(LS.length)setTimeout(dnImgLoad,50);}
 /* v7.8.15: setelah sensus berhasil terkirim, daftar Dinasan dimuat ulang (langsung kalau halaman Dinasan terbuka, atau saat dibuka berikutnya) */
 let dnRfT=0;function dnRefresh(){clearTimeout(dnRfT);DN.at=0;const go=()=>{if(isOpen($('pgDns'))&&!isOpen($('dinOv'))){DN.at=Date.now();dnLoad(true);}};go();dnRfT=setTimeout(go,5000);}
 function openDns(){/* v7.8.13: buka ulang = semua kartu tertutup, daftar dari paling atas */DN.open.clear();DN.cf='';
-  /* v7.8.24: buka ulang = pencarian kosong + urutan Terbaru */{const q=$('dnq'),ch=!!(q&&q.value)||DN.q||DN.sort!=='dd';if(q){q.value='';try{togClr('dnq');}catch(e){}}clearTimeout(dDeb);if($('dnS'))$('dnS').value='dd';if(ch){DN.sort='dd';DN.q='';DN.items=[];DN.at=0;}}const dl=$('dList');openEl($('pgDns'));if(DN.items.length)dnPaint();if(dl)dl.scrollTop=0;$('dnTop').classList.remove('on');if(!DN.items.length||Date.now()-(DN.at||0)>5*60e3){DN.at=Date.now();dnLoad(true);}}
+  /* v7.8.24: buka ulang = pencarian kosong + urutan Terbaru */{const q=$('dnq'),ch=!!(q&&q.value)||DN.q||DN.sort!=='dd';if(q){q.value='';try{togClr('dnq');}catch(e){}}clearTimeout(dDeb);if($('dnS'))$('dnS').value='dd';const lch=!!DN.lf;DN.lf='';lfFill($('dnL'),'');if(ch||lch){DN.sort='dd';DN.q='';DN.items=[];DN.at=0;}}const dl=$('dList');openEl($('pgDns'));if(DN.items.length)dnPaint();if(dl)dl.scrollTop=0;$('dnTop').classList.remove('on');if(!DN.items.length||Date.now()-(DN.at||0)>5*60e3){DN.at=Date.now();dnLoad(true);}}
 {const ic=document.querySelector('#pgDns .dns-ic');if(ic)ic.innerHTML=DNS_IC;}
 {const dl=$('dList'),tb=$('dnTop');dl.addEventListener('scroll',()=>tb.classList.toggle('on',dl.scrollTop>420),{passive:true});tb.addEventListener('click',()=>dl.scrollTo({top:0,behavior:RMk?'auto':'smooth'}));}
+$('dnL').addEventListener('change',()=>{DN.lf=$('dnL').value;$('dList').scrollTop=0;DN.at=Date.now();dnLoad(true);});
 $('dnS').addEventListener('change',()=>{DN.sort=$('dnS').value;$('dList').scrollTop=0;DN.at=Date.now();dnLoad(true);});
 let dDeb=0;$('dnq').addEventListener('input',()=>{togClr('dnq');clearTimeout(dDeb);dDeb=setTimeout(()=>{DN.at=Date.now();dnLoad(true);},450);});
 $('dnq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dnq').blur();hideKb();clearTimeout(dDeb);dnLoad(true);}});
