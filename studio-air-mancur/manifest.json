@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.9.0",
+ "version": "4.9.1",
  "minShell": "4.0.0",
  "date": "2026-12-26",
- "label": "Tirta Cerita: Danau Archipelago TMII + pulau-pulaunya, posisi drone asli, bloom/garis gelombang/mist sprayer/layar air sesuai revisi",
+ "label": "Koreo Tirta Cerita dibuat ulang dari video 4K (kamera penonton), diukur per elemen 10x per detik",
  "files": {
   "index.html": {
-   "sha256": "d3f147877d4f211986807d3875b4e7afed18e45820733e5ed51e90b3833926f2",
-   "bytes": 559060
+   "sha256": "60b5544faaeec655e1030fbb6f004547bd17af91b3bc2c7951675eb2e933da86",
+   "bytes": 660671
   }
  }
 }
