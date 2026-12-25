@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.8.0",
+ "version": "4.8.1",
  "minShell": "4.0.0",
  "date": "2026-12-26",
- "label": "Koreo Tirta Cerita dibuat ulang dari rekaman live TMII (diukur per elemen), shooter + efek suara, pilihan sistem Optimum/Endora",
+ "label": "Tirta Cerita: bentuk fisik nozzle & pipa tampil di 3D, layar air & jet gelombang disesuaikan dengan rekaman live",
  "files": {
   "index.html": {
-   "sha256": "4173d5cdbeaf6efb6fc508398921512fd15b429ae9073ae7319ded394a055738",
-   "bytes": 537144
+   "sha256": "d38e251ed97fce17359f60db5efd84a40d550ab28a3ca698c72f84f233c1eb6d",
+   "bytes": 543068
   }
  }
 }
