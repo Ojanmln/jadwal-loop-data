@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.6.0",
+ "version": "4.6.1",
  "minShell": "4.0.0",
  "date": "2026-12-25",
- "label": "Saloka, Marina Bay Sands (Spectra), Tokyo DisneySea (BraviSEAmo!) dan Dufan dibangun ulang dari dokumentasi resmi pembuat & ukuran citra satelit",
+ "label": "Teks lirik yang muncul di bawah pratinjau 3D dihapus",
  "files": {
   "index.html": {
-   "sha256": "1544244286e7cda22464d02702f07a16c5ff37c0fe27f40fd6268bd4081948ca",
-   "bytes": 282470
+   "sha256": "c656d953e0f8def89b377c8823b13f35379369b7da86cb864709238e03d95698",
+   "bytes": 282321
   }
  }
 }

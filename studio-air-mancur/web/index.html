@@ -101,7 +101,6 @@ button,input,select{font:inherit;color:inherit}
     <select class="vsel" id="quality" aria-label="Kualitas"><option value="high">Kualitas tinggi</option><option value="low">Kualitas ringan</option></select>
     <select class="vsel" id="env" aria-label="Latar"><option value="gelap">Latar: gelap (studio)</option><option value="kota">Latar: kota malam</option></select>
   </div>
-  <div class="lyrlive" id="lyrLive" hidden></div>
   <div class="hint" id="hint"><b>Contoh layout &amp; koreo</b> (tempo 120 BPM). Upload lagu di tab Lagu untuk koreo otomatis sesuai beat.</div>
   <div class="legend planbar" id="planBar"><button class="btn" id="pbMode" aria-pressed="false" title="Ubah fungsi seret di area kosong">Seret: pilih area</button><button class="btn" id="pbAll">Pilih semua</button><span class="pbsel" id="pbSel" hidden><span id="pbInfo"></span><button class="btn" id="pbGroup" title="Ctrl+G">Gabung grup</button><button class="btn" id="pbUngroup" title="Ctrl+Shift+G">Pisah grup</button><button class="btn" id="pbDup" title="Ctrl+D">Duplikat</button><button class="btn danger" id="pbDel" title="Delete">Hapus</button></span></div>
 </section>
@@ -330,7 +329,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.6.0';
+const APP_VERSION='4.6.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2378,8 +2377,8 @@ $('#lyrAuto').onclick=async()=>{
   }catch(e){setLProg(null);console.warn(e);toast('Dengar lirik otomatis gagal: '+(/fetch|network|Failed/i.test(e.message)?'model AI tidak bisa diunduh (perlu internet; di halaman web bisa terblokir — coba di aplikasi PC).':e.message.slice(0,120)))}
   finally{asrBusy=false;btn.disabled=false;btn.textContent=lab}};
 // lirik berjalan di layar pratinjau
-let lyrLast=-2;function updLyrLive(){const L=P.lyrics,el=$('#lyrLive');if(!L||!L.lines.length){if(lyrLast!==-2){el.hidden=true;lyrLast=-2}return}let k=-1;for(let i=0;i<L.lines.length;i++){const l=L.lines[i];if(curT>=l.s&&curT<l.e+.3){k=i;break}if(l.s>curT)break}
-  if(k!==lyrLast){lyrLast=k;el.hidden=k<0;if(k>=0)el.textContent=L.lines[k].t;document.querySelectorAll('.lyrrow.now').forEach(r=>r.classList.remove('now'));const r=document.querySelector(`.lyrrow[data-i="${k}"]`);if(r)r.classList.add('now')}}
+let lyrLast=-2;function updLyrLive(){const L=P.lyrics;if(!L||!L.lines.length){lyrLast=-2;return}let k=-1;for(let i=0;i<L.lines.length;i++){const l=L.lines[i];if(curT>=l.s&&curT<l.e+.3){k=i;break}if(l.s>curT)break}
+  if(k!==lyrLast){lyrLast=k;document.querySelectorAll('.lyrrow.now').forEach(r=>r.classList.remove('now'));const r=document.querySelector(`.lyrrow[data-i="${k}"]`);if(r)r.classList.add('now')}}
 
 /* ---------- LIVE: main air mancur langsung (tanpa keyboard) ---------- */
 const LIVE={pos:'straight',mot:'med',latch:false,solo:true,on:new Map(),t:0,fx:'hold',col:'#ffffff',cm:'solid',h:.85,sp:1,rec:null,open:new Map()};
