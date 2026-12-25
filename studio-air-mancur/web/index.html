@@ -203,16 +203,20 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
     <div class="g2" style="gap:8px"><button class="btn" id="lvStage" style="white-space:normal;line-height:1.2">Buka panggung Waltzing Waters</button><button class="btn" id="lvPlay" style="white-space:normal;line-height:1.2">▶ Putar lagu</button></div>
     <h3>Gerakan</h3>
     <div class="chips" id="lvFx"></div>
+    <h3>Posisi motor</h3>
+    <div class="chips" id="lvPos"></div>
+    <h3>Kecepatan motor</h3>
+    <div class="chips" id="lvMot"></div>
+    <h3>Tinggi</h3>
+    <div class="chips" id="lvHt"></div>
     <h3>Warna lampu</h3>
     <div class="chips sw" id="lvCol"></div>
-    <div class="g2">
-      <label class="fld">Tinggi <output id="lvHo">85%</output><input type="range" id="lvH" min="10" max="100" value="85"></label>
-      <label class="fld">Kecepatan gerak <output id="lvSo">1×</output><input type="range" id="lvS" min="0" max="4" step="1" value="2"></label>
-    </div>
-    <label class="check"><input type="checkbox" id="lvMom"> Tahan untuk menyala (lepas = mati)</label>
+    <label class="fld">Tinggi halus <output id="lvHo">85%</output><input type="range" id="lvH" min="10" max="100" value="85"></label>
+    <label class="check"><input type="checkbox" id="lvMom" checked> Tahan untuk menyala (lepas = mati), seperti operator aslinya</label>
+    <button class="btn" id="lvLatch" aria-pressed="false" style="width:100%;margin:4px 0 8px">Kunci formasi yang sedang ditahan</button>
     <label class="check"><input type="checkbox" id="lvSolo" checked> Hanya permainan live (koreo di timeline tidak ikut jalan)</label>
     <h3>Formasi <small id="lvCount"></small></h3>
-    <div class="pads" id="lvPads"></div>
+    <div id="lvPads"></div>
     <div class="row wrap lvbar"><button class="btn" id="lvAllOff">Semua mati</button><button class="btn" id="lvFinale">Finale (semua)</button><button class="btn rec" id="lvRec">● Rekam ke timeline</button></div>
     <p class="note" id="lvInfo">Perubahan gerakan, warna, tinggi, dan kecepatan langsung berlaku ke formasi yang sedang menyala; tombol baru memakai pengaturan saat ditekan.</p>
   </div>
@@ -267,6 +271,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.chips button{min-height:38px;padding:4px 12px;border:1px solid var(--line);background:#071419;color:#cfe5e9;border-radius:20px;cursor:pointer;font:inherit;font-size:13px}
 .chips button[aria-pressed=true]{border-color:var(--aqua);background:#0f3640;color:#fff}
 .chips.sw button{width:38px;padding:0;border-radius:50%;border-width:2px}.chips.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--aqua)}
+.lvcat{font-size:12px;color:var(--mute);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.06em}
 .pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:6px 0 10px}
 .pad{min-height:64px;border:1px solid var(--line);border-radius:12px;background:#0a1d23;color:#cfe5e9;font:inherit;font-size:13px;line-height:1.2;padding:6px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;transition:background .12s,transform .06s}
 .pad small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
@@ -325,7 +330,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.3.0';
+const APP_VERSION='4.4.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -346,6 +351,7 @@ const TYPES={
   tulip:{name:'Bloom (tulip)',maxH:10,color:'#f4f8ff'},
   mist:{name:'Kabut',maxH:3,color:'#9fb6ff'},
   cannon:{name:'Geyser / meriam (sekali tembak)',maxH:24,color:'#ffffff'},
+  cascade:{name:'Cascade (tirai jatuh)',maxH:6,color:'#fff0d0'},
   wcannon:{name:'Water cannon',maxH:25,color:'#e8fbff'},
   shooter:{name:'Water shooter',maxH:30,color:'#a8f0ff'},
   fire:{name:'Api',maxH:6,color:'#ff8a2a'},
@@ -361,7 +367,7 @@ const TYPES={
 };
 const FXTYPES=new Set(['screen','laser','light','drone','decor']);
 const NONWATER=new Set(['laser','light','drone','decor']);
-const DECOR={kelong:'Rumah panggung (kelong)',castle:'Kastil',wheel:'Bianglala',coaster:'Rel roller coaster',statue:'Patung',cliff:'Tebing / batu',island:'Pulau',barge:'Tongkang / platform',tower:'Menara / lentera',frog:'Patung katak',sign:'Papan tulisan',colonnade:'Kolonade',stage:'Panggung / pantai',trees:'Pepohonan',wall:'Dinding'};
+const DECOR={ceiling:'Plafon rangka (teater)',speaker:'Speaker gantung',kelong:'Rumah panggung (kelong)',castle:'Kastil',wheel:'Bianglala',coaster:'Rel roller coaster',statue:'Patung',cliff:'Tebing / batu',island:'Pulau',barge:'Tongkang / platform',tower:'Menara / lentera',frog:'Patung katak',sign:'Papan tulisan',colonnade:'Kolonade',stage:'Panggung / pantai',trees:'Pepohonan',wall:'Dinding'};
 const LITDECO=new Set(['wheel','tower','coaster','sign','castle','kelong']);
 const DSHAPES={grid:'Grid',ring:'Lingkaran',sphere:'Bola',heart:'Hati',star:'Bintang',wave:'Gelombang',spiral:'Spiral',ship:'Kapal layar',text:'Teks'};
 const ASSETS=new Map();
@@ -464,7 +470,7 @@ function template(k){
   }
   if(k==='tirta'){
     return{basin:polyB([[-125,24],[125,24],[130,0],[122,-40],[92,-75],[40,-92],[-30,-90],[-88,-72],[-122,-36],[-130,0]]),view:{x:0,y:5,z:72,tx:0,ty:10,tz:-6},
-    note:'Danau Archipelago TMII, di antara miniatur Pulau Jawa dan Kalimantan; penonton di tepi selatan. Data resmi: 600 nozzle berlampu, dual water screen 30×15 m, 4 proyektor 20.000 lumen, ±300 drone. Susunan baris (jet depan, jet lengkung, kipas V, jet tinggi di kiri-kanan layar, api) disusun dari rekaman video pertunjukan; jarak & jumlah per baris adalah perkiraan.',
+    note:'Danau Archipelago TMII (dicek dari citra satelit Google Maps): panggung air di alur sempit antara tepi selatan (area penonton/lapangan Tirta Cerita) dan miniatur Pulau Jawa yang memanjang tepat di belakangnya; Kalimantan & Sulawesi lebih jauh di utara. Dari video: dua layar air dengan jet raksasa di tengahnya, deret jet berwarna sepanjang alur, menara jet di kedua ujung, deret jet lengkung keemasan, lampu sorot ke langit, dan drone di atas layar. Data resmi: 600 nozzle berlampu, dual water screen 30×15 m, 4 proyektor 20.000 lumen, ±300 drone. Susunan baris (jet depan, jet lengkung, kipas V, jet tinggi di kiri-kanan layar, api) disusun dari rekaman video pertunjukan; jarak & jumlah per baris adalah perkiraan.',
     groups:[
       G_('screen','Layar air kiri (30×15 m)','single',1,{x:-15.5,z:-6,width:30,maxH:15}),
       G_('screen','Layar air kanan (30×15 m)','single',1,{x:15.5,z:-6,width:30,maxH:15}),
@@ -477,12 +483,14 @@ function template(k){
       G_('jet','Jet tinggi kiri','line',16,{spacing:1.4,x:-48,z:-2,maxH:22,taper:.5}),
       G_('jet','Jet tinggi kanan','line',16,{spacing:1.4,x:48,z:-2,maxH:22,taper:.5}),
       G_('jet','Jet tengah','line',24,{spacing:1.3,z:-1,maxH:16,taper:.4}),
+      G_('jet','Jet raksasa tengah (antara dua layar)','single',1,{z:-4,maxH:32}),
       G_('mist','Kabut dasar layar','line',80,{spacing:1.8,z:-3.5,maxH:3}),
       G_('fire','Api','line',4,{spacing:30,z:0,maxH:8}),
       G_('light','Lampu sorot','line',10,{spacing:14,z:-12,maxH:70,tilt:76}),
       G_('drone','Drone (300)','grid',300,{rows:10,spacing:3,z:-25,y:55,width:95}),
-      G_('decor','Miniatur Pulau Jawa','single',1,{deco:'island',x:-55,z:-48,width:72,maxH:2.5,color:'#4f8a5c'}),
-      G_('decor','Miniatur Pulau Kalimantan','single',1,{deco:'island',x:66,z:-62,width:60,maxH:3,color:'#4f8a5c'}),
+      G_('decor','Miniatur Pulau Jawa (tepat di belakang panggung air)','single',1,{deco:'island',x:-10,z:-30,width:150,maxH:2,color:'#4f8a5c'}),
+      G_('decor','Miniatur Pulau Kalimantan','single',1,{deco:'island',x:-30,z:-95,width:80,maxH:3,color:'#4f8a5c'}),
+      G_('decor','Miniatur Pulau Sulawesi','single',1,{deco:'island',x:60,z:-80,width:50,maxH:2.5,color:'#4f8a5c'}),
       G_('decor','Pepohonan','line',7,{deco:'trees',spacing:34,z:-98,width:30,maxH:14,color:'#3f7a4c'})]};
   }
   if(k==='sentosa'){
@@ -516,7 +524,7 @@ function template(k){
   }
   if(k==='sots'){
     return{basin:polyB([[-150,14],[150,14],[160,-140],[-160,-140]]),view:{x:0,y:4,z:64,tx:0,ty:10,tz:-6},
-    note:'Pantai Siloso, Sentosa (2007–2014), karya ECA2. Data: set desa nelayan (kelong) 120 m di laut, 3 layar air (tengah ±50 m), 69 jet air setinggi 40, 20 & 16 m, 19 api setinggi 20 m, 7 laser, 480 lampu, kabut, kembang api, panggung pantai untuk 7 pemain, tribun 3.000 kursi. Pembagian 69 jet (9/24/36) dan posisinya adalah perkiraan dari video.',
+    note:'Pantai Siloso dekat Beach Station, Sentosa (2007–2014), karya ECA2 — lokasinya kini dipakai Wings of Time (dicek dari citra satelit): tribun melengkung di pantai menghadap laut ke barat daya, panggung pasir di depan tribun, desa kelong berdiri di atas dermaga kayu di laut. Data: set desa nelayan (kelong) 120 m di laut, 3 layar air (tengah ±50 m), 69 jet air setinggi 40, 20 & 16 m, 19 api setinggi 20 m, 7 laser, 480 lampu, kabut, kembang api, panggung pantai untuk 7 pemain, tribun 3.000 kursi. Pembagian 69 jet (9/24/36) dan posisinya adalah perkiraan dari video.',
     groups:[
       G_('decor','Panggung pantai','single',1,{deco:'stage',z:24,width:90,maxH:20,color:'#a8926e'}),
       G_('decor','Batu panggung','custom',7,{deco:'cliff',pts:[[-30,20],[-18,26],[-6,19],[8,24],[20,18],[32,25],[-40,26]],width:3,maxH:1.6,color:'#8f8470'}),
@@ -533,15 +541,21 @@ function template(k){
       G_('pyro','Kembang api','line',8,{spacing:15,z:-25,maxH:60})]};
   }
   if(k==='wwlive'){
-    const W=12,order=[19,13,8,18,16,12,7,14,4,2,3,25,5,10,1,28],gs=order.map((id,i)=>wwFormation(id,W,r3(-3.9+i*.5)));
-    return{basin:{shape:'rect',w:15,d:10},fine:true,view:{x:0,y:2.6,z:12.5,tx:0,ty:3,tz:-1.5},
-    note:'Panggung Waltzing Waters indoor untuk dimainkan langsung (tab Live): 16 formasi standar katalog Liquid Fireworks berderet dari belakang ke depan di panggung 12 m, dinding gelap, lampu sorot putih dari atas, dan tanaman di tepi depan seperti panggung pertunjukan aslinya. Semua tombol dimainkan dengan klik/sentuh.',
-    groups:[G_('decor','Dinding belakang','single',1,{deco:'wall',z:-5.4,width:17,maxH:9,color:'#14191c'}),
-      G_('decor','Dinding kiri','single',1,{deco:'wall',x:-8.4,z:0,rot:90,width:11,maxH:9,color:'#14191c'}),
-      G_('decor','Dinding kanan','single',1,{deco:'wall',x:8.4,z:0,rot:90,width:11,maxH:9,color:'#14191c'}),
+    const W=12,order=[19,13,8,18,16,12,15,7,14,4,24,2,3,25,21,5,11,10,9,1,28],gs=order.map((id,i)=>{const g=wwFormation(id,W,r3(-3.9+i*.4));g.color='#fff0d0';return g});
+    return{basin:{shape:'rect',w:15,d:10},fine:true,view:{x:0,y:2.4,z:12.5,tx:0,ty:3.1,tz:-1.5},
+    note:'Panggung Waltzing Waters indoor seperti "virtual liquid fireworks" (versi virtual air mancur Grand Indonesia): 21 formasi standar katalog Liquid Fireworks + cascade atas & bawah, air diterangi lampu putih hangat, plafon rangka berornamen dengan lampu gantung, speaker gantung di kiri-kanan, tepi kolam depan dan tanaman. Dimainkan di tab Live dengan tombol sentuh/klik: formasi menyala selama ditekan (bisa dikunci), tinggi Min/Sedang/Maks, kecepatan motor, posisi motor (silang, putar, condong), dan warna lampu.',
+    groups:[G_('decor','Dinding belakang','single',1,{deco:'wall',z:-5.4,width:17,maxH:10,color:'#101416'}),
+      G_('decor','Dinding kiri','single',1,{deco:'wall',x:-8.4,z:0,rot:90,width:11,maxH:10,color:'#101416'}),
+      G_('decor','Dinding kanan','single',1,{deco:'wall',x:8.4,z:0,rot:90,width:11,maxH:10,color:'#101416'}),
+      G_('decor','Plafon rangka','single',1,{deco:'ceiling',y:8.2,z:-1.2,width:16,maxH:.6,color:'#c9b48a'}),
+      G_('decor','Speaker gantung kiri','single',1,{deco:'speaker',x:-6.6,y:5.6,z:-1.8,rot:-12,width:.9,maxH:1.2,color:'#d8d2c4'}),
+      G_('decor','Speaker gantung kanan','single',1,{deco:'speaker',x:6.6,y:5.6,z:-1.8,rot:12,width:.9,maxH:1.2,color:'#d8d2c4'}),
+      G_('cascade','Cascade atas','line',60,{spacing:.2,y:6.4,z:-4.6,maxH:6.4,color:'#fff0d0'}),
+      G_('cascade','Cascade bawah','line',60,{spacing:.2,y:3.4,z:-4.4,maxH:3.4,color:'#fff0d0'}),
       ...gs,
-      G_('light','Lampu sorot atas','line',8,{spacing:1.8,z:2.5,y:7.5,maxH:12,tilt:-72,beamAng:10,color:'#fff4dd'}),
-      G_('decor','Tanaman tepi depan','line',2,{deco:'trees',spacing:13,z:5.3,width:1.6,maxH:1.1,color:'#5fae3a'})]};
+      G_('light','Lampu gantung','line',2,{spacing:12.6,z:-1.5,y:6.8,maxH:8,tilt:-60,beamAng:12,color:'#ffe2a8'}),
+      G_('decor','Tepi kolam depan','single',1,{deco:'stage',z:5.6,width:15.6,maxH:1.2,color:'#9a958a'}),
+      G_('decor','Tanaman tepi depan','line',2,{deco:'trees',spacing:2.2,x:5.6,z:5.9,width:1.4,maxH:.9,color:'#5fae3a'})]};
   }
   if(k==='ww'){
     const W=12,order=[19,13,18,8,3,2,15,12,16,7,24,14,4,25,21,5,11,10,9,1,28],gs=order.map((id,i)=>wwFormation(id,W,r3(-4.2+i*.42)));
@@ -687,7 +701,7 @@ function sanitize(o){
     const off={};if(g.off&&typeof g.off==='object')for(const[k2,val]of Object.entries(g.off))if(Array.isArray(val)&&/^\d+$/.test(k2))off[k2]=[+val[0]||0,+val[1]||0];d.off=off;
     d.hide=Array.isArray(g.hide)?g.hide.map(n=>n|0).filter(n=>n>=0).slice(0,1000):[];return d});
   const ids=new Set(p.groups.map(g=>g.id));
-  p.cues=(Array.isArray(o.cues)?o.cues:[]).filter(c=>c&&ids.has(String(c.g))).slice(0,80000).map(c=>({id:String(c.id||uid()),g:String(c.g),s:Math.max(0,+c.s||0),d:Math.max(.05,+c.d||1),fx:EFFECTS[c.fx]?c.fx:'hold',h:clamp(+c.h||0,0,1),sp:clamp(+c.sp||1,.125,8),cm:CMODES[c.cm]?c.cm:'solid',c:/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#46dcff',c2:/^#[0-9a-f]{6}$/i.test(c.c2)?c.c2:'#ffffff',band:BANDS[c.band]?c.band:'low',md:typeof c.md==='string'&&(MEDIA[c.md]||DSHAPES[c.md]||/^a:[a-z0-9]{1,20}$/.test(c.md))?c.md:'none',tx:typeof c.tx==='string'?c.tx.slice(0,120):''}));
+  p.cues=(Array.isArray(o.cues)?o.cues:[]).filter(c=>c&&ids.has(String(c.g))).slice(0,80000).map(c=>({...(c.pm?{pm:clamp(c.pm|0,0,3),psw:clamp(+c.psw||0,-60,60),ptw:clamp(+c.ptw||0,-90,90)}:{}),id:String(c.id||uid()),g:String(c.g),s:Math.max(0,+c.s||0),d:Math.max(.05,+c.d||1),fx:EFFECTS[c.fx]?c.fx:'hold',h:clamp(+c.h||0,0,1),sp:clamp(+c.sp||1,.125,8),cm:CMODES[c.cm]?c.cm:'solid',c:/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#46dcff',c2:/^#[0-9a-f]{6}$/i.test(c.c2)?c.c2:'#ffffff',band:BANDS[c.band]?c.band:'low',md:typeof c.md==='string'&&(MEDIA[c.md]||DSHAPES[c.md]||/^a:[a-z0-9]{1,20}$/.test(c.md))?c.md:'none',tx:typeof c.tx==='string'?c.tx.slice(0,120):''}));
   p.bpm=clamp(+o.bpm||120,40,220);p.down=clamp(o.down|0,0,3);p.duration=clamp(+o.duration||64,5,1200);
   p.beats=Array.isArray(o.beats)&&o.beats.length>2?o.beats.map(Number).filter(Number.isFinite):null;
   p.song=o.song?String(o.song).slice(0,120):null;
@@ -800,6 +814,7 @@ function evaluate(t,dt,liveOnly){
         case'melodi':{const pm=pitchAt(t);if(!pm){h=H*(.5+.5*Math.sin(2*Math.PI*(x*.25-k/N)));break}const e=envAt('mid',t)??1,cc=pm.p*(N-1),w=Math.max(.8,N*.16);h=H*clamp((N>1?.12+.88*Math.exp(-(((k-cc)/w)**2)):.3+.7*pm.p)*(.45+.55*e),0,1);if(g.type==='swing'||g.type==='light'||g.type==='laser'||g.type==='wcannon')sw=(pm.p-.5)*50;break}
         case'audio':{const e=envAt(c.band,t);h=e===null?H*Math.max(.12,1-fr*1.7):H*clamp(.06+.94*Math.pow(e,1.4),0,1);break}
       }
+      if(c.pm){if(c.pm===1)sw+=c.psw*(k%2?1:-1);else if(c.pm===2)tw+=c.ptw;else sw+=c.psw}
       if(g.type==='laser'&&(c.fx==='chase'||c.fx==='alternate'||c.fx==='sparkle'||c.fx==='wave'))h=H;
       z.fx=c.fx;z.xb=x;
       const cm=c.cm;
@@ -1046,6 +1061,7 @@ const PLAN={
   jet:[[{fx:'wave',h:.35,sp:.5}],[{fx:'wave',h:.6,sp:.5},{fx:'alternate',h:.55,sp:.5}],[{fx:'pulse',h:.8,sp:1},{fx:'chase',h:.85,sp:1},{fx:'alternate',h:.85,sp:1}],[{fx:'pulse',h:1,sp:1},{fx:'audio',h:1,band:'low'},{fx:'sparkle',h:1,sp:1}]],
   swing:[[{fx:'sweep',h:.4,sp:.25}],[{fx:'sweep',h:.6,sp:.5},{fx:'warp',h:.6,sp:.5}],[{fx:'sweep',h:.8,sp:1},{fx:'wave',h:.85,sp:1},{fx:'warp',h:.85,sp:.5}],[{fx:'sweep',h:1,sp:1},{fx:'wave',h:1,sp:2}]],
   tulip:[[{fx:'rise',h:.5}],[{fx:'hold',h:.7},{fx:'rise',h:.8}],[{fx:'pulse',h:.9,sp:.5},{fx:'audio',h:.9,band:'mid'}],[{fx:'pulse',h:1,sp:1},{fx:'audio',h:1,band:'low'}]],
+  cascade:[[{fx:'hold',h:.5}],[{fx:'hold',h:.7}],[{fx:'wave',h:.9,sp:.5}],[{fx:'chase',h:1,sp:1}]],
   wcannon:[[null],[{fx:'sweep',h:.6,sp:.25}],[{fx:'sweep',h:.85,sp:.5},{fx:'hold',h:.9}],[{fx:'sweep',h:1,sp:1},{fx:'pulse',h:1,sp:1}]],
   shooter:[[null],[{fx:'chase',h:.6,sp:.5}],[{fx:'chase',h:.85,sp:1},{fx:'alternate',h:.85,sp:1}],[{fx:'pulse',h:1,sp:1},{fx:'sparkle',h:1,sp:2}]],
   fan:[[null],[{fx:'hold',h:.5}],[{fx:'alternate',h:.8,sp:1},{fx:'audio',h:.9,band:'mid'}],[{fx:'pulse',h:1,sp:1}]],
@@ -1069,7 +1085,7 @@ const MOODPAL={
   santai:['#2fd5ff','#ff8a3d','#7af7d9','#ffd166','#ffffff','#5c8dff'],
   sendu:['#5c4dff','#ff3d7f','#2fd5ff','#ffffff','#c33cff','#ff8a3d']};
 const SECCOL={Reff:[0,1],Drop:[0,1],Verse:[2,3],'Pre-reff':[1,4],'Build-up':[1,4],Bridge:[4,5],Breakdown:[5,2],Intro:[2,5],Outro:[5,2],Jeda:[5,5]};
-const ROLE=t=>['jet','arcjet','swing','fan'].includes(t)?'base':['cannon','shooter','fire','pyro'].includes(t)?'accent':['mist','bloom','tulip','dome'].includes(t)?'soft':t==='wcannon'?'big':t==='spinner'?'spin':t;
+const ROLE=t=>['jet','arcjet','swing','fan'].includes(t)?'base':['cannon','shooter','fire','pyro'].includes(t)?'accent':['mist','bloom','tulip','dome','cascade'].includes(t)?'soft':t==='wcannon'?'big':t==='spinner'?'spin':t;
 function autoChoreo(sd){
   const A=AN||synthAnalysis(),rnd=mulberry(sd),dur=duration(),shift=ui.intensity>.7?1:ui.intensity<.3?-1:0,I=ui.intensity;
   const mood=A.mood||{k:'santai',valence:.6,arousal:.6},feel=A.feel||{perc:.5,sustain:.5,edm:false},bpm=P.bpm||120;
@@ -1327,7 +1343,7 @@ function stepP(dt){
   }
   hwm=Math.max(last+1,0);
 }
-const RATE={jet:520,swing:520,arcjet:520,fan:600,bloom:700,tulip:3200,wcannon:950,dome:1500,mist:11,fire:240,spinner:700};
+const RATE={cascade:420,jet:520,swing:520,arcjet:520,fan:600,bloom:700,tulip:3200,wcannon:950,dome:1500,mist:11,fire:240,spinner:700};
 let rateScale=1;
 function emit(dt){
   const R=Math.random,alive=MAX-ftop,FS_=P.fine?.4:1,FR_=P.fine?.5:1;
@@ -1364,6 +1380,12 @@ function emit(dt){
         const H=g.maxH*a*(z.hf||1)*(P.fine?1:1),v=Math.sqrt(2*G*H),tt=Math.tan(tl0),cw=Math.cos((z.tw||0)*DEG),sn=Math.sin((z.tw||0)*DEG),txx=z.tx*cw-z.tz*sn,tzz=z.tx*sn+z.tz*cw;
         let dx=txx*tt+z.ax*Math.tan(z.sw*DEG),dz=tzz*tt+z.az*Math.tan(z.sw*DEG),dy=1;const l=Math.hypot(dx,dy,dz);dx/=l;dy/=l;dz/=l;
         const n=Math.round(70*q*FR_*(.5+.5*a));for(let i=0;i<n;i++){const o=R()*.07,vv=v*(.985+.015*R());spawn(z.x+dx*vv*o,y0+dy*vv*o,z.z+dz*vv*o,dx*vv+(R()-.5)*.15,dy*vv-G*o,dz*vv+(R()-.5)*.15,c,(R()<.2?.07:.12)*FS_,9,0)}}
+      continue;
+    }
+    if(ty==='cascade'){
+      if(a<.025){z.carry=0;continue}
+      z.carry+=RATE.cascade*q*rateScale*FR_*dt*(.25+.75*a)*(P.fine?.25+.75*(z.dens||1):1);const yp=Math.max(.5,g.y||g.maxH);
+      while(z.carry>=1){z.carry--;const sub=R()*dt,vx=(R()-.5)*.25,vz=.25+R()*.35*a,vy=-.2-R()*.5;spawn(z.x+(R()-.5)*.12+vx*sub,yp+vy*sub-G*sub*sub/2,z.z+vz*sub,vx,vy-G*sub,vz,c,(R()<.25?.06:.09)*FS_,9,0)}
       continue;
     }
     if(ty==='wcannon'){
@@ -1461,6 +1483,13 @@ function decorMesh(g){
     case'island':{const sp=new THREE.SphereGeometry(1,28,10);sp.scale(w/2,h,w/3.2);sp.translate(0,-h*.35,0);solid(sp,false);const rim=[];for(let i=0;i<64;i++){const a=i/64*Math.PI*2,b=(i+1)/64*Math.PI*2;rim.push([Math.cos(a)*w/2*.94,.05,Math.sin(a)*w/3.2*.94],[Math.cos(b)*w/2*.94,.05,Math.sin(b)*w/3.2*.94])}line(rim);break}
     case'barge':solid(B(0,.6,0,w,1.2,h));break;
     case'wall':solid(B(0,h/2,0,w,h,.6));break;
+    case'ceiling':{const d=w*.55,y=0,seg=[];const bm=new THREE.MeshLambertMaterial({color:new THREE.Color(g.color).multiplyScalar(.35)});
+      for(const zz of[-d/2,d/2])solid(B(0,y,zz,w,.25,.25),false,bm);for(const xx of[-w/2,w/2])solid(B(xx,y,0,.25,.25,d),false,bm);
+      const nx=Math.round(w/1.2),nz=Math.round(d/1.2);for(let i=0;i<=nx;i++){const x=-w/2+w*i/nx;seg.push([x,y,-d/2],[x,y,d/2])}for(let j=0;j<=nz;j++){const zz=-d/2+d*j/nz;seg.push([-w/2,y,zz],[w/2,y,zz])}
+      for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x0=-w/2+w*i/nx,x1=-w/2+w*(i+1)/nx,z0=-d/2+d*j/nz,z1=-d/2+d*(j+1)/nz,xm=(x0+x1)/2,zm=(z0+z1)/2;seg.push([xm,y,z0],[x1,y,zm],[x1,y,zm],[xm,y,z1],[xm,y,z1],[x0,y,zm],[x0,y,zm],[xm,y,z0])}
+      for(let i=0;i<nx;i+=2){const x=-w/2+w*(i+.5)/nx;seg.push([x,y,-d/2],[x,y-h*.5,-d/2-.2])}
+      const q=new THREE.BufferGeometry().setFromPoints(seg.map(p=>new THREE.Vector3(p[0],p[1],p[2])));grp.add(new THREE.LineSegments(q,new THREE.LineBasicMaterial({color:new THREE.Color(g.color).multiplyScalar(.55)})));break}
+    case'speaker':{solid(B(0,0,0,w,h,w*.8));const led=new THREE.MeshBasicMaterial({color:0x22ff88});grp.add(new THREE.Mesh(B(w*.25,-h*.38,w*.41,w*.25,.05,.02),led));line([[0,h/2,0],[0,h/2+1.5,0]]);break}
     case'stage':{const m=new THREE.MeshBasicMaterial({color:new THREE.Color(g.color).multiplyScalar(envMode==='gelap'?.16:.25)});solid(B(0,.25,0,w,.5,h),true,m);break}
     case'tower':{solid(B(0,h*.4,0,w*.45,h*.8,w*.45));const em=new THREE.MeshBasicMaterial({color:0x000000});emis.push(em);grp.add(new THREE.Mesh(B(0,h*.88,0,w,h*.24,w),em));break}
     case'frog':{const b=new THREE.SphereGeometry(1,16,12);b.scale(w*.5,h*.45,w*.45);b.translate(0,h*.32,0);solid(b,false);for(const sx of[-1,1]){const e=new THREE.SphereGeometry(w*.13,10,8);e.translate(sx*w*.2,h*.72,w*.2);solid(e,false)}const em=new THREE.MeshBasicMaterial({color:0x000000});emis.push(em);for(const sx of[-1,1]){const e=new THREE.SphereGeometry(w*.06,8,6);e.translate(sx*w*.2,h*.76,w*.3);grp.add(new THREE.Mesh(e,em))}break}
@@ -2247,45 +2276,70 @@ let lyrLast=-2;function updLyrLive(){const L=P.lyrics,el=$('#lyrLive');if(!L||!L
   if(k!==lyrLast){lyrLast=k;el.hidden=k<0;if(k>=0)el.textContent=L.lines[k].t;document.querySelectorAll('.lyrrow.now').forEach(r=>r.classList.remove('now'));const r=document.querySelector(`.lyrrow[data-i="${k}"]`);if(r)r.classList.add('now')}}
 
 /* ---------- LIVE: main air mancur langsung (tanpa keyboard) ---------- */
-const LIVE={solo:true,on:new Map(),t:0,fx:'hold',col:'#ffffff',cm:'solid',h:.85,sp:1,rec:null,open:new Map()};
+const LIVE={pos:'straight',mot:'med',latch:false,solo:true,on:new Map(),t:0,fx:'hold',col:'#ffffff',cm:'solid',h:.85,sp:1,rec:null,open:new Map()};
 const LVFX=[['hold','Tahan'],['pulse','Lompat (jumping)'],['sweep','Ayun (swaying)'],['twist','Putar (twisting)'],['warp','Liuk (warping)'],['wave','Gelombang'],['chase','Kejar'],['rise','Naik pelan']];
 const LVCOL=[['#ffffff','Putih'],['#46a3ff','Biru'],['#ff3b3b','Merah'],['#3cff7a','Hijau'],['#ffd23f','Kuning'],['#c33cff','Ungu'],['#3ff0ff','Toska'],['#ff8a3d','Jingga'],['alt','Selang-seling beat'],['rain','Pelangi']];
 const LVSP=[.25,.5,1,2,4];
+const LVPOS=[['straight','Lurus',0,0,0],['crossin','Silang ke dalam',1,22,0],['crossout','Silang ke luar',1,-22,0],['twistin','Putar ke dalam',2,0,40],['twistout','Putar ke luar',2,0,-40],['leanl','Condong kiri',3,-24,0],['leanr','Condong kanan',3,24,0]];
+const LVMOT=[['0','Stop',0],['slow','Pelan',.5],['med','Sedang',1],['fast','Cepat',2]];
+const LVHT=[['min','Min',.4],['med','Sedang',.7],['max','Maks',1]];
+const LVCAT=[['Formasi utama',[13,14,2,3,4,8,18,28,19]],['Kue pengantin (wedding cakes)',[25,21,5]],['Silang, sayap & ekor',[15,12,16,7,24]],['Motor: single stream & spinner',[1,9,10,11]]];
+const wwId=g=>{const m=/^WW #(\d+)/.exec(g.name);return m?+m[1]:null};
 $('#lvSolo').onchange=e=>{LIVE.solo=e.target.checked};
 const lvTime=()=>playing?curT:LIVE.t;
 function lvCue(g){const t=lvTime(),solid=LIVE.cm==='solid',id='live:'+g.id+':'+Math.round(t*1000)+':'+Math.random().toString(36).slice(2,5);
   const c2=LIVE.cm==='alt'?(LIVE.col==='#ffffff'?'#46a3ff':'#ffffff'):'#ffffff';
-  const q={id,g:g.id,s:t,d:1e7,fx:LIVE.fx,h:LIVE.h,sp:LIVE.sp,cm:LIVE.cm,c:solid||LIVE.cm==='alt'?LIVE.col:'#ffffff',c2,band:'mid',md:'none',tx:''};
+  const P5=LVPOS.find(p=>p[0]===LIVE.pos)||LVPOS[0];
+  const q={id,g:g.id,s:t,d:1e7,fx:LIVE.fx,h:LIVE.h,sp:LIVE.sp,cm:LIVE.cm,c:solid||LIVE.cm==='alt'?LIVE.col:'#ffffff',c2,band:'mid',md:'none',tx:'',pm:P5[2],psw:P5[3],ptw:P5[4]};
   cueInfo.set(id,{c1:hex2rgb(q.c),c2:hex2rgb(q.c2),b0:beatPos(t)});return q}
 function lvRecClose(gid){const o=LIVE.open.get(gid);if(!o)return;LIVE.open.delete(gid);const e=curT;if(e-o.s>=.08)LIVE.rec.cues.push(Object.assign({},o,{id:uid(),s:r3(o.s),d:r3(e-o.s)}))}
-function lvRecOpen(gid,q){if(!LIVE.rec||!playing)return;LIVE.open.set(gid,{g:gid,s:curT,fx:q.fx,h:r3(q.h),sp:q.sp,cm:q.cm,c:q.c,c2:q.c2,band:'mid',md:'none',tx:''})}
+function lvRecOpen(gid,q){if(!LIVE.rec||!playing)return;const o={g:gid,s:curT,fx:q.fx,h:r3(q.h),sp:q.sp,cm:q.cm,c:q.c,c2:q.c2,band:'mid',md:'none',tx:''};if(q.pm){o.pm=q.pm;o.psw=q.psw;o.ptw=q.ptw}LIVE.open.set(gid,o)}
 function lvSet(g,on){
   if(on){const q=lvCue(g);if(LIVE.rec)lvRecClose(g.id);LIVE.on.set(g.id,q);lvRecOpen(g.id,q)}
   else{LIVE.on.delete(g.id);if(LIVE.rec)lvRecClose(g.id)}
   const b=document.querySelector(`.pad[data-g="${CSS.escape(g.id)}"]`);if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}lvCount()}
-function lvApplyActive(){for(const id of[...LIVE.on.keys()]){const g=P.groups.find(x=>x.id===id);if(g){const q=lvCue(g);if(LIVE.rec)lvRecClose(id);LIVE.on.set(id,q);lvRecOpen(id,q)}}}
+function lvApplyActive(){for(const id of[...LIVE.on.keys()]){const g=P.groups.find(x=>x.id===id);if(g){const lt=LIVE.on.get(id).latched,q=lvCue(g);q.latched=lt;if(LIVE.rec)lvRecClose(id);LIVE.on.set(id,q);lvRecOpen(id,q)}}}
 function lvCount(){const n=LIVE.on.size;$('#lvCount').textContent=n?`· ${n} menyala`:''}
 function lvGroups(){return P.groups.filter(g=>!['decor','screen'].includes(g.type))}
 function renderLive(){
   $('#lvFx').innerHTML=LVFX.map(([k,n])=>`<button data-fx="${k}" aria-pressed="${LIVE.fx===k}">${n}</button>`).join('');
   $('#lvCol').innerHTML=LVCOL.map(([k,n])=>{const bg=k==='alt'?'linear-gradient(90deg,#fff 50%,#46a3ff 50%)':k==='rain'?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':k;const on=k==='alt'||k==='rain'?LIVE.cm===k:LIVE.cm==='solid'&&LIVE.col===k;return`<button data-col="${k}" aria-pressed="${on}" title="${n}" aria-label="${n}" style="background:${bg}"></button>`}).join('');
-  const gs=lvGroups();
-  $('#lvPads').innerHTML=gs.length?gs.map(g=>{const on=LIVE.on.has(g.id),n=NOZ.filter(z=>z.gid===g.id).length;return`<button class="pad${on?' on':''}" data-g="${esc(g.id)}" aria-pressed="${on}" style="--pc:${esc(g.color==='#ffffff'?'#bfefff':g.color)}">${esc(g.name.replace(/^WW #\d+ /,'').replace(/\s*\(\d+\)$/,''))}<small>${esc(TYPES[g.type].name)}${n>1?' · '+n:''}</small></button>`}).join(''):'<div class="empty">Belum ada elemen. Tekan "Buka panggung Waltzing Waters" atau tambahkan elemen di tab Layout.</div>';
+  $('#lvPos').innerHTML=LVPOS.map(([k,n])=>`<button data-pos="${k}" aria-pressed="${LIVE.pos===k}">${n}</button>`).join('');
+  $('#lvMot').innerHTML=LVMOT.map(([k,n])=>`<button data-mot="${k}" aria-pressed="${LIVE.mot===k}">${n}</button>`).join('');
+  $('#lvHt').innerHTML=LVHT.map(([k,n,v])=>`<button data-ht="${k}" aria-pressed="${Math.abs(LIVE.h-v)<.01}">${n}</button>`).join('');
+  $('#lvLatch').setAttribute('aria-pressed',LIVE.latch);$('#lvLatch').hidden=!$('#lvMom').checked;
+  const gs=lvGroups(),pad=g=>{const on=LIVE.on.has(g.id),n=NOZ.filter(z=>z.gid===g.id).length;return`<button class="pad${on?' on':''}" data-g="${esc(g.id)}" aria-pressed="${on}" style="--pc:${esc(/^#f[ef]f/i.test(g.color)?'#ffe9b8':g.color)}">${esc(g.name.replace(/^WW #\d+ /,'').replace(/\s*\(\d+\)$/,''))}<small>${wwId(g)?'#'+wwId(g)+' · ':''}${esc(TYPES[g.type].name)}${n>1?' · '+n:''}</small></button>`};
+  const used=new Set(),cats=[];for(const[nm,ids]of LVCAT){const list=ids.map(id=>gs.find(g=>wwId(g)===id)).filter(Boolean);if(list.length){list.forEach(g=>used.add(g.id));cats.push([nm,list])}}
+  const casc=gs.filter(g=>!used.has(g.id)&&g.type==='cascade');casc.forEach(g=>used.add(g.id));if(casc.length)cats.push(['Cascade',casc]);
+  const rest=gs.filter(g=>!used.has(g.id));if(rest.length)cats.push([cats.length?'Lainnya':'Elemen',rest]);
+  const extra=nm=>nm.startsWith('Kue')?`<button class="pad" data-combo="cake">Semua kue<small>3 formasi sekaligus</small></button>`:nm.startsWith('Motor')?`<button class="pad" data-combo="swap">Tukar ganjil ↔ genap<small>single stream #1 ↔ #9</small></button>`:'';
+  $('#lvPads').innerHTML=gs.length?cats.map(([nm,list])=>`<div class="lvcat">${esc(nm)}</div><div class="pads">${list.map(pad).join('')}${extra(nm)}</div>`).join(''):'<div class="empty">Belum ada elemen. Tekan "Buka panggung Waltzing Waters" atau tambahkan elemen di tab Layout.</div>';
   $('#lvPlay').textContent=playing?'❚❚ Jeda lagu':abuf?'▶ Putar lagu':'▶ Putar (tanpa lagu)';lvCount();
 }
+$('#lvPos').onclick=e=>{const b=e.target.closest('[data-pos]');if(!b)return;LIVE.pos=b.dataset.pos;lvApplyActive();renderLive()};
+$('#lvMot').onclick=e=>{const b=e.target.closest('[data-mot]');if(!b)return;LIVE.mot=b.dataset.mot;LIVE.sp=LVMOT.find(m=>m[0]===LIVE.mot)[2];lvApplyActive();renderLive()};
+$('#lvHt').onclick=e=>{const b=e.target.closest('[data-ht]');if(!b)return;LIVE.h=LVHT.find(m=>m[0]===b.dataset.ht)[2];$('#lvH').value=Math.round(LIVE.h*100);$('#lvHo').textContent=Math.round(LIVE.h*100)+'%';lvApplyActive();renderLive()};
+$('#lvMom').onchange=()=>{LIVE.latch=false;renderLive()};
+$('#lvLatch').onclick=()=>{LIVE.latch=!LIVE.latch;renderLive();toast(LIVE.latch?'Formasi yang sedang ditahan dikunci — tetap menyala walau dilepas. Ketuk lagi untuk mematikan.':'Kunci dilepas.')};
 $('#lvFx').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;LIVE.fx=b.dataset.fx;lvApplyActive();renderLive()};
 $('#lvCol').onclick=e=>{const b=e.target.closest('[data-col]');if(!b)return;const k=b.dataset.col;if(k==='alt'||k==='rain')LIVE.cm=k;else{LIVE.cm='solid';LIVE.col=k}lvApplyActive();renderLive()};
 $('#lvH').oninput=e=>{LIVE.h=+e.target.value/100;$('#lvHo').textContent=e.target.value+'%'};$('#lvH').onchange=()=>lvApplyActive();
-$('#lvS').oninput=e=>{LIVE.sp=LVSP[+e.target.value];$('#lvSo').textContent=(LIVE.sp<1?LIVE.sp.toString().replace('0.',',').replace(/^,/,'0,'):LIVE.sp)+'×'};$('#lvS').onchange=()=>lvApplyActive();
+
 // tombol formasi: pointer (mouse/sentuh, bisa beberapa jari sekaligus)
 const lvHeld=new Map();
-$('#lvPads').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad');if(!b)return;e.preventDefault();const g=P.groups.find(x=>x.id===b.dataset.g);if(!g)return;
-  if($('#lvMom').checked){lvHeld.set(e.pointerId,g);try{b.setPointerCapture(e.pointerId)}catch(_){}lvSet(g,true)}else lvSet(g,!LIVE.on.has(g.id))});
-const lvUp=e=>{const g=lvHeld.get(e.pointerId);if(g){lvHeld.delete(e.pointerId);lvSet(g,false)}};
+const lvCombo=k=>{const gs=lvGroups();if(k==='cake')return gs.filter(g=>[25,21,5].includes(wwId(g)));return[]};
+$('#lvPads').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad');if(!b)return;e.preventDefault();
+  if(b.dataset.combo==='swap'){const gs=lvGroups(),a=gs.find(g=>wwId(g)===1),c=gs.find(g=>wwId(g)===9);if(a&&c){const ia=LIVE.on.has(a.id),ic=LIVE.on.has(c.id);lvSet(a,ic||(!ia&&!ic&&false));lvSet(c,ia)}b.classList.add('on');setTimeout(()=>b.classList.remove('on'),180);return}
+  const list=b.dataset.combo?lvCombo(b.dataset.combo):[P.groups.find(x=>x.id===b.dataset.g)].filter(Boolean);if(!list.length)return;
+  const mom=$('#lvMom').checked,anyOn=list.some(g=>LIVE.on.has(g.id));
+  if(mom&&!(anyOn&&LIVE.on.get(list[0].id)?.latched)){lvHeld.set(e.pointerId,list);try{b.setPointerCapture(e.pointerId)}catch(_){}for(const g of list)lvSet(g,true);if(b.dataset.combo)b.classList.add('on')}
+  else{for(const g of list)lvSet(g,!anyOn);if(b.dataset.combo)b.classList.toggle('on',!anyOn)}});
+const lvUp=e=>{const list=lvHeld.get(e.pointerId);if(!list)return;lvHeld.delete(e.pointerId);const b=e.target.closest&&e.target.closest('.pad');
+  for(const g of list){if(LIVE.latch){const q=LIVE.on.get(g.id);if(q)q.latched=true}else lvSet(g,false)}if(b&&b.dataset.combo&&!LIVE.latch)b.classList.remove('on')};
 $('#lvPads').addEventListener('pointerup',lvUp);$('#lvPads').addEventListener('pointercancel',lvUp);
 $('#lvPads').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pad')){e.preventDefault();e.stopPropagation();const g=P.groups.find(x=>x.id===e.target.dataset.g);if(g)lvSet(g,!LIVE.on.has(g.id))}});
 $('#lvAllOff').onclick=()=>{for(const id of[...LIVE.on.keys()]){const g=P.groups.find(x=>x.id===id);if(g)lvSet(g,false);else LIVE.on.delete(id)}lvCount()};
-$('#lvFinale').onclick=()=>{const keep=LIVE.fx;LIVE.fx=LIVE.fx==='hold'?'pulse':LIVE.fx;for(const g of lvGroups())lvSet(g,true);LIVE.fx=keep;toast('Finale: semua formasi menyala. Tekan "Semua mati" untuk menutup.')};
+$('#lvFinale').onclick=()=>{const keep=LIVE.fx;LIVE.fx=LIVE.fx==='hold'?'pulse':LIVE.fx;for(const g of lvGroups()){lvSet(g,true);const q=LIVE.on.get(g.id);if(q)q.latched=true}LIVE.fx=keep;toast('Finale: semua formasi menyala. Tekan "Semua mati" untuk menutup.')};
 $('#lvPlay').onclick=()=>{if(playing)pause();else{if(!abuf)LIVE.t=Math.max(LIVE.t,curT);play()}setTimeout(renderLive,50)};
 $('#lvRec').onclick=()=>{
   if(LIVE.rec){for(const id of[...LIVE.open.keys()])lvRecClose(id);const cs=LIVE.rec.cues;LIVE.rec=null;$('#lvRec').classList.remove('on');$('#lvRec').textContent='● Rekam ke timeline';
