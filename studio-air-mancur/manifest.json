@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.4.0",
+ "version": "4.5.0",
  "minShell": "4.0.0",
  "date": "2026-12-25",
- "label": "Panggung Live Waltzing Waters dibuat mirip video virtual liquid fireworks (plafon rangka, speaker gantung, cascade, air putih hangat), kontrol posisi/kecepatan motor & tinggi, tahan-untuk-menyala; Tirta Cerita & Songs of the Sea disesuaikan dengan citra satelit",
+ "label": "Template baru: Baru Klinthing (Saloka), Imajinasi Tirta (Taman Festival Bali), Spectra/Wonder Full (Marina Bay Sands), BraviSEAmo! (Tokyo DisneySea), Fantastique (Dufan); Grand Indonesia & Magical Sentosa diperbarui dari video",
  "files": {
   "index.html": {
-   "sha256": "87f6eec8cb2461e1bd2b0697118f2f9910ba2d83f6ef6e9b2ed900150c7c13f5",
-   "bytes": 268106
+   "sha256": "5f2ac832457149ecb334ca962cb21237cfb1bf5d44b131827b0822b99c970dd7",
+   "bytes": 277770
   }
  }
 }

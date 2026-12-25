@@ -183,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
     <h3>Kolam</h3>
     <div class="g2">
       <label class="fld">Bentuk<select id="bShape"><option value="rect">Persegi panjang</option><option value="oval">Oval</option><option value="circle">Lingkaran</option><option value="poly">Bentuk bebas (danau)</option></select></label>
-      <label class="fld">Template<select id="tpl"><option value="">Ganti template…</option><optgroup label="Air mancur nyata"><option value="gi">Waltzing Waters – Grand Indonesia</option><option value="ww">Waltzing Waters – 21 formasi standar</option><option value="wwlive">Waltzing Waters – panggung live</option><option value="tirta">Tirta Cerita – TMII</option><option value="sentosa">Sentosa Musical Fountain (1982–2007)</option><option value="sots">Songs of the Sea – Sentosa</option><option value="woc">World of Color – DCA</option><option value="aquanura">Aquanura – Efteling</option><option value="cascade">Disney Cascade of Lights</option></optgroup><optgroup label="Contoh"><option value="lapangan">Taman multimedia</option><option value="kota">Danau kota</option><option value="bundar">Kolam bundar</option><option value="garis">Panggung garis</option><option value="kosong">Kosong</option></optgroup></select></label>
+      <label class="fld">Template<select id="tpl"><option value="">Ganti template…</option><optgroup label="Air mancur nyata"><option value="gi">Waltzing Waters – Grand Indonesia</option><option value="saloka">Baru Klinthing – Saloka</option><option value="bali">Imajinasi Tirta – Taman Festival Bali</option><option value="mbs">Spectra / Wonder Full – Marina Bay Sands</option><option value="tds">BraviSEAmo! – Tokyo DisneySea</option><option value="dufan">Fantastique – Dufan Ancol</option><option value="ww">Waltzing Waters – 21 formasi standar</option><option value="wwlive">Waltzing Waters – panggung live</option><option value="tirta">Tirta Cerita – TMII</option><option value="sentosa">Sentosa Musical Fountain (1982–2007)</option><option value="sots">Songs of the Sea – Sentosa</option><option value="woc">World of Color – DCA</option><option value="aquanura">Aquanura – Efteling</option><option value="cascade">Disney Cascade of Lights</option></optgroup><optgroup label="Contoh"><option value="lapangan">Taman multimedia</option><option value="kota">Danau kota</option><option value="bundar">Kolam bundar</option><option value="garis">Panggung garis</option><option value="kosong">Kosong</option></optgroup></select></label>
       <label class="fld">Lebar (m)<input type="number" id="bW" min="6" max="200" step="1"></label>
       <label class="fld" id="bDwrap">Panjang (m)<input type="number" id="bD" min="4" max="200" step="1"></label>
     </div>
@@ -330,7 +330,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.4.0';
+const APP_VERSION='4.5.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -367,8 +367,8 @@ const TYPES={
 };
 const FXTYPES=new Set(['screen','laser','light','drone','decor']);
 const NONWATER=new Set(['laser','light','drone','decor']);
-const DECOR={ceiling:'Plafon rangka (teater)',speaker:'Speaker gantung',kelong:'Rumah panggung (kelong)',castle:'Kastil',wheel:'Bianglala',coaster:'Rel roller coaster',statue:'Patung',cliff:'Tebing / batu',island:'Pulau',barge:'Tongkang / platform',tower:'Menara / lentera',frog:'Patung katak',sign:'Papan tulisan',colonnade:'Kolonade',stage:'Panggung / pantai',trees:'Pepohonan',wall:'Dinding'};
-const LITDECO=new Set(['wheel','tower','coaster','sign','castle','kelong']);
+const DECOR={mbs:'Hotel 3 menara + SkyPark',volcano:'Gunung berapi',ship:'Kapal',ceiling:'Plafon rangka (teater)',speaker:'Speaker gantung',kelong:'Rumah panggung (kelong)',castle:'Kastil',wheel:'Bianglala',coaster:'Rel roller coaster',statue:'Patung',cliff:'Tebing / batu',island:'Pulau',barge:'Tongkang / platform',tower:'Menara / lentera',frog:'Patung katak',sign:'Papan tulisan',colonnade:'Kolonade',stage:'Panggung / pantai',trees:'Pepohonan',wall:'Dinding'};
+const LITDECO=new Set(['mbs','volcano','ship','wheel','tower','coaster','sign','castle','kelong']);
 const DSHAPES={grid:'Grid',ring:'Lingkaran',sphere:'Bola',heart:'Hati',star:'Bintang',wave:'Gelombang',spiral:'Spiral',ship:'Kapal layar',text:'Teks'};
 const ASSETS=new Map();
 const MEDIA={none:'Tanpa gambar (cahaya saja)',text:'Teks',spectrum:'Spektrum musik',rings:'Cincin beat',plasma:'Plasma warna',kaleido:'Grafis laser',flag:'Bendera merah putih'};
@@ -447,17 +447,17 @@ function wwFormation(id,W,z0){
   }
   return G_(ty,`WW #${id} ${f.n} (${P5.length})`,'custom',P5.length,Object.assign({pts:P5,z:z0||0,maxH:mh,tiltMode:'out'},o));
 }
-const TPL={lapangan:'Taman multimedia',gi:'Waltzing Waters – Grand Indonesia',ww:'Waltzing Waters – 21 formasi standar',wwlive:'Waltzing Waters – panggung live',tirta:'Tirta Cerita – TMII (2023)',sentosa:'Sentosa Musical Fountain (1982–2007)',sots:'Songs of the Sea – Sentosa (2007–2014)',woc:'World of Color – Disney California Adventure',aquanura:'Aquanura – Efteling',cascade:'Disney Cascade of Lights – Disney Adventure World',kota:'Danau kota',bundar:'Kolam bundar',garis:'Panggung garis',kosong:'Kosong'};
+const TPL={lapangan:'Taman multimedia',gi:'Waltzing Waters – Grand Indonesia',ww:'Waltzing Waters – 21 formasi standar',wwlive:'Waltzing Waters – panggung live',tirta:'Tirta Cerita – TMII (2023)',saloka:'Baru Klinthing – Saloka',bali:'Imajinasi Tirta – Taman Festival Bali',mbs:'Spectra / Wonder Full – Marina Bay Sands',tds:'BraviSEAmo! – Tokyo DisneySea',dufan:'Fantastique – Dufan Ancol',sentosa:'Sentosa Musical Fountain (1982–2007)',sots:'Songs of the Sea – Sentosa (2007–2014)',woc:'World of Color – Disney California Adventure',aquanura:'Aquanura – Efteling',cascade:'Disney Cascade of Lights – Disney Adventure World',kota:'Danau kota',bundar:'Kolam bundar',garis:'Panggung garis',kosong:'Kosong'};
 function template(k){
   if(k==='gi'){
     const crowns=[];for(let i=0;i<6;i++)crowns.push([r3(-5.5+i*2.2),1.4]);
     return{basin:polyB([[-7,-2.9],[7,-2.9],[7,2.4],[4.5,2.4],[4.5,2.9],[-4.5,2.9],[-4.5,2.4],[-7,2.4]]),fine:true,view:{x:2,y:3.6,z:19,tx:0,ty:4.2,tz:-1},
-    note:'Fountain Atrium, West Mall lantai 3A Grand Indonesia — replika air mancur Rockefeller Plaza dengan sistem Waltzing Waters (Florida) model 9 seksi, satu-satunya Waltzing Waters di Indonesia. Pertunjukan pukul 14.00, 17.00 & 20.00 saat akhir pekan dan hari libur, diiringi lampu bergerak warna-warni dan dinding LED besar di belakang kolam. Pembagian 9 seksi (mahkota, jet tinggi, tirai air, lengkung, ayun silang, spinner, jet depan, cincin, dst.), jumlah nozzle, dan ukuran kolam diperkirakan dari video pertunjukan.',
+    note:'Dari 5 video pertunjukan GI 2021–2023: 5 klaster kerucut jet berdiri di depan dinding LED raksasa, formasi Waltzing Waters (tirai silang, sayap kupu-kupu dari kedua ujung, kue pengantin, ekor merak), lampu bawah air satu warna penuh per adegan (merah, biru, hijau, emas), plafon atrium ikut diwarnai, planter bunga di tepi depan. Fountain Atrium, West Mall lantai 3A Grand Indonesia — replika air mancur Rockefeller Plaza dengan sistem Waltzing Waters (Florida) model 9 seksi, satu-satunya Waltzing Waters di Indonesia. Pertunjukan pukul 14.00, 17.00 & 20.00 saat akhir pekan dan hari libur, diiringi lampu bergerak warna-warni dan dinding LED besar di belakang kolam. Pembagian 9 seksi (mahkota, jet tinggi, tirai air, lengkung, ayun silang, spinner, jet depan, cincin, dst.), jumlah nozzle, dan ukuran kolam diperkirakan dari video pertunjukan.',
     groups:[
       G_('decor','Dinding belakang','single',1,{deco:'wall',z:-3.4,width:16,maxH:12,color:'#2a2f33'}),
       G_('decor','Dinding LED','single',1,{deco:'sign',label:'GRAND INDONESIA',z:-3,y:2.2,width:14,maxH:6.5,color:'#dfe8f0'}),
       G_('decor','Balkon lantai atas','single',1,{deco:'wall',x:-10.5,z:2,y:6,width:8,maxH:1.1,rot:90,color:'#b89a6e'}),
-      G_('jet','Seksi 1 · Jet tinggi','line',9,{spacing:1.35,z:-1.6,maxH:11}),
+      ...[-4.4,-2.2,0,2.2,4.4].map((x,i)=>G_('jet',`Seksi 1 · Klaster kerucut ${i+1}`,'custom',9,{x,z:-1.6,maxH:i===2?11:9,pts:Array.from({length:9},(_,k)=>{const a=k/8*6.283;return k===8?[0,0,0,0,1]:[r3(Math.cos(a)*.28),r3(Math.sin(a)*.28),r3(a/DEGR),6,.55]})})),
       G_('jet','Seksi 2 · Tirai air','line',40,{spacing:.3,z:-.9,maxH:7}),
       G_('bloom','Seksi 3 · Mahkota (6)','custom',6,{pts:crowns,z:-1,maxH:3.2}),
       G_('arcjet','Seksi 4 · Jet lengkung','line',16,{spacing:.75,z:.2,maxH:4.5,tilt:36,tiltMode:'cross'}),
@@ -499,6 +499,7 @@ function template(k){
     groups:[
       G_('decor','Tebing & air terjun','single',1,{deco:'cliff',z:-15,width:66,maxH:14,color:'#8a8f86'}),
       G_('decor','Patung Merlion (31 m)','single',1,{deco:'statue',z:-42,y:12,width:9,maxH:31,color:'#e3d9c0'}),
+      G_('laser','Laser dari Merlion (Magical Sentosa)','single',1,{z:-40,y:38,maxH:160,tilt:-6,rot:180,beams:4,fan:30}),
       G_('decor','Papan SENTOSA','single',1,{deco:'sign',label:'SENTOSA',z:13.6,width:12,maxH:2.2,color:'#f2e6c8'}),
       G_('decor','Kolam teras','line',2,{deco:'barge',spacing:62,z:-4,y:.8,width:16,maxH:11,color:'#7c8790'}),
       G_('decor','Kolonade','line',2,{deco:'colonnade',spacing:66,z:7,width:12,maxH:6,color:'#e6dfcc'}),
@@ -539,6 +540,79 @@ function template(k){
       G_('laser','7 laser','line',7,{spacing:16,z:-16,y:5,maxH:180,tilt:9,rot:180,beams:6,fan:44}),
       G_('light','Lampu panggung','line',24,{spacing:5,z:-9,y:1,maxH:70,tilt:78}),
       G_('pyro','Kembang api','line',8,{spacing:15,z:-25,maxH:60})]};
+  }
+  if(k==='saloka'){
+    const fr=[];for(let i=0;i<34;i++)fr.push([r3(-19.8+i*1.2),5.2]);
+    return{basin:{shape:'rect',w:46,d:20},view:{x:0,y:4,z:44,tx:0,ty:9,tz:-6},
+    note:'Baru Klinthing Spectacular Show, Saloka Theme Park (Semarang): kolam persegi di depan tribun beratap kanopi melengkung (dicek dari citra satelit), kapal Baru Klinthing berlampu emas di kolam belakang dan bianglala Cakrawala menjulang di belakangnya. Dari video: layar air kipas di tengah (menutupi kapal), deret jet putih tinggi selebar kolam, menara jet biru/toska di kedua ujung, laser hijau, lampu LED biru di bibir kolam depan.',
+    groups:[G_('decor','Bianglala Cakrawala','single',1,{deco:'wheel',z:-24,width:5,maxH:34,color:'#ff8a3d'}),
+      G_('decor','Kapal Baru Klinthing','single',1,{deco:'ship',z:-11,width:22,maxH:14,color:'#e9a64a'}),
+      G_('decor','Tribun kanopi','single',1,{deco:'stage',z:20,width:48,maxH:6,color:'#d9d2c2'}),
+      G_('screen','Layar air kipas','single',1,{z:-6,width:24,maxH:12}),
+      G_('jet','Deret jet tinggi (34)','custom',34,{pts:fr,maxH:14}),
+      G_('jet','Menara jet kiri','line',6,{spacing:.6,x:-21,z:2,maxH:12,taper:.5}),
+      G_('jet','Menara jet kanan','line',6,{spacing:.6,x:21,z:2,maxH:12,taper:.5}),
+      G_('jet','Jet tengah','single',1,{z:-3,maxH:20}),
+      G_('swing','Jet ayun','line',16,{spacing:2.4,z:2,maxH:9}),
+      G_('mist','Kabut','line',14,{spacing:1.8,z:-4,maxH:2.5}),
+      G_('laser','Laser hijau','line',2,{spacing:30,z:-14,y:4,maxH:120,tilt:10,rot:180,beams:8,fan:50}),
+      G_('light','LED bibir kolam','line',24,{spacing:1.9,z:9.5,y:.1,maxH:20,tilt:80,beamAng:5,color:'#3f6bff'})]};
+  }
+  if(k==='bali'){
+    const rings=[];for(let i=0;i<7;i++)rings.push([r3(-12+i*4),-2]);
+    return{basin:polyB([[-36,14],[36,14],[40,-6],[30,-24],[-30,-24],[-40,-6]]),view:{x:0,y:4,z:46,tx:0,ty:10,tz:-6},
+    note:'Imajinasi Tirta, Taman Festival Bali (Padang Galak) — karya Georgia Fountain Company. Dari video highlight: layar air lebar dengan proyeksi (penyu, penari Bali/barong), deret jet tinggi bergradasi merah-ungu, jet raksasa tengah, laser hijau/kuning yang menggambar di layar, pola cincin & ombak yang diproyeksikan, kembang api kecil di samping. Ukuran danau perkiraan.',
+    groups:[G_('screen','Layar air utama','single',1,{z:-8,width:34,maxH:16}),
+      G_('jet','Deret jet tinggi','line',9,{spacing:4,z:-3,maxH:16,taper:-.4}),
+      G_('jet','Jet raksasa tengah','single',1,{z:-4,maxH:28}),
+      G_('dome','Bunga mahkota','custom',7,{pts:rings,maxH:4}),
+      G_('swing','Jet ayun','line',24,{spacing:2.2,z:2,maxH:10}),
+      G_('jet','Jet depan','line',40,{spacing:1.3,z:6,maxH:4}),
+      G_('mist','Kabut layar','line',20,{spacing:1.8,z:-6,maxH:3}),
+      G_('laser','Laser','line',2,{spacing:24,z:10,y:3,maxH:120,tilt:4,rot:0,beams:8,fan:50}),
+      G_('pyro','Kembang api samping','line',2,{spacing:60,z:-10,maxH:35}),
+      G_('decor','Pepohonan','line',5,{deco:'trees',spacing:22,z:-34,width:18,maxH:12,color:'#3f7a4c'})]};
+  }
+  if(k==='mbs'){
+    const fan=[];for(let i=0;i<8;i++){const x=-28+i*8;fan.push([x-1.2,0,0,24,1],[x+1.2,0,180,24,1])}
+    return{basin:polyB([[-70,10],[70,10],[70,-80],[-70,-80]]),view:{x:-8,y:9,z:105,tx:10,ty:48,tz:-150},
+    note:'Spectra / Wonder Full, Marina Bay Sands (Singapura): air mancur & layar kabut di teluk tepat di depan Event Plaza (penonton duduk di tangga plaza), hotel 3 menara + SkyPark di belakang kanan dengan laser & lampu sorot dari atap, museum ArtScience (teratai) di kiri. Dari video: pasangan jet bersilang membentuk X sepanjang deret, layar kabut lebar dengan proyeksi, lampu biru LED di bibir depan, laser hijau dari SkyPark menyapu teluk.',
+    groups:[G_('decor','Marina Bay Sands','single',1,{deco:'mbs',x:60,z:-320,width:110,maxH:195,color:'#c9d4dc'}),
+      G_('decor','ArtScience Museum (bentuk disederhanakan)','single',1,{deco:'statue',x:-90,z:-160,width:22,maxH:22,color:'#f0e6d8'}),
+      G_('screen','Layar kabut','single',1,{z:-10,width:60,maxH:18}),
+      G_('arcjet','Jet bersilang (X)','custom',16,{pts:fan,z:-2,maxH:14,tilt:24}),
+      G_('jet','Jet tinggi','line',9,{spacing:7,z:-6,maxH:30}),
+      G_('jet','Jet depan','line',50,{spacing:1.2,z:4,maxH:5}),
+      G_('mist','Kabut','line',30,{spacing:2,z:-8,maxH:3}),
+      G_('light','LED bibir depan','line',24,{spacing:5,z:8,y:.1,maxH:20,tilt:80,beamAng:5,color:'#2f6bff'}),
+      G_('laser','Laser SkyPark','line',6,{spacing:16,x:64,z:-318,y:196,maxH:500,tilt:-8,rot:0,beams:10,fan:70,color:'#3cff7a'}),
+      G_('light','Lampu sorot SkyPark','line',8,{spacing:13,x:64,z:-318,y:195,maxH:400,tilt:70,beamAng:3})]};
+  }
+  if(k==='tds'){
+    const barge=(nm,x,z)=>[G_('decor',nm,'single',1,{deco:'barge',x,z,width:14,maxH:9,color:'#6d7f8f'}),
+      G_('fan',nm+' · kipas kerang','line',4,{spacing:3,x,z,y:1.2,maxH:12}),G_('jet',nm+' · jet tengah','single',1,{x,z,y:1.2,maxH:22})];
+    return{basin:polyB([[-90,20],[90,20],[96,-60],[60,-130],[-60,-130],[-96,-60]]),view:{x:0,y:6,z:45,tx:0,ty:16,tz:-50},
+    note:'BraviSEAmo! (2004–2010), Mediterranean Harbor, Tokyo DisneySea: pertunjukan di teluk dengan gunung berapi Mount Prometheus di belakang (kawahnya menyemburkan api), dua kapal/tongkang ponton (Bellisea – air, Prometeo – api) dengan semburan kipas air seperti kerang dan jet tengah, api besar, lampu sorot ke langit dari tepian, kembang api. Posisi tongkang perkiraan dari video.',
+    groups:[G_('decor','Mount Prometheus','single',1,{deco:'volcano',z:-150,width:120,maxH:55,color:'#7a4a3a'}),
+      G_('fire','Api kawah','single',1,{z:-150,y:55,maxH:12}),
+      G_('decor','Fortress & pelabuhan','line',4,{deco:'castle',spacing:40,z:-110,width:24,maxH:18,color:'#d8b48a'}),
+      ...barge('Tongkang Bellisea',-28,-30),...barge('Tongkang Prometeo',28,-30),
+      G_('arcjet','Kipas air tepian','line',12,{spacing:12,z:-8,maxH:10,tilt:30,tiltMode:'out'}),
+      G_('fire','Api tongkang','line',6,{spacing:10,z:-40,y:1.2,maxH:14}),
+      G_('light','Lampu sorot tepian','line',6,{spacing:30,z:12,maxH:150,tilt:84}),
+      G_('pyro','Kembang api','line',5,{spacing:30,z:-130,maxH:70})]};
+  }
+  if(k==='dufan'){
+    return{basin:polyB([[-40,6],[40,6],[44,-10],[34,-30],[-34,-30],[-44,-10]]),view:{x:0,y:4,z:44,tx:0,ty:10,tz:-14},
+    note:'Fantastique Magic Fountain Show 1.0, Dunia Fantasi Ancol (Jakarta): gabungan teater & air mancur — panggung penari di depan penonton, kastil dengan projection mapping di sisi danau, layar air hijau/merah muda di tengah danau dengan deret jet berlampu merah muda di bibirnya, laser warna-warni ke arah penonton, asap panggung. Ukuran perkiraan dari video.',
+    groups:[G_('decor','Panggung penari','single',1,{deco:'stage',z:14,width:40,maxH:14,color:'#7a6a55'}),
+      G_('decor','Kastil (projection mapping)','single',1,{deco:'castle',x:-22,z:-36,width:26,maxH:24,color:'#e8c28a'}),
+      G_('screen','Layar air danau','single',1,{x:8,z:-18,width:34,maxH:14}),
+      G_('jet','Deret jet bibir layar','line',40,{spacing:.9,x:8,z:-13,maxH:5,color:'#ff4fa3'}),
+      G_('swing','Jet ayun','line',14,{spacing:2.4,x:8,z:-10,maxH:9}),
+      G_('mist','Asap panggung','line',12,{spacing:3,z:10,maxH:2}),
+      G_('laser','Laser ke penonton','line',3,{spacing:16,z:-22,y:4,maxH:90,tilt:-4,rot:0,beams:12,fan:80}),
+      G_('light','Lampu panggung','line',8,{spacing:5,z:20,y:6,maxH:30,tilt:-40,beamAng:10})]};
   }
   if(k==='wwlive'){
     const W=12,order=[19,13,8,18,16,12,15,7,14,4,24,2,3,25,21,5,11,10,9,1,28],gs=order.map((id,i)=>{const g=wwFormation(id,W,r3(-3.9+i*.4));g.color='#fff0d0';return g});
@@ -1483,6 +1557,10 @@ function decorMesh(g){
     case'island':{const sp=new THREE.SphereGeometry(1,28,10);sp.scale(w/2,h,w/3.2);sp.translate(0,-h*.35,0);solid(sp,false);const rim=[];for(let i=0;i<64;i++){const a=i/64*Math.PI*2,b=(i+1)/64*Math.PI*2;rim.push([Math.cos(a)*w/2*.94,.05,Math.sin(a)*w/3.2*.94],[Math.cos(b)*w/2*.94,.05,Math.sin(b)*w/3.2*.94])}line(rim);break}
     case'barge':solid(B(0,.6,0,w,1.2,h));break;
     case'wall':solid(B(0,h/2,0,w,h,.6));break;
+    case'mbs':{for(const sx of[-.36,0,.36]){solid(B(sx*w,h*.46,0,w*.13,h*.92,w*.09));solid(B(sx*w-w*.045,h*.4,w*.05,w*.04,h*.8,w*.04),false)}
+      const sp=new THREE.BoxGeometry(w*1.12,h*.05,w*.13);sp.translate(w*.04,h*.96,0);solid(sp);const em=new THREE.MeshBasicMaterial({color:0x000000});emis.push(em);grp.add(new THREE.Mesh(B(w*.04,h*.93,w*.07,w*1.1,h*.012,.2),em));break}
+    case'volcano':{const c=new THREE.ConeGeometry(w/2,h,9,1,true);c.translate(0,h/2,0);solid(c);const em=new THREE.MeshBasicMaterial({color:0x000000});emis.push(em);const t=new THREE.CylinderGeometry(w*.06,w*.08,h*.04,9);t.translate(0,h*.99,0);grp.add(new THREE.Mesh(t,em));break}
+    case'ship':{const hull=new THREE.BoxGeometry(w,h*.28,w*.28);hull.translate(0,h*.14,0);solid(hull);solid(B(-w*.42,h*.38,0,w*.16,h*.22,w*.26));solid(B(w*.3,h*.42,0,w*.22,h*.3,w*.24));const em=new THREE.MeshBasicMaterial({color:0x000000});emis.push(em);grp.add(new THREE.Mesh(B(0,h*.3,w*.141,w*.9,h*.04,.05),em));line([[0,h*.28,0],[0,h,0],[-w*.3,h*.35,0],[0,h*.9,0],[w*.25,h*.35,0]]);break}
     case'ceiling':{const d=w*.55,y=0,seg=[];const bm=new THREE.MeshLambertMaterial({color:new THREE.Color(g.color).multiplyScalar(.35)});
       for(const zz of[-d/2,d/2])solid(B(0,y,zz,w,.25,.25),false,bm);for(const xx of[-w/2,w/2])solid(B(xx,y,0,.25,.25,d),false,bm);
       const nx=Math.round(w/1.2),nz=Math.round(d/1.2);for(let i=0;i<=nx;i++){const x=-w/2+w*i/nx;seg.push([x,y,-d/2],[x,y,d/2])}for(let j=0;j<=nz;j++){const zz=-d/2+d*j/nz;seg.push([-w/2,y,zz],[w/2,y,zz])}
