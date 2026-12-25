@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.9.1",
+ "version": "4.9.2",
  "minShell": "4.0.0",
  "date": "2026-12-26",
- "label": "Koreo Tirta Cerita dibuat ulang dari video 4K (kamera penonton), diukur per elemen 10x per detik",
+ "label": "Tirta: garis gelombang & bloom Guangdong lurus, mist sprayer 6 baris, ring menara diperbesar, ujung garis gelombang melingkari ring pinggir, lampu sorot di tepi utara danau",
  "files": {
   "index.html": {
-   "sha256": "60b5544faaeec655e1030fbb6f004547bd17af91b3bc2c7951675eb2e933da86",
-   "bytes": 660671
+   "sha256": "4ca42905637a014c45d913012a1534e76f689054be5c550b42a535ccaa67d12c",
+   "bytes": 660918
   }
  }
 }

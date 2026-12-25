@@ -341,7 +341,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.9.1';
+const APP_VERSION='4.9.2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -488,21 +488,21 @@ function template(k){
     const ringAt=(cx,cz,r,n,ofs)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+(ofs||0);return[r3(cx+Math.cos(a)*r),r3(cz+Math.sin(a)*r)]});
     const lineP=(x0,x1,n,z)=>Array.from({length:n},(_,i)=>[r3(x0+(x1-x0)*i/(n-1)),z]);
     // garis gelombang depan (sisi kiri, dari ujung ke tengah), diukur dari titik-titik citra 2024
-    const WV=[[-62,0],[-58.7,-.2],[-55.7,1.6],[-52.7,3.3],[-49.3,5.2],[-45.7,6.4],[-41.8,7.3],[-37.5,7.8],[-33,7.5],[-28.3,6.6],[-25,5.2],[-21.6,3.5],[-18.3,.8],[-15.5,-1.3],[-12.5,-2.4]];
+    // ujung: melengkung lewat belakang ring jet pinggir; bagian naik dekat tengah dibuat lurus
+    const WV=[[-63.7,-2.8],[-61.6,-2.8],[-60.2,-1.8],[-59.2,-.4],[-55.7,1.6],[-52.7,3.3],[-49.3,5.2],[-45.7,6.4],[-41.8,7.3],[-37.5,7.8],[-33,7.5],[-28.3,6.6],[-25,5.2]];
     const wv=n=>{const L=[0];for(let i=1;i<WV.length;i++)L.push(L[i-1]+Math.hypot(WV[i][0]-WV[i-1][0],WV[i][1]-WV[i-1][1]));const T=L[L.length-1];return Array.from({length:n},(_,k)=>{const d=k/(n-1)*T;let i=1;while(i<L.length-1&&L[i]<d)i++;const f=(d-L[i-1])/(L[i]-L[i-1]);return[r3(WV[i-1][0]+(WV[i][0]-WV[i-1][0])*f),r3(WV[i-1][1]+(WV[i][1]-WV[i-1][1])*f)]})};
     // bagian tengah melingkari ring tengah lewat belakang (tidak memotong ring)
-    const WV2=[...WV,[-10,-4.3],[-7,-6.2],[-3.5,-7.1],[-0.6,-7.3]];
+    const WV2=[...WV,[-10,-4.3],[-7,-6.2],[-3.5,-7.1],[-0.6,-7.3]];const WVS=WV2.slice(4);
     const wvp=(n,P2)=>{const L=[0];for(let i=1;i<P2.length;i++)L.push(L[i-1]+Math.hypot(P2[i][0]-P2[i-1][0],P2[i][1]-P2[i-1][1]));const T=L[L.length-1];return Array.from({length:n},(_,k)=>{const d=k/(n-1)*T;let i=1;while(i<L.length-1&&L[i]<d)i++;const f=(d-L[i-1])/(L[i]-L[i-1]);return[r3(P2[i-1][0]+(P2[i][0]-P2[i-1][0])*f),r3(P2[i-1][1]+(P2[i][1]-P2[i-1][1])*f)]})};
     const wL=wvp(36,WV2),wR=wL.map(([x,z])=>[-x,z]).reverse();
-    const sL=wvp(36,WV2.map(([x,z])=>[x,z+.8])),sR=sL.map(([x,z])=>[-x,z]).reverse();
+    const sL=wvp(36,WVS.map(([x,z])=>[x,z+.8])),sR=sL.map(([x,z])=>[-x,z]).reverse();
     const o2=lineP(-33,33,24,-8.4),sh=lineP(-36,36,16,-13);
     // mist sprayer: 3 baris ke arah y (z -6,8 / -4,8 / -2,8), berhenti sebelum garis gelombang & tidak masuk area ring tengah
     const wavAll=[...wL,...sL];const msL=[];
-    for(const zr of [-6.8,-4.8,-2.8])for(let x=-33.5;x<-1;x+=1.4){const xx=r3(x);if(Math.hypot(xx,zr)<9||wavAll.some(([wx,wz])=>Math.hypot(wx-xx,wz-zr)<1.8))break;msL.push([xx,zr])}
+    for(const zr of [-7,-5.7,-4.4,-3.1,-1.8,-.5])for(let x=-33.5;x<-1;x+=1.4){const xx=r3(x);if(Math.hypot(xx,zr)<8||wavAll.some(([wx,wz])=>Math.hypot(wx-xx,wz-zr)<1.4))break;msL.push([xx,zr])}
     const msR=msL.map(([x,z])=>[-x,z]);
     // bloom Optimum (Guangdong): garis lengkung di depan garis gelombang; bloom Endora: satu baris lurus sejajar bloom tengah
-    const OPL=[[-25.3,8.46],[-22.5,7.71],[-19.6,7.14],[-16.7,6.17],[-15,5.43],[-13.6,4.86]];
-    const boL=wvp(6,OPL),boR=boL.map(([x,z])=>[-x,z]).reverse();
+    const boL=Array.from({length:6},(_,i)=>[r3(-25.3+11.7*i/5),r3(8.46-3.6*i/5)]),boR=boL.map(([x,z])=>[-x,z]).reverse();
     const OP={sys:'optimum'},EN={sys:'endora'};
     return{basin:Object.assign(polyB(TIRTA_LAKE),{islands:TIRTA_ISL,focus:[-75,75,-20,18]}),view:{x:0,y:6,z:80,tx:0,ty:11,tz:-6},
     note:'Tirta Cerita, TMII. Layout dari citra Google Earth (8 Agu 2023 & 22 Feb 2024), kiri-kanan simetris, ±130 m. Dua pemasok, sistem kontrol terpisah (bisa dipilih di tab Layout). Optimum Show (Guangdong): giant jet & bloom tengah, 3D oarsman 12 dalam cincin r 5,8 m, 2D oarsman 24 berjejer, 6 bloom (morning glory) per sisi, busur jet depan tengah. Endora: 2 layar air, shooter di belakang layar, mist sprayer, 5 bloom per sisi di belakang bloom Optimum, menara di ±42 m (jet tinggi + 3D oarsman + cincin single jet), ujung ±63 m (jet tinggi + 3D oarsman + spinner), garis gelombang 3D oarsman + single jet dari ujung sampai tengah. Tinggi jet diperkirakan dari video.',
@@ -523,12 +523,12 @@ function template(k){
       G_('swing','3D oarsman ring tengah (12)','custom',12,{pts:ringAt(0,0,5.8,12),maxH:18,tilt:0,tiltMode:'out',...OP}),
       G_('tulip','Bloom tengah Optimum Show','single',1,{z:1.2,maxH:8,...OP}),
       G_('jet','Busur jet depan tengah (28)','custom',28,{pts:Array.from({length:28},(_,i)=>{const x=-9.5+19*i/27;return[r3(x),r3(7.7-0.004*x*x)]}),maxH:10,...OP}),
-      G_('jet','Klaster 1D kiri (cincin, 12)','custom',12,{pts:ringAt(-42.4,0,4.8,12),maxH:12,...EN}),
-      G_('jet','Klaster 1D kanan (cincin, 12)','custom',12,{pts:ringAt(42.4,0,4.8,12),maxH:12,...EN}),
-      G_('swing','3D oarsman menara kiri (8)','custom',8,{pts:ringAt(-42.4,0,3.2,8),maxH:15,tilt:0,tiltMode:'out',...EN}),
-      G_('swing','3D oarsman menara kanan (8)','custom',8,{pts:ringAt(42.4,0,3.2,8),maxH:15,tilt:0,tiltMode:'out',...EN}),
-      G_('jet','Single jet dalam menara kiri (6)','custom',6,{pts:ringAt(-42.4,0,1.5,6,.52),maxH:20,...EN}),
-      G_('jet','Single jet dalam menara kanan (6)','custom',6,{pts:ringAt(42.4,0,1.5,6,.52),maxH:20,...EN}),
+      G_('jet','Klaster 1D kiri (cincin, 12)','custom',12,{pts:ringAt(-42.4,0,6.3,12),maxH:12,...EN}),
+      G_('jet','Klaster 1D kanan (cincin, 12)','custom',12,{pts:ringAt(42.4,0,6.3,12),maxH:12,...EN}),
+      G_('swing','3D oarsman menara kiri (8)','custom',8,{pts:ringAt(-42.4,0,4.2,8),maxH:15,tilt:0,tiltMode:'out',...EN}),
+      G_('swing','3D oarsman menara kanan (8)','custom',8,{pts:ringAt(42.4,0,4.2,8),maxH:15,tilt:0,tiltMode:'out',...EN}),
+      G_('jet','Single jet dalam menara kiri (6)','custom',6,{pts:ringAt(-42.4,0,2,6,.52),maxH:20,...EN}),
+      G_('jet','Single jet dalam menara kanan (6)','custom',6,{pts:ringAt(42.4,0,2,6,.52),maxH:20,...EN}),
       G_('jet','Jet tinggi menara kiri','single',1,{x:-42.4,z:0,maxH:30,...EN}),
       G_('jet','Jet tinggi menara kanan','single',1,{x:42.4,z:0,maxH:30,...EN}),
       G_('jet','Klaster ujung kiri (8)','custom',8,{pts:ringAt(-63,1,1.8,8),maxH:10,...EN}),
@@ -543,7 +543,7 @@ function template(k){
       G_('swing','Jet gelombang depan kanan (36)','custom',36,{pts:wR,maxH:9,tilt:30,tiltMode:'along',...EN}),
       G_('jet','Single jet gelombang kiri (36)','custom',36,{pts:sL,maxH:9,...EN}),
       G_('jet','Single jet gelombang kanan (36)','custom',36,{pts:sR,maxH:9,...EN}),
-      G_('light','Lampu sorot langit','custom',10,{pts:[...lineP(-66,-60,5,-3),...lineP(60,66,5,-3)],maxH:120,tilt:70,beamAng:3}),
+      G_('light','Lampu sorot langit','custom',10,{pts:[[-110.7,-88.4],[-81.0,-96.7],[-51.3,-105.1],[-30.5,-117.7],[-12.0,-146.4],[21.3,-150.8],[51.2,-142.9],[81.4,-143.4],[110.8,-151.2],[140.6,-159.4]],maxH:140,tilt:12,beamAng:3}),
       G_('drone','300 drone (lokasi asli: utara danau)','grid',300,{rows:10,spacing:3,x:-73,z:-255,y:95,width:120})]};
   }
   if(k==='sentosa'){
@@ -1966,7 +1966,7 @@ function basinBox(){const b=P.basin;if(b.shape==='poly'){let x0=1e9,x1=-1e9,z0=1
 function sizePlan(){const r=plan.getBoundingClientRect(),d=devicePixelRatio||1;pW=r.width;pH=r.height;plan.width=Math.max(1,pW*d);plan.height=Math.max(1,pH*d)}
 function gExtent(g){let m=1;for(const z of NOZ)if(z.gid===g.id)m=Math.max(m,Math.hypot(z.x-g.x,z.z-g.z));return m}
 function handlePos(g){const e=gExtent(g)+2,r=g.rot*Math.PI/180;return[g.x+Math.sin(r)*e,g.z-Math.cos(r)*e]}
-function planFit(){const bb=camBox();let x0=bb.x0,x1=bb.x1,z0=bb.z0,z1=bb.z1;for(const z of NOZ){const t=P.groups[z.gi].type;if(t==='drone')continue;x0=Math.min(x0,z.x);x1=Math.max(x1,z.x);z0=Math.min(z0,z.z);z1=Math.max(z1,z.z)}return{x0,x1,z0,z1}}
+function planFit(){const bb=camBox();let x0=bb.x0,x1=bb.x1,z0=bb.z0,z1=bb.z1;const foc=!!(P.basin&&P.basin.focus);for(const z of NOZ){const t=P.groups[z.gi].type;if(t==='drone'||(foc&&(t==='light'||t==='decor')))continue;x0=Math.min(x0,z.x);x1=Math.max(x1,z.x);z0=Math.min(z0,z.z);z1=Math.max(z1,z.z)}return{x0,x1,z0,z1}}
 function cssCol(col){return`rgb(${col.map(v=>Math.round(clamp(v,0,1)*255)).join(',')})`}
 function drawPlan(){
   if(!pW)sizePlan();const c=pctx,d=devicePixelRatio||1;c.setTransform(d,0,0,d,0,0);
