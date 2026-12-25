@@ -88,6 +88,9 @@ button,input,select{font:inherit;color:inherit}
 .gmore{margin-left:34px;color:var(--mute);font-size:12px;padding:4px 0}
 .wwrow{display:flex;gap:6px}.wwrow select{flex:1;min-width:0}
 #tlsp{width:1px}
+#tlhs{flex:none;position:relative;height:18px;background:#0b171c;border-top:1px solid var(--line);touch-action:none;cursor:pointer}
+#tlhsi{position:absolute;top:3px;height:12px;min-width:36px;border-radius:6px;background:#2f8fae;cursor:grab}
+#tlhsi:hover,#tlhsi.drag{background:#4cc0e0}#tlhsi.drag{cursor:grabbing}
 #tl{position:sticky;top:0}
 </style>
 <main class="work">
@@ -301,9 +304,10 @@ output{color:var(--aqua);font-weight:600;margin-left:4px}
     <button class="btn" id="btnUndo" title="Ctrl+Z">Urungkan</button>
     <button class="btn" id="btnRedo" title="Ctrl+Shift+Z">Ulangi</button>
     <span class="sp"></span>
-    <span class="tlhelp" title="Shift+gulir = geser waktu · Ctrl+gulir = zoom · Delete = hapus cue · Ctrl+D = duplikat">Klik lintasan kosong = cue baru · seret = geser · tarik ujung = durasi</span>
+    <span class="tlhelp" title="Bilah bawah / Shift+gulir = geser waktu kiri-kanan · Ctrl+gulir = zoom · Delete = hapus cue · Ctrl+D = duplikat">Klik lintasan kosong = cue baru · seret = geser · tarik ujung = durasi</span>
   </div>
   <div class="tlwrap" id="tlwrap"><canvas id="tl"></canvas><div id="tlsp"></div></div>
+  <div id="tlhs" title="Geser timeline ke kiri/kanan"><div id="tlhsi" role="scrollbar" aria-orientation="horizontal" aria-label="Geser timeline"></div></div>
 </section>
 </main>
 <div class="modal" id="projModal" hidden><div class="mpanel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
@@ -337,7 +341,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.8.1';
+const APP_VERSION='4.8.2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -497,8 +501,8 @@ function template(k){
       G_('decor','Mini Kalimantan (di belakang)','single',1,{deco:'stage',x:5,z:-48,width:120,maxH:50,color:'#2f5a35'}),
       G_('shooter','Shooter kiri (8)','custom',8,{pts:sh.slice(0,8),maxH:38,...EN}),
       G_('shooter','Shooter kanan (8)','custom',8,{pts:sh.slice(8),maxH:38,...EN}),
-      G_('screen','Layar air kiri','single',1,{x:-34,z:-10,y:12,width:46,maxH:19,...EN}),
-      G_('screen','Layar air kanan','single',1,{x:34,z:-10,y:12,width:46,maxH:19,...EN}),
+      G_('screen','Layar air kiri','single',1,{x:-34,z:-10,width:46,maxH:30,...EN}),
+      G_('screen','Layar air kanan','single',1,{x:34,z:-10,width:46,maxH:30,...EN}),
       G_('swing','2D oarsman kiri (12)','custom',12,{pts:o2.slice(0,12),maxH:12,tilt:24,tiltMode:'along',...OP}),
       G_('swing','2D oarsman kanan (12)','custom',12,{pts:o2.slice(12),maxH:12,tilt:24,tiltMode:'along',...OP}),
       G_('mist','Mist sprayer kiri (header)','custom',24,{pts:ms.slice(0,24),maxH:2.5,...EN}),
@@ -2031,7 +2035,15 @@ function sizeTL(){LW=tlwrap.clientWidth<640?96:150;tW=tlwrap.clientWidth;tFull=R
 function setZoomSlider(){$('#zoom').value=Math.log(pps/fitPps)/Math.log(600/fitPps)||0}
 function fitTL(){pps=fitPps;tlS=0;setZoomSlider();tlDirty=true}
 const LVC=['#16404c','#1d6274','#c46a3a','#ff5a6a'];
-function drawTL(){
+const tlhs=$('#tlhs'),tlhsi=$('#tlhsi');let hsDrag=null;
+function hsGeo(){const vis=(tW-LW)/pps,dur=Math.max(duration(),.001),tw=tlhs.clientWidth,th=Math.max(36,Math.min(tw,tw*vis/dur)),maxS=Math.max(0,dur-vis);return{tw,th,maxS}}
+function syncHS(){if(!tlhs)return;tlhs.style.marginLeft=LW+'px';const{tw,th,maxS}=hsGeo();tlhsi.style.width=th+'px';tlhsi.style.left=(maxS>0?(tw-th)*Math.min(1,tlS/maxS):0)+'px';tlhs.style.visibility=maxS>0?'visible':'hidden'}
+function hsTo(px){const{tw,th,maxS}=hsGeo();tlS=clamp((px/Math.max(1,tw-th))*maxS,0,maxS);tlDirty=true}
+tlhsi.addEventListener('pointerdown',e=>{e.stopPropagation();tlhsi.setPointerCapture(e.pointerId);hsDrag={x:e.clientX,l:parseFloat(tlhsi.style.left)||0};tlhsi.classList.add('drag')});
+tlhsi.addEventListener('pointermove',e=>{if(!hsDrag)return;hsTo(hsDrag.l+e.clientX-hsDrag.x)});
+const hsEnd=()=>{hsDrag=null;tlhsi.classList.remove('drag')};tlhsi.addEventListener('pointerup',hsEnd);tlhsi.addEventListener('pointercancel',hsEnd);
+tlhs.addEventListener('pointerdown',e=>{if(e.target!==tlhs)return;const r=tlhs.getBoundingClientRect(),{th}=hsGeo();hsTo(e.clientX-r.left-th/2)});
+function drawTL(){syncHS();
   const c=tctx,d=devicePixelRatio||1;c.setTransform(d,0,0,d,0,0);
   c.fillStyle='#071418';c.fillRect(0,0,tW,tH);
   const t0=tlS,t1=TT(tW),dur=duration();
@@ -2105,6 +2117,7 @@ tlwrap.addEventListener('wheel',e=>{
   else if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();tlS=clamp(tlS+(e.deltaX||e.deltaY)/pps,0,Math.max(0,duration()-(tW-LW)/pps));tlDirty=true}
 },{passive:false});
 tlwrap.addEventListener('scroll',()=>{tlDirty=true},{passive:true});
+tlhs.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;tlS=clamp(tlS+d/pps,0,Math.max(0,duration()-(tW-LW)/pps));tlDirty=true},{passive:false});
 $('#zoom').addEventListener('input',e=>{const mid=tlS+(tW-LW)/2/pps;pps=fitPps*Math.pow(600/fitPps,+e.target.value);tlS=Math.max(0,mid-(tW-LW)/2/pps);tlDirty=true});
 $('#btnFit').onclick=fitTL;
 $('#snap').onchange=e=>{ui.snap=e.target.value};

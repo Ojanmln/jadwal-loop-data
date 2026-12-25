@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.8.1",
+ "version": "4.8.2",
  "minShell": "4.0.0",
  "date": "2026-12-26",
- "label": "Tirta Cerita: bentuk fisik nozzle & pipa tampil di 3D, layar air & jet gelombang disesuaikan dengan rekaman live",
+ "label": "Layar air Tirta berdiri dari permukaan air (tidak melayang) + bilah geser kiri-kanan di timeline",
  "files": {
   "index.html": {
-   "sha256": "d38e251ed97fce17359f60db5efd84a40d550ab28a3ca698c72f84f233c1eb6d",
-   "bytes": 543068
+   "sha256": "724d01dc62d2f475d2d39a33fc0eeb44293877c0e009abaab0e35c0e0ee1b0d1",
+   "bytes": 544911
   }
  }
 }
