@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.9.2",
+ "version": "4.9.3",
  "minShell": "4.0.0",
  "date": "2026-12-26",
- "label": "Tirta: garis gelombang & bloom Guangdong lurus, mist sprayer 6 baris, ring menara diperbesar, ujung garis gelombang melingkari ring pinggir, lampu sorot di tepi utara danau",
+ "label": "Tirta: mist sprayer menyala serentak (+2 baris di belakang garis gelombang ring tengah), shooter pakai jeda isi ulang, garis gelombang dihaluskan",
  "files": {
   "index.html": {
-   "sha256": "4ca42905637a014c45d913012a1534e76f689054be5c550b42a535ccaa67d12c",
-   "bytes": 660918
+   "sha256": "1c2d4bdc037a73e7cba889bb16ba7c36b376a6043fe6b5ef324d66c5a364f5fd",
+   "bytes": 665198
   }
  }
 }
