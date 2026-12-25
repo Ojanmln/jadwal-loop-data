@@ -157,6 +157,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
     <button role="tab" data-tab="lagu" aria-selected="true">Lagu</button>
     <button role="tab" data-tab="layout" aria-selected="false">Layout</button>
     <button role="tab" data-tab="koreo" aria-selected="false">Koreo</button>
+    <button role="tab" data-tab="live" aria-selected="false">Live</button>
   </nav>
   <div class="pane" id="p-lagu">
     <label class="drop" id="drop"><input type="file" id="fileSong" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac"><b>Upload lagu</b><span>MP3, WAV, OGG, M4A · klik atau seret file ke sini</span></label>
@@ -182,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
     <h3>Kolam</h3>
     <div class="g2">
       <label class="fld">Bentuk<select id="bShape"><option value="rect">Persegi panjang</option><option value="oval">Oval</option><option value="circle">Lingkaran</option><option value="poly">Bentuk bebas (danau)</option></select></label>
-      <label class="fld">Template<select id="tpl"><option value="">Ganti template…</option><optgroup label="Air mancur nyata"><option value="gi">Waltzing Waters – Grand Indonesia</option><option value="ww">Waltzing Waters – 21 formasi standar</option><option value="tirta">Tirta Cerita – TMII</option><option value="sentosa">Sentosa Musical Fountain (1982–2007)</option><option value="sots">Songs of the Sea – Sentosa</option><option value="woc">World of Color – DCA</option><option value="aquanura">Aquanura – Efteling</option><option value="cascade">Disney Cascade of Lights</option></optgroup><optgroup label="Contoh"><option value="lapangan">Taman multimedia</option><option value="kota">Danau kota</option><option value="bundar">Kolam bundar</option><option value="garis">Panggung garis</option><option value="kosong">Kosong</option></optgroup></select></label>
+      <label class="fld">Template<select id="tpl"><option value="">Ganti template…</option><optgroup label="Air mancur nyata"><option value="gi">Waltzing Waters – Grand Indonesia</option><option value="ww">Waltzing Waters – 21 formasi standar</option><option value="wwlive">Waltzing Waters – panggung live</option><option value="tirta">Tirta Cerita – TMII</option><option value="sentosa">Sentosa Musical Fountain (1982–2007)</option><option value="sots">Songs of the Sea – Sentosa</option><option value="woc">World of Color – DCA</option><option value="aquanura">Aquanura – Efteling</option><option value="cascade">Disney Cascade of Lights</option></optgroup><optgroup label="Contoh"><option value="lapangan">Taman multimedia</option><option value="kota">Danau kota</option><option value="bundar">Kolam bundar</option><option value="garis">Panggung garis</option><option value="kosong">Kosong</option></optgroup></select></label>
       <label class="fld">Lebar (m)<input type="number" id="bW" min="6" max="200" step="1"></label>
       <label class="fld" id="bDwrap">Panjang (m)<input type="number" id="bD" min="4" max="200" step="1"></label>
     </div>
@@ -196,6 +197,24 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
     <div class="seltools" id="seltools"></div>
     <div class="glist" id="glist"></div>
     <div id="gedit"></div>
+  </div>
+  <div class="pane" id="p-live" hidden>
+    <p class="note">Mainkan air mancur secara langsung seperti operator Waltzing Waters — cukup ketuk atau klik tombol formasi, tanpa keyboard. Bisa sambil memutar lagu, dan permainanmu bisa direkam jadi koreo di timeline.</p>
+    <div class="g2" style="gap:8px"><button class="btn" id="lvStage" style="white-space:normal;line-height:1.2">Buka panggung Waltzing Waters</button><button class="btn" id="lvPlay" style="white-space:normal;line-height:1.2">▶ Putar lagu</button></div>
+    <h3>Gerakan</h3>
+    <div class="chips" id="lvFx"></div>
+    <h3>Warna lampu</h3>
+    <div class="chips sw" id="lvCol"></div>
+    <div class="g2">
+      <label class="fld">Tinggi <output id="lvHo">85%</output><input type="range" id="lvH" min="10" max="100" value="85"></label>
+      <label class="fld">Kecepatan gerak <output id="lvSo">1×</output><input type="range" id="lvS" min="0" max="4" step="1" value="2"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="lvMom"> Tahan untuk menyala (lepas = mati)</label>
+    <label class="check"><input type="checkbox" id="lvSolo" checked> Hanya permainan live (koreo di timeline tidak ikut jalan)</label>
+    <h3>Formasi <small id="lvCount"></small></h3>
+    <div class="pads" id="lvPads"></div>
+    <div class="row wrap lvbar"><button class="btn" id="lvAllOff">Semua mati</button><button class="btn" id="lvFinale">Finale (semua)</button><button class="btn rec" id="lvRec">● Rekam ke timeline</button></div>
+    <p class="note" id="lvInfo">Perubahan gerakan, warna, tinggi, dan kecepatan langsung berlaku ke formasi yang sedang menyala; tombol baru memakai pengaturan saat ditekan.</p>
   </div>
   <div class="pane" id="p-koreo" hidden>
     <div id="cedit"></div>
@@ -245,6 +264,16 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
 .lyrsum{margin:8px 0;font-size:13px;color:var(--mute)}.lyrsum b{color:#fff}.tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.tags span{font-size:12px;padding:2px 8px;border-radius:20px;background:#12333b;color:#dff}
 .lyrlist{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:3px;margin:6px 0}.lyrrow{display:grid;grid-template-columns:64px 1fr 30px;gap:4px;align-items:center}.lyrrow input{min-height:32px;padding:2px 6px;font-size:13px}.lyrrow button{min-height:32px;border:1px solid var(--line);background:#071419;border-radius:6px;color:#ffb4ac;cursor:pointer}
 .lyrrow.now input{border-color:var(--aqua)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.chips button{min-height:38px;padding:4px 12px;border:1px solid var(--line);background:#071419;color:#cfe5e9;border-radius:20px;cursor:pointer;font:inherit;font-size:13px}
+.chips button[aria-pressed=true]{border-color:var(--aqua);background:#0f3640;color:#fff}
+.chips.sw button{width:38px;padding:0;border-radius:50%;border-width:2px}.chips.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--aqua)}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:6px 0 10px}
+.pad{min-height:64px;border:1px solid var(--line);border-radius:12px;background:#0a1d23;color:#cfe5e9;font:inherit;font-size:13px;line-height:1.2;padding:6px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;transition:background .12s,transform .06s}
+.pad small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
+.pad.on{background:linear-gradient(180deg,var(--pc,#46dcff) 0%,#0a1d23 140%);color:#031014;border-color:#fff;font-weight:600}.pad.on small{color:#062028}
+.pad:active{transform:scale(.97)}
+.lvbar .btn{flex:1}#lvRec.on{background:#c0392b;color:#fff;border-color:#ff8a80}
+output{color:var(--aqua);font-weight:600;margin-left:4px}
 .modal{position:fixed;inset:0;background:rgba(0,6,8,.7);display:grid;place-items:center;z-index:15;padding:16px}.modal[hidden]{display:none}
 .mpanel{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mhead h2{margin:0;font-size:20px}
@@ -296,7 +325,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.2.0';
+const APP_VERSION='4.3.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -412,7 +441,7 @@ function wwFormation(id,W,z0){
   }
   return G_(ty,`WW #${id} ${f.n} (${P5.length})`,'custom',P5.length,Object.assign({pts:P5,z:z0||0,maxH:mh,tiltMode:'out'},o));
 }
-const TPL={lapangan:'Taman multimedia',gi:'Waltzing Waters – Grand Indonesia',ww:'Waltzing Waters – 21 formasi standar',tirta:'Tirta Cerita – TMII (2023)',sentosa:'Sentosa Musical Fountain (1982–2007)',sots:'Songs of the Sea – Sentosa (2007–2014)',woc:'World of Color – Disney California Adventure',aquanura:'Aquanura – Efteling',cascade:'Disney Cascade of Lights – Disney Adventure World',kota:'Danau kota',bundar:'Kolam bundar',garis:'Panggung garis',kosong:'Kosong'};
+const TPL={lapangan:'Taman multimedia',gi:'Waltzing Waters – Grand Indonesia',ww:'Waltzing Waters – 21 formasi standar',wwlive:'Waltzing Waters – panggung live',tirta:'Tirta Cerita – TMII (2023)',sentosa:'Sentosa Musical Fountain (1982–2007)',sots:'Songs of the Sea – Sentosa (2007–2014)',woc:'World of Color – Disney California Adventure',aquanura:'Aquanura – Efteling',cascade:'Disney Cascade of Lights – Disney Adventure World',kota:'Danau kota',bundar:'Kolam bundar',garis:'Panggung garis',kosong:'Kosong'};
 function template(k){
   if(k==='gi'){
     const crowns=[];for(let i=0;i<6;i++)crowns.push([r3(-5.5+i*2.2),1.4]);
@@ -502,6 +531,17 @@ function template(k){
       G_('laser','7 laser','line',7,{spacing:16,z:-16,y:5,maxH:180,tilt:9,rot:180,beams:6,fan:44}),
       G_('light','Lampu panggung','line',24,{spacing:5,z:-9,y:1,maxH:70,tilt:78}),
       G_('pyro','Kembang api','line',8,{spacing:15,z:-25,maxH:60})]};
+  }
+  if(k==='wwlive'){
+    const W=12,order=[19,13,8,18,16,12,7,14,4,2,3,25,5,10,1,28],gs=order.map((id,i)=>wwFormation(id,W,r3(-3.9+i*.5)));
+    return{basin:{shape:'rect',w:15,d:10},fine:true,view:{x:0,y:2.6,z:12.5,tx:0,ty:3,tz:-1.5},
+    note:'Panggung Waltzing Waters indoor untuk dimainkan langsung (tab Live): 16 formasi standar katalog Liquid Fireworks berderet dari belakang ke depan di panggung 12 m, dinding gelap, lampu sorot putih dari atas, dan tanaman di tepi depan seperti panggung pertunjukan aslinya. Semua tombol dimainkan dengan klik/sentuh.',
+    groups:[G_('decor','Dinding belakang','single',1,{deco:'wall',z:-5.4,width:17,maxH:9,color:'#14191c'}),
+      G_('decor','Dinding kiri','single',1,{deco:'wall',x:-8.4,z:0,rot:90,width:11,maxH:9,color:'#14191c'}),
+      G_('decor','Dinding kanan','single',1,{deco:'wall',x:8.4,z:0,rot:90,width:11,maxH:9,color:'#14191c'}),
+      ...gs,
+      G_('light','Lampu sorot atas','line',8,{spacing:1.8,z:2.5,y:7.5,maxH:12,tilt:-72,beamAng:10,color:'#fff4dd'}),
+      G_('decor','Tanaman tepi depan','line',2,{deco:'trees',spacing:13,z:5.3,width:1.6,maxH:1.1,color:'#5fae3a'})]};
   }
   if(k==='ww'){
     const W=12,order=[19,13,18,8,3,2,15,12,16,7,24,14,4,25,21,5,11,10,9,1,28],gs=order.map((id,i)=>wwFormation(id,W,r3(-4.2+i*.42)));
@@ -736,11 +776,11 @@ function envAt(band,t){
 }
 const ease=p=>p<.5?2*p*p:1-(-2*p+2)**2/2;
 function pitchAt(t){if(!AN||!AN.env||!AN.env.pitch)return null;const E=AN.env,i=Math.floor(t*E.rate);if(i<0||i>=E.pitch.length)return null;return{p:E.pitch[i],c:E.pconf[i]}}
-function evaluate(t,dt){
+function evaluate(t,dt,liveOnly){
   const bt=beatPos(t),act=new Map();
   for(const z of NOZ){
     const g=P.groups[z.gi];let c;
-    if(act.has(z.gi))c=act.get(z.gi);else{c=null;const list=byG.get(g.id);if(list)for(let i=list.length-1;i>=0;i--){const q=list[i];if(t>=q.s&&t<q.s+q.d){c=q;break}}act.set(z.gi,c)}
+    if(act.has(z.gi))c=act.get(z.gi);else{c=LIVE.on.get(g.id)||null;if(!c&&!liveOnly){const list=byG.get(g.id);if(list)for(let i=list.length-1;i>=0;i--){const q=list[i];if(t>=q.s&&t<q.s+q.d){c=q;break}}}act.set(z.gi,c)}
     let h=0,sw=0,tw=0,col=z.col;
     if(c){
       const info=cueInfo.get(c.id),N=z.n,k=z.k,u=t-c.s,p=clamp(u/c.d,0,1),H=c.h,x=(bt-info.b0)*c.sp,fl=Math.floor(x),fr=x-fl;
@@ -1348,7 +1388,7 @@ function emit(dt){
       continue;
     }
     if(a<.025){z.carry=0;continue}
-    z.carry+=(RATE[ty]||400)*q*rateScale*FR_*dt*(.35+.65*a);
+    z.carry+=(RATE[ty]||400)*q*rateScale*FR_*dt*(.35+.65*a)*(P.fine?.25+.75*(z.dens||1):1);
     const tp=g.taper||0,mid=(z.n-1)/2,df=mid>0?Math.abs(z.k-mid)/mid:0,hf=clamp(tp>=0?1-tp*df:1+tp*(1-df),.06,1);
     const H=g.maxH*a*hf*(z.hf||1),v0=Math.sqrt(2*G*H),tt=Math.tan((z.tl??g.tilt)*DEG),twr=(z.tw||0)*DEG,twc=Math.cos(twr),tws=Math.sin(twr),TXr=z.tx*twc-z.tz*tws,TZr=z.tx*tws+z.tz*twc,AXr=z.ax*twc-z.az*tws,AZr=z.ax*tws+z.az*twc;
     if(ty==='spinner')z.spin=(z.spin||0)+dt*2*Math.PI*.55*(z.cue?z.cue.sp:1);
@@ -1558,10 +1598,10 @@ function updGlow(){
     const fx=ty==='laser'||ty==='light';
     // kolam cahaya di permukaan air
     const yb=(g.y||0);p[j*3]=z.x;p[j*3+1]=yb+.06;p[j*3+2]=z.z;c[j*3]=col[0]*a;c[j*3+1]=col[1]*a;c[j*3+2]=col[2]*a;
-    s[j]=(fx||ty==='screen'||ty==='pyro'?0:(ty==='mist'?2.6:ty==='dome'?3.4:1.8)*(.3+a))*(P.fine?.35:1)*(.45+.55*(z.dens||1));al[j]=.2*(z.dens||1)**.7;
+    s[j]=(fx||ty==='screen'||ty==='pyro'?0:(ty==='mist'?2.6:ty==='dome'?3.4:1.8)*(.3+a))*(P.fine?.35:1)*(.45+.55*(z.dens||1));al[j]=.2*(z.dens||1)**1.1;
     // inti LED di mulut nozzle / lensa
     const k=j+1,sel=g.id===ui.selG&&(ui.selK===null||ui.selK===z.k);p[k*3]=z.x;p[k*3+1]=fx?g.y:yb+.1;p[k*3+2]=z.z;c[k*3]=col[0]*a*1.6;c[k*3+1]=col[1]*a*1.6;c[k*3+2]=col[2]*a*1.6;
-    s[k]=(P.fine&&fx?.4:1)*(ty==='drone'||ty==='decor'?(sel?1.2:0):ty==='screen'?(sel?1.2:0):fx?.9*(.3+a):(ty==='mist'?.8:.5)*(.3+a)*(.5+.5*(z.dens||1)));al[k]=fx?1:.35+.65*(z.dens||1);if(sel&&ui.mode==='3d'){c[k*3]=c[k*3+1]=c[k*3+2]=1.2;s[k]=Math.max(s[k],.9)}
+    s[k]=(P.fine&&fx?.4:1)*(ty==='drone'||ty==='decor'?(sel?1.2:0):ty==='screen'?(sel?1.2:0):fx?.9*(.3+a):(ty==='mist'?.8:.5)*(.3+a)*(.3+.7*(z.dens||1)));al[k]=fx?1:.15+.85*(z.dens||1)**1.3;if(sel&&ui.mode==='3d'){c[k*3]=c[k*3+1]=c[k*3+2]=1.2;s[k]=Math.max(s[k],.9)}
   });
   for(const k of['position','acol','size','alpha'])gGeo.attributes[k].needsUpdate=true;
 }
@@ -1810,7 +1850,7 @@ $('#btnFit').onclick=fitTL;
 $('#snap').onchange=e=>{ui.snap=e.target.value};
 
 /* ---------- panel ---------- */
-function setTab(t){ui.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['lagu','layout','koreo'].forEach(k=>$('#p-'+k).hidden=k!==t)}
+function setTab(t){const was=ui.tab;ui.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['lagu','layout','koreo','live'].forEach(k=>$('#p-'+k).hidden=k!==t);if(t==='live')renderLive();else if(was==='live')liveLeave()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 const opt=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
 $('#palette').innerHTML='<option value="auto">Otomatis (ikut mood lagu)</option>'+Object.entries(PALETTES).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');
@@ -2205,6 +2245,56 @@ $('#lyrAuto').onclick=async()=>{
 // lirik berjalan di layar pratinjau
 let lyrLast=-2;function updLyrLive(){const L=P.lyrics,el=$('#lyrLive');if(!L||!L.lines.length){if(lyrLast!==-2){el.hidden=true;lyrLast=-2}return}let k=-1;for(let i=0;i<L.lines.length;i++){const l=L.lines[i];if(curT>=l.s&&curT<l.e+.3){k=i;break}if(l.s>curT)break}
   if(k!==lyrLast){lyrLast=k;el.hidden=k<0;if(k>=0)el.textContent=L.lines[k].t;document.querySelectorAll('.lyrrow.now').forEach(r=>r.classList.remove('now'));const r=document.querySelector(`.lyrrow[data-i="${k}"]`);if(r)r.classList.add('now')}}
+
+/* ---------- LIVE: main air mancur langsung (tanpa keyboard) ---------- */
+const LIVE={solo:true,on:new Map(),t:0,fx:'hold',col:'#ffffff',cm:'solid',h:.85,sp:1,rec:null,open:new Map()};
+const LVFX=[['hold','Tahan'],['pulse','Lompat (jumping)'],['sweep','Ayun (swaying)'],['twist','Putar (twisting)'],['warp','Liuk (warping)'],['wave','Gelombang'],['chase','Kejar'],['rise','Naik pelan']];
+const LVCOL=[['#ffffff','Putih'],['#46a3ff','Biru'],['#ff3b3b','Merah'],['#3cff7a','Hijau'],['#ffd23f','Kuning'],['#c33cff','Ungu'],['#3ff0ff','Toska'],['#ff8a3d','Jingga'],['alt','Selang-seling beat'],['rain','Pelangi']];
+const LVSP=[.25,.5,1,2,4];
+$('#lvSolo').onchange=e=>{LIVE.solo=e.target.checked};
+const lvTime=()=>playing?curT:LIVE.t;
+function lvCue(g){const t=lvTime(),solid=LIVE.cm==='solid',id='live:'+g.id+':'+Math.round(t*1000)+':'+Math.random().toString(36).slice(2,5);
+  const c2=LIVE.cm==='alt'?(LIVE.col==='#ffffff'?'#46a3ff':'#ffffff'):'#ffffff';
+  const q={id,g:g.id,s:t,d:1e7,fx:LIVE.fx,h:LIVE.h,sp:LIVE.sp,cm:LIVE.cm,c:solid||LIVE.cm==='alt'?LIVE.col:'#ffffff',c2,band:'mid',md:'none',tx:''};
+  cueInfo.set(id,{c1:hex2rgb(q.c),c2:hex2rgb(q.c2),b0:beatPos(t)});return q}
+function lvRecClose(gid){const o=LIVE.open.get(gid);if(!o)return;LIVE.open.delete(gid);const e=curT;if(e-o.s>=.08)LIVE.rec.cues.push(Object.assign({},o,{id:uid(),s:r3(o.s),d:r3(e-o.s)}))}
+function lvRecOpen(gid,q){if(!LIVE.rec||!playing)return;LIVE.open.set(gid,{g:gid,s:curT,fx:q.fx,h:r3(q.h),sp:q.sp,cm:q.cm,c:q.c,c2:q.c2,band:'mid',md:'none',tx:''})}
+function lvSet(g,on){
+  if(on){const q=lvCue(g);if(LIVE.rec)lvRecClose(g.id);LIVE.on.set(g.id,q);lvRecOpen(g.id,q)}
+  else{LIVE.on.delete(g.id);if(LIVE.rec)lvRecClose(g.id)}
+  const b=document.querySelector(`.pad[data-g="${CSS.escape(g.id)}"]`);if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}lvCount()}
+function lvApplyActive(){for(const id of[...LIVE.on.keys()]){const g=P.groups.find(x=>x.id===id);if(g){const q=lvCue(g);if(LIVE.rec)lvRecClose(id);LIVE.on.set(id,q);lvRecOpen(id,q)}}}
+function lvCount(){const n=LIVE.on.size;$('#lvCount').textContent=n?`· ${n} menyala`:''}
+function lvGroups(){return P.groups.filter(g=>!['decor','screen'].includes(g.type))}
+function renderLive(){
+  $('#lvFx').innerHTML=LVFX.map(([k,n])=>`<button data-fx="${k}" aria-pressed="${LIVE.fx===k}">${n}</button>`).join('');
+  $('#lvCol').innerHTML=LVCOL.map(([k,n])=>{const bg=k==='alt'?'linear-gradient(90deg,#fff 50%,#46a3ff 50%)':k==='rain'?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':k;const on=k==='alt'||k==='rain'?LIVE.cm===k:LIVE.cm==='solid'&&LIVE.col===k;return`<button data-col="${k}" aria-pressed="${on}" title="${n}" aria-label="${n}" style="background:${bg}"></button>`}).join('');
+  const gs=lvGroups();
+  $('#lvPads').innerHTML=gs.length?gs.map(g=>{const on=LIVE.on.has(g.id),n=NOZ.filter(z=>z.gid===g.id).length;return`<button class="pad${on?' on':''}" data-g="${esc(g.id)}" aria-pressed="${on}" style="--pc:${esc(g.color==='#ffffff'?'#bfefff':g.color)}">${esc(g.name.replace(/^WW #\d+ /,'').replace(/\s*\(\d+\)$/,''))}<small>${esc(TYPES[g.type].name)}${n>1?' · '+n:''}</small></button>`}).join(''):'<div class="empty">Belum ada elemen. Tekan "Buka panggung Waltzing Waters" atau tambahkan elemen di tab Layout.</div>';
+  $('#lvPlay').textContent=playing?'❚❚ Jeda lagu':abuf?'▶ Putar lagu':'▶ Putar (tanpa lagu)';lvCount();
+}
+$('#lvFx').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;LIVE.fx=b.dataset.fx;lvApplyActive();renderLive()};
+$('#lvCol').onclick=e=>{const b=e.target.closest('[data-col]');if(!b)return;const k=b.dataset.col;if(k==='alt'||k==='rain')LIVE.cm=k;else{LIVE.cm='solid';LIVE.col=k}lvApplyActive();renderLive()};
+$('#lvH').oninput=e=>{LIVE.h=+e.target.value/100;$('#lvHo').textContent=e.target.value+'%'};$('#lvH').onchange=()=>lvApplyActive();
+$('#lvS').oninput=e=>{LIVE.sp=LVSP[+e.target.value];$('#lvSo').textContent=(LIVE.sp<1?LIVE.sp.toString().replace('0.',',').replace(/^,/,'0,'):LIVE.sp)+'×'};$('#lvS').onchange=()=>lvApplyActive();
+// tombol formasi: pointer (mouse/sentuh, bisa beberapa jari sekaligus)
+const lvHeld=new Map();
+$('#lvPads').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad');if(!b)return;e.preventDefault();const g=P.groups.find(x=>x.id===b.dataset.g);if(!g)return;
+  if($('#lvMom').checked){lvHeld.set(e.pointerId,g);try{b.setPointerCapture(e.pointerId)}catch(_){}lvSet(g,true)}else lvSet(g,!LIVE.on.has(g.id))});
+const lvUp=e=>{const g=lvHeld.get(e.pointerId);if(g){lvHeld.delete(e.pointerId);lvSet(g,false)}};
+$('#lvPads').addEventListener('pointerup',lvUp);$('#lvPads').addEventListener('pointercancel',lvUp);
+$('#lvPads').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pad')){e.preventDefault();e.stopPropagation();const g=P.groups.find(x=>x.id===e.target.dataset.g);if(g)lvSet(g,!LIVE.on.has(g.id))}});
+$('#lvAllOff').onclick=()=>{for(const id of[...LIVE.on.keys()]){const g=P.groups.find(x=>x.id===id);if(g)lvSet(g,false);else LIVE.on.delete(id)}lvCount()};
+$('#lvFinale').onclick=()=>{const keep=LIVE.fx;LIVE.fx=LIVE.fx==='hold'?'pulse':LIVE.fx;for(const g of lvGroups())lvSet(g,true);LIVE.fx=keep;toast('Finale: semua formasi menyala. Tekan "Semua mati" untuk menutup.')};
+$('#lvPlay').onclick=()=>{if(playing)pause();else{if(!abuf)LIVE.t=Math.max(LIVE.t,curT);play()}setTimeout(renderLive,50)};
+$('#lvRec').onclick=()=>{
+  if(LIVE.rec){for(const id of[...LIVE.open.keys()])lvRecClose(id);const cs=LIVE.rec.cues;LIVE.rec=null;$('#lvRec').classList.remove('on');$('#lvRec').textContent='● Rekam ke timeline';
+    if(cs.length){P.cues=P.cues.concat(cs);indexCues();commit();tlDirty=true;toast(`${cs.length} cue hasil permainan live masuk ke timeline (menimpa koreo lama di waktu yang sama). Ctrl+Z untuk mengurungkan.`)}else toast('Tidak ada yang terekam — rekaman hanya berjalan saat lagu diputar.');return}
+  LIVE.rec={cues:[]};$('#lvRec').classList.add('on');$('#lvRec').textContent='■ Stop rekam';
+  for(const[id,q]of LIVE.on)lvRecOpen(id,q);
+  if(!playing){play();setTimeout(renderLive,50)}toast('Merekam: semua tombol yang kamu mainkan saat lagu berjalan dicatat ke timeline.')};
+function liveLeave(){if(LIVE.rec)$('#lvRec').click();for(const id of[...LIVE.on.keys()])LIVE.on.delete(id);document.querySelectorAll('.pad.on').forEach(b=>b.classList.remove('on'))}
+$('#lvStage').onclick=()=>{liveLeave();applyTemplate('wwlive');commit();if(ui.mode!=='3d')switchMode('3d');renderLive();toast('Panggung Waltzing Waters siap — ketuk tombol formasi untuk mulai. Layout sebelumnya bisa dikembalikan dengan Ctrl+Z / Urungkan.')};
 function songInfo(){
   const el=$('#songInfo');
   if(abuf&&AN){el.innerHTML=`<b>${esc(P.song||'Lagu')}</b><div class="stats"><div><strong>${Math.round(AN.bpm)}</strong>BPM</div><div><strong>${AN.key?esc(AN.key.name):'–'}</strong>nada dasar</div><div><strong>${fmt0(abuf.duration)}</strong>durasi</div></div>${charHTML()}`;
@@ -2354,6 +2444,7 @@ addEventListener('keydown',e=>{
 });
 function rebuild(){
   if(typeof renderLyr==='function')renderLyr();
+  if(typeof LIVE!=='undefined'){for(const id of[...LIVE.on.keys()])if(!P.groups.some(g=>g.id===id))LIVE.on.delete(id);if(ui.tab==='live')renderLive()}
   $('#pname').value=P.name;indexCues();rebuildNozzles();if(R3.ready)buildBasin();renderLayout();renderCue();renderTempo();songInfo();sizeTL();tlDirty=true;
 }
 const ro=new ResizeObserver(()=>{resize3D();sizePlan();sizeTL()});ro.observe($('#stage'));ro.observe(tlwrap);
@@ -2364,7 +2455,8 @@ function frame(ts){
   const dt=Math.min(.05,lastTs?(ts-lastTs)/1000:.016);lastTs=ts;
   if(playing){curT=now();const d=duration();if(curT>=d){curT=d;pause();if(rec)stopRec()}
     const vis=(tW-LW)/pps;if(!tdrag&&(curT>tlS+vis*.95||curT<tlS)){tlS=Math.max(0,curT-vis*.05)}tlDirty=true}
-  evaluate(curT,dt);
+  if(LIVE.on.size||ui.tab==='live'){if(!playing)LIVE.t+=dt;else LIVE.t=curT}
+  const lvMode=ui.tab==='live';evaluate(lvMode&&!playing?LIVE.t:curT,dt,lvMode&&(!playing||LIVE.solo));
   if(R3.ready)render3D(dt,ui.mode==='3d');
   if(ui.mode==='plan')drawPlan();
   if(tlDirty)drawTL();updLyrLive();

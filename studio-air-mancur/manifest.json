@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.2.0",
+ "version": "4.3.0",
  "minShell": "4.0.0",
- "date": "2026-12-23",
- "label": "Analisis lirik: tempel lirik / file LRC atau dengar otomatis dengan AI; koreo ikut tema & kata kunci lirik, lirik tampil di layar air",
+ "date": "2026-12-25",
+ "label": "Mode Live: mainkan air mancur Waltzing Waters langsung dengan tombol sentuh/klik (tanpa keyboard), bisa direkam ke timeline; panggung Waltzing Waters indoor baru",
  "files": {
   "index.html": {
-   "sha256": "fbbe81d6d989c066bb8ce57433b94042810f592baec6304dfa859d3c1fe69aaf",
-   "bytes": 248783
+   "sha256": "7b05c8309da2786fb53d70facbebbb6faae4b7ff8c28e328e74f90fc46fe5582",
+   "bytes": 260200
   }
  }
 }
