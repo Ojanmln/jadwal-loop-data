@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.7.1",
+ "version": "4.8.0",
  "minShell": "4.0.0",
- "date": "2026-12-25",
- "label": "Tirta Cerita dibangun ulang sesuai versi pertunjukan sekarang (layout 100 m, koreo dari video 4K)",
+ "date": "2026-12-26",
+ "label": "Koreo Tirta Cerita dibuat ulang dari rekaman live TMII (diukur per elemen), shooter + efek suara, pilihan sistem Optimum/Endora",
  "files": {
   "index.html": {
-   "sha256": "fcf10acb89068884da522d3dcedba3843c7d885208f28be30719bd9014fa4327",
-   "bytes": 304659
+   "sha256": "4173d5cdbeaf6efb6fc508398921512fd15b429ae9073ae7319ded394a055738",
+   "bytes": 537144
   }
  }
 }
