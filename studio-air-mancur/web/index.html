@@ -182,7 +182,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
     <h3>Kolam</h3>
     <div class="g2">
       <label class="fld">Bentuk<select id="bShape"><option value="rect">Persegi panjang</option><option value="oval">Oval</option><option value="circle">Lingkaran</option><option value="poly">Bentuk bebas (danau)</option></select></label>
-      <label class="fld">Template<select id="tpl"><option value="">Ganti template…</option><optgroup label="Air mancur nyata"><option value="gi">Waltzing Waters – Grand Indonesia</option><option value="saloka">Baru Klinthing – Saloka</option><option value="bali">Imajinasi Tirta – Taman Festival Bali</option><option value="mbs">Spectra / Wonder Full – Marina Bay Sands</option><option value="tds">BraviSEAmo! – Tokyo DisneySea</option><option value="dufan">Fantastique – Dufan Ancol</option><option value="ww">Waltzing Waters – 21 formasi standar</option><option value="wwlive">Waltzing Waters – panggung live</option><option value="tirta">Tirta Cerita – TMII</option><option value="sentosa">Sentosa Musical Fountain (1982–2007)</option><option value="sots">Songs of the Sea – Sentosa</option><option value="woc">World of Color – DCA</option><option value="aquanura">Aquanura – Efteling</option><option value="cascade">Disney Cascade of Lights</option></optgroup><optgroup label="Contoh"><option value="lapangan">Taman multimedia</option><option value="kota">Danau kota</option><option value="bundar">Kolam bundar</option><option value="garis">Panggung garis</option><option value="kosong">Kosong</option></optgroup></select></label>
+      <label class="fld">Template<select id="tpl"><option value="">Ganti template…</option><optgroup label="Air mancur nyata"><option value="gi">Waltzing Waters – Grand Indonesia</option><option value="saloka">Baru Klinthing – Saloka</option><option value="bali">Imajinasi Tirta – Taman Festival Bali</option><option value="mbs">Spectra / Wonder Full – Marina Bay Sands</option><option value="tds">BraviSEAmo! – Tokyo DisneySea</option><option value="dufan">Fantastique – Dufan Ancol</option><option value="ww">Waltzing Waters – 21 formasi standar</option><option value="wwlive">Waltzing Waters – panggung live</option><option value="tirta">Tirta Cerita – TMII</option><option value="tirtashow">Tirta Cerita – TMII + koreo asli (soundtrack 24:01)</option><option value="sentosa">Sentosa Musical Fountain (1982–2007)</option><option value="sots">Songs of the Sea – Sentosa</option><option value="woc">World of Color – DCA</option><option value="aquanura">Aquanura – Efteling</option><option value="cascade">Disney Cascade of Lights</option></optgroup><optgroup label="Contoh"><option value="lapangan">Taman multimedia</option><option value="kota">Danau kota</option><option value="bundar">Kolam bundar</option><option value="garis">Panggung garis</option><option value="kosong">Kosong</option></optgroup></select></label>
       <label class="fld">Lebar (m)<input type="number" id="bW" min="6" max="200" step="1"></label>
       <label class="fld" id="bDwrap">Panjang (m)<input type="number" id="bD" min="4" max="200" step="1"></label>
     </div>
@@ -314,6 +314,11 @@ output{color:var(--aqua);font-weight:600;margin-left:4px}
   <div class="row wrap"><button class="btn" id="pExport">Ekspor file proyek</button><label class="btn">Impor file proyek<input type="file" id="pImport" accept=".json,application/json" hidden></label></div>
   <p class="note" id="verInfo"></p>
 </div></div>
+<div class="modal" id="closeModal" hidden><div class="mpanel" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="mhead"><h2 id="cTitle">Simpan proyek sebelum keluar?</h2></div>
+  <p id="cText">Ada perubahan yang belum disimpan. Kalau tidak disimpan, semua perubahan hilang saat aplikasi ditutup — aplikasi selalu mulai dari proyek baru saat dibuka lagi.</p>
+  <div class="row wrap"><button class="btn primary" id="cSave">Simpan lalu keluar</button><button class="btn danger" id="cDiscard">Jangan simpan</button><button class="btn" id="cCancel">Batal</button></div>
+</div></div>
 <div class="modal" id="updModal" hidden><div class="mpanel" role="dialog" aria-modal="true" aria-labelledby="uTitle">
   <div class="mhead"><h2 id="uTitle">Pembaruan tersedia</h2><button class="ib" id="uClose" aria-label="Tutup">✕</button></div>
   <p id="uText"></p>
@@ -329,7 +334,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='4.6.1';
+const APP_VERSION='4.7.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -446,7 +451,7 @@ function wwFormation(id,W,z0){
   }
   return G_(ty,`WW #${id} ${f.n} (${P5.length})`,'custom',P5.length,Object.assign({pts:P5,z:z0||0,maxH:mh,tiltMode:'out'},o));
 }
-const TPL={lapangan:'Taman multimedia',gi:'Waltzing Waters – Grand Indonesia',ww:'Waltzing Waters – 21 formasi standar',wwlive:'Waltzing Waters – panggung live',tirta:'Tirta Cerita – TMII (2023)',saloka:'Baru Klinthing – Saloka',bali:'Imajinasi Tirta – Taman Festival Bali',mbs:'Spectra / Wonder Full – Marina Bay Sands',tds:'BraviSEAmo! – Tokyo DisneySea',dufan:'Fantastique – Dufan Ancol',sentosa:'Sentosa Musical Fountain (1982–2007)',sots:'Songs of the Sea – Sentosa (2007–2014)',woc:'World of Color – Disney California Adventure',aquanura:'Aquanura – Efteling',cascade:'Disney Cascade of Lights – Disney Adventure World',kota:'Danau kota',bundar:'Kolam bundar',garis:'Panggung garis',kosong:'Kosong'};
+const TPL={lapangan:'Taman multimedia',gi:'Waltzing Waters – Grand Indonesia',ww:'Waltzing Waters – 21 formasi standar',wwlive:'Waltzing Waters – panggung live',tirta:'Tirta Cerita – TMII (2023)',tirtashow:'Tirta Cerita + koreo asli',saloka:'Baru Klinthing – Saloka',bali:'Imajinasi Tirta – Taman Festival Bali',mbs:'Spectra / Wonder Full – Marina Bay Sands',tds:'BraviSEAmo! – Tokyo DisneySea',dufan:'Fantastique – Dufan Ancol',sentosa:'Sentosa Musical Fountain (1982–2007)',sots:'Songs of the Sea – Sentosa (2007–2014)',woc:'World of Color – Disney California Adventure',aquanura:'Aquanura – Efteling',cascade:'Disney Cascade of Lights – Disney Adventure World',kota:'Danau kota',bundar:'Kolam bundar',garis:'Panggung garis',kosong:'Kosong'};
 function template(k){
   if(k==='gi'){
     const crowns=[];for(let i=0;i<6;i++)crowns.push([r3(-5.5+i*2.2),1.4]);
@@ -468,29 +473,35 @@ function template(k){
       G_('light','Lampu bergerak atrium','line',6,{spacing:3,z:4,y:9,maxH:20,tilt:-50,beamAng:8})]};
   }
   if(k==='tirta'){
-    return{basin:polyB([[-125,24],[125,24],[130,0],[122,-40],[92,-75],[40,-92],[-30,-90],[-88,-72],[-122,-36],[-130,0]]),view:{x:0,y:5,z:72,tx:0,ty:10,tz:-6},
-    note:'Danau Archipelago TMII (dicek dari citra satelit Google Maps): panggung air di alur sempit antara tepi selatan (area penonton/lapangan Tirta Cerita) dan miniatur Pulau Jawa yang memanjang tepat di belakangnya; Kalimantan & Sulawesi lebih jauh di utara. Dari video: dua layar air dengan jet raksasa di tengahnya, deret jet berwarna sepanjang alur, menara jet di kedua ujung, deret jet lengkung keemasan, lampu sorot ke langit, dan drone di atas layar. Data resmi: 600 nozzle berlampu, dual water screen 30×15 m, 4 proyektor 20.000 lumen, ±300 drone. Susunan baris (jet depan, jet lengkung, kipas V, jet tinggi di kiri-kanan layar, api) disusun dari rekaman video pertunjukan; jarak & jumlah per baris adalah perkiraan.',
+    // Busur diukur dari gambar tata letak Optimum Show (15 Juli 2023): 1 px = 0,40 m, titik 0 = tengah busur, +z = ke penonton (selatan)
+    const ARC=[[190,363],[198,359.5],[206,361],[214,362],[222,364],[230,369.5],[238,376.5],[246,381.5],[254,385.5],[262,388.5],[270,390],[278,392],[290,391],[298,391],[306,389],[314,386],[322,383],[330,383],[338,384.5],[346,387.5],[354,394]].map(([px,py])=>[r3((px-274)*.4),r3((py-391)*.4)]);
+    const arcZ=x=>{for(let i=0;i<ARC.length-1;i++){const[a0,b0]=ARC[i],[a1,b1]=ARC[i+1];if(x<=a1||i===ARC.length-2){const f=clamp((x-a0)/(a1-a0),0,1);return b0+(b1-b0)*f}}return 0};
+    const row=(x0,x1,n,dz)=>Array.from({length:n},(_,i)=>{const x=n>1?x0+(x1-x0)*i/(n-1):x0;return[r3(x),r3(arcZ(x)+dz)]});
+    const ring=[];for(let i=0;i<12;i++){const a2=i/12*Math.PI*2;ring.push([r3(Math.cos(a2)*6),r3(-9.6+Math.sin(a2)*6)])}
+    return{basin:polyB([[-95,36],[95,36],[100,-20],[80,-70],[-80,-70],[-100,-20]]),view:{x:0,y:5.5,z:46,tx:0,ty:9,tz:-8},
+    note:'Tirta Cerita, Danau Archipelago TMII — dibangun Guangdong Optimum Show (gambar tata letak 15 Juli 2023, dipasang Agustus 2023, diresmikan 1 September 2023). Data pembuat: busur dangkal 66 × 20 m di atas platform di dasar danau, klaster tengah berjari-jari 6 m, 78 unit — 1 jet tengah DN100 setinggi 58 m (pompa 45 kW), 12 set jet digital 3D hingga 18 m, 24 set jet digital 1D hingga 12 m, 28 running jet DN25 2–5 m, 12 morning glory, 1 multi-form vario jet hingga 6 m; 160 lampu DMX512 bawah air; 2 layar air proyeksi berbentuk kubah (siaran pers: 30 × 15 m, 4 proyektor 20.000 lumen); 300 drone. Posisi dari video Pre-Premiere (kamera tetap di promenade): layar kiri & kanan berpusat ±17 m dari tengah, masing-masing 6 morning glory di sisi kiri (−31…−12 m) dan kanan (+12…+31 m), jet tengah dengan lampu di bawahnya di titik tengah. Pertunjukan memakai sisi kiri & kanan secara bergantian: saat satu layar memutar cerita, jet di sisi lain menari — karena itu jet 1D, running jet dan morning glory dibagi kiri/kanan. Pilih "Tirta Cerita – TMII + koreo asli" lalu upload soundtrack album (24:01) untuk koreo hasil rekonstruksi video yang sinkron dengan lagu.',
     groups:[
-      G_('screen','Layar air kiri (30×15 m)','single',1,{x:-15.5,z:-6,width:30,maxH:15}),
-      G_('screen','Layar air kanan (30×15 m)','single',1,{x:15.5,z:-6,width:30,maxH:15}),
-      G_('jet','Jet mikro depan','grid',220,{rows:2,spacing:1.3,z:12.5,maxH:2.5}),
-      G_('jet','Jet depan','line',120,{spacing:1.25,z:9.5,maxH:5}),
-      G_('arcjet','Jet lengkung','line',60,{spacing:2.4,z:6.5,maxH:6,tilt:38,tiltMode:'cross'}),
-      G_('swing','Jet ayun','line',40,{spacing:3.5,z:3,maxH:12}),
-      G_('fan','Kipas V','line',14,{spacing:10,z:1,maxH:10}),
-      G_('bloom','Bunga','line',12,{spacing:12,z:4.5,maxH:4}),
-      G_('jet','Jet tinggi kiri','line',16,{spacing:1.4,x:-48,z:-2,maxH:22,taper:.5}),
-      G_('jet','Jet tinggi kanan','line',16,{spacing:1.4,x:48,z:-2,maxH:22,taper:.5}),
-      G_('jet','Jet tengah','line',24,{spacing:1.3,z:-1,maxH:16,taper:.4}),
-      G_('jet','Jet raksasa tengah (antara dua layar)','single',1,{z:-4,maxH:32}),
-      G_('mist','Kabut dasar layar','line',80,{spacing:1.8,z:-3.5,maxH:3}),
-      G_('fire','Api','line',4,{spacing:30,z:0,maxH:8}),
-      G_('light','Lampu sorot','line',10,{spacing:14,z:-12,maxH:70,tilt:76}),
-      G_('drone','Drone (300)','grid',300,{rows:10,spacing:3,z:-25,y:55,width:95}),
-      G_('decor','Miniatur Pulau Jawa (tepat di belakang panggung air)','single',1,{deco:'island',x:-10,z:-30,width:150,maxH:2,color:'#4f8a5c'}),
-      G_('decor','Miniatur Pulau Kalimantan','single',1,{deco:'island',x:-30,z:-95,width:80,maxH:3,color:'#4f8a5c'}),
-      G_('decor','Miniatur Pulau Sulawesi','single',1,{deco:'island',x:60,z:-80,width:50,maxH:2.5,color:'#4f8a5c'}),
-      G_('decor','Pepohonan','line',7,{deco:'trees',spacing:34,z:-98,width:30,maxH:14,color:'#3f7a4c'})]};
+      G_('decor','Mini Jawa (di depan panggung air)','single',1,{deco:'stage',x:15,z:21,width:200,maxH:19,color:'#2f5a35'}),
+      G_('decor','Mini Kalimantan','single',1,{deco:'stage',x:13,z:-75,width:113,maxH:106,color:'#2f5a35'}),
+      G_('decor','Mini Sumatra','single',1,{deco:'stage',x:-125,z:-40,width:50,maxH:90,color:'#2f5a35'}),
+      G_('decor','Mini Sulawesi','single',1,{deco:'stage',x:125,z:-45,width:45,maxH:80,color:'#2f5a35'}),
+      G_('decor','Promenade penonton','single',1,{deco:'stage',z:38,width:190,maxH:5,color:'#9a958a'}),
+      G_('screen','Layar air kiri','single',1,{x:-17,z:r3(arcZ(-17)-1.5),width:26,maxH:14.6}),
+      G_('screen','Layar air kanan','single',1,{x:17,z:r3(arcZ(17)-1.5),width:26,maxH:14.6}),
+      G_('jet','Jet tengah DN100 (58 m)','single',1,{z:-9.6,maxH:58}),
+      G_('swing','12 jet digital 3D (18 m)','custom',12,{pts:ring,maxH:18,tilt:12,tiltMode:'out'}),
+      G_('jet','Jet digital 1D kiri (12)','custom',12,{pts:row(-32,-3,12,0),maxH:12}),
+      G_('jet','Jet digital 1D kanan (12)','custom',12,{pts:row(3,32,12,0),maxH:12}),
+      G_('arcjet','Running jet kiri (14)','custom',14,{pts:row(-33,-3.5,14,1.2),maxH:5,tilt:30,tiltMode:'along'}),
+      G_('arcjet','Running jet kanan (14)','custom',14,{pts:row(3.5,33,14,1.2),maxH:5,tilt:30,tiltMode:'along'}),
+      G_('tulip','Morning glory kiri (6)','custom',6,{pts:row(-31,-12,6,2.4),maxH:2.2}),
+      G_('tulip','Morning glory kanan (6)','custom',6,{pts:row(12,31,6,2.4),maxH:2.2}),
+      G_('dome','Multi-form vario jet (6 m)','single',1,{z:2.6,maxH:6}),
+      G_('mist','Kabut dasar layar','custom',30,{pts:row(-30,30,30,-1.6),maxH:2.5}),
+      G_('light','Lampu sorot (beam)','custom',10,{pts:row(-34,34,10,-3),maxH:120,tilt:78,beamAng:3}),
+      G_('jet','Jet tepi danau kiri (lama)','line',3,{spacing:1.2,x:-62,z:-4,maxH:10,color:'#3f6bff'}),
+      G_('jet','Jet tepi danau kanan (lama)','line',3,{spacing:1.2,x:62,z:-4,maxH:10,color:'#3f6bff'}),
+      G_('drone','300 drone','grid',300,{rows:10,spacing:3,z:-20,y:55,width:95})]};
   }
   if(k==='sentosa'){
     return{basin:polyB([[-22,-10],[22,-10],[22,-2],[19,4],[13,9],[5,11.5],[-5,11.5],[-13,9],[-19,4],[-22,-2]]),view:{x:0,y:9,z:50,tx:0,ty:12,tz:-12},
@@ -879,6 +890,25 @@ function rebuildNozzles(){
   if(R3.ready){buildGlow();buildScreens();buildDecor();buildDrones()}
 }
 
+
+/* ---------- koreo asli Tirta Cerita (rekonstruksi video Pre-Premiere 2023, sinkron soundtrack album 24:01) ---------- */
+const TIRTA_SHOW_DUR=1441.2,TIRTA_NAMES={"SL":"Layar air kiri","SR":"Layar air kanan","C":"Jet tengah DN100 (58 m)","R3":"12 jet digital 3D (18 m)","JL":"Jet digital 1D kiri (12)","JR":"Jet digital 1D kanan (12)","RL":"Running jet kiri (14)","RR":"Running jet kanan (14)","ML":"Morning glory kiri (6)","MR":"Morning glory kanan (6)","V":"Multi-form vario jet (6 m)","MI":"Kabut dasar layar","B":"Lampu sorot (beam)","OL":"Jet tepi danau kiri (lama)","OR":"Jet tepi danau kanan (lama)","D":"300 drone"},TIRTA_CUES=[["OL",0,156.5,"wave",0.7,0.5,"grad","#2c62ff","#3fd2ff","none",""],["OR",0,156.5,"wave",0.7,0.5,"grad","#2c62ff","#3fd2ff","none",""],["ML",2,148,"hold",0.35,1,"grad","#25e6c4","#2c62ff","none",""],["MR",2,148,"hold",0.35,1,"grad","#25e6c4","#2c62ff","none",""],["RL",8,142,"wave",0.35,0.5,"grad","#3fd2ff","#2c62ff","none",""],["RR",8,142,"wave",0.35,0.5,"grad","#3fd2ff","#2c62ff","none",""],["RL",150,6.5,"fall",0.35,1,"solid","#3fd2ff","#ffffff","none",""],["RR",150,6.5,"fall",0.35,1,"solid","#3fd2ff","#ffffff","none",""],["ML",150,6.5,"fall",0.35,1,"solid","#25e6c4","#ffffff","none",""],["MR",150,6.5,"fall",0.35,1,"solid","#25e6c4","#ffffff","none",""],["C",163.3,7.2,"rise",0.25,1,"grad","#ffffff","#fff1c9","none",""],["C",164.77,0.6,"burst",0.35,1,"solid","#ffffff","#ffffff","none",""],["C",170.5,17.5,"hold",0.9,1,"grad","#ffb230","#ffffff","none",""],["R3",170.5,17.5,"sweep",0.9,0.5,"grad","#ffb230","#ffe04a","none",""],["JL",170.5,17.5,"wave",0.85,1,"grad","#ffb230","#ffe04a","none",""],["JR",170.5,17.5,"wave",0.85,1,"grad","#ffe04a","#ffb230","none",""],["RL",170.5,17.5,"pulse",0.8,1,"solid","#ffb230","#ffffff","none",""],["RR",170.5,17.5,"pulse",0.8,1,"solid","#ffb230","#ffffff","none",""],["ML",170.5,17.5,"hold",0.9,1,"solid","#ffb230","#ffffff","none",""],["MR",170.5,17.5,"hold",0.9,1,"solid","#ffb230","#ffffff","none",""],["C",188,9.5,"hold",0.75,1,"grad","#2c62ff","#3fd2ff","none",""],["R3",188,9.5,"warp",0.8,1,"grad","#2c62ff","#3fd2ff","none",""],["JL",188,9.5,"hold",0.7,1,"grad","#2c62ff","#9466ff","none",""],["JR",188,9.5,"hold",0.7,1,"grad","#9466ff","#2c62ff","none",""],["RL",188,9.5,"hold",0.7,1,"solid","#2c62ff","#ffffff","none",""],["RR",188,9.5,"hold",0.7,1,"solid","#2c62ff","#ffffff","none",""],["ML",188,9.5,"hold",0.8,1,"solid","#3fd2ff","#ffffff","none",""],["MR",188,9.5,"hold",0.8,1,"solid","#3fd2ff","#ffffff","none",""],["R3",197.5,18.5,"twist",0.85,0.5,"grad","#3fd2ff","#2c62ff","none",""],["JL",197.5,18.5,"chase",0.55,1,"grad","#2c62ff","#3fd2ff","none",""],["JR",197.5,18.5,"chase",0.55,1,"grad","#3fd2ff","#2c62ff","none",""],["RL",197.5,18.5,"hold",0.5,1,"solid","#2c62ff","#ffffff","none",""],["RR",197.5,18.5,"hold",0.5,1,"solid","#2c62ff","#ffffff","none",""],["V",197.5,18.5,"pulse",0.9,1,"solid","#3fd2ff","#ffffff","none",""],["C",216,8.5,"hold",0.18,1,"solid","#b98cff","#ffffff","none",""],["RL",216,8.5,"alternate",0.45,1,"solid","#9466ff","#ffffff","none",""],["RR",216,8.5,"alternate",0.45,1,"solid","#9466ff","#ffffff","none",""],["R3",224.5,17.0,"warp",0.7,1,"grad","#22f07a","#25e6c4","none",""],["JL",224.5,17.0,"sweep",0.4,1,"solid","#22f07a","#ffffff","none",""],["JR",224.5,17.0,"sweep",0.4,1,"solid","#22f07a","#ffffff","none",""],["RL",224.5,17.0,"wave",0.75,1,"grad","#22f07a","#25e6c4","none",""],["RR",224.5,17.0,"wave",0.75,1,"grad","#25e6c4","#22f07a","none",""],["RL",241.5,9.5,"hold",0.5,1,"solid","#ff9326","#ffffff","none",""],["RR",241.5,9.5,"hold",0.5,1,"solid","#ff9326","#ffffff","none",""],["ML",241.5,9.5,"pulse",1,1,"grad","#ff6a12","#ff9326","none",""],["MR",241.5,9.5,"pulse",1,1,"grad","#ff9326","#ff6a12","none",""],["V",241.5,9.5,"hold",0.8,1,"solid","#ff6a12","#ffffff","none",""],["C",251,9,"hold",0.7,1,"solid","#ffffff","#ffffff","none",""],["JL",251,9,"rise",1,1,"solid","#ffffff","#ffffff","none",""],["JR",251,9,"rise",1,1,"solid","#ffffff","#ffffff","none",""],["B",251,30,"sweep",1,0.5,"grad","#2c62ff","#ffffff","none",""],["C",260,19.5,"pulse",0.6,1,"solid","#ffffff","#ffffff","none",""],["R3",260,19.5,"sweep",1,0.5,"grad","#ffffff","#3fd2ff","none",""],["JL",260,19.5,"wave",0.9,1,"grad","#ffffff","#3fd2ff","none",""],["JR",260,19.5,"wave",0.9,1,"grad","#3fd2ff","#ffffff","none",""],["MI",260,19.5,"hold",1,1,"grad","#3fd2ff","#ffffff","none",""],["RL",279.5,8.5,"hold",0.3,1,"solid","#9466ff","#ffffff","none",""],["RR",279.5,8.5,"hold",0.3,1,"solid","#9466ff","#ffffff","none",""],["SL",288,54,"hold",1,1,"grad","#2c62ff","#ff9326","plasma",""],["SR",288,54,"hold",1,1,"grad","#2c62ff","#ff9326","plasma",""],["ML",288,54,"hold",0.4,1,"solid","#3fd2ff","#ffffff","none",""],["MR",288,54,"hold",0.4,1,"solid","#3fd2ff","#ffffff","none",""],["MI",288,54,"hold",0.7,1,"solid","#2c62ff","#ffffff","none",""],["RL",300,42,"wave",0.35,0.5,"grad","#2c62ff","#ffffff","none",""],["RR",300,42,"wave",0.35,0.5,"grad","#ffffff","#2c62ff","none",""],["C",314,16,"hold",0.25,1,"solid","#ffffff","#ffffff","none",""],["V",318,12,"pulse",0.6,1,"solid","#ffffff","#ffffff","none",""],["SL",342,153,"hold",1,1,"grad","#22f07a","#ffe04a","plasma",""],["JR",342,16.5,"pulse",0.8,1,"grad","#22f07a","#25e6c4","none",""],["MR",342,135,"hold",0.5,1,"solid","#25e6c4","#ffffff","none",""],["JR",358.5,20.0,"wave",0.85,1,"grad","#9466ff","#b98cff","none",""],["JR",378.5,7.5,"chase",1,1,"grad","#ffb230","#ffe04a","none",""],["JR",386,17,"wave",0.9,1,"grad","#9466ff","#2c62ff","none",""],["JR",403,9,"pulse",0.8,1,"grad","#22f07a","#25e6c4","none",""],["JR",412,12.5,"alternate",0.95,1,"grad","#ffb230","#ff9326","none",""],["JR",424.5,7.5,"wave",0.85,1,"grad","#9466ff","#b98cff","none",""],["RR",432,18,"wave",0.5,1,"grad","#9466ff","#b98cff","none",""],["R3",450,15,"warp",0.7,1,"solid","#22f07a","#ffffff","none",""],["JR",450,15,"warp",0.9,1,"grad","#22f07a","#25e6c4","none",""],["JR",467,10,"rise",1,1,"grad","#9466ff","#b98cff","none",""],["RR",477,18,"chase",0.45,1,"solid","#9466ff","#ffffff","none",""],["SR",496.8,106.2,"hold",1,1,"grad","#2c62ff","#ffe04a","plasma",""],["JL",496.8,10.6,"wave",0.75,1,"grad","#ff9326","#ffb230","none",""],["JL",507.4,17.5,"chase",1,2,"grad","#ff9326","#ffb230","none",""],["JL",524.9,9.9,"hold",0.9,1,"grad","#ff9326","#ffb230","none",""],["RL",534.8,14.7,"pulse",0.6,1,"solid","#ff9326","#ffffff","none",""],["JL",549.5,53.5,"hold",0.95,1,"grad","#ff9326","#ffb230","none",""],["RL",549.5,53.5,"wave",0.6,1,"grad","#ffb230","#ff9326","none",""],["ML",549.5,53.5,"hold",0.9,1,"solid","#ffb230","#ffffff","none",""],["JL",565.13,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",566.96,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",569.93,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",573.3,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",598.54,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",601.02,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",602.77,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["SR",603,18,"hold",1,1,"grad","#2c62ff","#ffffff","plasma",""],["RL",603,18,"wave",0.5,1,"grad","#ff9326","#ffb230","none",""],["SL",621,19.5,"hold",1,1,"grad","#2c62ff","#3fd2ff","plasma",""],["SR",621,19.5,"hold",1,1,"grad","#2c62ff","#3fd2ff","plasma",""],["ML",621,19.5,"hold",0.4,1,"solid","#2c62ff","#ffffff","none",""],["MR",621,19.5,"hold",0.4,1,"solid","#2c62ff","#ffffff","none",""],["SL",640.5,34.5,"hold",1,1,"grad","#ff9326","#ffe04a","plasma",""],["SR",640.5,34.5,"hold",1,1,"grad","#ff9326","#ffe04a","plasma",""],["C",640.5,25.5,"hold",0.3,1,"solid","#ffb230","#ffffff","none",""],["V",640.5,25.5,"pulse",0.8,1,"solid","#ffb230","#ffffff","none",""],["R3",648,18,"warp",0.55,1,"grad","#ffb230","#ffe04a","none",""],["ML",666,9,"hold",0.7,1,"solid","#ffb230","#ffffff","none",""],["MR",666,9,"hold",0.7,1,"solid","#ffb230","#ffffff","none",""],["C",676,8.5,"rise",0.45,1,"solid","#ffffff","#ffffff","none",""],["SL",684.5,107.5,"hold",1,1,"grad","#22f07a","#ffffff","plasma",""],["JR",684.5,15.5,"chase",1,2,"grad","#9466ff","#b98cff","none",""],["MR",684.5,107.5,"hold",0.5,1,"solid","#9466ff","#ffffff","none",""],["RR",700,36.7,"wave",1,1,"grad","#9466ff","#b98cff","none",""],["R3",736.7,26.7,"sweep",0.75,1,"solid","#9466ff","#ffffff","none",""],["JR",736.7,26.7,"sweep",0.9,1,"grad","#b98cff","#9466ff","none",""],["RR",763.4,28.6,"wave",1,1,"grad","#2c62ff","#9466ff","none",""],["RL",792,16.7,"wave",1,1,"grad","#9466ff","#b98cff","none",""],["RR",792,16.7,"wave",1,1,"grad","#b98cff","#9466ff","none",""],["JL",800,8.7,"rise",0.6,1,"solid","#9466ff","#ffffff","none",""],["JR",800,8.7,"rise",0.6,1,"solid","#9466ff","#ffffff","none",""],["C",806,2.7,"fall",0.4,1,"solid","#ffffff","#ffffff","none",""],["SR",810.5,189.5,"hold",1,1,"grad","#ffe04a","#22f07a","plasma",""],["RL",810.5,17.5,"pulse",0.65,1,"solid","#22f07a","#ffffff","none",""],["JL",828,26.2,"wave",1,1,"grad","#22f07a","#25e6c4","none",""],["ML",828,26.2,"hold",0.7,1,"solid","#22f07a","#ffffff","none",""],["JL",854.2,18.8,"pulse",0.7,1,"grad","#22f07a","#25e6c4","none",""],["JL",873,45,"alternate",1,1,"grad","#ff4fd2","#9466ff","none",""],["ML",873,45,"hold",0.9,1,"solid","#25e6c4","#ffffff","none",""],["JL",918,82,"sparkle",0.95,1,"grad","#22f07a","#25e6c4","none",""],["RL",918,82,"pulse",0.55,1,"solid","#22f07a","#ffffff","none",""],["SL",1000,52.4,"hold",1,1,"grad","#ff9326","#ffe04a","plasma",""],["JR",1000,8,"pulse",0.9,1,"solid","#22f07a","#ffffff","none",""],["R3",1008,18,"sweep",0.8,1,"solid","#ffb230","#ffffff","none",""],["JR",1008,18,"sweep",0.9,1,"grad","#ff6a12","#ffb230","none",""],["SR",1026,18,"hold",1,1,"grad","#ffe04a","#ffb230","plasma",""],["RR",1026,18,"hold",0.5,1,"solid","#ffb230","#ffffff","none",""],["C",1044,8.4,"hold",0.35,1,"solid","#ffb230","#ffffff","none",""],["R3",1044,8.4,"warp",0.9,1,"grad","#ffb230","#ffe04a","none",""],["SL",1054,17,"hold",1,1,"grad","#2c62ff","#3fd2ff","plasma",""],["SR",1054,17,"hold",1,1,"grad","#2c62ff","#3fd2ff","plasma",""],["RL",1054,17,"wave",0.4,1,"solid","#2c62ff","#ffffff","none",""],["RR",1054,17,"wave",0.4,1,"solid","#2c62ff","#ffffff","none",""],["C",1071,45,"hold",0.55,1,"solid","#ffffff","#ffffff","none",""],["R3",1071,45,"sweep",1,0.5,"grad","#9466ff","#ffffff","none",""],["JL",1071,45,"wave",1,1,"grad","#b98cff","#ffffff","none",""],["JR",1071,45,"wave",1,1,"grad","#ffffff","#b98cff","none",""],["MI",1071,45,"hold",1,1,"grad","#9466ff","#ffffff","none",""],["B",1071,53,"sweep",1,0.5,"grad","#2c62ff","#ffffff","none",""],["D",1090,33.9,"hold",1,1,"solid","#ffffff","#ffffff","spiral",""],["SL",1116,8,"hold",1,1,"grad","#2c62ff","#ffffff","plasma",""],["R3",1116,8,"sweep",1,1,"solid","#2c62ff","#ffffff","none",""],["JL",1124,28,"chase",1,2,"grad","#ffb230","#ff9326","none",""],["JR",1124,28,"chase",1,2,"grad","#ff9326","#ffb230","none",""],["D",1124,28,"sparkle",1,1,"solid","#fff1c9","#ffffff","star",""],["SL",1160,10,"hold",1,1,"grad","#ffb230","#ffe04a","plasma",""],["SR",1160,10,"hold",1,1,"grad","#ffb230","#ffe04a","plasma",""],["ML",1160,10,"hold",0.7,1,"solid","#ffb230","#ffffff","none",""],["MR",1160,10,"hold",0.7,1,"solid","#ffb230","#ffffff","none",""],["SR",1170,126,"hold",1,1,"grad","#ffe04a","#2c62ff","plasma",""],["C",1170,18,"rise",0.8,1,"grad","#ffb230","#ffffff","none",""],["JL",1170,54,"hold",1,1,"grad","#ffb230","#ff9326","none",""],["JL",1173.65,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",1182.68,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",1185.01,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["RL",1188,36,"wave",0.7,1,"solid","#ffb230","#ffffff","none",""],["JL",1196.08,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",1199.57,0.5,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["JL",1224,18,"rise",1,1,"grad","#9466ff","#b98cff","none",""],["D",1230,16,"hold",1,1,"solid","#ff9326","#ff3030","star",""],["RL",1242,9,"hold",0.8,1,"solid","#ffb230","#ffffff","none",""],["ML",1242,9,"hold",0.9,1,"solid","#ffb230","#ffffff","none",""],["JL",1251,45,"sweep",0.85,1,"grad","#9466ff","#b98cff","none",""],["RL",1251,45,"wave",0.7,1,"solid","#b98cff","#ffffff","none",""],["D",1276,18,"hold",1,1,"solid","#ff9326","#ff3030","spiral",""],["SL",1296,62.6,"hold",1,1,"grad","#ffe04a","#2c62ff","plasma",""],["SR",1296,62.6,"hold",1,1,"grad","#ffe04a","#2c62ff","plasma",""],["C",1300,56,"pulse",0.25,1,"solid","#3fd2ff","#ffffff","none",""],["ML",1300,56,"hold",0.45,1,"solid","#2c62ff","#ffffff","none",""],["MR",1300,56,"hold",0.45,1,"solid","#2c62ff","#ffffff","none",""],["V",1300,56,"hold",0.5,1,"solid","#ffffff","#ffffff","none",""],["C",1358.6,67.9,"hold",1,1,"grad","#ffb230","#ffffff","none",""],["R3",1358.6,67.9,"sweep",1,0.5,"grad","#ffb230","#ffe04a","none",""],["JL",1358.6,67.9,"wave",1,1,"grad","#ffb230","#ffe04a","none",""],["JR",1358.6,67.9,"wave",1,1,"grad","#ffe04a","#ffb230","none",""],["RL",1358.6,67.9,"pulse",0.9,1,"solid","#ffb230","#ffffff","none",""],["RR",1358.6,67.9,"pulse",0.9,1,"solid","#ffb230","#ffffff","none",""],["ML",1358.6,67.9,"hold",1,1,"solid","#ffb230","#ffffff","none",""],["MR",1358.6,67.9,"hold",1,1,"solid","#ffb230","#ffffff","none",""],["V",1358.6,67.9,"hold",1,1,"solid","#ffb230","#ffffff","none",""],["MI",1358.6,67.9,"hold",0.8,1,"solid","#ffb230","#ffffff","none",""],["OL",1358.6,67.9,"hold",0.9,1,"solid","#ffb230","#ffffff","none",""],["OR",1358.6,67.9,"hold",0.9,1,"solid","#ffb230","#ffffff","none",""],["C",1364.52,0.7,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["C",1382.59,0.7,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["C",1384.79,0.7,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["D",1395,16.5,"hold",1,1,"solid","#ffb230","#ffffff","heart",""],["C",1400.98,0.7,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["C",1405.18,0.7,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["C",1410.33,0.7,"burst",1,1,"grad","#ffffff","#ffb230","none",""],["B",1411.5,16.0,"sweep",1,0.5,"rain","#ff3030","#2c62ff","none",""],["D",1411.5,16.5,"hold",1,1,"solid","#ffffff","#ffffff","text","TMII"]];
+function isTirtaSong(d){return Math.abs(d-TIRTA_SHOW_DUR)<4}
+// Video animasi layar hasil ekstraksi rekaman milik pengguna: detik 0 video = detik 281,09 soundtrack (diukur dengan korelasi silang audio, r = 0,98, tanpa drift)
+const TIRTA_ANIM_T0=281.09,TIRTA_ANIM_DUR=1145.67;
+function isTirtaShow(){return P&&P.tpl==='tirta'&&Array.isArray(P.sections)&&P.sections.some(x=>x.nm==='Finale emas')}
+function tirtaVideos(){
+  const vids=[...ASSETS.values()].filter(a=>a.kind==='vid'),pick=re=>vids.filter(a=>re.test(a.name)).sort((a,b)=>(/v\d/i.test(b.name)?1:0)-(/v\d/i.test(a.name)?1:0))[0];
+  let n=0;for(const[nm,re]of[['Layar air kiri',/kiri|left/i],['Layar air kanan',/kanan|right/i]]){const g=P.groups.find(g=>g.name===nm),a=pick(re);if(!g||!a)continue;
+    P.cues=P.cues.filter(c=>c.g!==g.id);P.cues.push({id:uid(),g:g.id,s:TIRTA_ANIM_T0,d:TIRTA_ANIM_DUR,fx:'hold',h:1,sp:1,cm:'solid',c:'#ffffff',c2:'#ffffff',band:'low',md:'a:'+a.id,tx:''});n++}
+  if(n)indexCues();return n;
+}
+function loadTirtaShow(){
+  const id={};for(const[k,n]of Object.entries(TIRTA_NAMES)){const g=P.groups.find(g=>g.name===n);if(g)id[k]=g.id}
+  const out=[];for(const[k,s,d,fx,h,sp,cm,c,c2,md,tx]of TIRTA_CUES){if(!id[k])continue;out.push({id:uid(),g:id[k],s,d,fx,h,sp,cm,c,c2,band:'low',md,tx})}
+  P.cues=out;P.duration=Math.max(P.duration||0,abuf?r3(abuf.duration):TIRTA_SHOW_DUR);P.sections=[[0,157,'Pra-pertunjukan'],[163.3,288,'Pembukaan'],[288,342,'Kisah 1'],[342,496.8,'Kisah 2'],[496.8,603,'Kisah 3'],[603,684.5,'Kisah 4'],[684.5,810.5,'Kisah 5'],[810.5,1000,'Kisah 6'],[1000,1054,'Kisah 7'],[1054,1160,'Interlude drone'],[1160,1296,'Kisah 8'],[1296,1358.6,'Kisah penutup'],[1358.6,1428,'Finale emas']].map(([s,e,nm])=>({s,e,lv:nm.startsWith('Kisah')?1:nm==='Pra-pertunjukan'?-1:3,nm}));
+  indexCues();tirtaVideos();return out.length;
+}
 /* ---------- evaluasi cue ---------- */
 let byG=new Map(),cueInfo=new Map();
 function indexCues(){
@@ -1665,7 +1695,7 @@ function spectrum(t,n){
   return out;
 }
 function drawMedia(cx,c,t){
-  const W=512,H=288;cx.globalAlpha=1;cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  const W=512,H=288,SC=cx.canvas.width/W;cx.setTransform(SC,0,0,SC,0,0);cx.globalAlpha=1;cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   const md=c&&c.md?c.md:'none';if(md==='none')return false;
   const info=cueInfo.get(c.id),bt=beatPos(t)-(info?info.b0:0),fr=bt-Math.floor(bt);
   if(md==='text'){const s=1+.07*Math.max(0,1-fr*3),txt=(c.tx||P.name||'').trim();if(!txt)return false;cx.fillStyle=c.c;cx.textAlign='center';cx.textBaseline='middle';
@@ -1681,14 +1711,14 @@ function drawMedia(cx,c,t){
     for(let r=0;r<3;r++){cx.strokeStyle=r%2?c.c2:c.c;cx.beginPath();for(let i=0;i<=n*2;i++){const a=rot*(r%2?-1:1)+i*Math.PI/n,rad=(i%2?40:110)*(1+r*.45)*pulse;const x=W/2+Math.cos(a)*rad,y=H/2+Math.sin(a)*rad*.85;i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}return true}
   if(md==='flag'){for(let x=0;x<W;x+=4){const o=Math.sin(x*.025-t*3)*12*(x/W+.2);cx.fillStyle='#ff2020';cx.fillRect(x,40+o,4,104);cx.fillStyle='#ffffff';cx.fillRect(x,144+o,4,104)}return true}
   if(md.startsWith('a:')){const as=ASSETS.get(md.slice(2));if(!as||!as.el)return false;const el=as.el,iw=as.kind==='vid'?el.videoWidth:el.naturalWidth,ih=as.kind==='vid'?el.videoHeight:el.naturalHeight;if(!iw||!ih)return false;
-    if(as.kind==='vid'){const tgt=Math.max(0,t-c.s),du=el.duration||0,tt=du?tgt%du:tgt;if(playing){if(el.paused)el.play().catch(()=>{});if(Math.abs(el.currentTime-tt)>.35)el.currentTime=tt}else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-tt)>.06)el.currentTime=tt}}
+    if(as.kind==='vid'){const tgt=Math.max(0,t-c.s),du=el.duration||0,tt=du?tgt%du:tgt;if(playing){if(el.paused)el.play().catch(()=>{});if(Math.abs(el.currentTime-tt)>(c.d>600?.2:.35))el.currentTime=tt}else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-tt)>.06)el.currentTime=tt}}
     const sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc;cx.drawImage(el,(W-dw)/2,(H-dh)/2,dw,dh);return true}
   return false;
 }
 function buildScreens(){
   for(const s of SCR){scene.remove(s.mesh);s.tex.dispose();s.mat.dispose()}SCR=[];
   for(const z of NOZ){const g=P.groups[z.gi];if(g.type!=='screen')continue;
-    const cv=document.createElement('canvas');cv.width=512;cv.height=288;const cx=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+    const cv=document.createElement('canvas');cv.width=1024;cv.height=576;const cx=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
     const mat=new THREE.ShaderMaterial({uniforms:{uTex:{value:tex},uH:{value:0},uTime:{value:0},uFan:{value:1},uHas:{value:0},uCol:{value:new THREE.Color(1,1,1)}},vertexShader:WVS,fragmentShader:WFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
     const geo=new THREE.PlaneGeometry(1,1);geo.translate(0,.5,0);const mesh=new THREE.Mesh(geo,mat);mesh.renderOrder=3;mesh.frustumCulled=false;scene.add(mesh);SCR.push({z,mesh,cv,cx,tex,mat,had:false});
   }
@@ -2194,8 +2224,8 @@ const renderGroupList=renderGList;
 $('#bShape').onchange=e=>{const v=e.target.value,bb=basinBox();if(v==='poly'){if(P.basin.shape!=='poly'){const pts=[];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;pts.push([r3(bb.cx+Math.cos(a)*bb.w/2),r3(bb.cz+Math.sin(a)*bb.d/2)])}P.basin=polyB(pts)}toast('Seret titik biru di Denah untuk membentuk tepi kolam.');if(ui.mode!=='plan')switchMode('plan')}else{P.basin={shape:v,w:Math.max(6,Math.round(bb.w)),d:Math.max(4,Math.round(bb.d))};if(v==='circle')P.basin.d=P.basin.w}applyBasin();renderLayout();commit()};
 $('#bW').oninput=e=>{const v=+e.target.value;if(v>=6&&v<=200){P.basin.w=v;applyBasin()}};$('#bW').onchange=()=>commit();
 $('#bD').oninput=e=>{const v=+e.target.value;if(v>=4&&v<=200){P.basin.d=v;applyBasin()}};$('#bD').onchange=()=>commit();
-function applyTemplate(k){$('#hint').hidden=true;const t=template(k);P.basin=t.basin;P.groups=t.groups;P.view=t.view||null;P.note=t.note||'';P.fine=!!t.fine;P.tpl=k;P.cues=[];ui.selG=null;ui.selK=null;ui.selC=null;pv.zoom=1;pv.px=pv.pz=0;rebuild();autoChoreo(seed);rebuild();if(R3.ready)setCam($('#cam').value='front')}
-$('#tpl').onchange=e=>{const k=e.target.value;if(!k)return;e.target.value='';applyTemplate(k);commit();toast(`Template "${TPL[k]}" dipasang. Koreo otomatis dibuat ulang (Ctrl+Z untuk batal).`)};
+function applyTemplate(k){$('#hint').hidden=true;const show=k==='tirtashow';if(show)k='tirta';const t=template(k);P.basin=t.basin;P.groups=t.groups;P.view=t.view||null;P.note=t.note||'';P.fine=!!t.fine;P.tpl=k;P.cues=[];ui.selG=null;ui.selK=null;ui.selC=null;pv.zoom=1;pv.px=pv.pz=0;rebuild();if(show||(k==='tirta'&&abuf&&isTirtaSong(abuf.duration))){loadTirtaShow();fitTL()}else autoChoreo(seed);rebuild();if(R3.ready)setCam($('#cam').value='front')}
+$('#tpl').onchange=e=>{const k=e.target.value;if(!k)return;e.target.value='';applyTemplate(k);commit();const ts=k==='tirtashow'||(k==='tirta'&&abuf&&isTirtaSong(abuf.duration));toast(ts?(abuf&&isTirtaSong(abuf.duration)?'Koreo asli Tirta Cerita dipasang dan sinkron dengan soundtrack. Tekan Putar!':'Koreo asli Tirta Cerita dipasang (24:01). Upload soundtrack album Tirta Cerita agar bunyi dan beat sinkron.'):`Template "${TPL[k]}" dipasang. Koreo otomatis dibuat ulang (Ctrl+Z untuk batal).`)};
 function applyBasin(){$('#bDwrap').style.visibility=P.basin.shape==='circle'?'hidden':'visible';if(R3.ready){buildBasin()}}
 
 function renderCue(){
@@ -2233,7 +2263,7 @@ $('#btnProj').onclick=openProj;$('#btnProj2').onclick=openProj;$('#pClose').oncl
 $('#pSave').onclick=()=>saveProject(false);$('#pSaveAs').onclick=()=>saveProject(true);$('#pExport').onclick=exportBundle;
 $('#pImport').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
 $('#pNewTpl').innerHTML=Object.entries(TPL).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
-$('#pNew').onclick=()=>{pause();abuf=null;AN=null;songBlob=null;songDemo=false;P=newProject();P.name='Pertunjukan baru';applyTemplate($('#pNewTpl').value);P.duration=64;P.beats=null;P.bpm=120;P.song=null;autoChoreo(seed);rebuild();fitTL();last='';commit();libTime=0;setSaveState();closeProj();toast('Proyek baru dibuat. Simpan lewat menu Proyek.')};
+$('#pNew').onclick=()=>{pause();abuf=null;AN=null;songBlob=null;songDemo=false;P=newProject();P.name='Pertunjukan baru';applyTemplate($('#pNewTpl').value);P.duration=64;P.beats=null;P.bpm=120;P.song=null;autoChoreo(seed);rebuild();fitTL();last='';commit();libTime=0;FRESH=JSON.stringify(P);setSaveState();closeProj();toast('Proyek baru dibuat. Simpan lewat menu Proyek.')};
 $('#pList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');if(o)openProject(o.dataset.open);if(d){if(d.dataset.ok){deleteProject(d.dataset.del)}else{d.dataset.ok='1';d.textContent='Yakin hapus?';setTimeout(()=>{if(d.isConnected){delete d.dataset.ok;d.textContent='Hapus'}},3000)}}});
 
 function renderTempo(){$('#bpm').value=Math.round(P.bpm);$('#dur').value=Math.round(duration());const has=!!abuf;$('#bpm').disabled=$('#dur').disabled=has||!!(P.beats&&P.beats.length);$('#tempoNote').textContent=has||P.beats?'Tempo dan durasi diambil dari lagu.':'Tanpa lagu, timeline memakai grid tempo ini.'}
@@ -2465,9 +2495,9 @@ async function useSong(buf,name,blob,demo){
   pause();abuf=buf;songBlob=blob||null;songDemo=!!demo;P.song=name;P.duration=r3(buf.duration);curT=0;
   try{AN=await analyze(buf,f=>setProg(f,'Menganalisis beat dan energi lagu… '+Math.round(f*100)+'%'))}catch(e){setProg(null);toast('Analisis lagu gagal.');return}
   P.beats=AN.beats.map(r3);P.bpm=AN.bpm;P.down=AN.down;
-  if($('#autoOnUpload').checked){seed=1;autoChoreo(seed)}else{const A=AN;P.sections=A.sections.map(S=>({s:r3(beatTime(S.b0)),e:r3(Math.min(duration(),beatTime(S.b1))),lv:S.quiet?-1:S.lv,nm:S.nm||''}));indexCues()}
+  const tsong=P.tpl==='tirta'&&isTirtaSong(buf.duration);if(tsong){loadTirtaShow()}else if($('#autoOnUpload').checked){seed=1;autoChoreo(seed)}else{const A=AN;P.sections=A.sections.map(S=>({s:r3(beatTime(S.b0)),e:r3(Math.min(duration(),beatTime(S.b1))),lv:S.quiet?-1:S.lv,nm:S.nm||''}));indexCues()}
   setProg(null);$('#hint').hidden=true;rebuild();fitTL();commit();
-  toast(`Terdeteksi ±${Math.round(AN.bpm)} BPM, ${AN.beats.length} beat${$('#autoOnUpload').checked?' · koreo otomatis dibuat':''}. Tekan Putar!`);
+  toast(tsong?'Soundtrack Tirta Cerita dikenali — koreo asli hasil rekonstruksi video dipasang dan sinkron. Tekan Putar!':`Terdeteksi ±${Math.round(AN.bpm)} BPM, ${AN.beats.length} beat${$('#autoOnUpload').checked?' · koreo otomatis dibuat':''}. Tekan Putar!`);
 }
 async function loadSongFile(f){
   if(!f)return;setProg(.02,'Membaca '+f.name+'…');
@@ -2527,9 +2557,9 @@ function renderMedia(){
 }
 $('#mlist').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del,a=ASSETS.get(id);if(a){URL.revokeObjectURL(a.url);ASSETS.delete(id)}await IDB.op('readwrite',st=>st.delete(id));renderMedia();renderCue();toast('Media dihapus.')});
 $('#fileMedia').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0;
-  for(const f of fs){const kind=f.type.startsWith('video')?'vid':f.type.startsWith('image')?'img':null;if(!kind)continue;if(f.size>400e6){toast(f.name+' terlalu besar (maks 400 MB).');continue}
-    const rec={id:uid(),name:f.name.slice(0,60),kind,blob:f};addAsset(rec);n++;await IDB.op('readwrite',st=>st.put(rec))}
-  renderMedia();renderCue();if(n)toast(n+' media ditambahkan. Pilih di cue Layar air, atau buat ulang koreo otomatis.')};
+  for(const f of fs){const kind=f.type.startsWith('video')?'vid':f.type.startsWith('image')?'img':null;if(!kind)continue;if(f.size>(kind==='vid'?1200e6:60e6)){toast(f.name+' terlalu besar (maks '+(kind==='vid'?'1,2 GB':'60 MB')+').');continue}
+    const rec={id:uid(),name:f.name.slice(0,60),kind,blob:f};addAsset(rec);n++;const ok=await IDB.op('readwrite',st=>st.put(rec));if(!ok)toast(f.name+' dipakai untuk sesi ini, tapi terlalu besar untuk disimpan di penyimpanan aplikasi.')}
+  renderMedia();renderCue();if(n&&isTirtaShow()&&tirtaVideos()){rebuild();commit();toast('Video animasi layar dipasang di layar air Tirta Cerita dan sinkron dengan soundtrack (mulai 4:41,09).');return}if(n)toast(n+' media ditambahkan. Pilih di cue Layar air, atau buat ulang koreo otomatis.')};
 async function loadAssets(){const all=await IDB.op('readonly',st=>st.getAll());if(Array.isArray(all))for(const r of all)if(r&&r.blob&&!ASSETS.has(r.id))addAsset(r);renderMedia();renderCue()}
 
 /* ---------- pustaka proyek ---------- */
@@ -2593,6 +2623,7 @@ addEventListener('keydown',e=>{
   else if(mod&&e.key.toLowerCase()==='g'){e.preventDefault();e.shiftKey?ungroupSel():groupSel()}
   else if(mod&&e.key.toLowerCase()==='a'&&(ui.mode==='plan'||ui.tab==='layout')){e.preventDefault();selectAll()}
   else if(e.key==='Escape'&&!$('#updModal').hidden)$('#updModal').hidden=true;
+  else if(e.key==='Escape'&&!$('#closeModal').hidden)$('#closeModal').hidden=true;
   else if(e.key==='Escape'&&$('#projModal').hidden&&ui.sel.size){ui.sel.clear();ui.selG=null;ui.selK=null;afterSel(false)}
   else if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo()}
   else if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();doRedo()}
@@ -2623,15 +2654,24 @@ function frame(ts){
 }
 
 /* ---------- mulai ---------- */
-let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+let saved=null;try{if(localStorage.getItem('airmancur.resume')==='1'){saved=localStorage.getItem(KEY)}localStorage.removeItem('airmancur.resume');if(!saved)localStorage.removeItem(KEY)}catch(e){}
 try{P=saved?sanitize(JSON.parse(saved)):null}catch(e){P=null}
 if(!P){P=newProject();indexCues();autoChoreo(seed);P.sections=P.sections}
 else{$('#hint').hidden=true;if(!P.groups.some(g=>FXTYPES.has(g.type)||g.type==='arcjet'))setTimeout(()=>toast('Baru: laser, layar air, lampu sorot & jet lengkung. Pilih template "Taman multimedia" di tab Layout.'),1500)}
 if(matchMedia('(max-width:700px)').matches)$('#quality').value='low';
-rebuild();last=JSON.stringify(P);fitTL();switchMode('3d');
+rebuild();last=JSON.stringify(P);var FRESH=saved?null:last;fitTL();switchMode('3d');
 try{const ev=localStorage.getItem('airmancur.env');if(ev==='kota'||ev==='gelap')$('#env').value=ev}catch(e){}
 requestAnimationFrame(frame);
 init3D();loadAssets();
+
+/* ---------- peringatan sebelum menutup ---------- */
+let allowClose=false;
+function isDirty(){try{const s2=JSON.stringify(P);if(libTime)return s2!==libSaved;return FRESH===null?true:s2!==FRESH}catch(e){return false}}
+addEventListener('beforeunload',e=>{if(allowClose||!isDirty())return;e.preventDefault();e.returnValue='';
+  if(window.airmancurUpdater)setTimeout(()=>{$('#cText').textContent=`Proyek "${P.name}" punya perubahan yang belum disimpan. Kalau tidak disimpan, perubahan itu hilang — aplikasi selalu mulai dari proyek baru saat dibuka lagi.`;$('#closeModal').hidden=false;$('#cSave').focus()},0)});
+$('#cCancel').onclick=()=>{$('#closeModal').hidden=true};
+$('#cDiscard').onclick=()=>{allowClose=true;try{localStorage.removeItem(KEY)}catch(e){}window.close()};
+$('#cSave').onclick=async()=>{const b=$('#cSave');b.disabled=true;b.textContent='Menyimpan…';try{await saveProject(false);allowClose=true;try{localStorage.removeItem(KEY)}catch(e){}window.close()}catch(e){toast('Gagal menyimpan: '+e.message);b.disabled=false;b.textContent='Simpan lalu keluar'}};
 /* ---------- pembaruan otomatis (aplikasi PC) ---------- */
 (()=>{const U=window.airmancurUpdater;
   const vi=$('#verInfo');if(vi)vi.textContent=`Studio Air Mancur · tampilan v${APP_VERSION}${U?' · aplikasi PC v'+U.shellVersion:''}`;
@@ -2648,7 +2688,7 @@ init3D();loadAssets();
   btn.onclick=()=>check(true);
   $('#uClose').onclick=$('#uLater').onclick=()=>{close();const t=$('#uText b');if(t)skipV=t.textContent.slice(1)};
   $('#updModal').addEventListener('pointerdown',e=>{if(e.target.id==='updModal')close()});
-  $('#uNow').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}$('#uNow').disabled=true;U.restart()};
+  $('#uNow').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));localStorage.setItem('airmancur.resume','1')}catch(e){}allowClose=true;$('#uNow').disabled=true;U.restart()};
   setTimeout(()=>check(false),15000);setInterval(()=>check(false),30*60e3);
   addEventListener('focus',()=>{if(Date.now()-lastCheck>30*60e3)check(false)});
 })();

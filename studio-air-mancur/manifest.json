@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.6.1",
+ "version": "4.7.0",
  "minShell": "4.0.0",
  "date": "2026-12-25",
- "label": "Teks lirik yang muncul di bawah pratinjau 3D dihapus",
+ "label": "Proyek selalu mulai bersih, peringatan simpan sebelum keluar, Tirta Cerita dibangun ulang + koreo asli sinkron soundtrack, video animasi layar",
  "files": {
   "index.html": {
-   "sha256": "c656d953e0f8def89b377c8823b13f35379369b7da86cb864709238e03d95698",
-   "bytes": 282321
+   "sha256": "13769010502bbba59694dc5f14632e5a18f8ec25c0c98ff4d73f28ba7f18b47e",
+   "bytes": 303019
   }
  }
 }
