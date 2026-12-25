@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.7.0",
+ "version": "4.7.1",
  "minShell": "4.0.0",
  "date": "2026-12-25",
- "label": "Proyek selalu mulai bersih, peringatan simpan sebelum keluar, Tirta Cerita dibangun ulang + koreo asli sinkron soundtrack, video animasi layar",
+ "label": "Tirta Cerita dibangun ulang sesuai versi pertunjukan sekarang (layout 100 m, koreo dari video 4K)",
  "files": {
   "index.html": {
-   "sha256": "13769010502bbba59694dc5f14632e5a18f8ec25c0c98ff4d73f28ba7f18b47e",
-   "bytes": 303019
+   "sha256": "fcf10acb89068884da522d3dcedba3843c7d885208f28be30719bd9014fa4327",
+   "bytes": 304659
   }
  }
 }
