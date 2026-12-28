@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.1.0",
+ "version": "5.1.1",
  "minShell": "4.0.0",
  "date": "2026-12-28",
- "label": "Opsi nonaktifkan Air / Gerak / Lampu per elemen dan per vendor, beam light ambience samping kiri-kanan (6 per sisi di rig besi), pompa mist di bawah rangka, tinggi jet giant & shooter di show diturunkan",
+ "label": "Pengaturan nonaktifkan lebih jelas: per vendor dipisah (semua elemen sekaligus) dari per elemen, plus penanda di layar 3D saat ada yang dimatikan",
  "files": {
   "index.html": {
-   "sha256": "a19b9d23e18c462facde542bd4b64759ea4ff6fe157c9ff13950b1bbff7cabb6",
-   "bytes": 1096730
+   "sha256": "3ad9ba0ac0766a70456e49bab4c122ee1250bd3b83d02c18ade7547faa622076",
+   "bytes": 1098487
   }
  }
 }

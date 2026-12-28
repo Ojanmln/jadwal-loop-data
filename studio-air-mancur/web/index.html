@@ -70,6 +70,8 @@ button,input,select{font:inherit;color:inherit}
 .seg button[aria-pressed=true]{background:var(--aqua);color:#032029}
 .wlv span{display:flex;align-items:center;padding:0 10px;font-size:15px;min-width:86px;justify-content:center;font-variant-numeric:tabular-nums}
 .wlv button{min-width:42px;font-size:20px}
+.vdet summary{cursor:pointer;min-height:40px;display:flex;align-items:center}.vnote{font-size:14px;opacity:.8;margin:6px 0}.vdet[open]{border:1px solid rgba(255,190,80,.5);border-radius:10px;padding:8px}
+.offchip{pointer-events:auto;align-self:center;background:rgba(80,40,0,.85);border:1px solid #ffb84a;color:#ffd79a;border-radius:10px;padding:6px 10px;font-size:14px;min-height:42px;cursor:pointer}
 .offbox{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}.offbox label{display:flex;align-items:center;gap:6px;font-size:15px}.offbox input{width:20px;height:20px}
 .vsel{background:rgba(6,18,22,.82);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:42px;font-size:16px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px}
@@ -107,6 +109,7 @@ button,input,select{font:inherit;color:inherit}
     <select class="vsel" id="quality" aria-label="Kualitas"><option value="high">Kualitas tinggi</option><option value="low">Kualitas ringan</option></select>
     <select class="vsel" id="env" aria-label="Latar"><option value="gelap">Latar: gelap (studio)</option><option value="kota">Latar: kota malam</option></select>
     <div class="seg" role="group" aria-label="Waktu"><button id="tNight" aria-pressed="true" title="Pertunjukan malam">Malam</button><button id="tDay" aria-pressed="false" title="Siang hari: air tampak putih, lampu tidak dominan">Siang</button></div>
+    <button class="offchip" id="offChip" hidden title="Klik untuk membuka pengaturan di tab Layout"></button>
     <div class="seg wlv" role="group" aria-label="Ketinggian air"><button id="wlDn" aria-label="Turunkan air" title="Turunkan permukaan air 10 cm">−</button><span id="wlVal" title="Ketinggian permukaan air di atas beton fondasi. Di bawah lubang hisap pompa, pompa kering: tidak menyembur dan berasap">Air 1,0 m</span><button id="wlUp" aria-label="Naikkan air" title="Naikkan permukaan air 10 cm">+</button></div>
   </div>
   <div class="hint" id="hint"><b>Contoh layout &amp; koreo</b> (tempo 120 BPM). Upload lagu di tab Lagu untuk koreo otomatis sesuai beat.</div>
@@ -192,7 +195,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
       <label class="fld">Bentuk<select id="bShape"><option value="rect">Persegi panjang</option><option value="oval">Oval</option><option value="circle">Lingkaran</option><option value="poly">Bentuk bebas (danau)</option></select></label>
       <label class="fld">Template<select id="tpl"><option value="">Ganti template…</option><optgroup label="Air mancur nyata"><option value="gi">Waltzing Waters – Grand Indonesia</option><option value="saloka">Baru Klinthing – Saloka</option><option value="bali">Imajinasi Tirta – Taman Festival Bali</option><option value="mbs">Spectra / Wonder Full – Marina Bay Sands</option><option value="tds">BraviSEAmo! – Tokyo DisneySea</option><option value="dufan">Fantastique – Dufan Ancol</option><option value="ww">Waltzing Waters – 21 formasi standar</option><option value="wwlive">Waltzing Waters – panggung live</option><option value="tirta">Tirta Cerita – TMII</option><option value="tirtashow">Tirta Cerita – TMII + koreo asli (soundtrack 24:01)</option><option value="sentosa">Sentosa Musical Fountain (1982–2007)</option><option value="sots">Songs of the Sea – Sentosa</option><option value="woc">World of Color – DCA</option><option value="aquanura">Aquanura – Efteling</option><option value="cascade">Disney Cascade of Lights</option></optgroup><optgroup label="Contoh"><option value="lapangan">Taman multimedia</option><option value="kota">Danau kota</option><option value="bundar">Kolam bundar</option><option value="garis">Panggung garis</option><option value="kosong">Kosong</option></optgroup></select></label>
       <label class="fld" id="sysWrap" hidden>Sistem kontrol yang menyala<select id="sysMode"><option value="all">Dua-duanya (Optimum Show + Endora)</option><option value="optimum">Optimum Show saja</option><option value="endora">Endora saja</option></select></label>
-      <div class="fld" id="sysOffWrap" hidden style="grid-column:1/-1">Nonaktifkan per vendor<div class="offbox"><b style="min-width:120px">Optimum Show</b><label><input type="checkbox" data-voff="optimum:w"> Air</label><label><input type="checkbox" data-voff="optimum:m"> Gerak</label><label><input type="checkbox" data-voff="optimum:l"> Lampu</label></div><div class="offbox"><b style="min-width:120px">Endora</b><label><input type="checkbox" data-voff="endora:w"> Air</label><label><input type="checkbox" data-voff="endora:m"> Gerak</label><label><input type="checkbox" data-voff="endora:l"> Lampu</label></div></div>
+      <details class="fld vdet" id="sysOffWrap" hidden style="grid-column:1/-1"><summary>Nonaktifkan per vendor (SEMUA elemen vendor sekaligus)</summary><div class="vnote">Mematikan bagian ini untuk <b>semua</b> elemen Optimum Show atau Endora. Untuk satu elemen saja (mis. mist sprayer), pilih elemennya lalu pakai kotak "Nonaktifkan" di editor elemen di bawah.</div><div class="offbox"><b style="min-width:120px">Optimum Show</b><label><input type="checkbox" data-voff="optimum:w"> Air</label><label><input type="checkbox" data-voff="optimum:m"> Gerak</label><label><input type="checkbox" data-voff="optimum:l"> Lampu</label></div><div class="offbox"><b style="min-width:120px">Endora</b><label><input type="checkbox" data-voff="endora:w"> Air</label><label><input type="checkbox" data-voff="endora:m"> Gerak</label><label><input type="checkbox" data-voff="endora:l"> Lampu</label></div></details>
       <label class="fld" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="nozOn" checked> Tampilkan bentuk nozzle &amp; pipa</label>
       <label class="fld" id="sfxWrap" hidden style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sfxOn" checked> Efek suara shooter</label>
       <label class="fld">Lebar (m)<input type="number" id="bW" min="6" max="200" step="1"></label>
@@ -347,7 +350,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.1.0';
+const APP_VERSION='5.1.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2377,6 +2380,11 @@ function setEnv(m){envMode=dayMode?'siang':m;if(!R3.ready)return;
     matP.blending=THREE.AdditiveBlending;matR.uniforms.uOp.value=.26;if(bloomPass)bloomPass.strength=.42}
   matP.needsUpdate=true;buildBasin();buildDecor()}
 function setDay(on,save){dayMode=!!on;$('#tDay').setAttribute('aria-pressed',dayMode);$('#tNight').setAttribute('aria-pressed',!dayMode);setEnv($('#env').value);if(save)try{localStorage.setItem('airmancur.day',dayMode?'1':'0')}catch(_){}}
+function updOffChip(){const el=document.getElementById('offChip');if(!el||!P)return;const NM={w:'air',m:'gerak',l:'lampu'},VN={optimum:'Optimum Show',endora:'Endora'},parts=[];
+  if(P.sysMode&&P.sysMode!=='all')parts.push('hanya '+VN[P.sysMode]+' yang menyala');
+  for(const v of['optimum','endora']){const q=P.sysOff&&P.sysOff[v];if(!q)continue;const k=['w','m','l'].filter(x=>q[x]).map(x=>NM[x]);if(k.length)parts.push(VN[v]+': '+k.join(', ')+' mati')}
+  const ng=P.groups.filter(g=>g.offW||g.offM||g.offL).length;if(ng)parts.push(ng+' elemen dinonaktifkan sebagian');
+  el.hidden=!parts.length;el.textContent='⚠ '+parts.join(' · ')}
 function showWL(){const v=WLv();$('#wlVal').textContent='Air '+v.toFixed(1).replace('.',',')+' m'}
 function stepWL(d){const v=Math.round(clamp(WLv()+d,0,2)*10)/10;if(v===WLv())return;P.waterLevel=v;showWL();clearTimeout(stepWL.t);stepWL.t=setTimeout(()=>{if(R3.ready)buildBasin();commit()},120)}
 function setQuality(v){
@@ -2768,7 +2776,7 @@ function renderLayout(){
   ${p==='grid'?num('rows','Baris',1,60,1):''}
   ${num('x','Posisi X (m)',-600,600,.5)}${num('z','Posisi Z (m)',-600,600,.5)}
   ${num('rot',ty==='laser'||ty==='light'?'Arah hadap (°)':'Rotasi (°)',-360,360,5)}
-  ${ty==='decor'||ty==='drone'?'':`<div class="fld offrow" style="grid-column:1/-1">Nonaktifkan bagian elemen ini<div class="offbox">${ty!=='laser'&&ty!=='light'?`<label><input type="checkbox" data-off="offW" ${g.offW?'checked':''}> Air</label>`:''}<label><input type="checkbox" data-off="offM" ${g.offM?'checked':''}> Gerak / motor</label><label><input type="checkbox" data-off="offL" ${g.offL?'checked':''}> Lampu</label></div></div>`}
+  ${ty==='decor'||ty==='drone'?'':`<div class="fld offrow" style="grid-column:1/-1">Nonaktifkan bagian “${esc(g.name)}” saja (seluruh show)<div class="offbox">${ty!=='laser'&&ty!=='light'?`<label><input type="checkbox" data-off="offW" ${g.offW?'checked':''}> Air</label>`:''}<label><input type="checkbox" data-off="offM" ${g.offM?'checked':''}> Gerak / motor</label><label><input type="checkbox" data-off="offL" ${g.offL?'checked':''}> Lampu</label></div></div>`}
   ${ty==='decor'?`<label class="fld">Bentuk<select data-gk="deco" data-re="1">${opt(DECOR,g.deco)}</select></label>`+num('width','Lebar (m)',.5,400,.5)+num('maxH',['stage','barge'].includes(g.deco)?'Kedalaman (m)':'Tinggi (m)',.3,200,.5)+num('y','Tinggi dasar (m)',-5,80,.5)+(g.deco==='sign'?`<label class="fld">Tulisan<input type="text" data-gk="label" maxlength="40" value="${esc(g.label)}"></label>`:''):''}
   ${ty==='drone'?num('y','Ketinggian (m) · <3 = drone air',0,150,1)+num('width','Ukuran formasi (m)',4,300,1):''}
   ${ty!=='decor'&&ty!=='drone'?num('maxH',ty==='laser'||ty==='light'?'Panjang sinar (m)':ty==='screen'?'Tinggi layar (m)':ty==='pyro'?'Tinggi ledakan (m)':ty==='wcannon'?'Jangkauan / tinggi (m)':ty==='shooter'?'Tinggi tembakan (m)':'Tinggi maks (m)',.5,ty==='laser'?400:200,.5):''}
@@ -2841,9 +2849,10 @@ function applyTemplate(k){$('#hint').hidden=true;const show=k==='tirtashow';if(s
 document.getElementById('nozOn').onchange=e=>{P.showNoz=e.target.checked;if(R3.ready)buildBasin();commit()};
 document.getElementById('sfxOn').onchange=e=>{P.sfx=e.target.checked;commit()};
 document.addEventListener('change',e=>{const el=e.target;if(!el||el.type!=='checkbox')return;const NM={w:'air',m:'gerak/motor',l:'lampu',offW:'air',offM:'gerak/motor',offL:'lampu'};
-  if(el.dataset.off){const g=P.groups.find(g=>g.id===ui.selG);if(!g)return;g[el.dataset.off]=el.checked;if(el.dataset.off==='offM'||el.dataset.off==='offW')NOZ.forEach(z=>{if(z.gid===g.id){z.sw=0;z.tw=0}});commit();toast((el.checked?'Dimatikan: ':'Dinyalakan lagi: ')+NM[el.dataset.off]+' · '+g.name)}
-  else if(el.dataset.voff){const[v,k]=el.dataset.voff.split(':');P.sysOff=P.sysOff||{};P.sysOff[v]=P.sysOff[v]||{w:false,m:false,l:false};P.sysOff[v][k]=el.checked;commit();toast((el.checked?'Dimatikan: ':'Dinyalakan lagi: ')+NM[k]+' semua elemen '+(v==='optimum'?'Optimum Show':'Endora'))}});
-document.getElementById('sysMode').onchange=e=>{P.sysMode=e.target.value;commit();toast(P.sysMode==='all'?'Dua sistem menyala.':P.sysMode==='optimum'?'Hanya elemen Optimum Show yang menyala.':'Hanya elemen Endora yang menyala.')};
+  if(el.dataset.off){const g=P.groups.find(g=>g.id===ui.selG);if(!g)return;g[el.dataset.off]=el.checked;if(el.dataset.off==='offM'||el.dataset.off==='offW')NOZ.forEach(z=>{if(z.gid===g.id){z.sw=0;z.tw=0}});commit();updOffChip();toast((el.checked?'Dimatikan: ':'Dinyalakan lagi: ')+NM[el.dataset.off]+' · '+g.name)}
+  else if(el.dataset.voff){const[v,k]=el.dataset.voff.split(':');P.sysOff=P.sysOff||{};P.sysOff[v]=P.sysOff[v]||{w:false,m:false,l:false};P.sysOff[v][k]=el.checked;commit();updOffChip();toast((el.checked?'Dimatikan: ':'Dinyalakan lagi: ')+NM[k]+' SEMUA elemen '+(v==='optimum'?'Optimum Show':'Endora'))}});
+$('#offChip').onclick=()=>{setTab('layout');const d=document.getElementById('sysOffWrap');if(d&&P.sysOff&&Object.values(P.sysOff).some(q=>q.w||q.m||q.l))d.open=true};
+document.getElementById('sysMode').onchange=e=>{P.sysMode=e.target.value;commit();updOffChip();toast(P.sysMode==='all'?'Dua sistem menyala.':P.sysMode==='optimum'?'Hanya elemen Optimum Show yang menyala.':'Hanya elemen Endora yang menyala.')};
 $('#tpl').onchange=e=>{const k=e.target.value;if(!k)return;e.target.value='';applyTemplate(k);commit();const ts=k==='tirtashow'||(k==='tirta'&&abuf&&isTirtaSong(abuf.duration));toast(ts?(abuf&&isTirtaSong(abuf.duration)?'Koreo asli Tirta Cerita dipasang dan sinkron dengan soundtrack. Tekan Putar!':'Koreo asli Tirta Cerita dipasang (24:01). Upload soundtrack album Tirta Cerita agar bunyi dan beat sinkron.'):`Template "${TPL[k]}" dipasang. Koreo otomatis dibuat ulang (Ctrl+Z untuk batal).`)};
 function applyBasin(){$('#bDwrap').style.visibility=P.basin.shape==='circle'?'hidden':'visible';if(R3.ready){buildBasin()}}
 
@@ -3260,8 +3269,8 @@ addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&!$('#projModal').hidden)closeProj();
   else if(e.key==='Home')seek(0);
 });
-function rebuild(){try{showWL()}catch(_){}
-  {const w=document.getElementById('sysWrap');if(w){const has=P.groups.some(g=>g.sys);w.hidden=!has;document.getElementById('sysMode').value=P.sysMode||'all';const ow=document.getElementById('sysOffWrap');if(ow){ow.hidden=!has;ow.querySelectorAll('[data-voff]').forEach(el=>{const[v,k]=el.dataset.voff.split(':');el.checked=!!(P.sysOff&&P.sysOff[v]&&P.sysOff[v][k])})}}const w2=document.getElementById('sfxWrap');if(w2){w2.hidden=!P.groups.some(g=>g.type==='shooter');document.getElementById('sfxOn').checked=P.sfx!==false}const nz=document.getElementById('nozOn');if(nz)nz.checked=P.showNoz!==false}
+function rebuild(){try{showWL();updOffChip()}catch(_){}
+  {const w=document.getElementById('sysWrap');if(w){const has=P.groups.some(g=>g.sys);w.hidden=!has;document.getElementById('sysMode').value=P.sysMode||'all';const ow=document.getElementById('sysOffWrap');if(ow){ow.hidden=!has;if(P.sysOff&&Object.values(P.sysOff).some(q=>q&&(q.w||q.m||q.l)))ow.open=true;ow.querySelectorAll('[data-voff]').forEach(el=>{const[v,k]=el.dataset.voff.split(':');el.checked=!!(P.sysOff&&P.sysOff[v]&&P.sysOff[v][k])})}}const w2=document.getElementById('sfxWrap');if(w2){w2.hidden=!P.groups.some(g=>g.type==='shooter');document.getElementById('sfxOn').checked=P.sfx!==false}const nz=document.getElementById('nozOn');if(nz)nz.checked=P.showNoz!==false}
   if(typeof renderLyr==='function')renderLyr();
   if(typeof LIVE!=='undefined'){for(const id of[...LIVE.on.keys()])if(!P.groups.some(g=>g.id===id))LIVE.on.delete(id);if(ui.tab==='live')renderLive()}
   $('#pname').value=P.name;indexCues();rebuildNozzles();if(R3.ready&&!basinObj)buildBasin();renderLayout();renderCue();renderTempo();songInfo();sizeTL();tlDirty=true;
