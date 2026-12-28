@@ -351,7 +351,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.4.2';
+const APP_VERSION='5.5.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -887,7 +887,7 @@ function sanitize(o){
     const off={};if(g.off&&typeof g.off==='object')for(const[k2,val]of Object.entries(g.off))if(Array.isArray(val)&&/^\d+$/.test(k2))off[k2]=[+val[0]||0,+val[1]||0];d.off=off;
     d.hide=Array.isArray(g.hide)?g.hide.map(n=>n|0).filter(n=>n>=0).slice(0,1000):[];return d});
   const ids=new Set(p.groups.map(g=>g.id));
-  p.cues=(Array.isArray(o.cues)?o.cues:[]).filter(c=>c&&ids.has(String(c.g))).slice(0,80000).map(c=>({...(c.pm?{pm:clamp(c.pm|0,0,3),psw:clamp(+c.psw||0,-60,60),ptw:clamp(+c.ptw||0,-90,90)}:{}),...(c.li!=null&&c.li!==''?{li:clamp(+c.li,0,1)}:{}),...(c.bm!=null&&isFinite(+c.bm)?{bm:clamp(+c.bm,0,1)}:{}),...(LFX[c.lfx]?{lfx:c.lfx}:{}),...(Array.isArray(c.ks)&&c.ks.length?{ks:[...new Set(c.ks.map(x=>x|0).filter(x=>x>=0&&x<5000))].sort((a,b)=>a-b).slice(0,5000)}:{}),...(Array.isArray(c.kf)&&c.kf.length>=3?{kf:c.kf.slice(0,60000-(c.kf.length%3)).map(x=>+x||0)}:{}),id:String(c.id||uid()),g:String(c.g),s:Math.max(0,+c.s||0),d:Math.max(.05,+c.d||1),fx:EFFECTS[c.fx]?c.fx:'hold',h:clamp(+c.h||0,0,1),sp:clamp(+c.sp||1,.125,8),cm:CMODES[c.cm]?c.cm:'solid',c:/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#46dcff',c2:/^#[0-9a-f]{6}$/i.test(c.c2)?c.c2:'#ffffff',band:BANDS[c.band]?c.band:'low',md:typeof c.md==='string'&&(MEDIA[c.md]||DSHAPES[c.md]||/^a:[a-z0-9]{1,20}$/.test(c.md))?c.md:'none',tx:typeof c.tx==='string'?c.tx.slice(0,120):''}));
+  p.cues=(Array.isArray(o.cues)?o.cues:[]).filter(c=>c&&ids.has(String(c.g))).slice(0,80000).map(c=>({...(c.pm?{pm:clamp(c.pm|0,0,3),psw:clamp(+c.psw||0,-60,60),ptw:clamp(+c.ptw||0,-90,90)}:{}),...(c.li!=null&&c.li!==''?{li:clamp(+c.li,0,1)}:{}),...(c.bm!=null&&isFinite(+c.bm)?{bm:clamp(+c.bm,0,1)}:{}),...(+c.bs>0?{bs:clamp(+c.bs,0,10)}:{}),...(LFX[c.lfx]?{lfx:c.lfx}:{}),...(Array.isArray(c.ks)&&c.ks.length?{ks:[...new Set(c.ks.map(x=>x|0).filter(x=>x>=0&&x<5000))].sort((a,b)=>a-b).slice(0,5000)}:{}),...(Array.isArray(c.kf)&&c.kf.length>=3?{kf:c.kf.slice(0,60000-(c.kf.length%3)).map(x=>+x||0)}:{}),id:String(c.id||uid()),g:String(c.g),s:Math.max(0,+c.s||0),d:Math.max(.05,+c.d||1),fx:EFFECTS[c.fx]?c.fx:'hold',h:clamp(+c.h||0,0,1),sp:clamp(+c.sp||1,.125,8),cm:CMODES[c.cm]?c.cm:'solid',c:/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#46dcff',c2:/^#[0-9a-f]{6}$/i.test(c.c2)?c.c2:'#ffffff',band:BANDS[c.band]?c.band:'low',md:typeof c.md==='string'&&(MEDIA[c.md]||DSHAPES[c.md]||/^a:[a-z0-9]{1,20}$/.test(c.md))?c.md:'none',tx:typeof c.tx==='string'?c.tx.slice(0,120):''}));
   p.bpm=clamp(+o.bpm||120,40,220);p.down=clamp(o.down|0,0,3);p.duration=clamp(+o.duration||64,5,1200);
   p.beats=Array.isArray(o.beats)&&o.beats.length>2?o.beats.map(Number).filter(Number.isFinite):null;
   p.song=o.song?String(o.song).slice(0,120):null;
@@ -1676,10 +1676,11 @@ function emit(dt){
       if(a<.025){z.carry=0;continue}
       // bloom dua pompa: KUNCUP = semburan tegak lurus, NGEMBANG = kerucut V; pompa bergantian (tidak pernah dua-duanya sekaligus)
       const cu=z.cue,mt=cu&&cu.bt?cu.bt:1.6/clamp(cu?cu.sp:1,.25,4);let bm=window.__BM!=null?window.__BM:cu&&cu.bm!=null?cu.bm:clamp((curT-(cu?cu.s:0)-.6)/mt,0,1);
-      const ku=bm<.5?1:0,ng=1-ku,H=g.maxH*a*(z.hf||1),v0=Math.sqrt(2*G*H),Tt=v0/G,w=Math.PI/Tt,A=Math.max(.25,H*.26),yk=y0-.14;
+      const bs=cu&&cu.bs>0?cu.bs:0,tg=bs?clamp(bm,0,1):(bm<.5?0:1);if(z.bmS==null)z.bmS=tg;z.bmS=bs?z.bmS+clamp(tg-z.bmS,-dt/bs,dt/bs):tg;const m=z.bmS,ku=m<.5?1:0,ng=1-ku,H=g.maxH*a*(z.hf||1),v0=Math.sqrt(2*G*H),Tt=v0/G,w=Math.PI/Tt,A=Math.max(.25,H*.26),yk=y0-.14;
       z.carry+=RATE.tulip*q*rateScale*FR_*dt*(.35+.65*a);
       while(z.carry>=1){z.carry--;const sub=R()*dt,ph=R()*6.283;
-        if(ku){const th=1.6*DEG*Math.sqrt(R()),sp=v0*1.25*(.985+.03*R()),vx=Math.sin(th)*Math.cos(ph)*sp,vy=Math.cos(th)*sp,vz=Math.sin(th)*Math.sin(ph)*sp;spawn(z.x+vx*sub,y0+vy*sub,z.z+vz*sub,vx,vy-G*sub,vz,c,.09*FS_,9,0)}
+        if(m>0&&m<1){const OUT=Math.max(1.6,13*m)*DEG,u=R(),th=u<.7?OUT*(.82+.18*R()):OUT*Math.sqrt(R()),sp=v0*(1.25-.25*m)*(u<.7?.98+.04*R():.85+.15*R())/Math.cos(th),vx=Math.sin(th)*Math.cos(ph)*sp,vy=Math.cos(th)*sp,vz=Math.sin(th)*Math.sin(ph)*sp;spawn(z.x+vx*sub,y0+vy*sub,z.z+vz*sub,vx,vy-G*sub,vz,c,.088*FS_,vy/G*(1.18+.2*R()+(1-m)*1.1),0)}
+        else if(ku){const th=1.6*DEG*Math.sqrt(R()),sp=v0*1.25*(.985+.03*R()),vx=Math.sin(th)*Math.cos(ph)*sp,vy=Math.cos(th)*sp,vz=Math.sin(th)*Math.sin(ph)*sp;spawn(z.x+vx*sub,y0+vy*sub,z.z+vz*sub,vx,vy-G*sub,vz,c,.09*FS_,9,0)}
         else{const OUT=13*DEG,u=R(),th=u<.7?OUT*(.82+.18*R()):OUT*Math.sqrt(R()),sp=v0*(u<.7?.98+.04*R():.8+.2*R())/Math.cos(th),vx=Math.sin(th)*Math.cos(ph)*sp,vy=Math.cos(th)*sp,vz=Math.sin(th)*Math.sin(ph)*sp;spawn(z.x+vx*sub,y0+vy*sub,z.z+vz*sub,vx,vy-G*sub,vz,u<.7?c:[c[0]*1.25,c[1]*1.25,c[2]*1.25],(u<.7?.085:.1)*FS_,vy/G*(1.18+.2*R()),0)}}
       continue;
     }
@@ -2964,6 +2965,8 @@ function renderCue(){
   <div class="g2"><label class="fld">Kecepatan<select data-ck="sp" data-num="1">${opt({'0.25':'¼× beat','0.5':'½× beat','1':'1× beat','2':'2× beat','4':'4× beat'},String(q.sp))}</select></label>
   ${q.fx==='audio'?`<label class="fld">Ikuti bunyi<select data-ck="band">${opt(BANDS,q.band)}</select></label>`:'<span></span>'}
   <label class="fld">Mode warna<select data-ck="cm" data-re="1">${opt(CMODES,q.cm)}</select></label><span></span>
+  ${(P.groups.find(x=>x.id===q.g)||{}).bud?`<label class="fld">Mode bloom<select id="cBm"><option value="">Otomatis (kuncup → ngembang)</option><option value="0" ${q.bm===0?'selected':''}>Kuncup (tegak)</option><option value="1" ${q.bm===1?'selected':''}>Ngembang (V)</option></select></label>
+  <label class="fld">Transisi kuncup ⇄ ngembang<select id="cBs"><option value="0">Cepat (langsung pindah)</option>${[.5,1,1.5,2,3,4,5].map(v=>`<option value="${v}" ${q.bs===v?'selected':''}>Pelan ${String(v).replace('.',',')} detik</option>`).join('')}</select></label>`:''}
   <label class="fld">Pola lampu<select data-ck="lfx">${opt(LFX,q.lfx||'ikut')}</select></label>
   <label class="fld">Terang lampu<input type="range" data-ck="li" data-scale="0.01" min="0" max="100" step="1" value="${Math.round((q.li??1)*100)}"></label>
   ${q.cm!=='rain'?`<label class="fld">Warna 1<input type="color" data-ck="c" value="${esc(q.c)}"></label>`:''}
@@ -2972,6 +2975,7 @@ function renderCue(){
   ${(P.groups.find(g=>g.id===q.g)||{}).type==='screen'?`<label class="fld">Gambar di layar air<select data-ck="md" data-re="1">${mediaOpts(q.md)}</select></label>${q.md==='text'?`<label class="fld">Teks<input type="text" data-ck="tx" maxlength="120" value="${esc(q.tx||'')}" placeholder="${esc(P.name)}"></label>`:''}`:''}
   <div class="row"><button class="btn" id="cDup">Duplikat sesudahnya</button><button class="btn danger" id="cDel">Hapus</button></div></div>`;
   $('#cDup').onclick=dupCue;$('#cDel').onclick=delCue;
+  const cbm=$('#cBm');if(cbm){cbm.onchange=()=>{if(cbm.value==='')delete q.bm;else q.bm=+cbm.value;commit()};$('#cBs').onchange=e=>{const v=+e.target.value;if(v>0)q.bs=v;else delete q.bs;commit()}}
   const ki=$('#cKs');if(ki){ki.onchange=()=>{const N=nozOf(q.g).length;q.ks=parseKs(ki.value,N);if(!q.ks.length)delete q.ks;indexCues();tlDirty=true;renderCue();commit()};
     $('#cKsSel').onclick=()=>{const ks=[...ui.sel].filter(x=>x.startsWith('n:'+q.g+':')).map(x=>+x.split(':')[2]);if(!ks.length){toast&&toast('Pilih dulu nozzle grup ini di 3D/denah (Ctrl+klik untuk banyak)');return}q.ks=[...new Set(ks)].sort((a,b)=>a-b);indexCues();tlDirty=true;renderCue();commit()}}
 }

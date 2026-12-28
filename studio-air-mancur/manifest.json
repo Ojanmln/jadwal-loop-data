@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.4.2",
+ "version": "5.5.0",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Bloom dua pompa bergantian: kuncup = semburan tegak, ngembang = kerucut V (tidak menyala bersamaan); pembukaan tanpa jet tengah",
+ "label": "Bloom dua pompa: pilihan Mode bloom (kuncup/ngembang) dan Transisi cepat atau pelan 0,5–5 detik di editor cue — kuncup membuka perlahan jadi V dan menutup perlahan",
  "files": {
   "index.html": {
-   "sha256": "4ae5eb6bb04332a9ce6c5023f38d390d6fbdfaf447bd125f9db7f0c75fe12f17",
-   "bytes": 1114292
+   "sha256": "6a5f00cdcfe4fa638999ac06ebae6bdfee5b35431e1998bd7b164ea43b0479b4",
+   "bytes": 1115594
   }
  }
 }
