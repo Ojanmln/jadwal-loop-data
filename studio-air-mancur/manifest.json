@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.3.1",
+ "version": "5.4.0",
  "minShell": "4.0.0",
  "date": "2026-12-28",
- "label": "Lampu LED tanpa halo/asap: yang menyala hanya lensa LED (juga lampu pinggir pulau)",
+ "label": "Bloom tengah & Endora berbentuk kerucut V (pembukaan sesuai video), rumah proyektor & pusat drone di koordinat baru, beam light di rig besi di atas air (sarung putih saat siang), 4 laser tambahan, LED coklat di bawah list + bollard walkway, tiang speaker show & BGM, pulau kecil & tonggak, tepi danau dibalik ke arah darat, air siang tidak tembus",
  "files": {
   "index.html": {
-   "sha256": "4c72e6f673dab5b95283b731e6a14f67fd5863c4d10c60b58acc384920c7a5e9",
-   "bytes": 1104045
+   "sha256": "e3b7cf24a4ea1ec125a14c8f439e472470462aed9331366e4bd2c6971b7cabe8",
+   "bytes": 1115264
   }
  }
 }
