@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.1.1",
+ "version": "5.1.2",
  "minShell": "4.0.0",
  "date": "2026-12-28",
- "label": "Pengaturan nonaktifkan lebih jelas: per vendor dipisah (semua elemen sekaligus) dari per elemen, plus penanda di layar 3D saat ada yang dimatikan",
+ "label": "Jet giant kembali satu garis tipis; nozzle tanpa motor (chasing, single, giant, shooter, bloom, mist) selalu tegak — chasing di finale tidak bengkok lagi",
  "files": {
   "index.html": {
-   "sha256": "3ad9ba0ac0766a70456e49bab4c122ee1250bd3b83d02c18ade7547faa622076",
-   "bytes": 1098487
+   "sha256": "6ae88cd901b903743bcd9e62579eb3a00a036a068e31442fe20f39320bf19bc0",
+   "bytes": 1094225
   }
  }
 }
