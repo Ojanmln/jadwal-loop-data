@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.0.1",
+ "version": "5.0.2",
  "minShell": "4.0.0",
  "date": "2026-12-28",
- "label": "Saklar Malam/Siang dan tombol naik/turun ketinggian air (0–2 m di atas beton) di bilah tampilan 3D",
+ "label": "Berkas cahaya proyektor ke layar air: sinar dari lensa rumah projektor, warnanya mengikuti gambar yang tampil, plus titik terang lensa",
  "files": {
   "index.html": {
-   "sha256": "f2bea400819e1b364de1c6d736162481c76a131cd88a3b36aaf06bde16d51392",
-   "bytes": 1084024
+   "sha256": "a1aecd6fa89bda6a1051d15c1297a3265cbc0d09ce86c905e41ee038d1de16b8",
+   "bytes": 1088961
   }
  }
 }

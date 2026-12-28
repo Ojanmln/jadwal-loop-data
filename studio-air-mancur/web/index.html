@@ -345,7 +345,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.0.1';
+const APP_VERSION='5.0.2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1957,19 +1957,58 @@ function drawMedia(cx,c,t){
     const sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc;cx.drawImage(el,(W-dw)/2,(H-dh)/2,dw,dh);return true}
   return false;
 }
+// berkas cahaya proyektor: sinar dari lensa (rumah projektor) ke tiap titik gambar di layar air; warna sinar = warna piksel yang dituju
+const PBN_V=12,PBN_H=7;
+const PBVS=`attribute vec3 bnum;varying vec3 vN;void main(){vN=bnum;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
+const PBFS=`uniform sampler2D uTex;uniform float uH;uniform float uFan;uniform float uK;uniform float uTime;varying vec3 vN;
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hs(i),hs(i+vec2(1.0,0.0)),f.x),mix(hs(i+vec2(0.0,1.0)),hs(i+vec2(1.0,1.0)),f.x),f.y);}
+void main(){float t=max(vN.z,1e-4);vec2 uv=clamp(vN.xy/t,0.0,1.0);float m;
+ if(uFan>0.5){vec2 q=vec2((uv.x-0.5)*2.0,uv.y);float r=length(q);float an=atan(q.x,max(q.y,0.001));m=smoothstep(uH,uH-0.12,r)*smoothstep(-1.5,-1.2,an)*smoothstep(1.5,1.2,an);}
+ else m=smoothstep(uH,uH-0.08,uv.y);
+ vec3 c=texture2D(uTex,uv).rgb;float lum=max(max(c.r,c.g),c.b);
+ float haze=0.55+0.45*ns(vec2(uv.x*7.0+t*3.0,t*5.0-uTime*0.35));
+ float fall=(0.18+0.82*(1.0-t))/(0.35+t*1.6);
+ gl_FragColor=vec4(c*m*haze*fall*uK*(0.4+0.6*lum),1.0);
+#include <colorspace_fragment>
+}`;
+function mkBeam(tex){const nt=PBN_V+PBN_H,pos=new Float32Array(nt*9),bn=new Float32Array(nt*9);
+  // tiap irisan = segitiga (lensa, titik layar a, titik layar b); bnum = (u*t, v*t, t) supaya uv sinar tetap benar setelah interpolasi
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('bnum',new THREE.BufferAttribute(bn,3));
+  let k=0;const put=(u0,v0,u1,v1)=>{bn.set([0,0,0,u0,v0,1,u1,v1,1],k*9);k++};
+  for(let i=0;i<PBN_V;i++){const u=i/(PBN_V-1);put(u,0,u,1)}for(let j=0;j<PBN_H;j++){const v=j/(PBN_H-1);put(0,v,1,v)}
+  const mat=new THREE.ShaderMaterial({uniforms:{uTex:{value:tex},uH:{value:0},uFan:{value:1},uK:{value:0},uTime:{value:0}},vertexShader:PBVS,fragmentShader:PBFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;mesh.renderOrder=2;mesh.visible=false;scene.add(mesh);
+  // titik terang lensa (hotspot) yang terlihat menembus layar dari arah penonton
+  if(!PB_GLOW){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,255,255,.55)');gr.addColorStop(.5,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);PB_GLOW=new THREE.CanvasTexture(c)}
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:PB_GLOW,color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.visible=false;sp.renderOrder=4;scene.add(sp);mesh.userData.glow=sp;
+  const ac=document.createElement('canvas');ac.width=ac.height=6;mesh.userData.avg={cv:ac,cx:ac.getContext('2d',{willReadFrequently:true}),c:[1,1,1],n:0};return mesh}
+let PB_GLOW=null;
+const pbV=[null,null,null,null];
+function updBeam(s,g,tm){const b=s.beam;if(!b)return;const pj=P.groups.find(q=>q.hw==='phouse'&&q.target===g.name);
+  const on=pj&&s.mesh.visible&&s.had&&envMode!=='siang'&&P.showNoz!==false;b.visible=!!on;if(b.userData.glow)b.userData.glow.visible=!!on;if(!on)return;
+  const pz=NOZ.find(q=>q.gid===pj.id);if(!pz)return;const yaw=Math.atan2(s.mesh.position.x-pz.x,s.mesh.position.z-pz.z),ly=(pj.y||4.24)-.68;
+  const ax=pz.x+Math.sin(yaw)*.34,az=pz.z+Math.cos(yaw)*.34;
+  s.mesh.updateMatrixWorld();if(!pbV[0])for(let i=0;i<4;i++)pbV[i]=new THREE.Vector3();
+  const W=(u,v,o)=>o.set(u-.5,v,0).applyMatrix4(s.mesh.matrixWorld);
+  const gl=b.userData.glow,av=b.userData.avg;if(gl){if((av.n++%8)===0){try{av.cx.drawImage(s.cv,0,0,6,6);const d=av.cx.getImageData(0,0,6,6).data;let r=0,g2=0,bb=0;for(let i=0;i<d.length;i+=4){r+=d[i];g2+=d[i+1];bb+=d[i+2]}const m=Math.max(r,g2,bb,1);av.c=[.35+.65*r/m,.35+.65*g2/m,.35+.65*bb/m]}catch(_){}}
+    gl.visible=true;gl.position.set(pz.x+Math.sin(yaw)*.78,ly,pz.z+Math.cos(yaw)*.78);const sc=envMode==='gelap'?4.2:3.4;gl.scale.set(sc,sc,1);gl.material.color.setRGB(av.c[0]*1.3,av.c[1]*1.3,av.c[2]*1.3)}
+  const pos=b.geometry.attributes.position.array,bn=b.geometry.attributes.bnum.array,n=pos.length/9;
+  for(let k=0;k<n;k++){pos[k*9]=ax;pos[k*9+1]=ly;pos[k*9+2]=az;W(bn[k*9+3],bn[k*9+4],pbV[0]);W(bn[k*9+6],bn[k*9+7],pbV[1]);pos.set([pbV[0].x,pbV[0].y,pbV[0].z,pbV[1].x,pbV[1].y,pbV[1].z],k*9+3)}
+  b.geometry.attributes.position.needsUpdate=true;const u=b.material.uniforms;u.uH.value=s.mat.uniforms.uH.value;u.uFan.value=s.mat.uniforms.uFan.value;u.uTime.value=tm;u.uK.value=envMode==='gelap'?.16:.12}
 function buildScreens(){
-  for(const s of SCR){scene.remove(s.mesh);s.tex.dispose();s.mat.dispose()}SCR=[];
+  for(const s of SCR){scene.remove(s.mesh);s.tex.dispose();s.mat.dispose();if(s.beam){scene.remove(s.beam);if(s.beam.userData.glow)scene.remove(s.beam.userData.glow);s.beam.geometry.dispose();s.beam.material.dispose()}}SCR=[];
   for(const z of NOZ){const g=P.groups[z.gi];if(g.type!=='screen')continue;
     const cv=document.createElement('canvas');cv.width=1024;cv.height=576;const cx=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
     const mat=new THREE.ShaderMaterial({uniforms:{uTex:{value:tex},uH:{value:0},uTime:{value:0},uFan:{value:1},uHas:{value:0},uCol:{value:new THREE.Color(1,1,1)}},vertexShader:WVS,fragmentShader:WFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
-    const geo=new THREE.PlaneGeometry(1,1);geo.translate(0,.5,0);const mesh=new THREE.Mesh(geo,mat);mesh.renderOrder=3;mesh.frustumCulled=false;scene.add(mesh);SCR.push({z,mesh,cv,cx,tex,mat,had:false});
+    const geo=new THREE.PlaneGeometry(1,1);geo.translate(0,.5,0);const mesh=new THREE.Mesh(geo,mat);mesh.renderOrder=3;mesh.frustumCulled=false;scene.add(mesh);SCR.push({z,mesh,cv,cx,tex,mat,had:false,beam:mkBeam(tex)});
   }
 }
 function updScreens(tm){
   for(const s of SCR){const z=s.z,g=P.groups[z.gi];if(!g)continue;s.mesh.position.set(z.x,(g.y||0)+(g.hw&&HW_TIP[g.hw]&&P.showNoz!==false?HW_TIP[g.hw]-WLv():0),z.z);s.mesh.rotation.y=-g.rot*DEG;s.mesh.scale.set(g.width,g.maxH,1);
     const u=s.mat.uniforms,c=lin(z.col);u.uH.value=z.a;u.uTime.value=tm;u.uFan.value=g.shape==='flat'?0:1;u.uCol.value.setRGB(c[0],c[1],c[2]);
     s.mesh.visible=z.a>.01&&!hwDry(g);
-    if(s.mesh.visible&&envMode==='siang'){u.uHas.value=0;u.uCol.value.setRGB(.55,.58,.62)}else if(s.mesh.visible){const has=drawMedia(s.cx,z.cue,curT);if(has||s.had)s.tex.needsUpdate=true;s.had=has;u.uHas.value=has?1:0}}
+    if(s.mesh.visible&&envMode==='siang'){u.uHas.value=0;u.uCol.value.setRGB(.55,.58,.62)}else if(s.mesh.visible){const has=drawMedia(s.cx,z.cue,curT);if(has||s.had)s.tex.needsUpdate=true;s.had=has;u.uHas.value=has?1:0}updBeam(s,g,tm)}
 }
 function basinShape(off){
   const b=P.basin,w=b.w/2+off,d=(b.shape==='circle'?b.w:b.d)/2+off,s=new THREE.Shape();
