@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.5.0",
+ "version": "5.5.1",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Bloom dua pompa: pilihan Mode bloom (kuncup/ngembang) dan Transisi cepat atau pelan 0,5–5 detik di editor cue — kuncup membuka perlahan jadi V dan menutup perlahan",
+ "label": "Daya bloom tengah dikurangi: tinggi maks 8 m menjadi 5,5 m (kuncup tegak ±8,6 m)",
  "files": {
   "index.html": {
-   "sha256": "6a5f00cdcfe4fa638999ac06ebae6bdfee5b35431e1998bd7b164ea43b0479b4",
-   "bytes": 1115594
+   "sha256": "d737f446ceb5cdab97e228b8f3210b5e90ff7f33f1edd49acb32e7944b1bc475",
+   "bytes": 1115596
   }
  }
 }

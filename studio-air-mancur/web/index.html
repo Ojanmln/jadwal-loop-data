@@ -351,7 +351,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.5.0';
+const APP_VERSION='5.5.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -545,7 +545,7 @@ function template(k){
       G_('tulip','Bloom Optimum kanan (6)','custom',6,{pts:boR,maxH:3,open:true,...OP,...H('gbloom')}),
       G_('jet','Jet tengah DN100 (58 m)','single',1,{z:0,maxH:58,...OP,...H('ggiant')}),
       G_('swing','3D oarsman ring tengah (12)','custom',12,{pts:ringAt(0,0,6.5,12),maxH:18,tilt:0,tiltMode:'out',...OP,...H('g3d')}),
-      G_('tulip','Bloom tengah Optimum Show','single',1,{z:1.2,maxH:8,...OP,...H('cbloom',{bud:1})}),
+      G_('tulip','Bloom tengah Optimum Show','single',1,{z:1.2,maxH:5.5,...OP,...H('cbloom',{bud:1})}),
       G_('jet','Chasing nozzle Guangdong (28)','custom',28,{pts:Array.from({length:28},(_,i)=>{const x=-9.5+19*i/27;return[r3(x),r3(7.7-0.004*x*x)]}),maxH:65,...OP,...H('gchase',{chase:1})}),
       G_('jet','Single jet menara kiri (12)','custom',12,{pts:ringAt(-42.4,0,6.3,12),maxH:12,...EN,...H('esingle')}),
       G_('jet','Single jet menara kanan (12)','custom',12,{pts:ringAt(42.4,0,6.3,12),maxH:12,...EN,...H('esingle')}),
