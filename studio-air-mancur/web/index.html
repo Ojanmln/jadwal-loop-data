@@ -350,7 +350,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.1.2';
+const APP_VERSION='5.2.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -406,7 +406,7 @@ const PALETTES={
 };
 
 /* ---------- proyek ---------- */
-function G_(type,name,pattern,count,o){const t=TYPES[type];return Object.assign({id:uid(),name,type,pattern,count,spacing:2.5,radius:4,arc:140,rows:2,x:0,z:0,rot:0,maxH:t.maxH,tilt:type==='arcjet'?34:type==='wcannon'?45:type==='laser'?14:type==='light'?72:type==='spinner'?26:0,tiltMode:type==='arcjet'?'along':type==='wcannon'?'front':'out',color:t.color,y:type==='laser'?2:type==='light'?.5:type==='drone'?45:0,beams:type==='spinner'?3:10,fan:60,beamAng:5,width:type==='drone'?40:type==='decor'?8:24,shape:'fan',deco:'kelong',label:'',taper:0,pts:null,off:{},hide:[],sys:'',open:false,offW:false,offM:false,offL:false,hw:'',chase:0,bud:0,sync:0,tight:0,bp:'',target:''},o||{})}
+function G_(type,name,pattern,count,o){const t=TYPES[type];return Object.assign({id:uid(),name,type,pattern,count,spacing:2.5,radius:4,arc:140,rows:2,x:0,z:0,rot:0,maxH:t.maxH,tilt:type==='arcjet'?34:type==='wcannon'?45:type==='laser'?14:type==='light'?72:type==='spinner'?26:0,tiltMode:type==='arcjet'?'along':type==='wcannon'?'front':'out',color:t.color,y:type==='laser'?2:type==='light'?.5:type==='drone'?45:0,beams:type==='spinner'?3:10,fan:60,beamAng:5,width:type==='drone'?40:type==='decor'?8:24,shape:'fan',deco:'kelong',label:'',taper:0,pts:null,off:{},hide:[],sys:'',open:false,offW:false,offM:false,offL:false,lampI:100,lampK:{},hw:'',chase:0,bud:0,sync:0,tight:0,bp:'',target:''},o||{})}
 const DEGR=Math.PI/180;
 const ell=(rx,rz,n,a0=0,full=true)=>{const o=[];for(let i=0;i<n;i++){const a=(a0+360*i/n)*DEGR;o.push([r3(Math.cos(a)*rx),r3(Math.sin(a)*rz)])}return o};
 function along(poly,n){
@@ -879,7 +879,7 @@ function sanitize(o){
   if(Array.isArray(b.focus)&&b.focus.length===4&&b.focus.every(v=>isFinite(+v)))p.basin.focus=b.focus.map(v=>clamp(+v,-600,600));
   p.id=typeof o.id==='string'?o.id.slice(0,24):null;p.fine=!!o.fine;p.sysMode=['optimum','endora'].includes(o.sysMode)?o.sysMode:'all';p.sysOff={};for(const v of['optimum','endora']){const q=o.sysOff&&o.sysOff[v]||{};p.sysOff[v]={w:!!q.w,m:!!q.m,l:!!q.l}}p.sfx=o.sfx!==false;p.showNoz=o.showNoz!==false;p.tpl=typeof o.tpl==='string'?o.tpl.slice(0,20):'';p.note=typeof o.note==='string'?o.note.slice(0,1500):'';
   const v=o.view;p.view=v&&typeof v==='object'?{x:+v.x||0,y:+v.y||5,z:+v.z||50,tx:+v.tx||0,ty:+v.ty||5,tz:+v.tz||0}:null;
-  p.groups=o.groups.slice(0,3000).map(g=>{const t=TYPES[g.type]?g.type:'jet';const d=G_(t,'','line',8);for(const k of Object.keys(d))if(g[k]!==undefined&&g[k]!==null&&(d[k]===null||typeof g[k]===typeof d[k]))d[k]=g[k];d.id=String(g.id||uid());d.name=String(g.name||TYPES[t].name).slice(0,60);d.type=t;if(!PATTERNS[d.pattern])d.pattern='line';d.count=clamp(d.count|0,1,1000);if(!DECOR[d.deco])d.deco='kelong';d.label=String(d.label||'').slice(0,40);
+  p.groups=o.groups.slice(0,3000).map(g=>{const t=TYPES[g.type]?g.type:'jet';const d=G_(t,'','line',8);for(const k of Object.keys(d))if(g[k]!==undefined&&g[k]!==null&&(d[k]===null||typeof g[k]===typeof d[k]))d[k]=g[k];d.id=String(g.id||uid());d.name=String(g.name||TYPES[t].name).slice(0,60);{const q={};if(g.lampK&&typeof g.lampK==='object')for(const[k,v]of Object.entries(g.lampK)){const kk=k|0,vv=+v;if(kk>=0&&kk<5000&&Number.isFinite(vv))q[kk]=Math.max(0,Math.min(150,vv))}d.lampK=q;d.lampI=Math.max(0,Math.min(150,Number.isFinite(+d.lampI)?+d.lampI:100))}d.type=t;if(!PATTERNS[d.pattern])d.pattern='line';d.count=clamp(d.count|0,1,1000);if(!DECOR[d.deco])d.deco='kelong';d.label=String(d.label||'').slice(0,40);
     d.pts=Array.isArray(g.pts)?g.pts.filter(q=>Array.isArray(q)).slice(0,1000).map(q=>q.slice(0,5).map(v=>Number.isFinite(+v)?+v:0)):null;if(d.pattern==='custom'&&!(d.pts&&d.pts.length))d.pattern='single';
     const off={};if(g.off&&typeof g.off==='object')for(const[k2,val]of Object.entries(g.off))if(Array.isArray(val)&&/^\d+$/.test(k2))off[k2]=[+val[0]||0,+val[1]||0];d.off=off;
     d.hide=Array.isArray(g.hide)?g.hide.map(n=>n|0).filter(n=>n>=0).slice(0,1000):[];return d});
@@ -1003,6 +1003,7 @@ const ease=p=>p<.5?2*p*p:1-(-2*p+2)**2/2;
 function pitchAt(t){if(!AN||!AN.env||!AN.env.pitch)return null;const E=AN.env,i=Math.floor(t*E.rate);if(i<0||i>=E.pitch.length)return null;return{p:E.pitch[i],c:E.pconf[i]}}
 const LFX={ikut:'Ikut air (nyala saat air nyala)',nyala:'Selalu nyala selama cue',mati:'Mati (air gelap)',kedip:'Kedip ikut beat',strobo:'Strobo',gelombang:'Gelombang (beruntun)',acak:'Kelip acak',redup:'Redup → terang'};
 const FIXHW=new Set(['esingle','echase','gchase','ggiant','egiant','eburst','eshoot','gbloom','ebloom','cbloom','mist','escreen']);
+const lampF=(g,z)=>clamp((g.lampI??100)/100,0,1.5)*clamp(((g.lampK&&g.lampK[z.k])??100)/100,0,1.5);
 const offMot=g=>!!(g.offM||(g.sys&&P.sysOff&&P.sysOff[g.sys]&&P.sysOff[g.sys].m));
 function evaluate(t,dt,liveOnly){
   const bt=beatPos(t),act=new Map();
@@ -1046,7 +1047,7 @@ function evaluate(t,dt,liveOnly){
     if(g.sys&&P.sysMode&&P.sysMode!=='all'&&g.sys!==P.sysMode)h=0;
     const so=g.sys&&P.sysOff?P.sysOff[g.sys]:null,dW=g.offW||(so&&so.w),dM=g.offM||(so&&so.m),dL=g.offL||(so&&so.l);
     if(dM||(g.hw&&FIXHW.has(g.hw))){sw=0;tw=0}if(dW)h=0;
-    z.tg=h;z.col=col;if(P.lampAlways)lt=1;if(dL)lt=0;z.li=(z.li||0)+(lt-(z.li||0))*(1-Math.exp(-dt/(lt>(z.li||0)?.04:.09)));
+    z.tg=h;z.col=col;if(P.lampAlways)lt=1;if(dL)lt=0;lt*=lampF(g,z);z.li=(z.li||0)+(lt-(z.li||0))*(1-Math.exp(-dt/(lt>(z.li||0)?.04:.09)));
     const tau=h>z.a?.09:.22;z.a+=(h-z.a)*(1-Math.exp(-dt/tau));
     z.sw+=(sw-z.sw)*(1-Math.exp(-dt/.08));z.tw=(z.tw||0)+(tw-(z.tw||0))*(1-Math.exp(-dt/.1));
     if((g.type==='cannon'||g.type==='fire'||g.type==='pyro')&&z.pt<.3&&h>=.3)z.shot=Math.max(z.shot,h);
@@ -1725,7 +1726,7 @@ function updBeams(){
   nB=0;
   for(const z of NOZ){
     const g=P.groups[z.gi];if(g.type!=='laser'&&g.type!=='light')continue;if(z.a<.01||g.offL||(g.sys&&P.sysOff&&P.sysOff[g.sys]&&P.sysOff[g.sys].l))continue;
-    const c=lin(z.col),L=g.maxH*(z.hf||1),R0=(z.yaw??g.rot)*DEG,EL=(z.tl??g.tilt)*DEG;
+    const LF=lampF(g,z),c0=lin(z.col),c=[c0[0]*LF,c0[1]*LF,c0[2]*LF],L=g.maxH*(z.hf||1),R0=(z.yaw??g.rot)*DEG,EL=(z.tl??g.tilt)*DEG;if(LF<=.001)continue;
     if(g.type==='light'){const bp=z.bp||(z.cue&&z.cue.bp)||g.bp||'solid',tt=curT;if(bp==='strobe'&&Math.floor(tt*12)%2)continue;
       let cc=c;if(bp==='rainbow'){const hh=(z.k/Math.max(1,z.n)+tt*.15)%1;cc=lin(hsl(hh,1,.55))}
       const yaw=R0+z.sw*DEG,el=EL,dx=Math.sin(yaw)*Math.cos(el),dy=Math.sin(el),dz=-Math.cos(yaw)*Math.cos(el),w1=.35+2*L*Math.tan(g.beamAng*DEG/2);
@@ -2690,7 +2691,7 @@ function ungroupSel(){
   for(const id of ids){const g=P.groups.find(g=>g.id===id);if(!g)continue;const mine=nozOf(id);if(mine.length<2)continue;
     if(P.groups.length+mine.length>3000){toast('Batas 3000 elemen per proyek tercapai.');break}
     const cues=P.cues.filter(q=>q.g===id),copy=cues.length*mine.length<=40000&&P.cues.length+cues.length*mine.length<=80000;
-    const news=mine.map((z,i)=>cloneAsSingle(g,z,`${g.name} ${i+1}`)),nc=[];if(copy)for(const c of news)for(const q of cues)nc.push(Object.assign({},q,{id:uid(),g:c.id}));else nocue++;
+    const news=mine.map((z,i)=>cloneAsSingle(g,z,`${g.name} ${i+1}`)),nc=[];if(copy)news.forEach((c,i)=>{const k=mine[i].k;for(const q of cues){if(q.ks&&q.ks.length&&!q.ks.includes(k))continue;const o=Object.assign({},q,{id:uid(),g:c.id});delete o.ks;delete o._m;delete o._r;nc.push(o)}});else nocue++;
     P.groups.splice(P.groups.indexOf(g),1,...news);P.cues=P.cues.filter(q=>q.g!==id).concat(nc);made+=news.length;sel.push(...news.map(c=>'g:'+c.id))}
   if(!made){toast('Pilih grup (elemen berisi lebih dari 1 titik) untuk dipisah.');return}
   ui.sel=new Set(sel);ui.selG=keyG(sel[0]);ui.selK=null;rebuild();commit();
@@ -2707,7 +2708,7 @@ function groupSel(){
     const hs=list.map(z=>{const g=P.groups[z.gi];return beam||flat?g.maxH:g.maxH*hfOf(g,z)}),mh=Math.max(...hs,.1);
     const pts=list.map((z,i)=>{const g=P.groups[z.gi],dx=z.x-cx,dz=z.z-cz,px=dx*Math.cos(rr)-dz*Math.sin(rr),pz=dx*Math.sin(rr)+dz*Math.cos(rr);
       const az=beam?(z.yaw??g.rot):Math.atan2(z.tz,z.tx)/DEGR;return[r3(px),r3(pz),r3(az),r3(z.tl??g.tilt),r3(hs[i]/mh)]});
-    const ng=Object.assign(JSON.parse(JSON.stringify(src)),{id:uid(),name:byT.size>1?`Grup ${n} · ${TYPES[t].name}`:`Grup ${n}`,pattern:'custom',pts,count:pts.length,x:cx,z:cz,rot,maxH:r3(mh),off:{},hide:[],taper:0,tiltMode:'out'});
+    const ng=Object.assign(JSON.parse(JSON.stringify(src)),{id:uid(),name:byT.size>1?`Grup ${n} · ${TYPES[t].name}`:`Grup ${n}`,pattern:'custom',pts,count:pts.length,x:cx,z:cz,rot,maxH:r3(mh),off:{},hide:[],taper:0,tiltMode:'out',lampK:Object.fromEntries(list.map((z,i)=>{const g=P.groups[z.gi],v=g.lampK&&g.lampK[z.k];return v!=null?[i,v]:null}).filter(Boolean))});
     created.push(ng);srcIds.add(src.id);
     for(const z of list){if(wholeG.has(z.gid))continue;if(!hide.has(z.gid))hide.set(z.gid,[]);hide.get(z.gid).push(z.k)}
   }
@@ -2777,7 +2778,9 @@ function renderLayout(){
   ${p==='grid'?num('rows','Baris',1,60,1):''}
   ${num('x','Posisi X (m)',-600,600,.5)}${num('z','Posisi Z (m)',-600,600,.5)}
   ${num('rot',ty==='laser'||ty==='light'?'Arah hadap (°)':'Rotasi (°)',-360,360,5)}
-  ${ty==='decor'||ty==='drone'?'':`<div class="fld offrow" style="grid-column:1/-1">Nonaktifkan bagian “${esc(g.name)}” saja (seluruh show)<div class="offbox">${ty!=='laser'&&ty!=='light'?`<label><input type="checkbox" data-off="offW" ${g.offW?'checked':''}> Air</label>`:''}<label><input type="checkbox" data-off="offM" ${g.offM?'checked':''}> Gerak / motor</label><label><input type="checkbox" data-off="offL" ${g.offL?'checked':''}> Lampu</label></div></div>`}
+  ${ty==='decor'||ty==='drone'?'':`<div class="fld offrow" style="grid-column:1/-1">Nonaktifkan bagian “${esc(g.name)}” saja (seluruh show)<div class="offbox">${ty!=='laser'&&ty!=='light'?`<label><input type="checkbox" data-off="offW" ${g.offW?'checked':''}> Air</label>`:''}<label><input type="checkbox" data-off="offM" ${g.offM?'checked':''}> Gerak / motor</label><label><input type="checkbox" data-off="offL" ${g.offL?'checked':''}> Lampu</label></div></div>
+  <label class="fld" style="grid-column:1/-1">Intensitas lampu elemen: <b id="liG">${Math.round(g.lampI??100)}%</b><input type="range" data-lamp="g" min="0" max="150" step="5" value="${Math.round(g.lampI??100)}"></label>
+  ${ui.selK!=null&&nozOf(g.id).length>1?`<label class="fld" style="grid-column:1/-1">Intensitas lampu nozzle no. ${ui.selK+1} saja: <b id="liK">${Math.round((g.lampK&&g.lampK[ui.selK])??100)}%</b><input type="range" data-lamp="k" min="0" max="150" step="5" value="${Math.round((g.lampK&&g.lampK[ui.selK])??100)}"></label>`:`<div class="vnote" style="grid-column:1/-1">Untuk mengatur lampu satu nozzle: klik nozzle-nya di 3D/Denah.</div>`}`}
   ${ty==='decor'?`<label class="fld">Bentuk<select data-gk="deco" data-re="1">${opt(DECOR,g.deco)}</select></label>`+num('width','Lebar (m)',.5,400,.5)+num('maxH',['stage','barge'].includes(g.deco)?'Kedalaman (m)':'Tinggi (m)',.3,200,.5)+num('y','Tinggi dasar (m)',-5,80,.5)+(g.deco==='sign'?`<label class="fld">Tulisan<input type="text" data-gk="label" maxlength="40" value="${esc(g.label)}"></label>`:''):''}
   ${ty==='drone'?num('y','Ketinggian (m) · <3 = drone air',0,150,1)+num('width','Ukuran formasi (m)',4,300,1):''}
   ${ty!=='decor'&&ty!=='drone'?num('maxH',ty==='laser'||ty==='light'?'Panjang sinar (m)':ty==='screen'?'Tinggi layar (m)':ty==='pyro'?'Tinggi ledakan (m)':ty==='wcannon'?'Jangkauan / tinggi (m)':ty==='shooter'?'Tinggi tembakan (m)':'Tinggi maks (m)',.5,ty==='laser'?400:200,.5):''}
@@ -2807,7 +2810,7 @@ function renderLayout(){
   tlDirty=true;
 }
 function cloneAsSingle(g,z,name){
-  const c=JSON.parse(JSON.stringify(g));Object.assign(c,{id:uid(),name,pattern:'single',count:1,x:r3(z.x),z:r3(z.z),off:{},hide:[],pts:null,taper:0});
+  const c=JSON.parse(JSON.stringify(g));Object.assign(c,{id:uid(),name,pattern:'single',count:1,x:r3(z.x),z:r3(z.z),off:{},hide:[],pts:null,taper:0,lampK:g.lampK&&g.lampK[z.k]!=null?{0:g.lampK[z.k]}:{}});
   if(!FXTYPES.has(g.type)||g.type==='laser'||g.type==='light')c.maxH=r3(g.maxH*(g.type==='laser'||g.type==='light'?(z.hf||1):hfOf(g,z)));
   if(z.tl!=null)c.tilt=z.tl;if(z.yaw!=null)c.rot=Math.round(z.yaw);
   if(['jet','swing','fan','arcjet','wcannon','shooter'].includes(g.type)&&c.tilt&&(z.tl!=null||g.tiltMode!=='front'||g.pattern==='custom')){c.tiltMode='front';c.rot=Math.round(Math.atan2(-z.tx,z.tz)/DEG)}
@@ -2849,7 +2852,9 @@ $('#bD').oninput=e=>{const v=+e.target.value;if(v>=4&&v<=200){P.basin.d=v;applyB
 function applyTemplate(k){$('#hint').hidden=true;const show=k==='tirtashow';if(show)k='tirta';const t=template(k);P.basin=t.basin;P.groups=t.groups;P.view=t.view||null;P.note=t.note||'';P.fine=!!t.fine;P.tpl=k;P.sysMode='all';P.cues=[];ui.selG=null;ui.selK=null;ui.selC=null;pv.zoom=1;pv.px=pv.pz=0;rebuild();if(show||(k==='tirta'&&abuf&&isTirtaSong(abuf.duration))){loadTirtaShow();fitTL()}else autoChoreo(seed);rebuild();if(R3.ready)setCam($('#cam').value='front')}
 document.getElementById('nozOn').onchange=e=>{P.showNoz=e.target.checked;if(R3.ready)buildBasin();commit()};
 document.getElementById('sfxOn').onchange=e=>{P.sfx=e.target.checked;commit()};
-document.addEventListener('change',e=>{const el=e.target;if(!el||el.type!=='checkbox')return;const NM={w:'air',m:'gerak/motor',l:'lampu',offW:'air',offM:'gerak/motor',offL:'lampu'};
+document.addEventListener('input',e=>{const el=e.target;if(!el||!el.dataset||!el.dataset.lamp)return;const g=P.groups.find(g=>g.id===ui.selG);if(!g)return;const v=+el.value;
+  if(el.dataset.lamp==='g'){g.lampI=v;const b=document.getElementById('liG');if(b)b.textContent=v+'%'}else if(ui.selK!=null){g.lampK=g.lampK||{};if(v===100)delete g.lampK[ui.selK];else g.lampK[ui.selK]=v;const b=document.getElementById('liK');if(b)b.textContent=v+'%'}});
+document.addEventListener('change',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.lamp){commit();return}if(!el||el.type!=='checkbox')return;const NM={w:'air',m:'gerak/motor',l:'lampu',offW:'air',offM:'gerak/motor',offL:'lampu'};
   if(el.dataset.off){const g=P.groups.find(g=>g.id===ui.selG);if(!g)return;g[el.dataset.off]=el.checked;if(el.dataset.off==='offM'||el.dataset.off==='offW')NOZ.forEach(z=>{if(z.gid===g.id){z.sw=0;z.tw=0}});commit();updOffChip();toast((el.checked?'Dimatikan: ':'Dinyalakan lagi: ')+NM[el.dataset.off]+' · '+g.name)}
   else if(el.dataset.voff){const[v,k]=el.dataset.voff.split(':');P.sysOff=P.sysOff||{};P.sysOff[v]=P.sysOff[v]||{w:false,m:false,l:false};P.sysOff[v][k]=el.checked;commit();updOffChip();toast((el.checked?'Dimatikan: ':'Dinyalakan lagi: ')+NM[k]+' SEMUA elemen '+(v==='optimum'?'Optimum Show':'Endora'))}});
 $('#offChip').onclick=()=>{setTab('layout');const d=document.getElementById('sysOffWrap');if(d&&P.sysOff&&Object.values(P.sysOff).some(q=>q.w||q.m||q.l))d.open=true};
@@ -2867,7 +2872,7 @@ function renderCue(){
   <div class="g2"><label class="fld">Elemen<select data-ck="g">${opt(gopts,q.g)}</select></label>
   <label class="fld">Efek<select data-ck="fx" data-re="1">${opt(EFFECTS,q.fx)}</select></label>
   ${noKs(P.groups.find(g=>g.id===q.g))?'':`<label class="fld">Nozzle (kosong = semua)<input type="text" id="cKs" value="${esc(ksTxt(q.ks))}" placeholder="semua · contoh: 1-5, 8, 12"></label><button class="btn" id="cKsSel" title="Pakai nozzle yang sedang dipilih di 3D/denah">Pakai nozzle terpilih</button>`}
-  ${q.fx==='kf'?`<div class="hint" style="grid-column:1/-1">Keyframe: ${Math.floor((q.kf||[]).length/3)} titik tinggi & ayunan (Tinggi = pengali)</div>`:''}
+  ${q.fx==='kf'?`<div class="vnote" style="grid-column:1/-1">Keyframe: ${Math.floor((q.kf||[]).length/3)} titik tinggi & ayunan (Tinggi = pengali)</div>`:''}
   <label class="fld">Mulai (s)<input type="number" data-ck="s" min="0" step="0.05" value="${q.s}"></label>
   <label class="fld">Durasi (s)<input type="number" data-ck="d" min="0.05" step="0.05" value="${q.d}"></label></div>
   <label class="fld">Tinggi: <b id="hv">${Math.round(q.h*100)}%</b><input type="range" data-ck="h" data-scale="0.01" min="0" max="100" step="1" value="${Math.round(q.h*100)}"></label>

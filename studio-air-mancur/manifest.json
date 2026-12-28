@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.1.2",
+ "version": "5.2.0",
  "minShell": "4.0.0",
  "date": "2026-12-28",
- "label": "Jet giant kembali satu garis tipis; nozzle tanpa motor (chasing, single, giant, shooter, bloom, mist) selalu tegak — chasing di finale tidak bengkok lagi",
+ "label": "Intensitas lampu per elemen dan per nozzle (0–150%), berlaku sepanjang show; juga untuk beam light & laser",
  "files": {
   "index.html": {
-   "sha256": "6ae88cd901b903743bcd9e62579eb3a00a036a068e31442fe20f39320bf19bc0",
-   "bytes": 1094225
+   "sha256": "186b42c860af32e3190a4866808abbe8d89cecfa417a4b4c8ce0c18b9e7369d1",
+   "bytes": 1096159
   }
  }
 }
