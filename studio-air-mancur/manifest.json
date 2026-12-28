@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.4.1",
+ "version": "5.4.2",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Lampu pinggir pulau padam mulai s160 (sebelum kuncup bloom), dan langsung menyesuaikan saat pemutaran dilompati",
+ "label": "Bloom dua pompa bergantian: kuncup = semburan tegak, ngembang = kerucut V (tidak menyala bersamaan); pembukaan tanpa jet tengah",
  "files": {
   "index.html": {
-   "sha256": "76a7839e4b7893e70dbb58a1d893d187b3bad030b97fca251f5f54102d683607",
-   "bytes": 1115335
+   "sha256": "4ae5eb6bb04332a9ce6c5023f38d390d6fbdfaf447bd125f9db7f0c75fe12f17",
+   "bytes": 1114292
   }
  }
 }
