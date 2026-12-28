@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.2.0",
+ "version": "5.3.0",
  "minShell": "4.0.0",
  "date": "2026-12-28",
- "label": "Intensitas lampu per elemen dan per nozzle (0–150%), berlaku sepanjang show; juga untuk beam light & laser",
+ "label": "Lampu pinggir pulau Indonesia: rel besi + LED di bawahnya, menyala saat show tidak jalan (larut saat mulai/selesai); pola pelangi, merah putih, bendera berkibar, laut, emas, napas warna, kejar putih, atau bergantian otomatis",
  "files": {
   "index.html": {
-   "sha256": "186b42c860af32e3190a4866808abbe8d89cecfa417a4b4c8ce0c18b9e7369d1",
-   "bytes": 1096159
+   "sha256": "4c77698cc616a6a01cc19ad4915a58e7ad3496287d09ac05c119f8c863c9a367",
+   "bytes": 1103973
   }
  }
 }

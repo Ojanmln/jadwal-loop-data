@@ -195,6 +195,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
       <label class="fld">Bentuk<select id="bShape"><option value="rect">Persegi panjang</option><option value="oval">Oval</option><option value="circle">Lingkaran</option><option value="poly">Bentuk bebas (danau)</option></select></label>
       <label class="fld">Template<select id="tpl"><option value="">Ganti template…</option><optgroup label="Air mancur nyata"><option value="gi">Waltzing Waters – Grand Indonesia</option><option value="saloka">Baru Klinthing – Saloka</option><option value="bali">Imajinasi Tirta – Taman Festival Bali</option><option value="mbs">Spectra / Wonder Full – Marina Bay Sands</option><option value="tds">BraviSEAmo! – Tokyo DisneySea</option><option value="dufan">Fantastique – Dufan Ancol</option><option value="ww">Waltzing Waters – 21 formasi standar</option><option value="wwlive">Waltzing Waters – panggung live</option><option value="tirta">Tirta Cerita – TMII</option><option value="tirtashow">Tirta Cerita – TMII + koreo asli (soundtrack 24:01)</option><option value="sentosa">Sentosa Musical Fountain (1982–2007)</option><option value="sots">Songs of the Sea – Sentosa</option><option value="woc">World of Color – DCA</option><option value="aquanura">Aquanura – Efteling</option><option value="cascade">Disney Cascade of Lights</option></optgroup><optgroup label="Contoh"><option value="lapangan">Taman multimedia</option><option value="kota">Danau kota</option><option value="bundar">Kolam bundar</option><option value="garis">Panggung garis</option><option value="kosong">Kosong</option></optgroup></select></label>
       <label class="fld" id="sysWrap" hidden>Sistem kontrol yang menyala<select id="sysMode"><option value="all">Dua-duanya (Optimum Show + Endora)</option><option value="optimum">Optimum Show saja</option><option value="endora">Endora saja</option></select></label>
+      <div class="fld" id="islWrap" hidden style="grid-column:1/-1">Lampu pinggir pulau<div class="g2" style="margin-top:6px"><label class="fld">Nyala<select id="islMode"></select></label><label class="fld">Pola<select id="islPat"></select></label></div><label class="fld">Terang: <b id="islBrV">100%</b><input type="range" id="islBr" min="0" max="150" step="5" value="100"></label></div>
       <details class="fld vdet" id="sysOffWrap" hidden style="grid-column:1/-1"><summary>Nonaktifkan per vendor (SEMUA elemen vendor sekaligus)</summary><div class="vnote">Mematikan bagian ini untuk <b>semua</b> elemen Optimum Show atau Endora. Untuk satu elemen saja (mis. mist sprayer), pilih elemennya lalu pakai kotak "Nonaktifkan" di editor elemen di bawah.</div><div class="offbox"><b style="min-width:120px">Optimum Show</b><label><input type="checkbox" data-voff="optimum:w"> Air</label><label><input type="checkbox" data-voff="optimum:m"> Gerak</label><label><input type="checkbox" data-voff="optimum:l"> Lampu</label></div><div class="offbox"><b style="min-width:120px">Endora</b><label><input type="checkbox" data-voff="endora:w"> Air</label><label><input type="checkbox" data-voff="endora:m"> Gerak</label><label><input type="checkbox" data-voff="endora:l"> Lampu</label></div></details>
       <label class="fld" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="nozOn" checked> Tampilkan bentuk nozzle &amp; pipa</label>
       <label class="fld" id="sfxWrap" hidden style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sfxOn" checked> Efek suara shooter</label>
@@ -350,7 +351,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.2.0';
+const APP_VERSION='5.3.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -877,7 +878,7 @@ function sanitize(o){
   if(Array.isArray(b.islands))p.basin.islands=b.islands.slice(0,80).filter(r=>Array.isArray(r)&&r.length>=3).map(r=>r.slice(0,400).map(q=>[clamp(+q[0]||0,-600,600),clamp(+q[1]||0,-600,600)]));
   if(b.edge==='tmii')p.basin.edge='tmii';if(Array.isArray(b.speakers))p.basin.speakers=b.speakers.slice(0,60).filter(a=>Array.isArray(a)&&a.length>=4&&a.every(v=>isFinite(+v))).map(a=>a.slice(0,4).map(Number));if(b.terrain==='tirta')p.basin.terrain='tirta';if(isFinite(+o.waterLevel))p.waterLevel=clamp(+o.waterLevel,0,2);
   if(Array.isArray(b.focus)&&b.focus.length===4&&b.focus.every(v=>isFinite(+v)))p.basin.focus=b.focus.map(v=>clamp(+v,-600,600));
-  p.id=typeof o.id==='string'?o.id.slice(0,24):null;p.fine=!!o.fine;p.sysMode=['optimum','endora'].includes(o.sysMode)?o.sysMode:'all';p.sysOff={};for(const v of['optimum','endora']){const q=o.sysOff&&o.sysOff[v]||{};p.sysOff[v]={w:!!q.w,m:!!q.m,l:!!q.l}}p.sfx=o.sfx!==false;p.showNoz=o.showNoz!==false;p.tpl=typeof o.tpl==='string'?o.tpl.slice(0,20):'';p.note=typeof o.note==='string'?o.note.slice(0,1500):'';
+  p.id=typeof o.id==='string'?o.id.slice(0,24):null;p.fine=!!o.fine;p.sysMode=['optimum','endora'].includes(o.sysMode)?o.sysMode:'all';p.islL={mode:['auto','on','off'].includes(o.islL&&o.islL.mode)?o.islL.mode:'auto',pat:typeof(o.islL&&o.islL.pat)==='string'?o.islL.pat:'auto',br:clamp(+(o.islL&&o.islL.br)||1,0,1.5)};p.sysOff={};for(const v of['optimum','endora']){const q=o.sysOff&&o.sysOff[v]||{};p.sysOff[v]={w:!!q.w,m:!!q.m,l:!!q.l}}p.sfx=o.sfx!==false;p.showNoz=o.showNoz!==false;p.tpl=typeof o.tpl==='string'?o.tpl.slice(0,20):'';p.note=typeof o.note==='string'?o.note.slice(0,1500):'';
   const v=o.view;p.view=v&&typeof v==='object'?{x:+v.x||0,y:+v.y||5,z:+v.z||50,tx:+v.tx||0,ty:+v.ty||5,tz:+v.tz||0}:null;
   p.groups=o.groups.slice(0,3000).map(g=>{const t=TYPES[g.type]?g.type:'jet';const d=G_(t,'','line',8);for(const k of Object.keys(d))if(g[k]!==undefined&&g[k]!==null&&(d[k]===null||typeof g[k]===typeof d[k]))d[k]=g[k];d.id=String(g.id||uid());d.name=String(g.name||TYPES[t].name).slice(0,60);{const q={};if(g.lampK&&typeof g.lampK==='object')for(const[k,v]of Object.entries(g.lampK)){const kk=k|0,vv=+v;if(kk>=0&&kk<5000&&Number.isFinite(vv))q[kk]=Math.max(0,Math.min(150,vv))}d.lampK=q;d.lampI=Math.max(0,Math.min(150,Number.isFinite(+d.lampI)?+d.lampI:100))}d.type=t;if(!PATTERNS[d.pattern])d.pattern='line';d.count=clamp(d.count|0,1,1000);if(!DECOR[d.deco])d.deco='kelong';d.label=String(d.label||'').slice(0,40);
     d.pts=Array.isArray(g.pts)?g.pts.filter(q=>Array.isArray(q)).slice(0,1000).map(q=>q.slice(0,5).map(v=>Number.isFinite(+v)?+v:0)):null;if(d.pattern==='custom'&&!(d.pts&&d.pts.length))d.pattern='single';
@@ -2029,6 +2030,65 @@ function basinShape(off){
   else s.absellipse(0,0,w,d,0,Math.PI*2,false,0);
   return s;
 }
+
+/* ---------- lampu pinggir pulau: rel pipa besi di tepi pulau, LED di bawahnya (menerangi dinding batu) ---------- */
+const ISL_MODE={auto:'Otomatis: nyala saat show tidak jalan',on:'Selalu nyala',off:'Mati'};
+const ISL_PAT={auto:'Bergantian otomatis',rainbow:'Pelangi berjalan',merahputih:'Merah putih',bendera:'Bendera berkibar',laut:'Laut biru bergelombang',emas:'Kilau emas',napas:'Napas warna',kejar:'Kejar putih'};
+const ISL_CYC=['bendera','rainbow','merahputih','laut','emas','napas','kejar'];
+let ISLL=null;
+function islCfg(){const c=P.islL||{};return{mode:ISL_MODE[c.mode]?c.mode:'auto',pat:ISL_PAT[c.pat]?c.pat:'auto',br:clamp(c.br??1,0,1.5)}}
+function buildIslandLights(root,top,dark){ISLL=null;const isl=P.basin.islands;if(!Array.isArray(isl)||!isl.length)return;
+  const S=[],per=[],B=hwBuilder();
+  isl.forEach((r,ii)=>{let A=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];A+=a[0]*b[1]-b[0]*a[1]}const sg=A>0?1:-1;let s0=0;
+    for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;let nx=dz/L*sg,nz=-dx/L*sg;
+      const n=Math.max(1,Math.round(L/.6));for(let j=0;j<n;j++){const q=j/n;S.push([a[0]+dx*q,a[1]+dz*q,nx,nz,s0+L*q,ii])}
+      // rel pipa besi (sedikit masuk ke daratan pulau) + tiang
+      const ax=a[0]-nx*.32,az=a[1]-nz*.32,bx=b[0]-nx*.32,bz=b[1]-nz*.32;B.T('ss',[ax,top+.2,az],[bx,top+.2,bz],.028,6);
+      for(let d=0;d<L;d+=2.6){const q=d/L;B.X('ss',.04,.2,.04,ax+(bx-ax)*q,top+.1,az+(bz-az)*q)}
+      s0+=L}per[ii]=s0});
+  if(!S.length)return;const MT=hwMats(dark);for(const[k,list]of Object.entries(B.parts)){if(!list.length)continue;const m=new THREE.Mesh(hwMerge(list),MT[k]);m.renderOrder=0;root.add(m)}
+  const n=S.length;
+  // strip LED (di bawah pipa, menghadap keluar) & sapuan cahaya di dinding batu
+  const mk=(y0,y1,off,add)=>{const pos=new Float32Array(n*6),col=new Float32Array(n*6),idx=[];S.forEach(([x,z,nx,nz],i)=>{const X=x+nx*off,Z=z+nz*off;pos.set([X,y0,Z,X,y1,Z],i*6)});
+    let start=0;for(let i=0;i<n;i++){const last=i===n-1||S[i+1][5]!==S[i][5];const j=last?start:i+1;idx.push(i*2,j*2,i*2+1,i*2+1,j*2,j*2+1);if(last)start=i+1}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3).setUsage(THREE.DynamicDrawUsage));g.setIndex(idx);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:THREE.DoubleSide,transparent:!!add,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:!add}));m.renderOrder=add?2:1;m.frustumCulled=false;root.add(m);return m};
+  const strip=mk(top+.1,top+.16,-.3,false),wash=mk(.02,top-.01,.03,true);
+  // halo cahaya
+  const gi=[];for(let i=0;i<n;i+=3)gi.push(i);const gg=new THREE.BufferGeometry();
+  for(const[k,d]of[['position',3],['acol',3],['size',1],['alpha',1]])gg.setAttribute(k,new THREE.BufferAttribute(new Float32Array(gi.length*d),d).setUsage(THREE.DynamicDrawUsage));
+  gi.forEach((i,j)=>{const[x,z,nx,nz]=S[i];gg.attributes.position.array.set([x-nx*.25,top+.13,z-nz*.25],j*3)});gg.attributes.alpha.array.fill(.55);
+  const pts=new THREE.Points(gg,matG);pts.frustumCulled=false;pts.renderOrder=3;root.add(pts);
+  let zc=0;for(const p of S)zc+=p[1];zc/=n;
+  ISLL={S,per,strip,wash,pts,gi,zc,I:ISLL_I,t0:0}}
+let ISLL_I=0;
+function islShowOn(t){if(!playing)return false;if(isTirtaShow&&isTirtaShow())return t>=163.3&&t<1430;let a=1e9,b=-1;for(const c of P.cues){if(c.s<a)a=c.s;if(c.s+c.d>b)b=c.s+c.d}return t>=a-.5&&t<=b+.5}
+const islH=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+function islCol(pat,p,i,t,o){const[x,z,nx,nz,s,ii]=p;let r,g,b;
+  switch(pat){
+    case'rainbow':{const c=hsl(((s/35-t*.07+ii*.13)%1+1)%1,1,.5);r=c[0];g=c[1];b=c[2];break}
+    case'merahputih':{const u=((s/6-t*.35)%2+2)%2;if(u<1){r=1;g=b=.04}else{r=g=b=1}break}
+    case'bendera':{const zb=ISLL.zc+10*Math.sin(x/45-t*1.3)+3*Math.sin(x/17-t*2.1),sh=.4+.6*(.5+.5*Math.sin(x/16-t*2.4+z/30)),red=z<zb;r=sh;g=b=red?.04*sh:sh;break}
+    case'laut':{const w=.5+.5*Math.sin(x/14+z/20-t*1.5),sp=islH(i,Math.floor(t*5))>.985?1:0;r=sp;g=.15+.75*w+sp;b=.85+.15*w;break}
+    case'emas':{const tw=islH(i,Math.floor(t*6))>.94;r=tw?1:.95;g=tw?1:.55;b=tw?.9:.1;const k=tw?1.2:.75;r*=k;g*=k;b*=k;break}
+    case'napas':{const c=hsl((t*.03)%1,1,.5),k=.25+.75*(.5+.5*Math.sin(t*1.3));r=c[0]*k;g=c[1]*k;b=c[2]*k;break}
+    case'kejar':{const L=ISLL.per[ii]||1;let d=Infinity;for(let q=0;q<2;q++){const hd=((t*9+ii*13+q*L/2)%L+L)%L;let dd=hd-s;if(dd<0)dd+=L;d=Math.min(d,dd)}const k=Math.exp(-d/3);r=g=b=.05+k;break}
+    default:r=g=b=1}
+  o[0]=r;o[1]=g;o[2]=b;return o}
+const ISO=[0,0,0],ISO2=[0,0,0];
+function updIslandLights(dt){if(!ISLL)return;const cfg=islCfg(),t=curT,wall=performance.now()/1000;
+  const tgt=cfg.mode==='on'?1:cfg.mode==='off'?0:(islShowOn(t)?0:1);ISLL_I+=(tgt-ISLL_I)*(1-Math.exp(-(dt||1/60)/1.1));const I=ISLL_I*cfg.br*(envMode==='siang'?.35:1);
+  const vis=I>.003;ISLL.strip.visible=true;ISLL.wash.visible=vis;ISLL.pts.visible=vis;
+  // pola bergantian: 24 s per pola, peralihan larut 3 s
+  let pA=cfg.pat,pB=null,f=0;if(pA==='auto'){const T=24,k=Math.floor(wall/T),u=wall-k*T;pA=ISL_CYC[k%ISL_CYC.length];if(u>T-3){pB=ISL_CYC[(k+1)%ISL_CYC.length];f=(u-(T-3))/3}}
+  const S=ISLL.S,sc=ISLL.strip.geometry.attributes.color.array,wc=ISLL.wash.geometry.attributes.color.array,off=envMode==='gelap'?.03:.12;
+  for(let i=0;i<S.length;i++){islCol(pA,S[i],i,wall,ISO);if(pB){islCol(pB,S[i],i,wall,ISO2);for(let q=0;q<3;q++)ISO[q]=ISO[q]*(1-f)+ISO2[q]*f}
+    const r=Math.min(1,ISO[0])**2.2*I,g=Math.min(1,ISO[1])**2.2*I,b=Math.min(1,ISO[2])**2.2*I;
+    sc[i*6]=sc[i*6+3]=Math.max(off,r*1.6);sc[i*6+1]=sc[i*6+4]=Math.max(off,g*1.6);sc[i*6+2]=sc[i*6+5]=Math.max(off,b*1.6);
+    wc[i*6]=r*.12;wc[i*6+1]=g*.12;wc[i*6+2]=b*.12;wc[i*6+3]=r*.7;wc[i*6+4]=g*.7;wc[i*6+5]=b*.7}
+  ISLL.strip.geometry.attributes.color.needsUpdate=true;ISLL.wash.geometry.attributes.color.needsUpdate=true;
+  if(vis){const A=ISLL.pts.geometry.attributes,c=A.acol.array,z=A.size.array;ISLL.gi.forEach((i,j)=>{c[j*3]=wc[i*6+3]*1.4;c[j*3+1]=wc[i*6+4]*1.4;c[j*3+2]=wc[i*6+5]*1.4;z[j]=.9*(P.fine?.6:1)});A.acol.needsUpdate=true;A.size.needsUpdate=true}}
+
 function buildBasin(){buildBasin0();if(envMode==='siang'&&basinObj){const ch=basinObj.children;if(ch[1]&&ch[1].material){ch[1].material.color.set(0x55573f);ch[1].material.opacity=.82}if(ch[0]&&ch[0].material)ch[0].material.color.set(0x4f5f3c)}}
 function buildBasin0(){
   if(basinObj){scene.remove(basinObj);basinObj.traverse(o=>{o.geometry&&o.geometry.dispose()})}
@@ -2041,6 +2101,7 @@ function buildBasin0(){
   const edge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts2),new THREE.LineBasicMaterial({color:dark?0x16262b:0x2f6d7c}));
   const gs=new THREE.Shape();gs.moveTo(-900,-900);gs.lineTo(900,-900);gs.lineTo(900,900);gs.lineTo(-900,900);gs.lineTo(-900,-900);gs.holes.push(basinShape(1.1));const gg=new THREE.ShapeGeometry(gs,48);gg.rotateX(-Math.PI/2);const ground=new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:dark?0x020303:0x050d10}));ground.position.y=-.02;
   basinObj.add(ground,water,rim,edge);
+  ISLL=null;
   if(Array.isArray(P.basin.islands)&&P.basin.islands.length){
     const k=dark?.5:1,st=hwStoneTex(),grass=new THREE.MeshLambertMaterial({color:new THREE.Color(0x4e7a3c).multiplyScalar(k)}),ledge=new THREE.MeshLambertMaterial({color:new THREE.Color(0xa8a59b).multiplyScalar(k)}),wall=new THREE.MeshLambertMaterial({map:st,color:new THREE.Color(1,1,1).multiplyScalar(k)});
     const terr=P.basin.terrain==='tirta'&&P.basin.islands.length===TIRTA_TERR.length;
@@ -2054,6 +2115,7 @@ function buildBasin0(){
       if(sg<0)for(let t=0;t<id.length;t+=3){const q=id[t+1];id[t+1]=id[t+2];id[t+2]=q}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(id,1));g.computeVertexNormals();
       const m=new THREE.Mesh(g,gm);m.renderOrder=1;basinObj.add(m)});
+    buildIslandLights(basinObj,terr?.67:.6,dark);
     // dasar danau (kedalaman 6 m di luar beton fondasi)
     if(P.basin.shape==='poly'){const bg=new THREE.ShapeGeometry(basinShape(0),8);bg.rotateX(-Math.PI/2);const bm2=new THREE.Mesh(bg,new THREE.MeshLambertMaterial({color:new THREE.Color(0x2c2a1e).multiplyScalar(k)}));bm2.position.y=-6;basinObj.add(bm2)}
   }
@@ -2401,7 +2463,7 @@ function resize3D(){
   matG.uniforms.uScale.value=sc;for(const m of[matP,matR,matB]){m.uniforms.uPx.value=sc;m.uniforms.uRes.value.set(w*pr,h*pr)}
 }
 function render3D(dt,vis){
-  updMovers(dt);emit(dt);stepP(dt);if(!vis)return;
+  updMovers(dt);updIslandLights(dt);emit(dt);stepP(dt);if(!vis)return;
   markAttrs(pGeo,[['ipos',3],['ivel',3],['icol',3],['isize',1],['ialpha',1]],hwm);
   const tm=(performance.now()-T0)/1000;matR.uniforms.uTime.value=tm;
   updGlow();updLamps();updBeams();updScreens(tm);updDecor();updDrones(dt);controls.update();
@@ -2858,6 +2920,10 @@ document.addEventListener('change',e=>{const el=e.target;if(el&&el.dataset&&el.d
   if(el.dataset.off){const g=P.groups.find(g=>g.id===ui.selG);if(!g)return;g[el.dataset.off]=el.checked;if(el.dataset.off==='offM'||el.dataset.off==='offW')NOZ.forEach(z=>{if(z.gid===g.id){z.sw=0;z.tw=0}});commit();updOffChip();toast((el.checked?'Dimatikan: ':'Dinyalakan lagi: ')+NM[el.dataset.off]+' · '+g.name)}
   else if(el.dataset.voff){const[v,k]=el.dataset.voff.split(':');P.sysOff=P.sysOff||{};P.sysOff[v]=P.sysOff[v]||{w:false,m:false,l:false};P.sysOff[v][k]=el.checked;commit();updOffChip();toast((el.checked?'Dimatikan: ':'Dinyalakan lagi: ')+NM[k]+' SEMUA elemen '+(v==='optimum'?'Optimum Show':'Endora'))}});
 $('#offChip').onclick=()=>{setTab('layout');const d=document.getElementById('sysOffWrap');if(d&&P.sysOff&&Object.values(P.sysOff).some(q=>q.w||q.m||q.l))d.open=true};
+const islSet=(k,v)=>{P.islL=Object.assign({mode:'auto',pat:'auto',br:1},P.islL||{},{[k]:v})};
+$('#islMode').onchange=e=>{islSet('mode',e.target.value);commit();toast(e.target.value==='auto'?'Lampu pulau menyala saat show tidak jalan, padam (larut) saat show mulai.':e.target.value==='on'?'Lampu pulau selalu menyala.':'Lampu pulau dimatikan.')};
+$('#islPat').onchange=e=>{islSet('pat',e.target.value);commit()};
+$('#islBr').oninput=e=>{islSet('br',+e.target.value/100);$('#islBrV').textContent=e.target.value+'%'};$('#islBr').onchange=()=>commit();
 document.getElementById('sysMode').onchange=e=>{P.sysMode=e.target.value;commit();updOffChip();toast(P.sysMode==='all'?'Dua sistem menyala.':P.sysMode==='optimum'?'Hanya elemen Optimum Show yang menyala.':'Hanya elemen Endora yang menyala.')};
 $('#tpl').onchange=e=>{const k=e.target.value;if(!k)return;e.target.value='';applyTemplate(k);commit();const ts=k==='tirtashow'||(k==='tirta'&&abuf&&isTirtaSong(abuf.duration));toast(ts?(abuf&&isTirtaSong(abuf.duration)?'Koreo asli Tirta Cerita dipasang dan sinkron dengan soundtrack. Tekan Putar!':'Koreo asli Tirta Cerita dipasang (24:01). Upload soundtrack album Tirta Cerita agar bunyi dan beat sinkron.'):`Template "${TPL[k]}" dipasang. Koreo otomatis dibuat ulang (Ctrl+Z untuk batal).`)};
 function applyBasin(){$('#bDwrap').style.visibility=P.basin.shape==='circle'?'hidden':'visible';if(R3.ready){buildBasin()}}
@@ -3276,6 +3342,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='Home')seek(0);
 });
 function rebuild(){try{showWL();updOffChip()}catch(_){}
+  {const iw=document.getElementById('islWrap');if(iw){const has=Array.isArray(P.basin.islands)&&P.basin.islands.length>0;iw.hidden=!has;if(has){const c=islCfg();$('#islMode').innerHTML=opt(ISL_MODE,c.mode);$('#islPat').innerHTML=opt(ISL_PAT,c.pat);$('#islBr').value=Math.round(c.br*100);$('#islBrV').textContent=Math.round(c.br*100)+'%'}}}
   {const w=document.getElementById('sysWrap');if(w){const has=P.groups.some(g=>g.sys);w.hidden=!has;document.getElementById('sysMode').value=P.sysMode||'all';const ow=document.getElementById('sysOffWrap');if(ow){ow.hidden=!has;if(P.sysOff&&Object.values(P.sysOff).some(q=>q&&(q.w||q.m||q.l)))ow.open=true;ow.querySelectorAll('[data-voff]').forEach(el=>{const[v,k]=el.dataset.voff.split(':');el.checked=!!(P.sysOff&&P.sysOff[v]&&P.sysOff[v][k])})}}const w2=document.getElementById('sfxWrap');if(w2){w2.hidden=!P.groups.some(g=>g.type==='shooter');document.getElementById('sfxOn').checked=P.sfx!==false}const nz=document.getElementById('nozOn');if(nz)nz.checked=P.showNoz!==false}
   if(typeof renderLyr==='function')renderLyr();
   if(typeof LIVE!=='undefined'){for(const id of[...LIVE.on.keys()])if(!P.groups.some(g=>g.id===id))LIVE.on.delete(id);if(ui.tab==='live')renderLive()}
