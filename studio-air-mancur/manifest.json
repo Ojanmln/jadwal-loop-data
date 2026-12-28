@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "4.9.3",
+ "version": "5.0.0",
  "minShell": "4.0.0",
- "date": "2026-12-26",
- "label": "Tirta: mist sprayer menyala serentak (+2 baris di belakang garis gelombang ring tengah), shooter pakai jeda isi ulang, garis gelombang dihaluskan",
+ "date": "2026-12-28",
+ "label": "Tirta Cerita v5: layout & perangkat baru (pulau berelief, danau 6 m, Bawean, speaker), nozzle oarsman/fan/spinner bergerak (tegak saat mati), lampu menerangi air sesuai sorotnya, 500 drone dicocokkan dengan video, cue per nozzle + keyframe, dan seluruh show Tirta diprogram ulang per nozzle",
  "files": {
   "index.html": {
-   "sha256": "1c2d4bdc037a73e7cba889bb16ba7c36b376a6043fe6b5ef324d66c5a364f5fd",
-   "bytes": 665198
+   "sha256": "335c8148384cf3eae75e51a1ec5e4f14a6be348c5ee752a9d7f912ce2182efb5",
+   "bytes": 1081484
   }
  }
 }
