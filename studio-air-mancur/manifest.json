@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.3.0",
+ "version": "5.3.1",
  "minShell": "4.0.0",
  "date": "2026-12-28",
- "label": "Lampu pinggir pulau Indonesia: rel besi + LED di bawahnya, menyala saat show tidak jalan (larut saat mulai/selesai); pola pelangi, merah putih, bendera berkibar, laut, emas, napas warna, kejar putih, atau bergantian otomatis",
+ "label": "Lampu LED tanpa halo/asap: yang menyala hanya lensa LED (juga lampu pinggir pulau)",
  "files": {
   "index.html": {
-   "sha256": "4c77698cc616a6a01cc19ad4915a58e7ad3496287d09ac05c119f8c863c9a367",
-   "bytes": 1103973
+   "sha256": "4c72e6f673dab5b95283b731e6a14f67fd5863c4d10c60b58acc384920c7a5e9",
+   "bytes": 1104045
   }
  }
 }

@@ -351,7 +351,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.3.0';
+const APP_VERSION='5.3.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2078,7 +2078,7 @@ function islCol(pat,p,i,t,o){const[x,z,nx,nz,s,ii]=p;let r,g,b;
 const ISO=[0,0,0],ISO2=[0,0,0];
 function updIslandLights(dt){if(!ISLL)return;const cfg=islCfg(),t=curT,wall=performance.now()/1000;
   const tgt=cfg.mode==='on'?1:cfg.mode==='off'?0:(islShowOn(t)?0:1);ISLL_I+=(tgt-ISLL_I)*(1-Math.exp(-(dt||1/60)/1.1));const I=ISLL_I*cfg.br*(envMode==='siang'?.35:1);
-  const vis=I>.003;ISLL.strip.visible=true;ISLL.wash.visible=vis;ISLL.pts.visible=vis;
+  const vis=I>.003;ISLL.strip.visible=true;ISLL.wash.visible=vis;ISLL.pts.visible=false;
   // pola bergantian: 24 s per pola, peralihan larut 3 s
   let pA=cfg.pat,pB=null,f=0;if(pA==='auto'){const T=24,k=Math.floor(wall/T),u=wall-k*T;pA=ISL_CYC[k%ISL_CYC.length];if(u>T-3){pB=ISL_CYC[(k+1)%ISL_CYC.length];f=(u-(T-3))/3}}
   const S=ISLL.S,sc=ISLL.strip.geometry.attributes.color.array,wc=ISLL.wash.geometry.attributes.color.array,off=envMode==='gelap'?.03:.12;
@@ -2087,7 +2087,7 @@ function updIslandLights(dt){if(!ISLL)return;const cfg=islCfg(),t=curT,wall=perf
     sc[i*6]=sc[i*6+3]=Math.max(off,r*1.6);sc[i*6+1]=sc[i*6+4]=Math.max(off,g*1.6);sc[i*6+2]=sc[i*6+5]=Math.max(off,b*1.6);
     wc[i*6]=r*.12;wc[i*6+1]=g*.12;wc[i*6+2]=b*.12;wc[i*6+3]=r*.7;wc[i*6+4]=g*.7;wc[i*6+5]=b*.7}
   ISLL.strip.geometry.attributes.color.needsUpdate=true;ISLL.wash.geometry.attributes.color.needsUpdate=true;
-  if(vis){const A=ISLL.pts.geometry.attributes,c=A.acol.array,z=A.size.array;ISLL.gi.forEach((i,j)=>{c[j*3]=wc[i*6+3]*1.4;c[j*3+1]=wc[i*6+4]*1.4;c[j*3+2]=wc[i*6+5]*1.4;z[j]=.9*(P.fine?.6:1)});A.acol.needsUpdate=true;A.size.needsUpdate=true}}
+  if(false){const A=ISLL.pts.geometry.attributes,c=A.acol.array,z=A.size.array;ISLL.gi.forEach((i,j)=>{c[j*3]=wc[i*6+3]*1.4;c[j*3+1]=wc[i*6+4]*1.4;c[j*3+2]=wc[i*6+5]*1.4;z[j]=.9*(P.fine?.6:1)});A.acol.needsUpdate=true;A.size.needsUpdate=true}}
 
 function buildBasin(){buildBasin0();if(envMode==='siang'&&basinObj){const ch=basinObj.children;if(ch[1]&&ch[1].material){ch[1].material.color.set(0x55573f);ch[1].material.opacity=.82}if(ch[0]&&ch[0].material)ch[0].material.color.set(0x4f5f3c)}}
 function buildBasin0(){
@@ -2397,7 +2397,7 @@ function buildLampGlow(root){LGL=[];if(HWL)for(const{list}of HWL)for(const l of 
   if(!LGL.length){LG=null;LT.n=0;LT.own=null;return}const n=LGL.length,geo=new THREE.BufferGeometry();
   for(const[k,d]of[['position',3],['acol',3],['size',1],['alpha',1]])geo.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*d),d).setUsage(THREE.DynamicDrawUsage));
   geo.attributes.alpha.array.fill(1);LG=new THREE.Points(geo,matG);LG.frustumCulled=false;LG.renderOrder=3;root.add(LG);buildLampLight()}
-function updLampGlow(){if(!LG)return;const A=LG.geometry.attributes,p=A.position.array,c=A.acol.array,s=A.size.array,night=envMode!=='siang';
+function updLampGlow(){if(!LG)return;LG.visible=false;return;const A=LG.geometry.attributes,p=A.position.array,c=A.acol.array,s=A.size.array,night=envMode!=='siang';
   LGL.forEach((L,i)=>{const z=NOZ[L.ni];if(!z){s[i]=0;return}const q=L.m?(L.m.rp||L.m.p):L.p,li=z.li||0,col=lin(z.col);p[i*3]=q[0];p[i*3+1]=q[1]+.03;p[i*3+2]=q[2];
     const k=night?1.5:.5;c[i*3]=col[0]*li*k;c[i*3+1]=col[1]*li*k;c[i*3+2]=col[2]*li*k;s[i]=li>.01?Math.max(.32,L.r*5.5)*(.45+.55*li)*(P.fine?.6:1):0});
   for(const k of['position','acol','size'])A[k].needsUpdate=true}
@@ -2417,7 +2417,7 @@ function buildGlow(){
 function updGlow(){
   const p=gGeo.attributes.position.array,c=gGeo.attributes.acol.array,s=gGeo.attributes.size.array,al=gGeo.attributes.alpha.array;
   NOZ.forEach((z,i)=>{const g=P.groups[z.gi],ty=g.type,fire=ty==='fire',col=fire?[1,.45,.1]:lin(z.col),j=i*2,a=fire||NONWATER.has(ty)?z.a:(z.li||0)*(g.hw?.55:1);
-    if(g.hw==='tdrone'){s[j]=0;s[j+1]=0;al[j]=0;al[j+1]=0;return}
+    if(g.hw==='tdrone'||(g.hw&&g.type!=='laser'&&g.type!=='light')){s[j]=0;s[j+1]=0;al[j]=0;al[j+1]=0;return}
     const fx=ty==='laser'||ty==='light';
     // kolam cahaya di permukaan air
     const yb=(g.y||0);p[j*3]=z.x;p[j*3+1]=yb+.06;p[j*3+2]=z.z;c[j*3]=col[0]*a;c[j*3+1]=col[1]*a;c[j*3+2]=col[2]*a;
