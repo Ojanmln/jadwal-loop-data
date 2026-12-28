@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.0.0",
+ "version": "5.0.1",
  "minShell": "4.0.0",
  "date": "2026-12-28",
- "label": "Tirta Cerita v5: layout & perangkat baru (pulau berelief, danau 6 m, Bawean, speaker), nozzle oarsman/fan/spinner bergerak (tegak saat mati), lampu menerangi air sesuai sorotnya, 500 drone dicocokkan dengan video, cue per nozzle + keyframe, dan seluruh show Tirta diprogram ulang per nozzle",
+ "label": "Saklar Malam/Siang dan tombol naik/turun ketinggian air (0–2 m di atas beton) di bilah tampilan 3D",
  "files": {
   "index.html": {
-   "sha256": "335c8148384cf3eae75e51a1ec5e4f14a6be348c5ee752a9d7f912ce2182efb5",
-   "bytes": 1081484
+   "sha256": "f2bea400819e1b364de1c6d736162481c76a131cd88a3b36aaf06bde16d51392",
+   "bytes": 1084024
   }
  }
 }

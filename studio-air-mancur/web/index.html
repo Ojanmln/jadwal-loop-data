@@ -68,6 +68,8 @@ button,input,select{font:inherit;color:inherit}
 .seg{display:flex;background:rgba(6,18,22,.82);border:1px solid var(--line);border-radius:10px;padding:3px;backdrop-filter:blur(6px)}
 .seg button{border:0;background:transparent;padding:6px 12px;border-radius:7px;cursor:pointer;min-height:34px;font-weight:500}
 .seg button[aria-pressed=true]{background:var(--aqua);color:#032029}
+.wlv span{display:flex;align-items:center;padding:0 10px;font-size:15px;min-width:86px;justify-content:center;font-variant-numeric:tabular-nums}
+.wlv button{min-width:42px;font-size:20px}
 .vsel{background:rgba(6,18,22,.82);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:42px;font-size:16px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px}
 .hint{position:absolute;left:12px;bottom:12px;max-width:min(440px,calc(100% - 24px));background:rgba(6,18,22,.82);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute)}
@@ -103,6 +105,8 @@ button,input,select{font:inherit;color:inherit}
     <select class="vsel" id="cam" aria-label="Kamera"><option value="front">Kamera: penonton</option><option value="close">Kamera: dekat</option><option value="side">Kamera: samping</option><option value="top">Kamera: atas</option><option value="orbit">Kamera: berputar</option></select>
     <select class="vsel" id="quality" aria-label="Kualitas"><option value="high">Kualitas tinggi</option><option value="low">Kualitas ringan</option></select>
     <select class="vsel" id="env" aria-label="Latar"><option value="gelap">Latar: gelap (studio)</option><option value="kota">Latar: kota malam</option></select>
+    <div class="seg" role="group" aria-label="Waktu"><button id="tNight" aria-pressed="true" title="Pertunjukan malam">Malam</button><button id="tDay" aria-pressed="false" title="Siang hari: air tampak putih, lampu tidak dominan">Siang</button></div>
+    <div class="seg wlv" role="group" aria-label="Ketinggian air"><button id="wlDn" aria-label="Turunkan air" title="Turunkan permukaan air 10 cm">−</button><span id="wlVal" title="Ketinggian permukaan air di atas beton fondasi. Di bawah lubang hisap pompa, pompa kering: tidak menyembur dan berasap">Air 1,0 m</span><button id="wlUp" aria-label="Naikkan air" title="Naikkan permukaan air 10 cm">+</button></div>
   </div>
   <div class="hint" id="hint"><b>Contoh layout &amp; koreo</b> (tempo 120 BPM). Upload lagu di tab Lagu untuk koreo otomatis sesuai beat.</div>
   <div class="legend planbar" id="planBar"><button class="btn" id="pbMode" aria-pressed="false" title="Ubah fungsi seret di area kosong">Seret: pilih area</button><button class="btn" id="pbAll">Pilih semua</button><span class="pbsel" id="pbSel" hidden><span id="pbInfo"></span><button class="btn" id="pbGroup" title="Ctrl+G">Gabung grup</button><button class="btn" id="pbUngroup" title="Ctrl+Shift+G">Pisah grup</button><button class="btn" id="pbDup" title="Ctrl+D">Duplikat</button><button class="btn danger" id="pbDel" title="Delete">Hapus</button></span></div>
@@ -341,7 +345,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.0.0';
+const APP_VERSION='5.0.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1974,7 +1978,8 @@ function basinShape(off){
   else s.absellipse(0,0,w,d,0,Math.PI*2,false,0);
   return s;
 }
-function buildBasin(){
+function buildBasin(){buildBasin0();if(envMode==='siang'&&basinObj){const ch=basinObj.children;if(ch[1]&&ch[1].material){ch[1].material.color.set(0x55573f);ch[1].material.opacity=.82}if(ch[0]&&ch[0].material)ch[0].material.color.set(0x4f5f3c)}}
+function buildBasin0(){
   if(basinObj){scene.remove(basinObj);basinObj.traverse(o=>{o.geometry&&o.geometry.dispose()})}
   basinObj=new THREE.Group();const dark=envMode==='gelap';
   const wg=new THREE.ShapeGeometry(basinShape(0),48);wg.rotateX(-Math.PI/2);
@@ -2311,7 +2316,16 @@ function setCam(k){
   else if(V){const f=Math.max(1,1.45/(camera.aspect||1.6));set(V.tx+(V.x-V.tx)*f,V.y,V.tz+(V.z-V.tz)*f,V.tx,V.ty,V.tz)}
   else set(cx,4.5,cz+Math.max(w*.66,d)+9,cx,7,cz);
 }
-function setEnv(m){envMode=m;if(!R3.ready)return;scene.background=m==='gelap'?bgDark:bgCity;cityObj.visible=starObj.visible=m!=='gelap';if(hemi){hemi.intensity=m==='gelap'?.45:.7;sun.intensity=m==='gelap'?.3:.45}buildBasin();buildDecor()}
+let dayMode=false,bgDay=null;
+function setEnv(m){envMode=dayMode?'siang':m;if(!R3.ready)return;
+  if(dayMode){scene.background=bgDay||(bgDay=new THREE.Color(0x9fb3c2));cityObj.visible=starObj.visible=false;hemi.intensity=1;sun.intensity=1.6;sun.position.set(-30,40,60);
+    matP.blending=THREE.NormalBlending;matR.uniforms.uOp.value=0;if(bloomPass)bloomPass.strength=.12}
+  else{scene.background=m==='gelap'?bgDark:bgCity;cityObj.visible=starObj.visible=m!=='gelap';if(hemi){hemi.intensity=m==='gelap'?.45:.7;sun.intensity=m==='gelap'?.3:.45;sun.position.set(-40,60,80)}
+    matP.blending=THREE.AdditiveBlending;matR.uniforms.uOp.value=.26;if(bloomPass)bloomPass.strength=.42}
+  matP.needsUpdate=true;buildBasin();buildDecor()}
+function setDay(on,save){dayMode=!!on;$('#tDay').setAttribute('aria-pressed',dayMode);$('#tNight').setAttribute('aria-pressed',!dayMode);setEnv($('#env').value);if(save)try{localStorage.setItem('airmancur.day',dayMode?'1':'0')}catch(_){}}
+function showWL(){const v=WLv();$('#wlVal').textContent='Air '+v.toFixed(1).replace('.',',')+' m'}
+function stepWL(d){const v=Math.round(clamp(WLv()+d,0,2)*10)/10;if(v===WLv())return;P.waterLevel=v;showWL();clearTimeout(stepWL.t);stepWL.t=setTimeout(()=>{if(R3.ready)buildBasin();commit()},120)}
 function setQuality(v){
   if(!R3.ready)return;q=v==='low'?.45:1;
   renderer.setPixelRatio(Math.min(devicePixelRatio,v==='low'?1:1.5));
@@ -3164,8 +3178,9 @@ async function importFile(f){
 }
 
 /* ---------- tampilan & kontrol ---------- */
-function switchMode(m){ui.mode=m;$('#stage').classList.toggle('planmode',m==='plan');$('#v3d').setAttribute('aria-pressed',m==='3d');$('#v2d').setAttribute('aria-pressed',m==='plan');for(const k of['#cam','#quality','#env'])$(k).style.display=m==='plan'?'none':'';if(m==='plan')sizePlan();if(typeof renderSelTools==='function'&&P)renderSelTools()}
+function switchMode(m){ui.mode=m;$('#stage').classList.toggle('planmode',m==='plan');$('#v3d').setAttribute('aria-pressed',m==='3d');$('#v2d').setAttribute('aria-pressed',m==='plan');for(const k of['#cam','#quality','#env'])$(k).style.display=m==='plan'?'none':'';for(const k of['#tDay','#wlVal'])$(k).parentElement.style.display=m==='plan'?'none':'';if(m==='plan')sizePlan();if(typeof renderSelTools==='function'&&P)renderSelTools()}
 $('#v3d').onclick=()=>switchMode('3d');$('#v2d').onclick=()=>switchMode('plan');
+$('#tDay').onclick=()=>setDay(true,true);$('#tNight').onclick=()=>setDay(false,true);$('#wlDn').onclick=()=>stepWL(-.1);$('#wlUp').onclick=()=>stepWL(.1);
 $('#cam').onchange=e=>setCam(e.target.value);$('#env').onchange=e=>{setEnv(e.target.value);try{localStorage.setItem('airmancur.env',e.target.value)}catch(_){}};$('#quality').onchange=e=>setQuality(e.target.value);
 $('#btnPlay').onclick=()=>{ensureCtx();playing?pause():play()};
 $('#btnStart').onclick=()=>seek(0);
@@ -3188,7 +3203,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&!$('#projModal').hidden)closeProj();
   else if(e.key==='Home')seek(0);
 });
-function rebuild(){
+function rebuild(){try{showWL()}catch(_){}
   {const w=document.getElementById('sysWrap');if(w){const has=P.groups.some(g=>g.sys);w.hidden=!has;document.getElementById('sysMode').value=P.sysMode||'all'}const w2=document.getElementById('sfxWrap');if(w2){w2.hidden=!P.groups.some(g=>g.type==='shooter');document.getElementById('sfxOn').checked=P.sfx!==false}const nz=document.getElementById('nozOn');if(nz)nz.checked=P.showNoz!==false}
   if(typeof renderLyr==='function')renderLyr();
   if(typeof LIVE!=='undefined'){for(const id of[...LIVE.on.keys()])if(!P.groups.some(g=>g.id===id))LIVE.on.delete(id);if(ui.tab==='live')renderLive()}
@@ -3218,7 +3233,7 @@ if(!P){P=newProject();indexCues();autoChoreo(seed);P.sections=P.sections}
 else{$('#hint').hidden=true;if(!P.groups.some(g=>FXTYPES.has(g.type)||g.type==='arcjet'))setTimeout(()=>toast('Baru: laser, layar air, lampu sorot & jet lengkung. Pilih template "Taman multimedia" di tab Layout.'),1500)}
 if(matchMedia('(max-width:700px)').matches)$('#quality').value='low';
 rebuild();last=JSON.stringify(P);var FRESH=saved?null:last;fitTL();switchMode('3d');
-try{const ev=localStorage.getItem('airmancur.env');if(ev==='kota'||ev==='gelap')$('#env').value=ev}catch(e){}
+try{const ev=localStorage.getItem('airmancur.env');if(ev==='kota'||ev==='gelap')$('#env').value=ev;dayMode=localStorage.getItem('airmancur.day')==='1';$('#tDay').setAttribute('aria-pressed',dayMode);$('#tNight').setAttribute('aria-pressed',!dayMode)}catch(e){}
 requestAnimationFrame(frame);
 init3D();loadAssets();
 
