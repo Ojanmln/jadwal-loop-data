@@ -351,7 +351,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.4.0';
+const APP_VERSION='5.4.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2064,7 +2064,7 @@ function buildIslandLights(root,top,dark){ISLL=null;const isl=P.basin.islands;if
   let zc=0;for(const p of S)zc+=p[1];zc/=n;
   ISLL={S,per,strip,wash,pts,gi,zc,I:ISLL_I,t0:0}}
 let ISLL_I=0;
-function islShowOn(t){if(!playing)return false;if(isTirtaShow&&isTirtaShow())return t>=163.3&&t<1430;let a=1e9,b=-1;for(const c of P.cues){if(c.s<a)a=c.s;if(c.s+c.d>b)b=c.s+c.d}return t>=a-.5&&t<=b+.5}
+function islShowOn(t){if(!playing)return false;if(isTirtaShow&&isTirtaShow())return t>=160&&t<1430;let a=1e9,b=-1;for(const c of P.cues){if(c.s<a)a=c.s;if(c.s+c.d>b)b=c.s+c.d}return t>=a-.5&&t<=b+.5}
 const islH=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
 function islCol(pat,p,i,t,o){const[x,z,nx,nz,s,ii]=p;let r,g,b;
   switch(pat){
@@ -2079,7 +2079,7 @@ function islCol(pat,p,i,t,o){const[x,z,nx,nz,s,ii]=p;let r,g,b;
   o[0]=r;o[1]=g;o[2]=b;return o}
 const ISO=[0,0,0],ISO2=[0,0,0];
 function updIslandLights(dt){if(!ISLL)return;const cfg=islCfg(),t=curT,wall=performance.now()/1000;
-  const tgt=cfg.mode==='on'?1:cfg.mode==='off'?0:(islShowOn(t)?0:1);ISLL_I+=(tgt-ISLL_I)*(1-Math.exp(-(dt||1/60)/1.1));const I=ISLL_I*cfg.br*(envMode==='siang'?.35:1);
+  const tgt=cfg.mode==='on'?1:cfg.mode==='off'?0:(islShowOn(t)?0:1);if(Math.abs(t-(updIslandLights.lt??t))>1)ISLL_I=tgt;updIslandLights.lt=t;ISLL_I+=(tgt-ISLL_I)*(1-Math.exp(-(dt||1/60)/1.1));const I=ISLL_I*cfg.br*(envMode==='siang'?.35:1);
   const vis=I>.003;ISLL.strip.visible=true;ISLL.wash.visible=vis;ISLL.pts.visible=false;
   // pola bergantian: 24 s per pola, peralihan larut 3 s
   let pA=cfg.pat,pB=null,f=0;if(pA==='auto'){const T=24,k=Math.floor(wall/T),u=wall-k*T;pA=ISL_CYC[k%ISL_CYC.length];if(u>T-3){pB=ISL_CYC[(k+1)%ISL_CYC.length];f=(u-(T-3))/3}}
