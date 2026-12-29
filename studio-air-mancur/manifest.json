@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.9.0",
+ "version": "5.9.1",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Platform grating tersembunyi ala World of Color (4 meja, tangki apung, scissor lift, 4 posisi: tersembunyi/pertunjukan/setinggi air/perawatan); ketinggian air kini menggerakkan air, bukan platform; pompa mist tidak nyangkut lagi",
+ "label": "Ketinggian air: kamera ikut daratan, yang naik-turun airnya (pulau diam); deck platform dari modul grating persegi seperti WoC; garis fokus biru setelah klik dihilangkan",
  "files": {
   "index.html": {
-   "sha256": "6fa74a860367ce84001332f78313acd6ed8a2c35c07de56e5bfb9f0e5a76467d",
-   "bytes": 2235191
+   "sha256": "c8f81be313d7c9638d61118612a23938063ce34def65c4dd1a2607704a37582a",
+   "bytes": 2236608
   }
  }
 }

@@ -42,6 +42,7 @@ button,input,select{font:inherit;color:inherit}
 .btn.rec.on{background:var(--coral);color:#2a0704}
 .btn.danger{color:#ffb4ac}
 :focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+select:focus,select:focus-visible,button:focus:not(:focus-visible),input:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 </style>
 <header class="top">
   <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3c0 6-4 8-4 13M14 3c0 6 4 8 4 13M14 3v13" stroke="#46dcff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M3 22c3-2 5-2 8 0s5 2 8 0 5-2 6 0" stroke="#ff6a5c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Studio Air Mancur</div>
@@ -358,7 +359,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.9.0';
+const APP_VERSION='5.9.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2253,7 +2254,9 @@ function buildBasin0(){
     // dasar danau (kedalaman 6 m di luar beton fondasi)
     if(P.basin.shape==='poly'){const bg=new THREE.ShapeGeometry(basinShape(0),8);bg.rotateX(-Math.PI/2);const bm2=new THREE.Mesh(bg,new THREE.MeshLambertMaterial({color:new THREE.Color(0x2c2a1e).multiplyScalar(k)}));bm2.position.y=-6;basinObj.add(bm2)}
   }
-  {const eY=envY();for(const o of basinObj.children)if(o!==water)o.position.y+=eY}
+  {const eY=envY();for(const o of basinObj.children)if(o!==water)o.position.y+=eY;
+    // kamera ikut daratan: yang terlihat naik-turun adalah permukaan air, bukan pulau/tepi danau
+    if(PLAT.eY!=null&&Math.abs(eY-PLAT.eY)>1e-6&&camera&&controls){const d=eY-PLAT.eY;camera.position.y+=d;controls.target.y+=d;if(FPV)FPV.feet+=d}PLAT.eY=eY}
   if(PLAT.y==null)PLAT.y=platTgt();PLAT.d0=PLAT.y;PLAT.g=null;PLAT.sc=null;
   if(P.showNoz!==false){buildHardware(basinObj,dark);if(PLAT.g){const bb=new THREE.Box3();PLAT.g.children.forEach(c=>{if(c.isMesh||c.isInstancedMesh){c.geometry.computeBoundingBox&&c.geometry.computeBoundingBox();}});bb.setFromObject(PLAT.g);if(isFinite(bb.max.y))PLAT.maxRel=clamp(bb.max.y-PLAT.d0,.5,4.5)}}
   scene.add(basinObj);
@@ -2310,9 +2313,13 @@ function platClip(poly,ox,oz,dx,dz){let t0=-1e9,t1=1e9;const n=poly.length;let s
 function buildPlatform(HG,root,pts,dark){const tabs=platTables(pts),d0=PLAT.d0,MT=hwMats(dark),B=hwBuilder();PLAT.lifts=[];
   const gm=new THREE.MeshStandardMaterial({map:hwGrateTex(),color:dark?0x8c8c8c:0xffffff,metalness:.55,roughness:.55});
   let big=null;for(const T of tabs){if(!big||T.area>big.area)big=T;T.off=1.6;
-    const sh=new THREE.Shape();T.poly.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();
-    const eg=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false});eg.rotateX(-Math.PI/2);eg.translate(0,d0-.06+tabs.indexOf(T)*.004,0);
-    const uv=eg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.0,uv.getY(i)/1.0);const dk=new THREE.Mesh(eg,gm);dk.renderOrder=0;HG.add(dk);
+    // deck = modul grating persegi (6 x 2,4 m) sejajar sumbu meja, seperti modul platform World of Color; modul dipasang bila menyentuh area perangkat
+    {const MU=6,MV=2.4,ins=(x,z)=>!!platClip(T.poly,x,z,1,0)&&(()=>{const r=platClip(T.poly,x,z,1,0);return r[0]<=0&&r[1]>=0})(),mods=[],yo=d0-.06+tabs.indexOf(T)*.004,yw=-Math.atan2(T.uz,T.ux);
+      for(let u=Math.floor(T.u0/MU)*MU;u<T.u1;u+=MU)for(let v=Math.floor(T.v0/MV)*MV;v<T.v1;v+=MV){let hit=0;for(const[a2,b2]of[[.5,.5],[.1,.1],[.9,.1],[.1,.9],[.9,.9]]){const uu=u+MU*a2,vv=v+MV*b2,x=T.cx+T.ux*uu-T.uz*vv,z=T.cz+T.uz*uu+T.ux*vv;if(ins(x,z))hit++}
+        if(hit<2)continue;const uc=u+MU/2,vc=v+MV/2,x=T.cx+T.ux*uc-T.uz*vc,z=T.cz+T.uz*uc+T.ux*vc,g=new THREE.BoxGeometry(MU-.06,.06,MV-.06);
+        const uvA=g.attributes.uv;for(let i=0;i<uvA.count;i++)uvA.setXY(i,uvA.getX(i)*MU,uvA.getY(i)*MV);g.rotateY(yw);g.translate(x,yo+.03,z);mods.push(g);
+        B.T('stl',[x+T.ux*(-MU/2),d0-.12,z+T.uz*(-MU/2)],[x+T.ux*(MU/2),d0-.12,z+T.uz*(MU/2)],.05,4)}
+      if(mods.length){const dk=new THREE.Mesh(hwMerge(mods),gm);dk.renderOrder=0;HG.add(dk)}}
     // rangka: balok keliling + balok melintang tiap 3 m (dua arah)
     const n=T.poly.length;for(let i=0;i<n;i++){const a=T.poly[i],b=T.poly[(i+1)%n];B.T('stl',[a[0],d0-.3,a[1]],[b[0],d0-.3,b[1]],.17,4)}
     for(const[dx,dz,ox,oz,lo,hi]of[[T.ux,T.uz,-T.uz,T.ux,T.v0,T.v1],[-T.uz,T.ux,T.ux,T.uz,T.u0,T.u1]])for(let k=Math.ceil(lo/3)*3;k<=hi;k+=3){const px=T.cx+ox*k,pz=T.cz+oz*k,r=platClip(T.poly,px,pz,dx,dz);if(!r)continue;
@@ -2660,6 +2667,8 @@ function setCam(k){
 }
 /* ---------- kontrol keyboard (WASD) & mode jalan kaki orang pertama ---------- */
 const KEYS=new Set(),MVK=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','KeyF','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+document.addEventListener('change',e=>{if(e.target&&e.target.tagName==='SELECT')setTimeout(()=>e.target.blur(),0)},true);
+document.addEventListener('pointerup',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,input[type=checkbox],input[type=range],summary,.pad');if(b)setTimeout(()=>b.blur(),0)},true);
 let FPV=null,WALK=[],WALKt=0,kTip=false,fRC=null,fV=null,fD=null;
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(e.ctrlKey||e.metaKey||e.altKey||ui.mode!=='3d')return;
   if(e.key==='Escape'&&FPV){$('#cam').value='front';setCam('front');return}
