@@ -376,7 +376,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.13.1';
+const APP_VERSION='5.13.2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -3361,7 +3361,7 @@ $('#islMode').onchange=e=>{islSet('mode',e.target.value);commit();toast(e.target
 $('#islPat').onchange=e=>{islSet('pat',e.target.value);commit()};
 $('#islBr').oninput=e=>{islSet('br',+e.target.value/100);$('#islBrV').textContent=e.target.value+'%'};$('#islBr').onchange=()=>commit();
 document.getElementById('sysMode').onchange=e=>{P.sysMode=e.target.value;commit();updOffChip();toast(P.sysMode==='all'?'Dua sistem menyala.':P.sysMode==='optimum'?'Hanya elemen Optimum Show yang menyala.':'Hanya elemen Endora yang menyala.')};
-$('#tpl').onchange=e=>{const k=e.target.value;if(!k)return;e.target.value='';applyTemplate(k);commit();const ts=k==='tirtashow'||(k==='tirta'&&abuf&&isTirtaSong(abuf.duration));toast(ts?(abuf&&isTirtaSong(abuf.duration)?'Koreo asli Tirta Cerita dipasang dan sinkron dengan soundtrack. Tekan Putar!':'Koreo asli Tirta Cerita dipasang (24:01). Upload soundtrack album Tirta Cerita agar bunyi dan beat sinkron.'):`Template "${TPL[k]}" dipasang. Koreo otomatis dibuat ulang (Ctrl+Z untuk batal).`)};
+$('#tpl').onchange=async e=>{const k=e.target.value;if(!k)return;e.target.value='';applyTemplate(k);commit();if(!abuf&&await songForTemplate(k==='tirtashow'?'tirta':k))return;const ts=k==='tirtashow'||(k==='tirta'&&abuf&&isTirtaSong(abuf.duration));toast(ts?(abuf&&isTirtaSong(abuf.duration)?'Koreo asli Tirta Cerita dipasang dan sinkron dengan soundtrack. Tekan Putar!':'Koreo asli Tirta Cerita dipasang (24:01). Upload soundtrack album Tirta Cerita agar bunyi dan beat sinkron.'):`Template "${TPL[k]}" dipasang. Koreo otomatis dibuat ulang (Ctrl+Z untuk batal).`)};
 function applyBasin(){$('#bDwrap').style.visibility=P.basin.shape==='circle'?'hidden':'visible';if(R3.ready){buildBasin()}}
 
 function ksTxt(ks){if(!ks||!ks.length)return'';const a=[...ks].sort((x,y)=>x-y),o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?(a[i]+1)+'-'+(a[j]+1):''+(a[i]+1));i=j+1}return o.join(', ')}
@@ -3640,9 +3640,10 @@ function songInfo(){
   else if(P.song)el.innerHTML=`Proyek ini memakai lagu <b>${esc(P.song)}</b>. Upload file yang sama agar bunyi dan efek "Ikut lagu" aktif.`;
   else el.textContent='Belum ada lagu. Contoh koreo memakai tempo 120 BPM tanpa suara.';
 }
-async function useSong(buf,name,blob,demo){
+async function useSong(buf,name,blob,demo,anPre){
   pause();abuf=buf;songBlob=blob||null;songDemo=!!demo;P.song=name;P.duration=r3(buf.duration);curT=0;
-  try{AN=await analyze(buf,f=>setProg(f,'Menganalisis beat dan energi lagu… '+Math.round(f*100)+'%'))}catch(e){setProg(null);toast('Analisis lagu gagal.');return}
+  try{AN=anPre&&anPre.v>=2?anPre:await analyze(buf,f=>setProg(f,'Menganalisis beat dan energi lagu… '+Math.round(f*100)+'%'))}catch(e){setProg(null);toast('Analisis lagu gagal.');return}
+  if(blob&&!demo)songStore(name,blob,AN,P.tpl);
   P.beats=AN.beats.map(r3);P.bpm=AN.bpm;P.down=AN.down;
   const tsong=P.tpl==='tirta'&&isTirtaSong(buf.duration);if(tsong){loadTirtaShow()}else if($('#autoOnUpload').checked){seed=1;autoChoreo(seed)}else{const A=AN;P.sections=A.sections.map(S=>({s:r3(beatTime(S.b0)),e:r3(Math.min(duration(),beatTime(S.b1))),lv:S.quiet?-1:S.lv,nm:S.nm||''}));indexCues()}
   setProg(null);$('#hint').hidden=true;rebuild();fitTL();commit();
@@ -3763,7 +3764,7 @@ function stopRec(){if(rec&&rec.state!=='inactive'){pause();rec.stop()}}
 {const rs=$('#recRes');rs.value=String(recPicked());rs.onchange=()=>{try{localStorage.setItem('airmancur.recres',rs.value)}catch(e){}}}
 
 /* ---------- media (gambar/video) ---------- */
-const IDB={db:null,async open(){if(this.db)return this.db;return new Promise(res=>{try{const r=indexedDB.open('airmancur',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('assets'))d.createObjectStore('assets',{keyPath:'id'});if(!d.objectStoreNames.contains('projects'))d.createObjectStore('projects',{keyPath:'id'})};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}})},
+const IDB={db:null,async open(){if(this.db)return this.db;return new Promise(res=>{try{const r=indexedDB.open('airmancur',3);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('assets'))d.createObjectStore('assets',{keyPath:'id'});if(!d.objectStoreNames.contains('projects'))d.createObjectStore('projects',{keyPath:'id'});if(!d.objectStoreNames.contains('songs'))d.createObjectStore('songs',{keyPath:'id'})};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}})},
   async op(mode,fn,store='assets'){const db=await this.open();if(!db)return null;return new Promise(res=>{try{const tx=db.transaction(store,mode),st=tx.objectStore(store),r=fn(st);tx.oncomplete=()=>res(r&&r.result!==undefined?r.result:true);tx.onerror=()=>res(null);tx.onabort=()=>res(null)}catch(e){res(null)}})}};
 function addAsset(rec){
   const url=URL.createObjectURL(rec.blob);let el;
@@ -3787,6 +3788,19 @@ $('#fileMedia').onchange=async e=>{const fs=[...e.target.files];e.target.value='
   renderMedia();renderCue();if(n&&isTirtaShow()&&tirtaVideos()){rebuild();commit();toast('Video animasi layar dipasang di layar air Tirta Cerita dan sinkron dengan soundtrack (mulai 4:41,09).');return}if(n)toast(n+' media ditambahkan. Pilih di cue Layar air, atau buat ulang koreo otomatis.')};
 async function loadAssets(){const all=await IDB.op('readonly',st=>st.getAll());if(Array.isArray(all))for(const r of all)if(r&&r.blob&&!ASSETS.has(r.id))addAsset(r);renderMedia();renderCue()}
 
+
+/* ---------- pustaka lagu: lagu yang pernah di-upload disimpan di aplikasi dan dimuat otomatis ---------- */
+async function songStore(name,blob,an,tpl){try{const rec={id:'n:'+name,name,blob,an:an||null,size:blob.size||0,t:Date.now()};const ok=await IDB.op('readwrite',st=>st.put(rec),'songs');if(ok===null)return;
+  for(const k of[tpl?'t:'+tpl:null,'t:last'])if(k)await IDB.op('readwrite',st=>st.put({id:k,ref:rec.id,t:Date.now()}),'songs')}catch(e){}}
+async function songFetch(name,tpl){const get=id=>IDB.op('readonly',st=>st.get(id),'songs');let r=name?await get('n:'+name):null;
+  if((!r||!r.blob)&&tpl){const p=await get('t:'+tpl);if(p&&p.ref)r=await get(p.ref)}return r&&r.blob?r:null}
+async function songDecode(r){ensureCtx();return await actx.decodeAudioData(await r.blob.arrayBuffer())}
+// muat lagu tersimpan ke proyek yang sedang terbuka tanpa mengubah koreo
+async function songAuto(){if(abuf||!P||!P.song)return false;const r=await songFetch(P.song,null);if(!r)return false;
+  try{setProg(.05,'Memuat lagu tersimpan "'+r.name+'"…');const buf=await songDecode(r);abuf=buf;songBlob=r.blob;songDemo=false;AN=r.an&&r.an.v>=2?r.an:await analyze(buf,f=>setProg(f,'Menganalisis lagu… '+Math.round(f*100)+'%'));
+    setProg(null);songInfo();renderTempo();sizeTL();fitTL();tlDirty=true;toast('Lagu "'+r.name+'" dimuat otomatis dari penyimpanan aplikasi.');return true}catch(e){setProg(null);return false}}
+async function songForTemplate(k){if(abuf)return false;const r=await songFetch(null,k);if(!r)return false;
+  try{setProg(.05,'Memuat lagu tersimpan "'+r.name+'"…');const buf=await songDecode(r);await useSong(buf,r.name,r.blob,false,r.an);return true}catch(e){setProg(null);return false}}
 /* ---------- pustaka proyek ---------- */
 let songBlob=null,songDemo=false,libSaved='',libTime=0;
 function setSaveState(){const el=$('#saveState');if(!el)return;const dirty=!libTime||JSON.stringify(P)!==libSaved;el.textContent=dirty?(libTime?'Ada perubahan belum disimpan':'Belum disimpan'):'Tersimpan '+new Date(libTime).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});el.classList.toggle('dirty',dirty)}
@@ -3806,6 +3820,7 @@ async function openProject(id){
   if(rec.song&&rec.song.blob){try{ensureCtx();const buf=await actx.decodeAudioData(await rec.song.blob.arrayBuffer());abuf=buf;songBlob=rec.song.blob;AN=rec.an&&rec.an.v>=2?rec.an:await analyze(buf,f=>setProg(f,'Menganalisis lagu… '+Math.round(f*100)+'%'))}catch(e){toast('Lagu di proyek ini gagal dibuka.')}}
   else if(rec.demo){try{ensureCtx();abuf=await demoSong();songDemo=true;AN=rec.an&&rec.an.v>=2?rec.an:await analyze(abuf,()=>{})}catch(e){}}
   setProg(null);rebuild();fitTL();last='';commit();libSaved=JSON.stringify(P);libTime=rec.updated;setSaveState();closeProj();if(R3.ready)setCam($('#cam').value);
+  if(!abuf&&P.song&&await songAuto())return;
   toast(`Proyek "${P.name}" dibuka.`+(P.song&&!abuf?' Upload lagunya untuk bunyi.':''));
 }
 async function deleteProject(id){await IDB.op('readwrite',st=>st.delete(id),'projects');if(P.id===id){libTime=0;setSaveState()}renderProjList()}
@@ -3930,9 +3945,10 @@ $('#cSave').onclick=async()=>{const b=$('#cSave');b.disabled=true;b.textContent=
   addEventListener('focus',()=>{if(Date.now()-lastCheck>30*60e3)check(false)});
 })();
 
-(async()=>{if(!P.id)return setSaveState();const r=await IDB.op('readonly',st=>st.get(P.id),'projects');if(!r)return setSaveState();libSaved=r.data;libTime=r.updated;
+(async()=>{if(!P.id){await songAuto();return setSaveState()}const r=await IDB.op('readonly',st=>st.get(P.id),'projects');if(!r){await songAuto();return setSaveState()}libSaved=r.data;libTime=r.updated;
   if(r.song&&r.song.blob&&!abuf){try{ensureCtx();abuf=await actx.decodeAudioData(await r.song.blob.arrayBuffer());songBlob=r.song.blob;AN=r.an&&r.an.v>=2?r.an:null;if(!AN)AN=await analyze(abuf,()=>{});songInfo();renderTempo();sizeTL();tlDirty=true}catch(e){}}
   else if(r.demo&&!abuf){try{ensureCtx();abuf=await demoSong();songDemo=true;AN=r.an&&r.an.v>=2?r.an:await analyze(abuf,()=>{});songInfo();renderTempo();sizeTL();tlDirty=true}catch(e){}}
+  if(!abuf)await songAuto();
   setSaveState()})();
 }
 </script>

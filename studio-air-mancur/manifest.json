@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.13.1",
+  "version": "5.13.2",
   "minShell": "4.0.0",
   "date": "2026-12-29",
-  "label": "Drone: bulan/matahari muncul bertahap dari bawah + awan banyak; bintang kedua bergantian; kapal 18:03.0 lebih besar; kembang api 3D; pohon simetris; keong, tmii & tulisan after show rapi tanpa bolong",
+  "label": "Lagu yang pernah di-upload disimpan di aplikasi dan dimuat otomatis (buka proyek, pilih template, setelah update)",
   "files": {
     "index.html": {
-      "sha256": "161bf18a8bf839d3c95c06a170e0d5bf819e3ca3af27fd77c002aefdcb447651",
-      "bytes": 2362077
+      "sha256": "f28bccbb61d9f33f99e73556cbb5073f5487945ff938ea7fe95bb68d77658ba8",
+      "bytes": 2364126
     }
   }
 }
