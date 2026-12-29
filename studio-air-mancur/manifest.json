@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.11.1",
+  "version": "5.12.0",
   "minShell": "4.0.0",
   "date": "2026-12-29",
-  "label": "Rekam langsung: mulai dari playhead, show & lagu berjalan normal, dialog simpan muncul setelah Stop; video selalu sinkron dengan lagu; pilihan resolusi 1080p/1440p/4K",
+  "label": "After show drone (maskot, Thanks for the journey, Merry Christmas, tmii, Culture & Creative Hub); petir Malin Kundang + kapal meledak 18:20.9; pohon, kapal, garuda, keong, tmii disesuaikan rekaman asli",
   "files": {
     "index.html": {
-      "sha256": "0919a6f32c84e18fa904880224885e471dcaa5c5c4cb4ee41c73e9a3d9554a3f",
-      "bytes": 2299678
+      "sha256": "8843d35f1b6a8b3ad3489ad1db8fa85bd185359219b85b03408e14deb2131125",
+      "bytes": 2307777
     }
   }
 }
