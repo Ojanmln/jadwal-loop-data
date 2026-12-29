@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.9.2",
+ "version": "5.9.3",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "LED tepi untuk 102 pulau kecil (kotak & tiang batu), ikut semua pola lampu pulau",
+ "label": "Kamera jalan kaki dirombak: kunci mouse ala game FPS (arah normal), gerak halus dengan percepatan & gravitasi, Spasi untuk lompat, pijakan di-cache supaya ringan",
  "files": {
   "index.html": {
-   "sha256": "4a2c4c7c32fc8fa15cd100c0d6c4a468d1d852820b73984499cb863455a7bc87",
-   "bytes": 2237095
+   "sha256": "8e3e66f4a9ad149db3386509dd16d4716ece5df13f5f980138c0cccb8b6741df",
+   "bytes": 2239284
   }
  }
 }

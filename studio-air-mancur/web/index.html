@@ -359,7 +359,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.9.2';
+const APP_VERSION='5.9.3';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2261,7 +2261,7 @@ function buildBasin0(){
     if(PLAT.eY!=null&&Math.abs(eY-PLAT.eY)>1e-6&&camera&&controls){const d=eY-PLAT.eY;camera.position.y+=d;controls.target.y+=d;if(FPV)FPV.feet+=d}PLAT.eY=eY}
   if(PLAT.y==null)PLAT.y=platTgt();PLAT.d0=PLAT.y;PLAT.g=null;PLAT.sc=null;
   if(P.showNoz!==false){buildHardware(basinObj,dark);if(PLAT.g){const bb=new THREE.Box3();PLAT.g.children.forEach(c=>{if(c.isMesh||c.isInstancedMesh){c.geometry.computeBoundingBox&&c.geometry.computeBoundingBox();}});bb.setFromObject(PLAT.g);if(isFinite(bb.max.y))PLAT.maxRel=clamp(bb.max.y-PLAT.d0,.5,4.5)}}
-  scene.add(basinObj);
+  scene.add(basinObj);if(FPV)walkList();
 }
 /* ---------- bentuk fisik nozzle: kepala nozzle + pipa header (meniru foto konstruksi) ---------- */
 const HW_SKIP=new Set(['light','laser','drone','decor','screen','pyro','fire']);
@@ -2677,22 +2677,37 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,sele
   if(MVK.has(e.code)){KEYS.add(e.code);if(e.code.startsWith('Arrow'))e.preventDefault();if(!kTip&&!FPV&&/Key[WASD]/.test(e.code)){kTip=true;toast('W A S D geser kamera · Q/E turun-naik · panah ←→ putar, ↑↓ maju-mundur zoom · tahan Shift = cepat')}}});
 addEventListener('keyup',e=>KEYS.delete(e.code));addEventListener('blur',()=>KEYS.clear());
 function inLakeXZ(x,z){const p=P.basin&&P.basin.pts;if(!p||P.basin.env!=='tmii')return false;let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-function walkList(){if(!fRC){fRC=new THREE.Raycaster();fV=new THREE.Vector3();fD=new THREE.Vector3()}WALK=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.visible&&o.material&&!o.material.transparent&&o.geometry&&o.geometry.attributes.position)WALK.push(o)});WALKt=performance.now()}
+const HC=new Map();
+function walkList(){if(!fRC){fRC=new THREE.Raycaster();fV=new THREE.Vector3();fD=new THREE.Vector3()}HC.clear();WALK=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.visible&&o.material&&!o.material.transparent&&o.geometry&&o.geometry.attributes.position)WALK.push(o)});WALKt=performance.now()}
 function groundAt(x,z,y0){fRC.set(fV.set(x,y0,z),fD.set(0,-1,0));fRC.near=0;fRC.far=y0+3;const h=fRC.intersectObjects(WALK,false);return h.length?h[0].point.y:0}
 function blockedAt(x,z,y,dx,dz){const L=Math.hypot(dx,dz);if(L<1e-4)return false;fRC.set(fV.set(x,y+.9,z),fD.set(dx/L,0,dz/L));fRC.near=0;fRC.far=L+.35;return fRC.intersectObjects(WALK,false).length>0}
+// sampel pijakan per sel 0,35 m & per tingkat ketinggian 0,25 m (di-cache): satu sinar dari setinggi dada ke bawah.
+// kena sesuatu di atas lutut+0,62 m = penghalang (tembok/pagar); kalau tidak, titik kena = tanah.
+function cellAt(x,z,feet){const cx=Math.round(x/.35),cz=Math.round(z/.35),lv=Math.round(feet/.25),key=cx+','+cz+','+lv;let c=HC.get(key);if(c)return c;
+  const f0=lv*.25;fRC.set(fV.set(cx*.35,f0+1.75,cz*.35),fD.set(0,-1,0));fRC.near=0;fRC.far=1.75+4;const h=fRC.intersectObjects(WALK,false);
+  c={g:h.length?h[0].point.y:-9,wall:h.length>0&&h[0].point.y>f0+.62};if(HC.size>60000)HC.clear();HC.set(key,c);return c}
+function fpvJump(){if(FPV&&FPV.ground){FPV.vy=4.7;FPV.ground=false}}
+function fpvHud(){const L=document.pointerLockElement===renderer.domElement,el=$('#fpvHud');if(el)el.innerHTML=L?'<b>Jalan kaki</b> · W A S D jalan · gerakkan mouse untuk menoleh · Spasi lompat · Shift lari · Esc lepas mouse':'<b>Jalan kaki</b> · <b>klik layar</b> untuk mengunci mouse · W A S D jalan · Spasi lompat · Shift lari · panah menoleh · Esc keluar'}
+document.addEventListener('pointerlockchange',()=>{if(FPV)fpvHud()});
+document.addEventListener('mousemove',e=>{if(FPV&&document.pointerLockElement===renderer.domElement){FPV.yaw-=e.movementX*.0022;FPV.pitch=clamp(FPV.pitch-e.movementY*.0022,-1.45,1.45)}});
 function fpvEnter(){if(FPV)return;setCam('front');walkList();const tg=controls.target.clone();let x=camera.position.x,z=camera.position.z;if(P.basin&&P.basin.env==='tmii'){x=6;z=68}
   if(inLakeXZ(x,z)){const s=shoreNear(x,z),dx=s[0]-x,dz=s[1]-z,L=Math.hypot(dx,dz)||1;x=s[0]+dx/L*6;z=s[1]+dz/L*6}
-  const feet=groundAt(x,z,40);FPV={x,z,feet,yaw:Math.atan2(-(tg.x-x),-(tg.z-z)),pitch:.12,fov:camera.fov};controls.enabled=false;controls.autoRotate=false;camera.fov=62;camera.updateProjectionMatrix();
-  $('#fpvHud').innerHTML='<b>Jalan kaki</b> · W A S D jalan · Shift lari · seret mouse / panah untuk menoleh · Esc keluar';$('#fpvHud').hidden=$('#fpvCross').hidden=false;$('#fpvPad').hidden=!matchMedia('(pointer:coarse)').matches;camKeys(0)}
-function fpvExit(){if(!FPV)return;camera.fov=FPV.fov;camera.updateProjectionMatrix();const dir=new THREE.Vector3(-Math.sin(FPV.yaw),0,-Math.cos(FPV.yaw));controls.target.copy(camera.position).addScaledVector(dir,12);controls.enabled=true;FPV=null;
+  const feet=groundAt(x,z,40);FPV={x,z,feet,eye:feet+1.62,vx:0,vz:0,vy:0,ground:true,bob:0,yaw:Math.atan2(-(tg.x-x),-(tg.z-z)),pitch:.05,fov:camera.fov};controls.enabled=false;controls.autoRotate=false;camera.fov=62;camera.updateProjectionMatrix();
+  fpvHud();$('#fpvHud').hidden=$('#fpvCross').hidden=false;$('#fpvPad').hidden=!matchMedia('(pointer:coarse)').matches;camKeys(0)}
+function fpvExit(){if(!FPV)return;if(document.pointerLockElement)try{document.exitPointerLock()}catch(_){}camera.fov=FPV.fov;camera.updateProjectionMatrix();const dir=new THREE.Vector3(-Math.sin(FPV.yaw),0,-Math.cos(FPV.yaw));controls.target.copy(camera.position).addScaledVector(dir,12);controls.enabled=true;FPV=null;
   $('#fpvHud').hidden=$('#fpvCross').hidden=$('#fpvPad').hidden=true}
 function camKeys(dt){const k=c=>KEYS.has(c)?1:0,run=k('ShiftLeft')||k('ShiftRight');
-  if(FPV){const F=FPV;F.yaw+=(k('ArrowLeft')-k('ArrowRight'))*1.6*dt;F.pitch=clamp(F.pitch+(k('ArrowUp')-k('ArrowDown'))*1.1*dt,-1.35,1.35);
-    const fw=k('KeyW')-k('KeyS'),st=k('KeyD')-k('KeyA');if(performance.now()-WALKt>3000)walkList();
-    if(fw||st){const sp=(run?6.5:2.2)*dt,sy=Math.sin(F.yaw),cy=Math.cos(F.yaw),dx=(-sy*fw+cy*st)*sp,dz=(-cy*fw-sy*st)*sp;
-      for(const[mx,mz]of[[dx,dz],[dx,0],[0,dz]]){const nx=F.x+mx,nz=F.z+mz;if(inLakeXZ(nx,nz)||blockedAt(F.x,F.z,F.feet,mx,mz))continue;const g=groundAt(nx,nz,F.feet+.65);if(g>F.feet+.62)continue;F.x=nx;F.z=nz;break}}
-    const g=groundAt(F.x,F.z,F.feet+.65);F.feet+=(g-F.feet)*Math.min(1,dt*10+(dt?0:1));
-    camera.position.set(F.x,F.feet+1.62+(fw||st?Math.sin(performance.now()/160)*.025:0),F.z);camera.rotation.set(F.pitch,F.yaw,0,'YXZ');return}
+  if(FPV){const F=FPV;dt=Math.min(dt,.05);F.yaw+=(k('ArrowLeft')-k('ArrowRight'))*1.8*dt;F.pitch=clamp(F.pitch+(k('ArrowUp')-k('ArrowDown'))*1.2*dt,-1.45,1.45);
+    if(!WALK.length)walkList();
+    const fw=k('KeyW')-k('KeyS'),st=k('KeyD')-k('KeyA'),sy=Math.sin(F.yaw),cy=Math.cos(F.yaw);let tx=-sy*fw+cy*st,tz=-cy*fw-sy*st;const tl=Math.hypot(tx,tz);if(tl>0){tx/=tl;tz/=tl}
+    const sp=run?6:2.4,ac=1-Math.exp(-dt*(F.ground?(tl?9:12):2.5));F.vx+=(tx*sp-F.vx)*ac;F.vz+=(tz*sp-F.vz)*ac;
+    const tryMove=(mx,mz)=>{if(Math.abs(mx)+Math.abs(mz)<1e-6)return true;const nx=F.x+mx,nz=F.z+mz;if(inLakeXZ(nx,nz))return false;const c=cellAt(nx,nz,F.feet);if(c.wall||c.g<F.feet-30)return false;F.x=nx;F.z=nz;return true};
+    const mx=F.vx*dt,mz=F.vz*dt;if(!tryMove(mx,mz)){if(!tryMove(mx,0))F.vx*=.3;if(!tryMove(0,mz))F.vz*=.3}
+    const c=cellAt(F.x,F.z,F.feet),g=c.wall?F.feet:Math.max(-8,c.g);
+    if(F.ground&&F.vy<=0){if(g>F.feet)F.feet=Math.min(g,F.feet+dt*6);else if(F.feet-g<.62)F.feet=Math.max(g,F.feet-dt*6);else F.ground=false}
+    if(!F.ground){F.vy-=9.8*dt;F.feet+=F.vy*dt;if(F.feet<=g){F.feet=g;F.vy=0;F.ground=true}}
+    const spd=Math.hypot(F.vx,F.vz);F.bob+=dt*spd*2.6;const tgtEye=F.feet+1.62+(F.ground?Math.sin(F.bob)*.03*Math.min(1,spd/2.4):0);F.eye+=(tgtEye-F.eye)*(F.ground?1-Math.exp(-dt*18):1);
+    camera.position.set(F.x,F.eye,F.z);camera.rotation.set(F.pitch,F.yaw,0,'YXZ');return}
   const fw=k('KeyW')-k('KeyS'),st=k('KeyD')-k('KeyA'),up=k('KeyE')+k('KeyR')-k('KeyQ')-k('KeyF'),rot=k('ArrowLeft')-k('ArrowRight'),zm=k('ArrowUp')-k('ArrowDown');if(!(fw||st||up||rot||zm))return;
   const off=camera.position.clone().sub(controls.target),dist=off.length(),sp=clamp(dist*.8,5,160)*(run?3:1)*dt;
   const f=new THREE.Vector3(-off.x,0,-off.z);if(f.lengthSq()<1e-6)f.set(0,0,-1);f.normalize();const r=new THREE.Vector3(-f.z,0,f.x);
@@ -2743,11 +2758,11 @@ async function init3D(){
   }catch(e){$('#loading').textContent='Mesin 3D gagal dimuat. Periksa koneksi internet lalu muat ulang halaman. Denah dan timeline tetap bisa dipakai.';switchMode('plan');return}
   try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'})}catch(e){$('#loading').textContent='Browser ini tidak mendukung WebGL. Denah dan timeline tetap bisa dipakai.';switchMode('plan');return}
   $('#view3d').appendChild(renderer.domElement);
-  let pk=null;renderer.domElement.addEventListener('pointerdown',e=>{pk={x:e.clientX,y:e.clientY,t:performance.now()};if(FPV){FPV.drag={x:e.clientX,y:e.clientY};try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}}});
+  let pk=null;renderer.domElement.addEventListener('pointerdown',e=>{pk={x:e.clientX,y:e.clientY,t:performance.now()};if(FPV){if(e.pointerType==='mouse'){if(document.pointerLockElement!==renderer.domElement)try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}return}FPV.drag={x:e.clientX,y:e.clientY};try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}}});
   renderer.domElement.addEventListener('pointermove',e=>{if(!FPV||!FPV.drag)return;const s=e.pointerType==='touch'?.006:.0042;FPV.yaw+=(e.clientX-FPV.drag.x)*s;FPV.pitch=clamp(FPV.pitch+(e.clientY-FPV.drag.y)*s,-1.35,1.35);FPV.drag={x:e.clientX,y:e.clientY}});
   for(const ev of['pointerup','pointercancel'])renderer.domElement.addEventListener(ev,()=>{if(FPV)FPV.drag=null});
   document.querySelectorAll('#fpvPad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();KEYS.add(k)});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>KEYS.delete(k))});
-  renderer.domElement.addEventListener('pointerup',e=>{if(!pk)return;const moved=Math.hypot(e.clientX-pk.x,e.clientY-pk.y),dt=performance.now()-pk.t;pk=null;if(moved>5||dt>450)return;
+  renderer.domElement.addEventListener('pointerup',e=>{if(!pk||FPV){pk=null;return}const moved=Math.hypot(e.clientX-pk.x,e.clientY-pk.y),dt=performance.now()-pk.t;pk=null;if(moved>5||dt>450)return;
     const r=renderer.domElement.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,v=new THREE.Vector3();let best=null,bd=22;
     for(const z of NOZ){const g=P.groups[z.gi],t=g.type;const hy=t==='decor'?(g.y||0)+Math.min(g.maxH,30)*.5:t==='screen'?(g.y||0)+g.maxH*.4:t==='laser'||t==='light'?g.y:t==='drone'?(z.dp?z.dp[1]:.5):(g.y||0)+.1;
       v.set(t==='drone'&&z.dp?z.dp[0]:z.x,hy,t==='drone'&&z.dp?z.dp[2]:z.z).project(camera);if(v.z>1)continue;const sx=(v.x+1)/2*r.width,sy=(1-v.y)/2*r.height,d=Math.hypot(sx-mx,sy-my)-(t==='decor'||t==='screen'?14:0);if(d<bd){bd=d;best=z}}
@@ -3599,7 +3614,7 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject(false);return}
   if(e.target.closest('input,select,textarea'))return;
   const mod=e.ctrlKey||e.metaKey;
-  if(e.code==='Space'){e.preventDefault();ensureCtx();playing?pause():play()}
+  if(e.code==='Space'){e.preventDefault();if(FPV){fpvJump();return}ensureCtx();playing?pause():play()}
   else if((e.key==='Delete'||e.key==='Backspace')&&ui.lastPick==='el'&&ui.sel.size){e.preventDefault();deleteSel()}
   else if((e.key==='Delete'||e.key==='Backspace')&&ui.selC){e.preventDefault();delCue()}
   else if(mod&&e.key.toLowerCase()==='g'){e.preventDefault();e.shiftKey?ungroupSel():groupSel()}
