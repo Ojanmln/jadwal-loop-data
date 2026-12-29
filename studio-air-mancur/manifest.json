@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.8.2",
+ "version": "5.8.3",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Adegan Malin Kundang tidak silau & lebih ringan (lampu mist tidak lagi menyinari jet tetangga, cahaya air dibatasi); formasi drone rapat merata; sayap garuda melengkung tanpa terbelah",
+ "label": "Drone tidak berpendar lagi (cahaya tajam, tetap rapat); gedung hitam latar kota disembunyikan di lingkungan TMII",
  "files": {
   "index.html": {
-   "sha256": "3cb96db59b201da0a7a7723da356593ad39f09c970c14614937add7c6a27593a",
-   "bytes": 2222528
+   "sha256": "1bdad83da15a7247610244cbd6c39cba371206d8354686c26c42bd4d44156543",
+   "bytes": 2222593
   }
  }
 }

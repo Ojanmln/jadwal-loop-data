@@ -358,7 +358,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.8.2';
+const APP_VERSION='5.8.3';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1959,7 +1959,7 @@ function buildDrones(){
 function updDrones(dt){
   if(!DRN.length)return;const geo=droneObj.geometry,p=geo.attributes.position.array,c=geo.attributes.acol.array,s=geo.attributes.size.array,al=geo.attributes.alpha.array,tm=curT,kk=1-Math.exp(-dt/1.1);
   DRN.forEach((z,i)=>{const g=P.groups[z.gi],water=(g.y||0)<3,on=z.a>.02&&z.cue;let tx,ty,tz;
-    if(g.hw==='tdrone'){const o=tdState(g,z.k,z.n,tm,tdO);let w=o;if(!o[7])w=tdW(g,o,tdA);p[i*3]=w[0];p[i*3+1]=w[1];p[i*3+2]=w[2];const a=o[6]*2.3;c[i*3]=o[3]**2.2*a;c[i*3+1]=o[4]**2.2*a;c[i*3+2]=o[5]**2.2*a;s[i]=3.1;al[i]=o[6]>0?1:(P.droneGhost?.25:0);if(!(o[6]>0)&&P.droneGhost){c[i*3]=.25;c[i*3+1]=.05;c[i*3+2]=.05}return}
+    if(g.hw==='tdrone'){const o=tdState(g,z.k,z.n,tm,tdO);let w=o;if(!o[7])w=tdW(g,o,tdA);p[i*3]=w[0];p[i*3+1]=w[1];p[i*3+2]=w[2];const a=o[6]*1.35;c[i*3]=o[3]**2.2*a;c[i*3+1]=o[4]**2.2*a;c[i*3+2]=o[5]**2.2*a;s[i]=2.1;al[i]=o[6]>0?1:(P.droneGhost?.25:0);if(!(o[6]>0)&&P.droneGhost){c[i*3]=.25;c[i*3+1]=.05;c[i*3+2]=.05}return}
     if(on){const sh=z.cue.md&&DSHAPES[z.cue.md]?z.cue.md:'grid',[u,v,w]=droneTarget(sh,z.k,z.n,tm,z.cue.tx||P.name),S=g.width/2,r=g.rot*DEG,cr=Math.cos(r),sr=Math.sin(r);
       if(water){const lx=u*S,lz=-v*S;tx=g.x+lx*cr-lz*sr;tz=g.z+lx*sr+lz*cr;ty=.35}else{const lx=u*S,lz=w*S;tx=g.x+lx*cr-lz*sr;tz=g.z+lx*sr+lz*cr;ty=g.y+v*S}}
     else{tx=z.x;tz=z.z;ty=water?.35:.6}
@@ -2644,7 +2644,7 @@ function resize3D(){
   matG.uniforms.uScale.value=sc;for(const m of[matP,matR,matB]){m.uniforms.uPx.value=sc;m.uniforms.uRes.value.set(w*pr,h*pr)}
 }
 function render3D(dt,vis){
-  updMovers(dt);updIslandLights(dt);emit(dt);stepP(dt);if(!vis)return;
+  updMovers(dt);updIslandLights(dt);emit(dt);stepP(dt);if(!vis)return;if(cityObj&&P.basin&&P.basin.env==='tmii')cityObj.visible=false;
   markAttrs(pGeo,[['ipos',3],['ivel',3],['icol',3],['isize',1],['ialpha',1]],hwm);
   const tm=(performance.now()-T0)/1000;matR.uniforms.uTime.value=tm;
   updGlow();updLamps();updBeams();updScreens(tm);updDecor();updDrones(dt);camKeys(dt);if(!FPV)controls.update();
