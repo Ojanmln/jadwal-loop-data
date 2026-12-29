@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.9.5",
+ "version": "5.9.6",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Ketinggian air: hanya air yang bergerak (platform, pulau, lampu, proyektor, drone diam); sensor hidrostatik default mati",
+ "label": "Kedalaman air 0–6,5 m dari dasar danau (0 = danau kering), tombol bisa ditahan; LED pulau mati saat siang; transisi siang/malam dissolve; speaker tidak menggantung di tepi pulau",
  "files": {
   "index.html": {
-   "sha256": "2c6e22c053213e1a3e26935cf3ea5de77f06c779f7a268303f88060f0c43d911",
-   "bytes": 2246521
+   "sha256": "ba923b7fc8e8ddd3ac8200a077c9ad8620ce67ab82f1650db6c9ab4284fdcea6",
+   "bytes": 2248491
   }
  }
 }

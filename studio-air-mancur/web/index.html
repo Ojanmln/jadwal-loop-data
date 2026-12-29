@@ -71,7 +71,7 @@ select:focus,select:focus-visible,button:focus:not(:focus-visible),input:focus:n
 #fpvPad .u{grid-column:2}#fpvPad .l{grid-column:1;grid-row:2}#fpvPad .d{grid-column:2;grid-row:2}#fpvPad .r{grid-column:3;grid-row:2}
 #plan{display:none;touch-action:none;cursor:grab}
 .stage.planmode #plan{display:block}
-.viewbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.viewbar{position:absolute;top:10px;left:10px;right:10px;z-index:7;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
 .viewbar>*{pointer-events:auto}
 .seg{display:flex;background:rgba(6,18,22,.82);border:1px solid var(--line);border-radius:10px;padding:3px;backdrop-filter:blur(6px)}
 .seg button{border:0;background:transparent;padding:6px 12px;border-radius:7px;cursor:pointer;min-height:34px;font-weight:500}
@@ -118,7 +118,7 @@ select:focus,select:focus-visible,button:focus:not(:focus-visible),input:focus:n
     <select class="vsel" id="env" aria-label="Latar"><option value="gelap">Latar: gelap (studio)</option><option value="kota">Latar: kota malam</option></select>
     <div class="seg" role="group" aria-label="Waktu"><button id="tNight" aria-pressed="true" title="Pertunjukan malam">Malam</button><button id="tDay" aria-pressed="false" title="Siang hari: air tampak putih, lampu tidak dominan">Siang</button></div>
     <select class="vsel" id="platSel" aria-label="Posisi platform" title="Posisi platform nozzle (ala World of Color)"><option value="show">Platform: pertunjukan</option><option value="hidden">Platform: tersembunyi</option><option value="surface">Platform: setinggi air</option><option value="maint">Platform: perawatan</option></select><span class="offchip" id="platInfo" hidden style="cursor:default"></span><button class="offchip" id="offChip" hidden title="Klik untuk membuka pengaturan di tab Layout"></button>
-    <div class="seg wlv" role="group" aria-label="Ketinggian air"><button id="wlDn" aria-label="Turunkan air" title="Turunkan permukaan air 10 cm">−</button><span id="wlVal" title="Ketinggian permukaan air di atas beton fondasi. Di bawah lubang hisap pompa, pompa kering: tidak menyembur dan berasap">Air 1,0 m</span><button id="wlUp" aria-label="Naikkan air" title="Naikkan permukaan air 10 cm">+</button></div>
+    <div class="seg wlv" role="group" aria-label="Ketinggian air"><button id="wlDn" aria-label="Turunkan air" title="Turunkan air 25 cm (tahan untuk terus turun, sampai danau kering)">−</button><span id="wlVal" title="Ketinggian permukaan air di atas beton fondasi. Di bawah lubang hisap pompa, pompa kering: tidak menyembur dan berasap">Air 1,0 m</span><button id="wlUp" aria-label="Naikkan air" title="Naikkan air 25 cm (tahan untuk terus naik)">+</button></div>
   </div>
   <div class="hint" id="hint"><b>Contoh layout &amp; koreo</b> (tempo 120 BPM). Upload lagu di tab Lagu untuk koreo otomatis sesuai beat.</div>
   <div class="legend planbar" id="planBar"><button class="btn" id="pbMode" aria-pressed="false" title="Ubah fungsi seret di area kosong">Seret: pilih area</button><button class="btn" id="pbAll">Pilih semua</button><span class="pbsel" id="pbSel" hidden><span id="pbInfo"></span><button class="btn" id="pbGroup" title="Ctrl+G">Gabung grup</button><button class="btn" id="pbUngroup" title="Ctrl+Shift+G">Pisah grup</button><button class="btn" id="pbDup" title="Ctrl+D">Duplikat</button><button class="btn ibtn danger" id="pbDel" title="Hapus elemen terpilih (Delete)" aria-label="Hapus"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></span></div>
@@ -359,7 +359,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.9.5';
+const APP_VERSION='5.9.6';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -887,7 +887,7 @@ function sanitize(o){
   if(Array.isArray(b.islands))p.basin.islands=b.islands.slice(0,80).filter(r=>Array.isArray(r)&&r.length>=3).map(r=>r.slice(0,400).map(q=>[clamp(+q[0]||0,-600,600),clamp(+q[1]||0,-600,600)]));
   if(b.edge==='tmii')p.basin.edge='tmii';if(b.env==='tmii')p.basin.env='tmii';
   for(const[k,n,w]of[['poles',40,4],['islets',300,4]])if(Array.isArray(b[k]))p.basin[k]=b[k].slice(0,n).filter(a=>Array.isArray(a)&&a.length>=w&&a.every(v=>isFinite(+v))).map(a=>a.slice(0,w).map(Number));
-  if(Array.isArray(b.speakers))p.basin.speakers=b.speakers.slice(0,60).filter(a=>Array.isArray(a)&&a.length>=4&&a.every(v=>isFinite(+v))).map(a=>a.slice(0,4).map(Number));if(b.terrain==='tirta')p.basin.terrain='tirta';if(isFinite(+o.waterLevel))p.waterLevel=clamp(+o.waterLevel,0,2);
+  if(Array.isArray(b.speakers))p.basin.speakers=b.speakers.slice(0,60).filter(a=>Array.isArray(a)&&a.length>=4&&a.every(v=>isFinite(+v))).map(a=>a.slice(0,4).map(Number));if(b.terrain==='tirta')p.basin.terrain='tirta';if(isFinite(+o.waterLevel))p.waterLevel=clamp(+o.waterLevel,0,2);if(o.depth!=null&&isFinite(+o.depth))p.depth=clamp(+o.depth,0,6.5);
   if(Array.isArray(b.focus)&&b.focus.length===4&&b.focus.every(v=>isFinite(+v)))p.basin.focus=b.focus.map(v=>clamp(+v,-600,600));
   p.id=typeof o.id==='string'?o.id.slice(0,24):null;p.fine=!!o.fine;p.sysMode=['optimum','endora'].includes(o.sysMode)?o.sysMode:'all';p.plat=o.plat&&typeof o.plat==='object'?{pos:PLAT_POS[o.plat.pos]?o.plat.pos:'show',sensor:o.plat.sensor===true,auto:o.plat.auto!==false,spd:o.plat.spd==='nyata'?'nyata':'cepat'}:undefined;p.islL={mode:['auto','on','off'].includes(o.islL&&o.islL.mode)?o.islL.mode:'auto',pat:typeof(o.islL&&o.islL.pat)==='string'?o.islL.pat:'auto',br:clamp(+(o.islL&&o.islL.br)||1,0,1.5)};p.sysOff={};for(const v of['optimum','endora']){const q=o.sysOff&&o.sysOff[v]||{};p.sysOff[v]={w:!!q.w,m:!!q.m,l:!!q.l}}p.sfx=o.sfx!==false;p.showNoz=o.showNoz!==false;p.tpl=typeof o.tpl==='string'?o.tpl.slice(0,20):'';p.note=typeof o.note==='string'?o.note.slice(0,1500):'';
   const v=o.view;p.view=v&&typeof v==='object'?{x:+v.x||0,y:+v.y||5,z:+v.z||50,tx:+v.tx||0,ty:+v.ty||5,tz:+v.tz||0}:null;
@@ -2108,7 +2108,7 @@ function islCol(pat,p,i,t,o){const[x,z,nx,nz,s,ii]=p;let r,g,b;
   o[0]=r;o[1]=g;o[2]=b;return o}
 const ISO=[0,0,0],ISO2=[0,0,0];
 function updIslandLights(dt){if(!ISLL)return;const cfg=islCfg(),t=curT,wall=performance.now()/1000;
-  const tgt=cfg.mode==='on'?1:cfg.mode==='off'?0:(islShowOn(t)?0:1);if(Math.abs(t-(updIslandLights.lt??t))>1)ISLL_I=tgt;updIslandLights.lt=t;ISLL_I+=(tgt-ISLL_I)*(1-Math.exp(-(dt||1/60)/1.1));const I=ISLL_I*cfg.br*(envMode==='siang'?.35:1);
+  const tgt=cfg.mode==='on'?1:cfg.mode==='off'?0:(islShowOn(t)?0:1);if(Math.abs(t-(updIslandLights.lt??t))>1)ISLL_I=tgt;updIslandLights.lt=t;ISLL_I+=(tgt-ISLL_I)*(1-Math.exp(-(dt||1/60)/1.1));const I=ISLL_I*cfg.br*(envMode==='siang'?0:1);
   const vis=I>.003;ISLL.strip.visible=true;ISLL.wash.visible=vis;ISLL.pts.visible=false;
   // pola bergantian: 24 s per pola, peralihan larut 3 s
   let pA=cfg.pat,pB=null,f=0;if(pA==='auto'){const T=24,k=Math.floor(wall/T),u=wall-k*T;pA=ISL_CYC[k%ISL_CYC.length];if(u>T-3){pB=ISL_CYC[(k+1)%ISL_CYC.length];f=(u-(T-3))/3}}
@@ -2234,7 +2234,7 @@ function buildBasin0(){
   const pts2=basinShape(0).getPoints(64).map(p=>new THREE.Vector3(p.x,.06,-p.y));
   const edge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts2),new THREE.LineBasicMaterial({color:dark?0x16262b:0x2f6d7c}));
   const gs=new THREE.Shape();gs.moveTo(-900,-900);gs.lineTo(900,-900);gs.lineTo(900,900);gs.lineTo(-900,900);gs.lineTo(-900,-900);gs.holes.push(basinShape(1.1));const gg=new THREE.ShapeGeometry(gs,48);gg.rotateX(-Math.PI/2);const ground=new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:dark?0x020303:0x050d10}));ground.position.y=-.02;
-  basinObj.add(ground,water,rim,edge);
+  basinObj.add(ground,water,rim,edge);water.visible=wDepth()>.03;
   ISLL=null;
   if(Array.isArray(P.basin.islands)&&P.basin.islands.length){
     const k=dark?.5:1,st=hwStoneTex(),grass=new THREE.MeshLambertMaterial({color:new THREE.Color(0x4e7a3c).multiplyScalar(k)}),ledge=new THREE.MeshLambertMaterial({color:new THREE.Color(0xa8a59b).multiplyScalar(k)}),wall=new THREE.MeshLambertMaterial({map:st,color:new THREE.Color(1,1,1).multiplyScalar(k)});
@@ -2254,7 +2254,7 @@ function buildBasin0(){
     if(Array.isArray(P.basin.islets)&&P.basin.islets.length){const bx=[],bt=[],pc=[];for(const[x,z,s,t]of P.basin.islets){if(t===0){const g1=new THREE.BoxGeometry(s,6.55,s);g1.translate(x,-6+3.275,z);bx.push(g1);const g2=new THREE.PlaneGeometry(s*.88,s*.88);g2.rotateX(-Math.PI/2);g2.translate(x,.56,z);bt.push(g2)}else{const g3=new THREE.CylinderGeometry(s,s*1.05,6.6,10);g3.translate(x,-6+3.3,z);pc.push(g3)}}
       const mm=(a,m)=>{if(!a.length)return;const ms=new THREE.Mesh(hwMerge(a),m);ms.renderOrder=1;basinObj.add(ms)};mm(bx,wall);mm(bt,grass);mm(pc,ledge)}
     // dasar danau (kedalaman 6 m di luar beton fondasi)
-    if(P.basin.shape==='poly'){const bg=new THREE.ShapeGeometry(basinShape(0),8);bg.rotateX(-Math.PI/2);const bm2=new THREE.Mesh(bg,new THREE.MeshLambertMaterial({color:new THREE.Color(0x2c2a1e).multiplyScalar(k)}));bm2.position.y=-6;basinObj.add(bm2)}
+    if(P.basin.shape==='poly'){const bg=new THREE.ShapeGeometry(basinShape(0),8);bg.rotateX(-Math.PI/2);const bm2=new THREE.Mesh(bg,new THREE.MeshLambertMaterial({color:new THREE.Color(0x6b5b43).multiplyScalar(k)}));bm2.position.y=-6;basinObj.add(bm2)}
   }
   {const eY=envY();for(const o of basinObj.children)if(o!==water)o.position.y+=eY;
     // kamera ikut daratan: yang terlihat naik-turun adalah permukaan air, bukan pulau/tepi danau
@@ -2272,7 +2272,8 @@ const HW_TIP={espin:1.28,echase:1.35,gchase:1.4,g2d:1.38,g3d:1.88,e3d:1.88,efan:
 // tinggi lubang hisap pompa dari beton: kalau air lebih rendah, pompa kering (dry run)
 const HW_INTAKE={g3d:.43,gbloom:.42,ggiant:.2,gchase:.18,escreen:.2,mist:.17,egiant:.17,esingle:.08,echase:.08,e3d:.08,g2d:.08,efan:.08,cbloom:.08,ebloom:.08,eburst:.08,espin:.08,eshoot:.08};
 const HW_LEN={g3d:.38,e3d:.38,g2d:.25};
-const WLv=()=>clamp(P&&P.waterLevel!=null?+P.waterLevel:1,0,2);
+const wDepth=()=>clamp(P&&P.depth!=null?+P.depth:(P&&P.waterLevel!=null?+P.waterLevel+5:6),0,6.5);
+const WLv=()=>wDepth()-5; // air di atas posisi pertunjukan platform (normal 1 m = kedalaman danau 6 m)
 /* platform tersembunyi ala World of Color: deck grating di atas tangki apung + scissor lift ke dasar danau.
    Koordinat: permukaan air selalu y=0. Tepi/dasar danau & perangkat tetap digeser envY() saat ketinggian air berubah. */
 const PLAT={y:null,d0:-1,maxRel:2.5,g:null,fix:null,sc:null,lifts:[],last:null};
@@ -2616,7 +2617,7 @@ function buildHardware(root,dark){
       for(const sx of[-.8,.8]){BF.at(x,.62,z,yw*DEG+sx*.22);const lx=sx*Math.cos(.18),lz=sx*Math.sin(.18);BF.X('blk',.04,.3,.04,sx,5.25,0).X('blk',.5,.78,.42,sx,4.72,.02).X('grille',.44,.7,.01,sx,4.72,.24);BF.at(x,.62,z,yw*DEG)}}
     else{BF.C('blk',.05,.05,3.6,0).X('pvw',.26,.36,.22,0,3.35,.12).X('grille',.2,.28,.01,0,3.35,.235)}BF.world()}
   // speaker di pulau, menghadap penonton: kotak lebar rendah, muka panel kawat berlubang hijau (agak miring), body dibungkus rumput sintetis
-  if(P.basin&&Array.isArray(P.basin.speakers))for(const[x,z,h,yw]of P.basin.speakers){BF.at(x,h-.05,z,yw*DEG);
+  if(P.basin&&Array.isArray(P.basin.speakers))for(const[x0s,z0s,h,yw]of P.basin.speakers){let x=x0s,z=z0s;{const r=yw*DEG,fx=Math.sin(r),fz=Math.cos(r),rx=Math.cos(r),rz=-Math.sin(r),ok=(px,pz)=>{for(const[a,b]of[[-1.25,-.6],[1.25,-.6],[-1.25,.6],[1.25,.6],[0,.6],[0,-.6]])if(islandDist(px+rx*a+fx*b,pz+rz*a+fz*b,3)>-.55)return false;return true};for(let k=0;k<30&&!ok(x,z);k++){x-=fx*.15;z-=fz*.15}}BF.at(x,h-.05,z,yw*DEG);
     const pr=new THREE.Shape();pr.moveTo(-.45,0);pr.lineTo(.42,0);pr.lineTo(.3,.92);pr.lineTo(-.4,.98);pr.closePath();
     const eg=new THREE.ExtrudeGeometry(pr,{depth:2.3,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:2});eg.translate(0,0,-1.15);eg.rotateY(-Math.PI/2);BF.G('turf',eg);
     const gp=new THREE.BoxGeometry(2.06,.8,.025);gp.rotateX(-.13);gp.translate(0,.47,.43);BF.G('grille',gp);
@@ -2768,14 +2769,20 @@ function setEnv(m){envMode=dayMode?'siang':m;if(!R3.ready)return;
   matP.needsUpdate=true;buildBasin();buildDecor()}
 function platSet(k,v){P.plat=Object.assign(platCfg(),{[k]:v});syncPlatUI();commit()}
 function syncPlatUI(){const c=platCfg(),e=id=>document.getElementById(id);if(e('platSel'))e('platSel').value=c.pos;if(e('platPos'))e('platPos').value=c.pos;if(e('platSpd'))e('platSpd').value=c.spd;if(e('platFollow'))e('platFollow').checked=c.sensor;if(e('platAuto'))e('platAuto').checked=c.auto}
-function setDay(on,save){dayMode=!!on;$('#tDay').setAttribute('aria-pressed',dayMode);$('#tNight').setAttribute('aria-pressed',!dayMode);setEnv($('#env').value);if(save)try{localStorage.setItem('airmancur.day',dayMode?'1':'0')}catch(_){}}
+// transisi siang/malam: tangkap frame sekarang, ganti suasana, lalu frame lama memudar (dissolve ±1,5 s)
+function dayFade(fn){if(!R3.ready||!renderer){fn();return}try{if(q<1||!composer)renderer.render(scene,camera);else composer.render();
+    const src=renderer.domElement,c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);
+    c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:1;transition:opacity 1.5s ease';const host=document.getElementById('view3d');const old=host.querySelector('.dayfade');if(old)old.remove();c.className='dayfade';host.appendChild(c);
+    fn();requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.opacity='0'}));setTimeout(()=>c.remove(),1700)}catch(_){fn()}}
+function setDay(on,save){if(!!on!==dayMode&&R3.ready&&save){dayFade(()=>setDay0(on,save));return}setDay0(on,save)}
+function setDay0(on,save){dayMode=!!on;$('#tDay').setAttribute('aria-pressed',dayMode);$('#tNight').setAttribute('aria-pressed',!dayMode);setEnv($('#env').value);if(save)try{localStorage.setItem('airmancur.day',dayMode?'1':'0')}catch(_){}}
 function updOffChip(){const el=document.getElementById('offChip');if(!el||!P)return;const NM={w:'air',m:'gerak',l:'lampu'},VN={optimum:'Optimum Show',endora:'Endora'},parts=[];
   if(P.sysMode&&P.sysMode!=='all')parts.push('hanya '+VN[P.sysMode]+' yang menyala');
   for(const v of['optimum','endora']){const q=P.sysOff&&P.sysOff[v];if(!q)continue;const k=['w','m','l'].filter(x=>q[x]).map(x=>NM[x]);if(k.length)parts.push(VN[v]+': '+k.join(', ')+' mati')}
   const ng=P.groups.filter(g=>g.offW||g.offM||g.offL).length;if(ng)parts.push(ng+' elemen dinonaktifkan sebagian');
   el.hidden=!parts.length;el.textContent='⚠ '+parts.join(' · ')}
-function showWL(){const v=WLv();$('#wlVal').textContent='Air '+v.toFixed(1).replace('.',',')+' m'}
-function stepWL(d){const v=Math.round(clamp(WLv()+d,0,2)*10)/10;if(v===WLv())return;P.waterLevel=v;showWL();clearTimeout(stepWL.t);stepWL.t=setTimeout(()=>{if(R3.ready)buildBasin();commit()},120)}
+function showWL(){const v=wDepth();$('#wlVal').textContent=v<.03?'Danau kering':'Air '+v.toFixed(2).replace(/0$/,'').replace('.',',')+' m'}
+function stepWL(d){const v=Math.round(clamp(wDepth()+d,0,6.5)*20)/20;if(v===wDepth())return;P.depth=v;delete P.waterLevel;showWL();clearTimeout(stepWL.t);stepWL.t=setTimeout(()=>{if(R3.ready)buildBasin();commit()},120)}
 function setQuality(v){
   if(!R3.ready)return;q=v==='low'?.45:1;
   renderer.setPixelRatio(Math.min(devicePixelRatio,v==='low'?1:1.5));
@@ -2788,7 +2795,7 @@ function resize3D(){
   matG.uniforms.uScale.value=sc;for(const m of[matP,matR,matB]){m.uniforms.uPx.value=sc;m.uniforms.uRes.value.set(w*pr,h*pr)}
 }
 function render3D(dt,vis){
-  updPlat(dt);if(platLow())for(const z of NOZ){const g=P.groups[z.gi];if(g&&g.hw&&!FIXHW2.has(g.hw)&&g.type!=='screen'){z.li=0;z.a=0}}updMovers(dt);updIslandLights(dt);emit(dt);stepP(dt);if(!vis)return;if(cityObj&&P.basin&&P.basin.env==='tmii')cityObj.visible=false;
+  if(matR)matR.uniforms.uOp.value=(envMode==='siang'||wDepth()<.03)?0:.26;updPlat(dt);if(platLow())for(const z of NOZ){const g=P.groups[z.gi];if(g&&g.hw&&!FIXHW2.has(g.hw)&&g.type!=='screen'){z.li=0;z.a=0}}updMovers(dt);updIslandLights(dt);emit(dt);stepP(dt);if(!vis)return;if(cityObj&&P.basin&&P.basin.env==='tmii')cityObj.visible=false;
   markAttrs(pGeo,[['ipos',3],['ivel',3],['icol',3],['isize',1],['ialpha',1]],hwm);
   const tm=(performance.now()-T0)/1000;matR.uniforms.uTime.value=tm;
   updGlow();updLamps();updBeams();updScreens(tm);updDecor();updDrones(dt);camKeys(dt);if(!FPV)controls.update();
@@ -3649,7 +3656,7 @@ async function importFile(f){
 /* ---------- tampilan & kontrol ---------- */
 function switchMode(m){ui.mode=m;$('#stage').classList.toggle('planmode',m==='plan');$('#v3d').setAttribute('aria-pressed',m==='3d');$('#v2d').setAttribute('aria-pressed',m==='plan');for(const k of['#cam','#quality','#env','#platSel'])$(k).style.display=m==='plan'?'none':'';for(const k of['#tDay','#wlVal'])$(k).parentElement.style.display=m==='plan'?'none':'';if(m==='plan')sizePlan();if(typeof renderSelTools==='function'&&P)renderSelTools()}
 $('#v3d').onclick=()=>switchMode('3d');$('#v2d').onclick=()=>switchMode('plan');
-$('#tDay').onclick=()=>setDay(true,true);$('#tNight').onclick=()=>setDay(false,true);$('#wlDn').onclick=()=>stepWL(-.1);$('#wlUp').onclick=()=>stepWL(.1);
+$('#tDay').onclick=()=>setDay(true,true);$('#tNight').onclick=()=>setDay(false,true);{const hold=(el,d)=>{let t1=null,t2=null;const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=null};el.addEventListener('pointerdown',e=>{e.preventDefault();stepWL(d);stop();t1=setTimeout(()=>{t2=setInterval(()=>stepWL(d),90)},380)});for(const ev of['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,stop)};hold($('#wlDn'),-.25);hold($('#wlUp'),.25)}
 $('#cam').onchange=e=>setCam(e.target.value);$('#platSel').onchange=e=>platSet('pos',e.target.value);$('#platPos').onchange=e=>platSet('pos',e.target.value);$('#platSpd').onchange=e=>platSet('spd',e.target.value);$('#platFollow').onchange=e=>{platSet('sensor',e.target.checked);if(R3.ready)buildBasin()};$('#platAuto').onchange=e=>platSet('auto',e.target.checked);$('#env').onchange=e=>{setEnv(e.target.value);try{localStorage.setItem('airmancur.env',e.target.value)}catch(_){}};$('#quality').onchange=e=>setQuality(e.target.value);
 $('#btnPlay').onclick=()=>{ensureCtx();playing?pause():play()};
 $('#btnStart').onclick=()=>seek(0);
