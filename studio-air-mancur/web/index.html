@@ -376,7 +376,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.13.3';
+const APP_VERSION='5.13.4';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1915,7 +1915,7 @@ function tdForm(F,k,t,o){const d=tdData()[F];if(!d||k>=d.n)return tdHold(k,o);le
       u=sg*sh+ru*Math.cos(th)-vy*Math.sin(th);v=6+ru*Math.sin(th)+vy*Math.cos(th)}v+=1.5*Math.sin(t*.7)}
   else if(F==='tree'){const yw=((t-TDS.tree0)/(TDS.tree1-TDS.tree0))*Math.PI*2,cy=Math.cos(yw),sy=Math.sin(yw);const u2=u*cy-w*sy;w=u*sy+w*cy;u=u2}
   else if(F==='keong'){u+=6*clamp((t-TDS.keo0)/(TDS.keoOff-TDS.keo0),0,1)}
-  else if(F==='moon'||F==='sun'){const M=F==='moon'?TDPRE.moon:TDPRE.sun;v+=M.dv*(1-tdE((t-M.on)/M.rise));if(w>2.5){const ci=Math.round((w-3)*10);u+=3.5*Math.sin(t*.13+ci*2.1);v+=.8*Math.sin(t*.21+ci)}else if(F==='moon')v+=.4*Math.sin(t*.6)}
+  else if(F==='moon'||F==='sun'){const M=F==='moon'?TDPRE.moon:TDPRE.sun;if(w>2.5){const ci=Math.round((w-3)*10),sd=(TDCSIDE[F]||tdCSide(F))[ci];u+=sd*90*(1-tdE((t-M.on-.3)/M.cin))+3.5*Math.sin(t*.13+ci*2.1);v+=.8*Math.sin(t*.21+ci)}else{v+=M.dv*(1-tdE((t-M.on)/M.rise));if(F==='moon')v+=.4*Math.sin(t*.6)}}
   o[0]=u;o[1]=v;o[2]=w;return o}
 function tdCol(F,k,o){const d=tdData()[F];if(!d||k>=d.n){o[0]=o[1]=o[2]=0;return o}o[0]=d.c[k*3];o[1]=d.c[k*3+1];o[2]=d.c[k*3+2];
 return o}
@@ -1935,7 +1935,7 @@ function tdLight(k,n0,t,o){const n=500-n0,j=k-n0;let b=0;while(b<TD_LIGHT.length
   tdBoltPt(b,j,n,o);if(d>=0&&d<.8){const fl=d<.1?1:d<.18?0:d<.42?1:Math.max(0,1-(d-.42)/.38),flick=tdH(k*3+Math.floor(d*30),33)>.15?1:.35;o[3]=.85;o[4]=.9;o[5]=1;o[6]=fl*flick}return o}
 // Drone sebelum babak drone utama (lepas landas gelap 5:00, mendarat ±12:45, terbang lagi 14:50):
 //  bulan 6:41–8:14 (naik dari bawah, fade 5 s) · bintang kuning 9:15.0–9:23.8 · bintang lagi 9:50–9:56 berkilat putih mengikuti beat · matahari 11:12–11:18 (naik dari bawah, fade 1 s)
-const TDPRE={t0:300,t1:395,r0:679.6,r1:765,moon:{on:401,rise:5,off:494,fade:5,dv:-30},sun:{on:672,rise:5,off:679,fade:1,dv:-26},
+const TDPRE={t0:300,t1:395,r0:679.6,r1:765,moon:{on:401,rise:5,off:494,fade:5,dv:-30,cin:7},sun:{on:672,rise:5,off:679,fade:1,dv:-26,cin:4.2},
   st2:[590,596],beat:[590.13,590.67,591.2,591.74,592.25,592.78,593.32,593.83,594.34,594.87,595.41,595.94],hit:[590.13,591.2,592.78,593.29,595.13,595.41,595.66,595.92]};
 const TDK3={on:555.1,off:563.8,N:500};let TDK3S=null;
 function tdBeatFl(t,g){let f=0;TDPRE.beat.forEach((b,i)=>{if(i%3!==g)return;const d=t-b;if(d>=0&&d<.6){const hit=TDPRE.hit.some(h=>Math.abs(h-b)<.12);f=Math.max(f,(hit?1:.75)*Math.exp(-d/.18))}});return f}
@@ -1958,13 +1958,15 @@ function tdK3P(k,t,o){const{L,st}=tdK3B(),e=L[k];o[3]=o[4]=o[5]=0;o[6]=0;o[7]=0;
   else{o[0]=e.p[0];o[1]=e.p[1];o[2]=e.p[2]}return o}
 // posisi + cahaya segmen pra (koordinat bingkai), di antara segmen drone pindah dalam gelap
 function tdPreF(k,t,o){const M=TDPRE.moon,S=TDPRE.sun;o[3]=o[4]=o[5]=0;o[6]=0;o[7]=0;
-  if(t<M.off+.3){tdForm('moon',k,Math.max(t,M.on),o);tdCol('moon',k,tdB);const w=tdData().moon.p[k*3+2];let a=tdRevA('moon',k,t,M.on)*clamp((M.off-t)/M.fade,0,1);
+  if(t<M.off+.3){tdForm('moon',k,Math.max(t,M.on),o);tdCol('moon',k,tdB);const w=tdData().moon.p[k*3+2];let a=(w>2.5?clamp((t-M.on-.3)/1.5,0,1):tdRevA('moon',k,t,M.on))*clamp((M.off-t)/M.fade,0,1);
     if(w<-3)a*=.4+.6*Math.max(0,Math.sin(t*(1.6+tdH(k,61)*2)+k));o[3]=tdB[0];o[4]=tdB[1];o[5]=tdB[2];o[6]=a;return o}
   if(t<550){tdForm('moon',k,M.off,tdA);tdK3P(k,550,tdB);const f=tdE((t-M.off-.3)/(550-M.off-.3));for(let i=0;i<3;i++)o[i]=tdA[i]+(tdB[i]-tdA[i])*f;o[1]+=Math.sin(f*Math.PI)*6*(tdH(k,62)-.5);o[3]=o[4]=o[5]=0;o[6]=0;o[7]=0;return o}
   if(t<TDPRE.st2[1]+.4){tdK3P(k,t,o);return o}
   if(t<S.on){tdK3P(k,TDPRE.st2[1]+.4,tdA);tdForm('sun',k,S.on,tdB);const f=tdE((t-TDPRE.st2[1]-.4)/(S.on-4-TDPRE.st2[1]-.4));for(let i=0;i<3;i++)o[i]=tdA[i]+(tdB[i]-tdA[i])*f;o[3]=o[4]=o[5]=0;o[6]=0;o[7]=0;return o}
-  tdForm('sun',k,t,o);tdCol('sun',k,tdB);o[3]=tdB[0];o[4]=tdB[1];o[5]=tdB[2];o[6]=tdRevA('sun',k,t,S.on)*clamp((S.off-t)/S.fade,0,1);return o}
+  tdForm('sun',k,t,o);tdCol('sun',k,tdB);o[3]=tdB[0];o[4]=tdB[1];o[5]=tdB[2];o[6]=(tdData().sun.p[k*3+2]>2.5?clamp((t-S.on-.3)/1,0,1):tdRevA('sun',k,t,S.on))*clamp((S.off-t)/S.fade,0,1);return o}
 // muncul seperti terbit: bagian atas menyala dulu lalu turun ke bawah sambil naik, penuh dalam 5 s
+// sisi masuk tiap awan (kiri = -1, kanan = +1) dari posisi rata-ratanya
+const TDCSIDE={};function tdCSide(F){const d=tdData()[F],sum={},n={};for(let i=0;i<d.n;i++){const w=d.p[i*3+2];if(w>2.5){const ci=Math.round((w-3)*10);sum[ci]=(sum[ci]||0)+d.p[i*3];n[ci]=(n[ci]||0)+1}}const o={};for(const c in sum)o[c]=sum[c]/n[c]<0?-1:1;return TDCSIDE[F]=o}
 const TDREV={};function tdRevA(F,k,t,on){let R=TDREV[F];if(!R){const d=tdData()[F];let a=1e9,b=-1e9;for(let i=0;i<d.n;i++){a=Math.min(a,d.p[i*3+1]);b=Math.max(b,d.p[i*3+1])}R=TDREV[F]=[a,b]}const v=tdData()[F].p[k*3+1],tl=on+(R[1]-v)/(R[1]-R[0])*4.6;return clamp((t-tl)/.4,0,1)}
 function tdPre(g,k,t,o,parkP){const T=TDPRE;
   if(t>=T.t1&&t<T.r0){tdPreF(k,t,o);return o}
