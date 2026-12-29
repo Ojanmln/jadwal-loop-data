@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.12.0",
+  "version": "5.12.1",
   "minShell": "4.0.0",
   "date": "2026-12-29",
-  "label": "After show drone (maskot, Thanks for the journey, Merry Christmas, tmii, Culture & Creative Hub); petir Malin Kundang + kapal meledak 18:20.9; pohon, kapal, garuda, keong, tmii disesuaikan rekaman asli",
+  "label": "Bintang kuning 3D dari drone di Kisah 3 (9:15–9:23); kapal kembali putih-merah",
   "files": {
     "index.html": {
-      "sha256": "8843d35f1b6a8b3ad3489ad1db8fa85bd185359219b85b03408e14deb2131125",
-      "bytes": 2307777
+      "sha256": "f65f8731eeae8ab410a8eeba437dbd583a6b50197c6ac5a2eefe2c9de9027754",
+      "bytes": 2310862
     }
   }
 }

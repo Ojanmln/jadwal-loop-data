@@ -376,7 +376,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.12.0';
+const APP_VERSION='5.12.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1918,8 +1918,8 @@ function tdForm(F,k,t,o){const d=tdData()[F];if(!d||k>=d.n)return tdHold(k,o);le
   else if(F==='keong'){u+=6*clamp((t-TDS.keo0)/(TDS.keoOff-TDS.keo0),0,1)}
   o[0]=u;o[1]=v;o[2]=w;return o}
 function tdCol(F,k,o){const d=tdData()[F];if(!d||k>=d.n){o[0]=o[1]=o[2]=0;return o}o[0]=d.c[k*3];o[1]=d.c[k*3+1];o[2]=d.c[k*3+2];
-  // rekaman asli: kapal hijau (lampu ujung tiang tetap merah), keong putih hangat
-  if(F==='ship'){if(!(o[0]>.75&&o[1]<.5)){o[0]=.35;o[1]=1;o[2]=.42}}else if(F==='keong'){o[0]=1;o[1]=.93;o[2]=.82}return o}
+  // rekaman asli: keong putih hangat
+  if(F==='keong'){o[0]=1;o[1]=.93;o[2]=.82}return o}
 function tdStar(k,t,o){o[0]=(tdH(k,1)-.5)*170+Math.sin(t*.05+k)*3;o[1]=(tdH(k,2)-.5)*70+Math.cos(t*.04+k*.7)*2;o[2]=(tdH(k,3)-.5)*20;return o}
 const tdA=[0,0,0],tdB=[0,0,0],tdC=[0,0,0];
 let TDMc=null,TDKc=null,TDKO=null;
@@ -1934,11 +1934,36 @@ function tdBoltPt(b,j,n,o){const hit=Math.abs(TD_LIGHT[b]-TDS.boom)<.05,U0=hit?-
 function tdLight(k,n0,t,o){const n=500-n0,j=k-n0;let b=0;while(b<TD_LIGHT.length-1&&t>TD_LIGHT[b]+.8)b++;
   const d=t-TD_LIGHT[b];if(b>0&&d<0){const pe=TD_LIGHT[b-1]+.8,f=tdE(clamp((t-pe)/Math.min(3,TD_LIGHT[b]-pe-.2),0,1));tdBoltPt(b-1,j,n,tdA);tdBoltPt(b,j,n,tdB);o[0]=tdA[0]+(tdB[0]-tdA[0])*f;o[1]=tdA[1]+(tdB[1]-tdA[1])*f;o[2]=-12;return o}
   tdBoltPt(b,j,n,o);if(d>=0&&d<.8){const fl=d<.1?1:d<.18?0:d<.42?1:Math.max(0,1-(d-.42)/.38),flick=tdH(k*3+Math.floor(d*30),33)>.15?1:.35;o[3]=.85;o[4]=.9;o[5]=1;o[6]=fl*flick}return o}
+// Kisah 3 (Yuyu Kangkang) "di bawah cahaya bintang": 330 drone membentuk 3 bintang kuning 3D berputar + kelip bintang putih
+// layar menampilkan bintang 9:15.0–9:23.8; drone lepas landas gelap 7:45, mendarat lagi ±10:50 (terbang lagi 14:50)
+const TDK3={t0:465,t1:550,on:555.1,off:563.8,r0:564.3,r1:650,N:330};let TDK3S=null;
+function tdK3B(){if(TDK3S)return TDK3S;const L=[],st=[[-30,14,20,555.1,.5,.62],[18,-2,13,555.6,-.9,-.85],[43,23,8.5,556.2,1.7,1.05]],cnt=[115,80,55];
+  const sp=n=>{const P=[];for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.42:1;P.push([r*Math.cos(a),r*Math.sin(a)])}
+    const out=[],nO=Math.round(n*.6),seg=[];let per=0;for(let i=0;i<10;i++){const a=P[i],b=P[(i+1)%10],d=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push([a,b,d]);per+=d}
+    for(let j=0;j<nO;j++){let q=j/nO*per;for(const[a,b,d]of seg){if(q<=d){const f=q/d;out.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,0]);break}q-=d}}
+    const rest=n-nO,nm=Math.ceil(rest/10);for(let j=0;j<rest;j++){const tip=P[(j%5)*2],side=(Math.floor(j/5)%2)?-1:1,f=(Math.floor(j/10)+1)/(nm+1);out.push([tip[0]*f,tip[1]*f,side*.32*(1-f)])}return out};
+  st.forEach((S,si)=>{for(const p of sp(cnt[si]))L.push({s:si,p})});
+  let rs=11;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};let guard=0;
+  while(L.length<TDK3.N&&guard++<500){const cx=-64+rnd()*128,cy=-20+rnd()*56;if(st.some(S=>Math.hypot(cx-S[0],cy-S[1])<S[2]+5))continue;if(L.some(e=>e.s<0&&Math.hypot(e.c[0]-cx,e.c[1]-cy)<9))continue;
+    const ph=rnd()*6.28,sd=rnd();for(const[dx,dy]of[[0,0],[1.7,0],[-1.7,0],[0,1.7],[0,-1.7]]){if(L.length>=TDK3.N)break;L.push({s:-1,c:[cx,cy],p:[cx+dx,cy+dy,(rnd()-.5)*6],ph,sd})}}
+  while(L.length<TDK3.N)L.push({s:-2,p:[0,0,-20]});return TDK3S={L,st}}
+function tdK3P(k,t,o){const{L,st}=tdK3B(),e=L[k];o[3]=o[4]=o[5]=0;o[6]=0;o[7]=0;
+  if(e.s>=0){const S=st[e.s],gp=t<S[3]?.6:.6+.4*tdE((t-S[3])/.45),yw=S[4]+(t-555)*S[5],c=Math.cos(yw),sn=Math.sin(yw),R=S[2]*gp,x=e.p[0]*R,z=e.p[2]*R;
+    o[0]=S[0]+x*c-z*sn;o[1]=S[1]+e.p[1]*R+.6*Math.sin(t*.8+e.s*2);o[2]=x*sn+z*c;
+    o[3]=1;o[4]=e.p[2]?.88:.8;o[5]=e.p[2]?.32:.18;o[6]=clamp((t-S[3])/.2,0,1)*clamp((TDK3.off-t)/.4,0,1)}
+  else if(e.s===-1){o[0]=e.p[0];o[1]=e.p[1];o[2]=e.p[2];const t1=556.4+e.sd*1.4;o[3]=1;o[4]=.97;o[5]=.88;o[6]=clamp((t-t1)/.5,0,1)*clamp((TDK3.off-t)/.4,0,1)*(.45+.55*Math.max(0,Math.sin(t*(2.2+e.sd*2.5)+e.ph)))}
+  else{o[0]=e.p[0];o[1]=e.p[1];o[2]=e.p[2]}return o}
+function tdK3(g,k,t,o,parkP){const T=TDK3;
+  if(t>=T.t1&&t<T.r0){tdK3P(k,clamp(t,T.on-.01,T.off),o);if(t<T.on){o[6]=0}return o}
+  const ft=t<T.t1?T.on-.01:T.off,ph=new Float32Array(8);tdK3P(k,ft,ph);const b=tdW(g,ph,[0,0,0]);o[3]=o[4]=o[5]=0;o[6]=0;o[7]=1;
+  if(t<T.t1){const f=(t-T.t0)/(T.t1-T.t0),fu=tdE(clamp(f*4,0,1)),fh=tdE(clamp((f-.15)/.85,0,1));o[0]=parkP[0]+(b[0]-parkP[0])*fh;o[2]=parkP[2]+(b[2]-parkP[2])*fh;o[1]=parkP[1]+(b[1]-parkP[1])*Math.max(fu*.6,fh);return o}
+  const f=(t-T.r0)/(T.r1-T.r0),fh=tdE(clamp(f/.85,0,1)),fd=tdE(clamp((f-.7)/.3,0,1));o[0]=b[0]+(parkP[0]-b[0])*fh;o[2]=b[2]+(parkP[2]-b[2])*fh;o[1]=b[1]+(parkP[1]-b[1])*Math.max(fd,fh*.35);return o}
 // keluaran: o=[x,y,z,r,g,b,alpha,world?]; world=1 berarti x,y,z koordinat dunia (saat parkir/terbang)
 const TD_LAUNCH=[-539.8,18,-117.5];
 function tdState(g,k,N,t,o){const L=TD_LAUNCH,lerp3=(a,b,f)=>{o[0]=a[0]+(b[0]-a[0])*f;o[1]=a[1]+(b[1]-a[1])*f;o[2]=a[2]+(b[2]-a[2])*f};
   o[3]=o[4]=o[5]=0;o[6]=0;o[7]=0;
   const park=()=>{o[0]=L[0]+((k%25)-12)*1.6;o[1]=L[1]+.3;o[2]=L[2]+(Math.floor(k/25)-10)*1.6;o[7]=1};
+  if(t>=TDK3.t0&&t<TDK3.r1){park();if(k<TDK3.N){const pp=[o[0],o[1],o[2]];tdK3(g,k,t,o,pp)}return o}
   if(t<TDS.take){park();return o}
   const nS=tdData().ship.n;
   if(t<TDS.arrive){park();const a=[o[0],o[1],o[2]];if(k>=nS)tdBoltPt(0,k-nS,500-nS,tdA);else tdForm('ship',k,TDS.ship,tdA);const b=tdW(g,tdA);const f=(t-TDS.take)/(TDS.arrive-TDS.take),fu=tdE(clamp(f*4,0,1)),fh=tdE(clamp((f-.15)/.85,0,1));
