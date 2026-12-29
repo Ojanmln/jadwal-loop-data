@@ -61,6 +61,13 @@ button,input,select{font:inherit;color:inherit}
 .stage{position:relative;background:#02080a;overflow:hidden;grid-column:1;grid-row:1}
 #view3d,#plan{position:absolute;inset:0;width:100%;height:100%}
 #view3d canvas{display:block;width:100%;height:100%}
+.ibtn{padding:0!important;width:38px;min-width:38px;flex:0 0 auto!important}.ibtn svg{display:block}
+#fpvHud{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,14,20,.72);color:#e8eef5;font-size:12.5px;padding:7px 12px;border-radius:10px;pointer-events:none;white-space:nowrap;z-index:5}
+#fpvHud b{color:#ffd76a;font-weight:600}
+#fpvCross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.7);pointer-events:none;z-index:5}
+#fpvPad{position:absolute;left:14px;bottom:52px;display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:6px;z-index:6}
+#fpvPad button{border:1px solid rgba(255,255,255,.25);background:rgba(10,14,20,.6);color:#fff;border-radius:10px;font-size:18px;touch-action:none}
+#fpvPad .u{grid-column:2}#fpvPad .l{grid-column:1;grid-row:2}#fpvPad .d{grid-column:2;grid-row:2}#fpvPad .r{grid-column:3;grid-row:2}
 #plan{display:none;touch-action:none;cursor:grab}
 .stage.planmode #plan{display:block}
 .viewbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
@@ -100,12 +107,12 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <main class="work">
 <section class="stage" id="stage">
-  <div id="view3d"></div>
+  <div id="view3d"><div id="fpvHud" hidden></div><div id="fpvCross" hidden></div><div id="fpvPad" hidden><button class="u" data-k="KeyW" aria-label="Maju">▲</button><button class="l" data-k="KeyA" aria-label="Kiri">◀</button><button class="d" data-k="KeyS" aria-label="Mundur">▼</button><button class="r" data-k="KeyD" aria-label="Kanan">▶</button></div></div>
   <canvas id="plan" aria-label="Denah kolam: seret elemen untuk memindahkan, seret titik putar untuk merotasi"></canvas>
   <div class="loading" id="loading">Menyiapkan simulasi air 3D…</div>
   <div class="viewbar">
     <div class="seg" role="group" aria-label="Tampilan"><button id="v3d" aria-pressed="true">3D</button><button id="v2d" aria-pressed="false">Denah</button></div>
-    <select class="vsel" id="cam" aria-label="Kamera"><option value="front">Kamera: penonton</option><option value="close">Kamera: dekat</option><option value="side">Kamera: samping</option><option value="top">Kamera: atas</option><option value="orbit">Kamera: berputar</option></select>
+    <select class="vsel" id="cam" aria-label="Kamera"><option value="front">Kamera: penonton</option><option value="close">Kamera: dekat</option><option value="side">Kamera: samping</option><option value="top">Kamera: atas</option><option value="orbit">Kamera: berputar</option><option value="walk">Kamera: jalan kaki (orang pertama)</option></select>
     <select class="vsel" id="quality" aria-label="Kualitas"><option value="high">Kualitas tinggi</option><option value="low">Kualitas ringan</option></select>
     <select class="vsel" id="env" aria-label="Latar"><option value="gelap">Latar: gelap (studio)</option><option value="kota">Latar: kota malam</option></select>
     <div class="seg" role="group" aria-label="Waktu"><button id="tNight" aria-pressed="true" title="Pertunjukan malam">Malam</button><button id="tDay" aria-pressed="false" title="Siang hari: air tampak putih, lampu tidak dominan">Siang</button></div>
@@ -113,7 +120,7 @@ button,input,select{font:inherit;color:inherit}
     <div class="seg wlv" role="group" aria-label="Ketinggian air"><button id="wlDn" aria-label="Turunkan air" title="Turunkan permukaan air 10 cm">−</button><span id="wlVal" title="Ketinggian permukaan air di atas beton fondasi. Di bawah lubang hisap pompa, pompa kering: tidak menyembur dan berasap">Air 1,0 m</span><button id="wlUp" aria-label="Naikkan air" title="Naikkan permukaan air 10 cm">+</button></div>
   </div>
   <div class="hint" id="hint"><b>Contoh layout &amp; koreo</b> (tempo 120 BPM). Upload lagu di tab Lagu untuk koreo otomatis sesuai beat.</div>
-  <div class="legend planbar" id="planBar"><button class="btn" id="pbMode" aria-pressed="false" title="Ubah fungsi seret di area kosong">Seret: pilih area</button><button class="btn" id="pbAll">Pilih semua</button><span class="pbsel" id="pbSel" hidden><span id="pbInfo"></span><button class="btn" id="pbGroup" title="Ctrl+G">Gabung grup</button><button class="btn" id="pbUngroup" title="Ctrl+Shift+G">Pisah grup</button><button class="btn" id="pbDup" title="Ctrl+D">Duplikat</button><button class="btn danger" id="pbDel" title="Delete">Hapus</button></span></div>
+  <div class="legend planbar" id="planBar"><button class="btn" id="pbMode" aria-pressed="false" title="Ubah fungsi seret di area kosong">Seret: pilih area</button><button class="btn" id="pbAll">Pilih semua</button><span class="pbsel" id="pbSel" hidden><span id="pbInfo"></span><button class="btn" id="pbGroup" title="Ctrl+G">Gabung grup</button><button class="btn" id="pbUngroup" title="Ctrl+Shift+G">Pisah grup</button><button class="btn" id="pbDup" title="Ctrl+D">Duplikat</button><button class="btn ibtn danger" id="pbDel" title="Hapus elemen terpilih (Delete)" aria-label="Hapus"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></span></div>
 </section>
 
 <style>
@@ -311,8 +318,8 @@ output{color:var(--aqua);font-weight:600;margin-left:4px}
     <label>Zoom<input type="range" id="zoom" min="0" max="1" step="0.001" value="0"></label>
     <button class="btn" id="btnFit">Pas layar</button>
     <button class="btn" id="btnAddCue">+ Cue di playhead</button>
-    <button class="btn" id="btnUndo" title="Ctrl+Z">Urungkan</button>
-    <button class="btn" id="btnRedo" title="Ctrl+Shift+Z">Ulangi</button>
+    <button class="btn ibtn" id="btnUndo" title="Urungkan (Ctrl+Z)" aria-label="Urungkan"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="btn ibtn" id="btnRedo" title="Ulangi (Ctrl+Shift+Z)" aria-label="Ulangi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="btn ibtn danger" id="btnDelSel" title="Hapus cue / elemen terpilih (Delete)" aria-label="Hapus terpilih"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
     <span class="sp"></span>
     <span class="tlhelp" title="Bilah bawah / Shift+gulir = geser waktu kiri-kanan · Ctrl+gulir = zoom · Delete = hapus cue · Ctrl+D = duplikat">Klik lintasan kosong = cue baru · seret = geser · tarik ujung = durasi</span>
   </div>
@@ -351,7 +358,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.7.0';
+const APP_VERSION='5.8.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2100,7 +2107,7 @@ const TMII_SAT='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHCAkIB
 let TMII_TEX=null;
 
 // ---- landmark detail sekitar danau (posisi dari citra satelit, bentuk dari video) ----
-const LM_ZONES=[[5,70,40],[300,-104,24],[-243,40,12],[-48,99,30],[-112,78,15]];
+const LM_ZONES=[[5,70,40],[300,-104,26],[-243,42,19],[-48,99,30],[-112,78,15]],LM_TREE=[[5,75,38],[-232,46,40],[300,-104,27]];
 function lmSector(cx,cz,r0,r1,a0,a1,yt,yb,seg){// pita busur padat: atas, depan, belakang, ujung (sudut a dari +z, searah +x)
   const P=[],q=(r,a,y)=>[cx+r*Math.sin(a),y,cz+r*Math.cos(a)],quad=(a,b,c,d)=>P.push(...a,...b,...c,...a,...c,...d);seg=seg||Math.max(4,Math.ceil(Math.abs(a1-a0)*r1/1.5));
   for(let i=0;i<seg;i++){const u=a0+(a1-a0)*i/seg,v=a0+(a1-a0)*(i+1)/seg;quad(q(r0,u,yt),q(r1,u,yt),q(r1,v,yt),q(r0,v,yt));quad(q(r0,v,yb),q(r0,u,yb),q(r0,u,yt),q(r0,v,yt));quad(q(r1,u,yb),q(r1,v,yb),q(r1,v,yt),q(r1,u,yt))}
@@ -2112,17 +2119,37 @@ function lmTMII(B){const D=DEG;
     for(let i=0;i<10;i++){const r=r0+i*2.3,y=.62+(i+1)*.45;B.G('pave',lmSector(cx,cz,r,r+.95,a0,a1,y,-.02));B.G('turf',lmSector(cx,cz,r+.95,r+2.3,a0,a1,y,-.02))}
     for(const s2 of[-1,1]){const a=s2>0?a1:a0,ae=a+s2*2.2*D;B.G('brick',lmSector(cx,cz,r0,r0+23,Math.min(a,ae),Math.max(a,ae),.62+10*.45+.35,-.02,6));B.G('leaf',lmSector(cx,cz,r0+.3,r0+22.7,Math.min(a,ae)+.2*D,Math.max(a,ae)-.2*D,.62+10*.45+.5,.6,6))}
     B.G('brick',lmSector(cx,cz,r0+23,r0+24.2,a0-2.2*D,a1+2.2*D,.62+10*.45+.9,-.02))}
-  // 2. MENARA PANDANG SAUJANA: inti silinder, kisi kayu vertikal, dua lantai pandang, kanopi bundar di puncak, bangunan bata di kaki
-  {const x=-243,z=44;B.world().C('con',3.4,3.2,27,0,x,z,16);for(let k=0;k<44;k++){const a=k/44*Math.PI*2;B.X('brn',.16,25,.22,x+Math.sin(a)*4.7,13.5,z+Math.cos(a)*4.7,a)}
-    for(const y of[9,17.5]){B.C('pavl',5.9,5.9,.4,y,x,z,24).R('ss',5.7,.04,y+1.1,x,z,32)}
-    B.C('pavl',8.6,8.6,.55,26.6,x,z,32).C('ssd',8.6,2.2,1.3,27.15,x,z,32).R('blk',8.5,.06,26.6,x,z,40);
-    B.at(-246,0,27,-16.1*D).X('brick',16,4,9,0,2,0).X('grnglass',15,2.2,.1,0,2.2,4.55)}
-  // 3. PANGGUNG BUDAYA (ujung timur): panggung bundar, tribun sektor bertingkat menghadap barat, dua bangunan bata miring, bangunan panggung putih
-  {const cx=300,cz=-104;B.world().C('pavl',7.6,7.6,.45,0,cx,cz,40);
-    for(const[a,b]of[[28,68],[72,108],[112,152]])for(let i=0;i<5;i++){const r=8.4+i*1.35,y=.45+(i+1)*.42;B.G(i%2?'pavl':'pave',lmSector(cx,cz,r,r+1.35,a*D,b*D,y,-.02))}
-    for(const s2 of[-1,1]){const sh=new THREE.Shape();sh.moveTo(-4.5,0);sh.lineTo(4.5,0);sh.lineTo(4.5,7.5);sh.lineTo(-1,1.2);sh.lineTo(-4.5,1.2);sh.lineTo(-4.5,0);const eg=new THREE.ExtrudeGeometry(sh,{depth:8,bevelEnabled:false});eg.translate(0,0,-4);
-      eg.rotateY(s2>0?0:0);eg.translate(cx-10,0,cz+s2*20);B.G('brick',eg)}
-    B.at(cx+15,0,cz-6,0).X('pavl',8,4.5,6,0,2.25,0).X('ssd',8.6,.3,6.6,0,4.6,0)}
+  // 2. MENARA PANDANG SAUJANA (foto Kompas/Instagram): 6 lantai bundar terbuka berpagar, inti beton, kisi kayu emas miring tak beraturan,
+  //    atap cakram gelap ber-lis emas dengan bukaan terang di tengah; berdiri di podium beratap taman; taman undak melengkung turun ke danau
+  {const x=-240,z=46,RS=6.2,YR=24.2;B.world();
+    B.at(-247,0,40,-15*DEG).X('con',17,4,32,0,2,0).X('brick',17.4,.45,32.4,0,4.2,0).X('turf',16.4,.12,31.4,0,4.48,0).X('grnglass',.12,2.6,11,8.56,1.7,7).X('grnglass',.12,2.6,8,8.56,1.7,-9);B.world();
+    B.C('grnglass',4.6,4.6,4.2,0,x,z,24).C('ssd',1.5,1.5,YR,0,x,z,16);
+    for(let k=0;k<6;k++){const y=4.4+k*3.3;B.C('wdg',RS+.12,RS+.12,.34,y,x,z,40).C('brn',RS+.02,RS+.02,.03,y-.02,x,z,40).C('wdk',RS,RS,.05,y+.34,x,z,40).R('blk',RS-.15,.035,y+1.42,x,z,48).R('blk',RS-.15,.02,y+.9,x,z,48).R('lampw',RS+.13,.05,y-.02,x,z,48);
+      for(let p=0;p<20;p++){const a=p/20*Math.PI*2;B.T('blk',[x+Math.sin(a)*(RS-.15),y+.39,z+Math.cos(a)*(RS-.15)],[x+Math.sin(a)*(RS-.15),y+1.42,z+Math.cos(a)*(RS-.15)],.022,4)}}
+    B.C('brn',7.5,7.5,.06,YR-.04,x,z,48).C('wdg',7.7,7.7,.95,YR,x,z,48).C('rfd',7.45,7.45,.08,YR+.95,x,z,48).C('pavl',2.4,2.4,.06,YR+1.02,x,z,32);
+    let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    for(let k=0;k<52;k++){const a=k/52*Math.PI*2+(rnd()-.5)*.1,da=(rnd()<.5?-1:1)*(.18+rnd()*.32),r0=RS+.4+rnd()*.5,r1=RS+.5+rnd()*.7,y1=YR-.2-rnd()*1.8;
+      B.T('wdg',[x+Math.sin(a)*r0,0,z+Math.cos(a)*r0],[x+Math.sin(a+da)*r1,y1,z+Math.cos(a+da)*r1],.085,5)}
+    // taman undak: 7 undakan melengkung (paving terang + tanaman + lampu tepi), turun dari podium ke tepi danau
+    const pts=P.basin&&P.basin.pts,inL=(px,pz)=>{if(!pts)return false;let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>pz)!=(b[1]>pz)&&px<(b[0]-a[0])*(pz-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+    for(let i=0;i<7;i++){const r0=12.5+i*3.6,r1=r0+3.6,y=Math.max(.35,4.1-i*.55);
+      for(let a=24;a<158;a+=3){const u=a*DEG,v=(a+3)*DEG,mx=x+Math.sin((u+v)/2)*r1,mz=z+Math.cos((u+v)/2)*r1,sn=shoreNear(mx,mz);if(inL(mx,mz)||Math.hypot(sn[0]-mx,sn[1]-mz)<6.5)continue;
+        B.G('pavl',lmSector(x,z,r0,r0+1.3,u,v,y,-.02,1)).G('leaf',lmSector(x,z,r0+1.3,r1-.35,u,v,y+.28,-.02,1)).G('trc',lmSector(x,z,r1-.35,r1,u,v,y+.45,-.02,1)).G('lampw',lmSector(x,z,r1,r1+.05,u,v,y+.4,y+.3,1))}}}
+  // 3. AMFITEATER PANGGUNG BUDAYA (foto Shutterstock/Lemon8): tribun tapal kuda ~234° dari bangku papan kayu gelap, terbuka ke barat (danau);
+  //    lantai panggung bundar paving krem dengan cincin terakota; dinding ujung bata miring berpot rumput + kotak bata berlayar gelap di kedua ujung
+  {const cx=300,cz=-104,a0=-27*DEG,a1=207*DEG,R0=9.6,N=10,DR=1.12,DY=.42;B.world();
+    B.C('pavl',R0,R0,.18,0,cx,cz,64).C('trc',5.6,5.6,.03,.18,cx,cz,56).C('pavl',5.2,5.2,.035,.18,cx,cz,56).C('trc',R0-.35,R0-.35,.025,.18,cx,cz,64).C('pavl',R0-.75,R0-.75,.03,.18,cx,cz,64);
+    for(let i=0;i<N;i++){const r=R0+i*DR,y=(i+1)*DY;B.G('wdk',lmSector(cx,cz,r,r+DR*.62,a0,a1,y,-.02,64)).G('pave',lmSector(cx,cz,r+DR*.62,r+DR,a0,a1,y-.12,-.02,64));
+      for(let k=1;k<6;k++){const am=a0+(a1-a0)*k/6;B.G('pavl',lmSector(cx,cz,r,r+DR,am-.5/r,am+.5/r,y+.03,y-DY,1))}}
+    const RT=R0+N*DR,HT=N*DY;B.G('brick',lmSector(cx,cz,RT,RT+.4,a0,a1,HT+.85,HT-.3,64));
+    {const Pp=[],seg=64,q=(r,a,y)=>[cx+r*Math.sin(a),y,cz+r*Math.cos(a)];for(let i=0;i<seg;i++){const u=a0+(a1-a0)*i/seg,v=a0+(a1-a0)*(i+1)/seg,A=q(RT+.4,u,HT-.3),Bq=q(RT+6.5,u,0),C=q(RT+6.5,v,0),Dq=q(RT+.4,v,HT-.3);Pp.push(...A,...C,...Bq,...A,...Dq,...C,...A,...Bq,...C,...A,...C,...Dq)}
+      const g=new THREE.BufferGeometry(),U=[];for(let i=0;i<Pp.length;i+=3)U.push(Pp[i]/3,Pp[i+2]/3);g.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();B.G('turf',g)}
+    for(const ae of[a0,a1]){const s2=ae===a0?-1:1,o=new THREE.Vector3(Math.sin(ae),0,Math.cos(ae)),t=new THREE.Vector3(Math.cos(ae),0,-Math.sin(ae)).multiplyScalar(s2),
+      p=(r,h,w)=>[cx+o.x*r+t.x*w,h,cz+o.z*r+t.z*w];const sh=new THREE.Shape();sh.moveTo(R0-.5,0);sh.lineTo(RT+.5,0);sh.lineTo(RT+.5,N*DY+1);sh.lineTo(R0-.5,1);sh.lineTo(R0-.5,0);
+      const eg=new THREE.ExtrudeGeometry(sh,{depth:1.6,bevelEnabled:false});eg.translate(0,0,-.2);const m=new THREE.Matrix4().makeBasis(o,new THREE.Vector3(0,1,0),t);eg.applyMatrix4(m);eg.translate(cx,0,cz);B.G('brick',eg);
+      const g2=new THREE.ExtrudeGeometry((()=>{const q=new THREE.Shape();q.moveTo(R0,1.05);q.lineTo(RT,N*DY+1.05);q.lineTo(RT,N*DY+1.3);q.lineTo(R0,1.3);q.lineTo(R0,1.05);return q})(),{depth:1.2,bevelEnabled:false});g2.applyMatrix4(m);g2.translate(cx,0,cz);B.G('leaf',g2);
+      const bx=p(R0+1.5,0,.9),yaw=Math.atan2(o.x,o.z);B.at(bx[0],0,bx[2],yaw).X('brick',3.2,2.6,2.6,0,1.3,0).X('blk',2.0,1.6,.06,0,1.45,-1.33).X('rfd',3.4,.12,2.8,0,2.66,0);B.world()}
+    B.at(cx+RT+5,0,cz-6,0).X('pavl',8,4.5,6,0,2.25,0).X('ssd',8.6,.3,6.6,0,4.6,0);B.world()}
   // 4. JEMBATAN LENGKUNG BATA (kolam barat daya): 5 lengkung, dek bata, tembok pagar
   {const ax=-76,az=106,bx=-20,bz=93.5,L=Math.hypot(bx-ax,bz-az),yw=Math.atan2(bx-ax,bz-az),W=8;const sh=new THREE.Shape();sh.moveTo(-L/2,-2);sh.lineTo(L/2,-2);sh.lineTo(L/2,2.8);sh.lineTo(-L/2,2.8);sh.lineTo(-L/2,-2);
     const n=5,sp=L/n;for(let i=0;i<n;i++){const c=-L/2+sp*(i+.5),hw=sp*.34,sy=2-hw,h=new THREE.Path();h.moveTo(c-hw,-2);h.lineTo(c+hw,-2);h.lineTo(c+hw,sy);h.absarc(c,sy,hw,0,Math.PI,false);h.lineTo(c-hw,-2);sh.holes.push(h)}
@@ -2151,7 +2178,7 @@ function buildEnvTMII(root,dark){const D=TMII_ENV,k=dark?.32:1;
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.computeVertexNormals();
     const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));root.add(m)}
   // pohon dari kanopi citra (instanced)
-  {const T=D.trees,n=T.length,tg=new THREE.CylinderGeometry(.18,.28,1,6);tg.translate(0,.5,0);const cg=new THREE.IcosahedronGeometry(1,1);
+  {const T=D.trees.filter(([x,z])=>!LM_TREE.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)),n=T.length,tg=new THREE.CylinderGeometry(.18,.28,1,6);tg.translate(0,.5,0);const cg=new THREE.IcosahedronGeometry(1,1);
     const tm=new THREE.InstancedMesh(tg,new THREE.MeshLambertMaterial({color:new THREE.Color(.28*k,.2*k,.13*k)}),n),cm=new THREE.InstancedMesh(cg,new THREE.MeshLambertMaterial({color:0xffffff}),n);
     const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sv=new THREE.Vector3(),col=new THREE.Color();
     T.forEach(([x,z,sc,gv],i)=>{const hh=(3.2+2.2*sc)*sc,r=(2.4+1.6*sc)*sc,j=((i*2654435761)>>>0)/4294967296;M4.compose(V.set(x,0,z),Q.identity(),Sv.set(sc,hh*.62,sc));tm.setMatrixAt(i,M4);
@@ -2250,7 +2277,7 @@ function hwLedTex(ring){const c=document.createElement('canvas');c.width=c.heigh
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function hwMats(dark){const env=hwEnv(),ei=dark?.18:1,k=dark?.6:1,st=(c,m,r,map)=>new THREE.MeshStandardMaterial({color:new THREE.Color(c).multiplyScalar(k),metalness:m,roughness:r,envMap:env,envMapIntensity:ei,map:map||null});
   return{ss:st(0xd4d8dc,.9,.24),ssd:st(0x8f969c,.75,.5),fr:st(0x2f3133,.35,.65),pvc:st(0x6e757b,0,.55),pvw:st(0xdadcde,0,.5),blk:st(0x1c1e20,.1,.75),mot:st(0x9ea4a8,.45,.42),hou:st(0xc0c6cb,.85,.3),
-    con:st(0xb9b4a8,0,.9),turf:st(0xffffff,0,1,hwTurfTex()),grille:st(0xffffff,.6,.45,hwMeshTex()),grn:st(0x2f6b3a,.55,.45),grnglass:st(0x9fd0ff,.3,.1),wall:st(0xffffff,0,.95,hwStoneTex()),wood:st(0xffffff,0,.8,hwWoodTex()),soil:st(0x3b2f24,0,1),leaf:st(0x3f6b34,0,.9),roof:st(0x7a3b2a,0,.8),brick:st(0xa85b3a,0,.92),pave:st(0x8c8980,0,.9),pavl:st(0xc9c5bb,0,.85),brn:st(0x5a3c26,.2,.7),lampw:new THREE.MeshBasicMaterial({color:dark?0xffc77a:0x8a7a62,toneMapped:false}),glass:new THREE.MeshStandardMaterial({color:0x8fb4c8,metalness:.1,roughness:.05,transparent:true,opacity:.28,envMap:env,envMapIntensity:ei})}}
+    con:st(0xb9b4a8,0,.9),turf:st(0xffffff,0,1,hwTurfTex()),grille:st(0xffffff,.6,.45,hwMeshTex()),grn:st(0x2f6b3a,.55,.45),grnglass:st(0x9fd0ff,.3,.1),wall:st(0xffffff,0,.95,hwStoneTex()),wood:st(0xffffff,0,.8,hwWoodTex()),soil:st(0x3b2f24,0,1),leaf:st(0x3f6b34,0,.9),roof:st(0x7a3b2a,0,.8),brick:st(0xa85b3a,0,.92),pave:st(0x8c8980,0,.9),pavl:st(0xc9c5bb,0,.85),wdg:st(0xc9a15a,.3,.45),wdk:st(0x6d5d50,0,.85),rfd:st(0x3a3431,.1,.6),trc:st(0xc4835a,0,.85),brn:st(0x5a3c26,.2,.7),lampw:new THREE.MeshBasicMaterial({color:dark?0xffc77a:0x8a7a62,toneMapped:false}),glass:new THREE.MeshStandardMaterial({color:0x8fb4c8,metalness:.1,roughness:.05,transparent:true,opacity:.28,envMap:env,envMapIntensity:ei})}}
 // pembangun geometri: bagian lokal (x = samping, y = atas dari beton, z = depan) diubah ke dunia
 function hwBuilder(){const parts={};let M=new THREE.Matrix4();const tmpV=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion();
   const put=(mat,geo)=>{geo.applyMatrix4(M);(parts[mat]||(parts[mat]=[])).push(geo)};
@@ -2534,13 +2561,45 @@ function updGlow(){
   for(const k of['position','acol','size','alpha'])gGeo.attributes[k].needsUpdate=true;
 }
 function setCam(k){
-  if(!R3.ready)return;const fa=Math.max(1,1.45/(camera.aspect||1.6)),cb0=camBox(),w=cb0.w*fa,d=cb0.d*fa;controls.autoRotate=k==='orbit';
+  if(!R3.ready)return;if(k==='walk'){fpvEnter();return}if(FPV)fpvExit();const fa=Math.max(1,1.45/(camera.aspect||1.6)),cb0=camBox(),w=cb0.w*fa,d=cb0.d*fa;controls.autoRotate=k==='orbit';
   const set=(x,y,z,tx,ty,tz)=>{camera.position.set(x,y,z);controls.target.set(tx,ty,tz);controls.update()};
   const bb=camBox(),cx=bb.cx,cz=bb.cz,V=P.view;
   if(k==='close')set(cx+w*.22,2.2,cz+d/2+7,cx,5,cz);else if(k==='side')set(cx+w*.75,7,cz+d*.9,cx,4,cz);else if(k==='top')set(cx,Math.max(w,d)*1.05+8,cz+d*.35,cx,0,cz);
   else if(V){const f=Math.max(1,1.45/(camera.aspect||1.6));set(V.tx+(V.x-V.tx)*f,V.y,V.tz+(V.z-V.tz)*f,V.tx,V.ty,V.tz)}
   else set(cx,4.5,cz+Math.max(w*.66,d)+9,cx,7,cz);
 }
+/* ---------- kontrol keyboard (WASD) & mode jalan kaki orang pertama ---------- */
+const KEYS=new Set(),MVK=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','KeyF','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+let FPV=null,WALK=[],WALKt=0,kTip=false,fRC=null,fV=null,fD=null;
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(e.ctrlKey||e.metaKey||e.altKey||ui.mode!=='3d')return;
+  if(e.key==='Escape'&&FPV){$('#cam').value='front';setCam('front');return}
+  if(MVK.has(e.code)){KEYS.add(e.code);if(e.code.startsWith('Arrow'))e.preventDefault();if(!kTip&&!FPV&&/Key[WASD]/.test(e.code)){kTip=true;toast('W A S D geser kamera · Q/E turun-naik · panah ←→ putar, ↑↓ maju-mundur zoom · tahan Shift = cepat')}}});
+addEventListener('keyup',e=>KEYS.delete(e.code));addEventListener('blur',()=>KEYS.clear());
+function inLakeXZ(x,z){const p=P.basin&&P.basin.pts;if(!p||P.basin.env!=='tmii')return false;let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function walkList(){if(!fRC){fRC=new THREE.Raycaster();fV=new THREE.Vector3();fD=new THREE.Vector3()}WALK=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.visible&&o.material&&!o.material.transparent&&o.geometry&&o.geometry.attributes.position)WALK.push(o)});WALKt=performance.now()}
+function groundAt(x,z,y0){fRC.set(fV.set(x,y0,z),fD.set(0,-1,0));fRC.near=0;fRC.far=y0+3;const h=fRC.intersectObjects(WALK,false);return h.length?h[0].point.y:0}
+function blockedAt(x,z,y,dx,dz){const L=Math.hypot(dx,dz);if(L<1e-4)return false;fRC.set(fV.set(x,y+.9,z),fD.set(dx/L,0,dz/L));fRC.near=0;fRC.far=L+.35;return fRC.intersectObjects(WALK,false).length>0}
+function fpvEnter(){if(FPV)return;setCam('front');walkList();const tg=controls.target.clone();let x=camera.position.x,z=camera.position.z;if(P.basin&&P.basin.env==='tmii'){x=6;z=68}
+  if(inLakeXZ(x,z)){const s=shoreNear(x,z),dx=s[0]-x,dz=s[1]-z,L=Math.hypot(dx,dz)||1;x=s[0]+dx/L*6;z=s[1]+dz/L*6}
+  const feet=groundAt(x,z,40);FPV={x,z,feet,yaw:Math.atan2(-(tg.x-x),-(tg.z-z)),pitch:.12,fov:camera.fov};controls.enabled=false;controls.autoRotate=false;camera.fov=62;camera.updateProjectionMatrix();
+  $('#fpvHud').innerHTML='<b>Jalan kaki</b> · W A S D jalan · Shift lari · seret mouse / panah untuk menoleh · Esc keluar';$('#fpvHud').hidden=$('#fpvCross').hidden=false;$('#fpvPad').hidden=!matchMedia('(pointer:coarse)').matches;camKeys(0)}
+function fpvExit(){if(!FPV)return;camera.fov=FPV.fov;camera.updateProjectionMatrix();const dir=new THREE.Vector3(-Math.sin(FPV.yaw),0,-Math.cos(FPV.yaw));controls.target.copy(camera.position).addScaledVector(dir,12);controls.enabled=true;FPV=null;
+  $('#fpvHud').hidden=$('#fpvCross').hidden=$('#fpvPad').hidden=true}
+function camKeys(dt){const k=c=>KEYS.has(c)?1:0,run=k('ShiftLeft')||k('ShiftRight');
+  if(FPV){const F=FPV;F.yaw+=(k('ArrowLeft')-k('ArrowRight'))*1.6*dt;F.pitch=clamp(F.pitch+(k('ArrowUp')-k('ArrowDown'))*1.1*dt,-1.35,1.35);
+    const fw=k('KeyW')-k('KeyS'),st=k('KeyD')-k('KeyA');if(performance.now()-WALKt>3000)walkList();
+    if(fw||st){const sp=(run?6.5:2.2)*dt,sy=Math.sin(F.yaw),cy=Math.cos(F.yaw),dx=(-sy*fw+cy*st)*sp,dz=(-cy*fw-sy*st)*sp;
+      for(const[mx,mz]of[[dx,dz],[dx,0],[0,dz]]){const nx=F.x+mx,nz=F.z+mz;if(inLakeXZ(nx,nz)||blockedAt(F.x,F.z,F.feet,mx,mz))continue;const g=groundAt(nx,nz,F.feet+.65);if(g>F.feet+.62)continue;F.x=nx;F.z=nz;break}}
+    const g=groundAt(F.x,F.z,F.feet+.65);F.feet+=(g-F.feet)*Math.min(1,dt*10+(dt?0:1));
+    camera.position.set(F.x,F.feet+1.62+(fw||st?Math.sin(performance.now()/160)*.025:0),F.z);camera.rotation.set(F.pitch,F.yaw,0,'YXZ');return}
+  const fw=k('KeyW')-k('KeyS'),st=k('KeyD')-k('KeyA'),up=k('KeyE')+k('KeyR')-k('KeyQ')-k('KeyF'),rot=k('ArrowLeft')-k('ArrowRight'),zm=k('ArrowUp')-k('ArrowDown');if(!(fw||st||up||rot||zm))return;
+  const off=camera.position.clone().sub(controls.target),dist=off.length(),sp=clamp(dist*.8,5,160)*(run?3:1)*dt;
+  const f=new THREE.Vector3(-off.x,0,-off.z);if(f.lengthSq()<1e-6)f.set(0,0,-1);f.normalize();const r=new THREE.Vector3(-f.z,0,f.x);
+  const mv=f.multiplyScalar(fw*sp).add(r.multiplyScalar(st*sp));mv.y=up*sp*.6;if(controls.target.y+mv.y<0)mv.y=-controls.target.y;
+  camera.position.add(mv);controls.target.add(mv);
+  if(rot){off.applyAxisAngle(new THREE.Vector3(0,1,0),rot*1.2*dt*(run?2:1));camera.position.copy(controls.target).add(off)}
+  if(zm){const nd=clamp(dist*(1-zm*1.1*dt*(run?2:1)),controls.minDistance,controls.maxDistance||1e4);camera.position.copy(controls.target).add(off.setLength(nd))}
+  controls.autoRotate=false}
 let dayMode=false,bgDay=null;
 function setEnv(m){envMode=dayMode?'siang':m;if(!R3.ready)return;
   if(dayMode){scene.background=bgDay||(bgDay=new THREE.Color(0x9fb3c2));cityObj.visible=starObj.visible=false;hemi.intensity=1;sun.intensity=1.6;sun.position.set(-30,40,60);
@@ -2571,7 +2630,7 @@ function render3D(dt,vis){
   updMovers(dt);updIslandLights(dt);emit(dt);stepP(dt);if(!vis)return;
   markAttrs(pGeo,[['ipos',3],['ivel',3],['icol',3],['isize',1],['ialpha',1]],hwm);
   const tm=(performance.now()-T0)/1000;matR.uniforms.uTime.value=tm;
-  updGlow();updLamps();updBeams();updScreens(tm);updDecor();updDrones(dt);controls.update();
+  updGlow();updLamps();updBeams();updScreens(tm);updDecor();updDrones(dt);camKeys(dt);if(!FPV)controls.update();
   if(q<1)renderer.render(scene,camera);else composer.render();
 }
 async function init3D(){
@@ -2581,7 +2640,10 @@ async function init3D(){
   }catch(e){$('#loading').textContent='Mesin 3D gagal dimuat. Periksa koneksi internet lalu muat ulang halaman. Denah dan timeline tetap bisa dipakai.';switchMode('plan');return}
   try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'})}catch(e){$('#loading').textContent='Browser ini tidak mendukung WebGL. Denah dan timeline tetap bisa dipakai.';switchMode('plan');return}
   $('#view3d').appendChild(renderer.domElement);
-  let pk=null;renderer.domElement.addEventListener('pointerdown',e=>{pk={x:e.clientX,y:e.clientY,t:performance.now()}});
+  let pk=null;renderer.domElement.addEventListener('pointerdown',e=>{pk={x:e.clientX,y:e.clientY,t:performance.now()};if(FPV){FPV.drag={x:e.clientX,y:e.clientY};try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}}});
+  renderer.domElement.addEventListener('pointermove',e=>{if(!FPV||!FPV.drag)return;const s=e.pointerType==='touch'?.006:.0042;FPV.yaw+=(e.clientX-FPV.drag.x)*s;FPV.pitch=clamp(FPV.pitch+(e.clientY-FPV.drag.y)*s,-1.35,1.35);FPV.drag={x:e.clientX,y:e.clientY}});
+  for(const ev of['pointerup','pointercancel'])renderer.domElement.addEventListener(ev,()=>{if(FPV)FPV.drag=null});
+  document.querySelectorAll('#fpvPad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();KEYS.add(k)});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>KEYS.delete(k))});
   renderer.domElement.addEventListener('pointerup',e=>{if(!pk)return;const moved=Math.hypot(e.clientX-pk.x,e.clientY-pk.y),dt=performance.now()-pk.t;pk=null;if(moved>5||dt>450)return;
     const r=renderer.domElement.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,v=new THREE.Vector3();let best=null,bd=22;
     for(const z of NOZ){const g=P.groups[z.gi],t=g.type;const hy=t==='decor'?(g.y||0)+Math.min(g.maxH,30)*.5:t==='screen'?(g.y||0)+g.maxH*.4:t==='laser'||t==='light'?g.y:t==='drone'?(z.dp?z.dp[1]:.5):(g.y||0)+.1;
@@ -2898,7 +2960,7 @@ function selectAll(){ui.sel=new Set(P.groups.map(g=>'g:'+g.id));const f=P.groups
 function renderSelTools(){
   const st=selStats(),has=st.items>0,many=st.noz>1,ung=[...st.ids].some(id=>nozOf(id).length>1);
   $('#seltools').innerHTML=`<span id="selInfo">${has?`${st.items>1?st.items+' item dipilih':'1 item dipilih'} · ${st.noz} titik dari ${st.elems} elemen`:'Klik untuk memilih · Ctrl/Shift+klik untuk pilih banyak'}</span>
-  <button class="btn" id="sMulti" aria-pressed="${ui.multi}">Pilih banyak</button><button class="btn" id="sAll">Semua</button><button class="btn" id="sGroup"${many?'':' disabled'}>Gabung</button><button class="btn" id="sUngroup"${ung?'':' disabled'}>Pisah</button><button class="btn danger" id="sDel"${has?'':' disabled'}>Hapus</button>`;
+  <button class="btn" id="sMulti" aria-pressed="${ui.multi}">Pilih banyak</button><button class="btn" id="sAll">Semua</button><button class="btn" id="sGroup"${many?'':' disabled'}>Gabung</button><button class="btn" id="sUngroup"${ung?'':' disabled'}>Pisah</button><button class="btn ibtn danger" id="sDel" title="Hapus" aria-label="Hapus"${has?'':' disabled'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`;
   $('#sMulti').onclick=()=>{ui.multi=!ui.multi;renderSelTools();toast(ui.multi?'Mode pilih banyak: klik elemen di daftar atau Denah untuk menambah/membuang pilihan.':'Mode pilih banyak mati.')};
   $('#sAll').onclick=selectAll;$('#sGroup').onclick=groupSel;$('#sUngroup').onclick=ungroupSel;$('#sDel').onclick=deleteSel;
   $('#pbSel').hidden=!has;$('#pbInfo').textContent=has?`${st.noz} titik dipilih`:'';$('#pbGroup').disabled=!many;$('#pbUngroup').disabled=!ung;
@@ -2922,7 +2984,7 @@ function renderLayout(){
   if(ui.sel.size>1){const st=selStats(),gs=[...st.ids].map(id=>P.groups.find(g=>g.id===id)).filter(Boolean),c0=gs[0].color;
     $('#gedit').innerHTML=`<div class="editor"><h4>${st.items} item dipilih</h4><p class="note">${st.noz} titik dari ${st.elems} elemen. Seret salah satu di Denah untuk memindahkan semuanya bersama.</p>
     <div class="g2"><label class="fld">Warna dasar (semua)<input type="color" id="mCol" value="${esc(c0)}"></label><label class="fld">Tinggi maks (semua, m)<input type="number" id="mH" min="0.5" max="200" step="0.5" placeholder="—"></label></div>
-    <div class="g2" style="margin:8px 0;gap:8px"><button class="btn" id="mGroup">Gabung grup</button><button class="btn" id="mUngroup">Pisah grup</button><button class="btn" id="mDup">Duplikat</button><button class="btn danger" id="mDel">Hapus</button></div>
+    <div class="g2" style="margin:8px 0;gap:8px"><button class="btn" id="mGroup">Gabung grup</button><button class="btn" id="mUngroup">Pisah grup</button><button class="btn" id="mDup">Duplikat</button><button class="btn ibtn danger" id="mDel" title="Hapus" aria-label="Hapus"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div>
     <p class="note">Warna & tinggi berlaku untuk seluruh elemen yang terlibat. Pintasan: Ctrl+G gabung · Ctrl+Shift+G pisah · Ctrl+D duplikat · Delete hapus · Esc batal pilih.</p></div>`;
     $('#mGroup').onclick=groupSel;$('#mUngroup').onclick=ungroupSel;$('#mDup').onclick=dupSel;$('#mDel').onclick=deleteSel;
     $('#mCol').oninput=e=>{for(const x of gs)x.color=e.target.value;rebuildNozzles();renderGList();tlDirty=true};$('#mCol').onchange=()=>commit();
@@ -2962,7 +3024,7 @@ function renderLayout(){
   ${ty==='screen'?num('y','Tinggi dasar (m)',0,60,.5):''}
   <label class="fld">Warna dasar<input type="color" data-gk="color" value="${esc(g.color)}"></label></div>
   ${p==='custom'?`<p class="note">Pola bebas: ${mine.length} titik. Seret titik di Denah untuk mengatur.</p><div class="row"><button class="btn" id="gAddPt">+ Tambah titik</button></div>`:''}
-  <div class="row wrap"><button class="btn" id="gDup">Duplikat</button>${mine.length>1?`<button class="btn" id="gSplit" style="flex:1 1 100%">Pisah grup (${mine.length} elemen satuan)</button>`:''}<button class="btn danger" id="gDel">Hapus</button></div>
+  <div class="row wrap"><button class="btn" id="gDup">Duplikat</button>${mine.length>1?`<button class="btn" id="gSplit" style="flex:1 1 100%">Pisah grup (${mine.length} elemen satuan)</button>`:''}<button class="btn ibtn danger" id="gDel" title="Hapus" aria-label="Hapus"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div>
   ${Object.keys(g.off||{}).length||(g.hide||[]).length?`<div class="row"><button class="btn" id="gResetPts">Kembalikan semua titik ke pola</button></div>`:''}</div>`;
   $('#gDup').onclick=()=>{ui.sel=new Set(['g:'+g.id]);dupSel()};
   $('#gDel').onclick=()=>{ui.sel=new Set(['g:'+g.id]);deleteSel()};
@@ -3058,7 +3120,7 @@ function renderCue(){
   ${q.cm==='grad'||q.cm==='alt'?`<label class="fld">Warna 2<input type="color" data-ck="c2" value="${esc(q.c2)}"></label>`:''}</div>
   ${(P.groups.find(g=>g.id===q.g)||{}).type==='drone'?`<label class="fld">Formasi drone<select data-ck="md" data-re="1">${opt(DSHAPES,DSHAPES[q.md]?q.md:'grid')}</select></label>${q.md==='text'?`<label class="fld">Teks formasi<input type="text" data-ck="tx" maxlength="14" value="${esc(q.tx||'')}" placeholder="${esc(P.name.slice(0,14))}"></label>`:''}`:''}
   ${(P.groups.find(g=>g.id===q.g)||{}).type==='screen'?`<label class="fld">Gambar di layar air<select data-ck="md" data-re="1">${mediaOpts(q.md)}</select></label>${q.md==='text'?`<label class="fld">Teks<input type="text" data-ck="tx" maxlength="120" value="${esc(q.tx||'')}" placeholder="${esc(P.name)}"></label>`:''}`:''}
-  <div class="row"><button class="btn" id="cDup">Duplikat sesudahnya</button><button class="btn danger" id="cDel">Hapus</button></div></div>`;
+  <div class="row"><button class="btn" id="cDup">Duplikat sesudahnya</button><button class="btn ibtn danger" id="cDel" title="Hapus" aria-label="Hapus"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div></div>`;
   $('#cDup').onclick=dupCue;$('#cDel').onclick=delCue;
   const cbm=$('#cBm');if(cbm){cbm.onchange=()=>{if(cbm.value==='')delete q.bm;else q.bm=+cbm.value;commit()};$('#cBs').onchange=e=>{const v=+e.target.value;if(v>0)q.bs=v;else delete q.bs;commit()}}
   const ki=$('#cKs');if(ki){ki.onchange=()=>{const N=nozOf(q.g).length;q.ks=parseKs(ki.value,N);if(!q.ks.length)delete q.ks;indexCues();tlDirty=true;renderCue();commit()};
@@ -3074,7 +3136,7 @@ function selectGroup(id){ui.selG=id;ui.selK=null;ui.sel=new Set(['g:'+id]);ui.la
 function selectCue(id){ui.selC=id;ui.lastPick='cue';const q=P.cues.find(c=>c.id===id);if(q){ui.selG=q.g;ui.selK=null}renderCue();renderLayout();if(ui.tab!=='koreo'&&innerWidth>900)setTab('koreo');tlDirty=true}
 $('#btnAddCue').onclick=()=>{const g=P.groups.find(g=>g.id===ui.selG)||P.groups[0];if(!g){toast('Tambahkan elemen dulu di tab Layout.');return}const s=snapT(curT),q={id:uid(),g:g.id,s,d:r3(Math.max(.25,beatTime(Math.round(beatPos(s))+4)-s)),fx:'pulse',h:.8,sp:1,cm:'solid',c:g.color,c2:'#ffffff',band:'low',md:g.type==='screen'?'spectrum':'none',tx:''};P.cues.push(q);indexCues();selectCue(q.id);commit()};
 $('#btnClear').onclick=()=>{if(!P.cues.length)return;P.cues=[];ui.selC=null;indexCues();renderCue();tlDirty=true;commit();toast('Semua cue dihapus. Ctrl+Z untuk mengurungkan.')};
-$('#btnUndo').onclick=doUndo;$('#btnRedo').onclick=doRedo;
+$('#btnDelSel').onclick=()=>{if(ui.selC)delCue();else if(ui.sel&&ui.sel.size)deleteSel();else toast('Pilih cue di timeline atau elemen dulu, lalu klik ikon tempat sampah')};$('#btnUndo').onclick=doUndo;$('#btnRedo').onclick=doRedo;
 $('#btnProj').onclick=openProj;$('#btnProj2').onclick=openProj;$('#pClose').onclick=closeProj;$('#projModal').addEventListener('pointerdown',e=>{if(e.target.id==='projModal')closeProj()});
 $('#pSave').onclick=()=>saveProject(false);$('#pSaveAs').onclick=()=>saveProject(true);$('#pExport').onclick=exportBundle;
 $('#pImport').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};

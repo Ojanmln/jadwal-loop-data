@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.7.0",
+ "version": "5.8.0",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Landmark detail sekitar danau: tribun berundak (10 undakan paving + rumput, pot bata), Menara Pandang Saujana, Panggung Budaya (panggung bundar, tribun sektor, bangunan bata miring), jembatan lengkung bata 5 lengkung, amfiteater rumput",
+ "label": "Kamera jalan kaki orang pertama + kontrol WASD di semua kamera; ikon urungkan/ulangi/hapus; Menara Saujana & Amfiteater Panggung Budaya dibangun ulang dari foto",
  "files": {
   "index.html": {
-   "sha256": "cb5516baafb96a2a04c8d051541e0984b980aa059241861fe3cc0d68c7cf2c0c",
-   "bytes": 2206985
+   "sha256": "742b1049c883691c3907849ef4cb063b206b749c8154a7ce398a1758b4b302f1",
+   "bytes": 2220317
   }
  }
 }
