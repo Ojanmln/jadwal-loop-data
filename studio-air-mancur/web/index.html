@@ -359,7 +359,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.9.6';
+const APP_VERSION='5.9.7';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2282,7 +2282,8 @@ const PLAT_POS={show:'pertunjukan',hidden:'tersembunyi (di bawah air)',surface:'
 function platCfg(){const c=(P&&P.plat)||{};return{pos:PLAT_POS[c.pos]?c.pos:'show',sensor:c.sensor===true,auto:c.auto!==false,spd:c.spd==='nyata'?'nyata':'cepat'}}
 const envY=()=>-(WLv()-1),bedY=()=>-6+envY();
 function platShowY(){return platCfg().sensor?-1:-WLv()}
-function platTgt(){const c=platCfg(),sY=platShowY();if(c.pos==='hidden')return Math.max(bedY()+2.3,Math.min(sY-.8,-(PLAT.maxRel+.6)));if(c.pos==='surface')return .02;if(c.pos==='maint')return .9;return sY}
+// deck tidak pernah lebih rendah dari 2 m di atas dasar danau (tangki, utility bay & scissor lift tidak terbenam)
+function platTgt(){const c=platCfg(),sY=platShowY(),lo=bedY()+2;let t=sY;if(c.pos==='hidden')t=Math.min(sY-.8,-(PLAT.maxRel+.6));else if(c.pos==='surface')t=.02;else if(c.pos==='maint')t=.9;return Math.max(lo,t)}
 function deckNow(){return PLAT.y==null?platTgt():PLAT.y}
 const platOff=()=>PLAT.g?PLAT.g.position.y:0;
 function platLow(){return !!PLAT.g&&deckNow()<platShowY()-.25}
@@ -2381,7 +2382,7 @@ function buildPlatform(HG,root,pts,dark){const d0=PLAT.d0,MT=hwMats(dark),B=hwBu
       const[x,z]=W2(best[0],best[1]),ang=an+(rot?Math.PI/2:0);PLAT.lifts.push({x,z,ang,b:rot?1.7:2.4});B.X('stl',2.4,.12,1.6,x,d0-.5,z,-ang)}}
   // Submersible Utility Bay di titik deck terdalam dekat pusat
   {let best=null,bs=-1e9;for(const c of cand){const[x,z]=W2(c[0],c[1]),sc2=fAt(x,z)-Math.hypot(c[0]-(u0+u1)/2,c[1]-(v0+v1)/2)*.05;if(sc2>bs){bs=sc2;best=[x,z]}}
-    if(best){B.at(best[0],d0,best[1],-an).X('stl',5.6,2.4,2.2,0,-1.32,0).X('blk',1.1,.05,1.1,1.6,-.07,0).C('ssd',.38,.38,.1,-.06,1.6,0,16);B.world()}}
+    if(best){B.at(best[0],d0,best[1],-an).X('stl',5.6,1.6,2.2,0,-.92,0).X('blk',1.1,.05,1.1,1.6,-.07,0).C('ssd',.38,.38,.1,-.06,1.6,0,16);B.world()}}
   const M=hwMats(dark);for(const[k,list]of Object.entries(B.parts)){if(!list.length)continue;const mesh=new THREE.Mesh(hwMerge(list),M[k]);HG.add(mesh)}
   const n=PLAT.lifts.length*12;if(n){const ag=new THREE.BoxGeometry(1,1,1),im=new THREE.InstancedMesh(ag,MT.stl,n);im.frustumCulled=false;PLAT.sc=im;root.add(im);
     const bp=[];for(const l of PLAT.lifts){const g=new THREE.BoxGeometry(l.b+.8,.25,1.8);g.rotateY(-l.ang);g.translate(l.x,bedY()+.12,l.z);bp.push(g)}const bm=new THREE.Mesh(hwMerge(bp),MT.con);root.add(bm)}else PLAT.sc=null;

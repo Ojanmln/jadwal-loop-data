@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.9.6",
+ "version": "5.9.7",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Kedalaman air 0–6,5 m dari dasar danau (0 = danau kering), tombol bisa ditahan; LED pulau mati saat siang; transisi siang/malam dissolve; speaker tidak menggantung di tepi pulau",
+ "label": "Platform paling rendah 2 m di atas dasar danau di semua posisi (tangki, utility bay & scissor lift tidak terbenam)",
  "files": {
   "index.html": {
-   "sha256": "ba923b7fc8e8ddd3ac8200a077c9ad8620ce67ab82f1650db6c9ab4284fdcea6",
-   "bytes": 2248491
+   "sha256": "c64a8e0740d81627d71d84a65b1f97735d439b7aaf0329b84556bb092811b481",
+   "bytes": 2248612
   }
  }
 }
