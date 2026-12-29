@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.5.1",
+ "version": "5.6.0",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Daya bloom tengah dikurangi: tinggi maks 8 m menjadi 5,5 m (kuncup tegak ±8,6 m)",
+ "label": "Lingkungan sekitar danau TMII dibangun ulang: tanah dari citra satelit, 1.734 bangunan dari OpenStreetMap (atap dari citra, atap limas untuk anjungan), ±7.300 pohon dari kanopi citra, jalan layang Tram Mover & Aeromovel, Skylift (tiang, kabel, kabin), jembatan",
  "files": {
   "index.html": {
-   "sha256": "d737f446ceb5cdab97e228b8f3210b5e90ff7f33f1edd49acb32e7944b1bc475",
-   "bytes": 1115596
+   "sha256": "f709e72b6d5e42d9329726adcbaefe3f39519d263b444da102ea9fea612521e8",
+   "bytes": 2202547
   }
  }
 }
