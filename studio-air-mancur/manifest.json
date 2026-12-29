@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.9.4",
+ "version": "5.9.5",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Platform: grill besi berlubang tembus pandang, bentuk halus mengikuti layout (tidak bertangga), tidak menabrak pulau besar maupun kecil",
+ "label": "Ketinggian air: hanya air yang bergerak (platform, pulau, lampu, proyektor, drone diam); sensor hidrostatik default mati",
  "files": {
   "index.html": {
-   "sha256": "047c7e029e01f10d9f17d9a20459605f2289278d5fb779b83a7b681ccdcf9517",
-   "bytes": 2246358
+   "sha256": "2c6e22c053213e1a3e26935cf3ea5de77f06c779f7a268303f88060f0c43d911",
+   "bytes": 2246521
   }
  }
 }
