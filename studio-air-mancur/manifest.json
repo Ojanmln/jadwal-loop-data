@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.12.2",
+  "version": "5.13.0",
   "minShell": "4.0.0",
   "date": "2026-12-29",
-  "label": "Kapal menyala saat petir 18:03.3; garuda oranye-merah muda; pohon menyala dari bawah; keong warna semula; tmii & after show lurus, di tengah, lebih besar, 500 drone; bintang Kisah 3 500 drone",
+  "label": "Drone: bulan 6:41–8:14, bintang 9:15 & 9:50 (kilat putih ikut beat), matahari 11:12–11:18; after show tampil di timeline",
   "files": {
     "index.html": {
-      "sha256": "cbe4fcb84bd62731e3f14dccfc831312be71c7aa137ae2d077f1d8e82bff1a01",
-      "bytes": 2339827
+      "sha256": "6934ab5dc80f705260e3eae395d68e7782117f6bef01f534cf7356e102b1863b",
+      "bytes": 2361026
     }
   }
 }
