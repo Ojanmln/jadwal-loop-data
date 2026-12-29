@@ -359,7 +359,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.9.7';
+const APP_VERSION='5.9.8';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1595,14 +1595,17 @@ function spawn(x,y,z,vx,vy,vz,c,size,life,kind){
 function kill(i){Pl[i]=0;Ps[i]=0;Pa[i]=0;FS[ftop++]=i}
 const FIRE=[[1,.85,.45],[1,.42,.08],[.55,.08,.02]];
 let MIST_K=.55;
+let PCNT=0,LTF=0;
 function stepP(dt){
   const LIT=envMode!=='siang'&&LT.n>0&&LT.own&&P.showNoz!==false;if(LIT)updLampLight();
+  // butiran sangat banyak: cahaya butiran air (bukan kabut, bukan yang baru lahir) dihitung selang-seling per frame
+  const HALF=LIT&&PCNT>20000;LTF^=1;let cnt=0;
   const dr=Math.exp(-.08*dt),dm=Math.exp(-1.3*dt),dfi=Math.exp(-1.6*dt),ds=Math.exp(-1.1*dt);let last=-1;
   for(let i=0;i<hwm;i++){
     if(Pl[i]<=0)continue;const age=(Pg[i]+=dt);if(age>=Pl[i]){kill(i);continue}
     const j=i*3,k=Pk[i],f=age/Pl[i];
     if(Pe[i]>=0&&Pe[i]*3<NLC.length&&k!==2&&k!==4&&k!==5){const e=Pe[i]*3,m=Pm[i];
-      if(LIT&&LT.own[Pe[i]]&&k!==7){lampLightAt(Pp[j],Pp[j+1],Pp[j+2],Pe[i],LTo);Pc[j]=(LTo[0]+.01)*m;Pc[j+1]=(LTo[1]+.01)*m;Pc[j+2]=(LTo[2]+.01)*m}
+      if(LIT&&LT.own[Pe[i]]&&k!==7){if(!(HALF&&k!==1&&(i&1)!==LTF&&age>dt*1.5)){lampLightAt(Pp[j],Pp[j+1],Pp[j+2],Pe[i],LTo);Pc[j]=(LTo[0]+.01)*m;Pc[j+1]=(LTo[1]+.01)*m;Pc[j+2]=(LTo[2]+.01)*m}}
       else{Pc[j]=NLC[e]*m;Pc[j+1]=NLC[e+1]*m;Pc[j+2]=NLC[e+2]*m}
       if(k===1){const mk=MIST_K;Pc[j]=Math.min(Pc[j]*mk,.3);Pc[j+1]=Math.min(Pc[j+1]*mk,.3);Pc[j+2]=Math.min(Pc[j+2]*mk,.3)}}
     if(k===7){Pv[j]*=dm;Pv[j+2]*=dm;Pv[j+1]=Pv[j+1]*dm+.4*dt;Ps[i]=Pb[i]*(1+f*4);Pa[i]=.13*(1-f)*Math.min(1,f*6)}
@@ -1618,9 +1621,9 @@ function stepP(dt){
     Pp[j]+=Pv[j]*dt;Pp[j+1]+=Pv[j+1]*dt;Pp[j+2]+=Pv[j+2]*dt;
     if((k===0||k===3)&&Pp[j+1]<0){if(k===0&&Math.random()<.08){const c=[Pc[j]*.8,Pc[j+1]*.8,Pc[j+2]*.8];SPE=-1;const ii=spawn(Pp[j],.02,Pp[j+2],(Math.random()-.5)*1.4,.8+Math.random()*1.8,(Math.random()-.5)*1.4,c,P.fine?.035:.07,.45+Math.random()*.3,3);if(ii>=0){Pe[ii]=Pe[i];Pm[ii]=Pm[i]*.8}}kill(i);continue}
     if(k===4&&Pp[j+1]<0){kill(i);continue}
-    last=i;
+    last=i;cnt++;
   }
-  hwm=Math.max(last+1,0);SPE=-1;
+  hwm=Math.max(last+1,0);SPE=-1;PCNT=cnt;
 }
 const RATE={cascade:420,jet:520,swing:520,arcjet:520,fan:600,bloom:700,tulip:3200,wcannon:950,dome:1500,mist:11,fire:240,spinner:700};
 let rateScale=1;
@@ -2657,8 +2660,12 @@ function buildLampLight(){const n=LGL.length;LT.n=n;if(!n){LT.own=null;return}
   for(const k of['x','y','z','ax','ay','az','pw','r','g','b','k'])LT[k]=new Float32Array(n);LT.ni=new Int32Array(n);LT.nb=new Uint8Array(n);
   const cnt={};LGL.forEach(L=>{cnt[L.ni]=(cnt[L.ni]||0)+1});LT.own=new Array(NOZ.length);
   const BEAM={mist:1.4,gbloom:6,efan:9,escreen:3,espin:14,g2d:30,g3d:30,e3d:30,eshoot:60,ggiant:24,egiant:24,esingle:44};
-  LGL.forEach((L,i)=>{LT.ni[i]=L.ni;LT.ay[i]=1;const z=NOZ[L.ni],g=z&&P.groups[z.gi];LT.k[i]=(g&&(BEAM[g.hw]||(g.type==='mist'?1.4:g.type==='fan'?9:g.type==='bloom'||g.type==='dome'?6:0)))||40;const c=cnt[L.ni];LT.pw[i]=Math.pow(c,.3)/c*Math.min(1.6,Math.max(.7,(L.r/.08)));const mi=g&&(g.type==='mist'||g.hw==='mist');if(mi)LT.pw[i]*=.35;LT.nb[i]=mi?0:1;(LT.own[L.ni]||(LT.own[L.ni]=[])).push(i)})}
-function updLampLight(){const n=LT.n;if(!n)return;const cell=LT.cell,CS=LT.CS;cell.clear();
+  LT.ko=new Int32Array(n);const kIdx=new Map();
+  LGL.forEach((L,i)=>{LT.ni[i]=L.ni;LT.ay[i]=1;const z=NOZ[L.ni],g=z&&P.groups[z.gi];LT.k[i]=(g&&(BEAM[g.hw]||(g.type==='mist'?1.4:g.type==='fan'?9:g.type==='bloom'||g.type==='dome'?6:0)))||40;const c=cnt[L.ni];LT.pw[i]=Math.pow(c,.3)/c*Math.min(1.6,Math.max(.7,(L.r/.08)));const mi=g&&(g.type==='mist'||g.hw==='mist');if(mi)LT.pw[i]*=.35;LT.nb[i]=mi?0:1;(LT.own[L.ni]||(LT.own[L.ni]=[])).push(i);const K=LT.k[i];if(!kIdx.has(K))kIdx.set(K,kIdx.size);LT.ko[i]=kIdx.get(K)*1026})
+  // tabel sorot: exp(-K·k)+0,07·exp(-0,11·K·k) untuk k=1-cos ∈[0,1], 1024 langkah (interpolasi linear; galat <0,01%)
+  LT.lut=new Float32Array(kIdx.size*1026);for(const[K,o]of kIdx)for(let j=0;j<1026;j++){const k=j/1024;LT.lut[o*1026+j]=Math.exp(-K*k)+.07*Math.exp(-K*.11*k)}
+  LT.ownA=LT.own.map(a=>a?Int32Array.from(a):null)}
+function updLampLight(){const n=LT.n;if(!n)return;const cell=LT.cell,CS=LT.CS;cell.clear();(LT.nbc||(LT.nbc=new Map())).clear();
   for(let i=0;i<n;i++){const L=LGL[i],z=NOZ[L.ni];if(!z){LT.r[i]=LT.g[i]=LT.b[i]=0;continue}
     const q=L.m?(L.m.rp||L.m.p):L.p;LT.x[i]=q[0];LT.y[i]=q[1]+(L.m&&L.m.rp?0:platOff());LT.z[i]=q[2];if(L.m&&L.m.ax){LT.ax[i]=L.m.ax[0];LT.ay[i]=L.m.ax[1];LT.az[i]=L.m.ax[2]}
     const li=z.li||0,c=lin(z.col),w=li*LT.pw[i];LT.r[i]=c[0]*w;LT.g[i]=c[1]*w;LT.b[i]=c[2]*w;
@@ -2666,7 +2673,18 @@ function updLampLight(){const n=LT.n;if(!n)return;const cell=LT.cell,CS=LT.CS;ce
 const LTo=[0,0,0];
 function lampAdd(i,x,y,z,o){const dx=x-LT.x[i],dy=y-LT.y[i],dz=z-LT.z[i],d2=dx*dx+dy*dy+dz*dz+.01,d=Math.sqrt(d2),c=(dx*LT.ax[i]+dy*LT.ay[i]+dz*LT.az[i])/d;if(c<=0)return;
   const k=1-c,K=LT.k[i],w=(Math.exp(-K*k)+.07*Math.exp(-K*.11*k))/(1+d2/420);o[0]+=LT.r[i]*w;o[1]+=LT.g[i]*w;o[2]+=LT.b[i]*w}
-function lampLightAt(x,y,z,ni,o){o[0]=o[1]=o[2]=0;const own=LT.own&&LT.own[ni];if(own)for(const i of own)lampAdd(i,x,y,z,o);
+function lampNb(cx,cz){const key=cx*4096+cz;let L=LT.nbc.get(key);if(L!==undefined)return L;const tmp=[];
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=LT.cell.get((cx+a)*4096+cz+b);if(c)for(const i of c)tmp.push(i)}L=tmp.length?Int32Array.from(tmp):null;LT.nbc.set(key,L);return L}
+function lampLightAt(x,y,z,ni,o){let r=0,g=0,bb=0;const X=LT.x,Y=LT.y,Z=LT.z,AX=LT.ax,AY=LT.ay,AZ=LT.az,R=LT.r,G2=LT.g,B2=LT.b,KO=LT.ko,LU=LT.lut,NI=LT.ni;
+  const own=LT.ownA&&LT.ownA[ni];if(own)for(let q=0;q<own.length;q++){const i=own[q],cr=R[i],cg=G2[i],cb=B2[i];if(cr===0&&cg===0&&cb===0)continue;
+    const dx=x-X[i],dy=y-Y[i],dz=z-Z[i],d2=dx*dx+dy*dy+dz*dz+.01,d=Math.sqrt(d2),c=(dx*AX[i]+dy*AY[i]+dz*AZ[i])/d;if(c<=0)continue;
+    const t=(1-c)*1024,ti=t|0,o0=KO[i]+ti,w=(LU[o0]+(LU[o0+1]-LU[o0])*(t-ti))/(1+d2/420);r+=cr*w;g+=cg*w;bb+=cb*w}
+  const CS=LT.CS,L=lampNb(Math.floor(x/CS),Math.floor(z/CS));
+  if(L)for(let q=0;q<L.length;q++){const i=L[q];if(NI[i]===ni)continue;const dx=x-X[i],dy=y-Y[i],dz=z-Z[i],d2=dx*dx+dy*dy+dz*dz+.01,d=Math.sqrt(d2),c=(dx*AX[i]+dy*AY[i]+dz*AZ[i])/d;if(c<=0)continue;
+    const t=(1-c)*1024,ti=t|0,o0=KO[i]+ti,w=(LU[o0]+(LU[o0+1]-LU[o0])*(t-ti))/(1+d2/420);r+=R[i]*w;g+=G2[i]*w;bb+=B2[i]*w}
+  const m=Math.max(r,g,bb);if(m>1.8){const f=(1.8+(m-1.8)*.12)/m;r*=f;g*=f;bb*=f}o[0]=r;o[1]=g;o[2]=bb;return o}
+// versi lama (referensi uji kesetaraan)
+function lampLightAtRef(x,y,z,ni,o){o[0]=o[1]=o[2]=0;const own=LT.own&&LT.own[ni];if(own)for(const i of own)lampAdd(i,x,y,z,o);
   const CS=LT.CS,cx=Math.floor(x/CS),cz=Math.floor(z/CS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=LT.cell.get((cx+a)*4096+cz+b);if(L)for(const i of L)if(LT.ni[i]!==ni)lampAdd(i,x,y,z,o)}const m=Math.max(o[0],o[1],o[2]);if(m>1.8){const f=(1.8+(m-1.8)*.12)/m;o[0]*=f;o[1]*=f;o[2]*=f}return o}
 function buildLampGlow(root){LGL=[];if(HWL)for(const{list}of HWL)for(const l of list)LGL.push({ni:l[4],p:[l[0],l[1],l[2]],r:l[3]});
   if(HWMI)for(const{list,ring}of HWMI)if(ring)for(const m of list)LGL.push({ni:m.z.i,m,r:.08});

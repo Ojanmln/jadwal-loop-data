@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.9.7",
+ "version": "5.9.8",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Platform paling rendah 2 m di atas dasar danau di semua posisi (tangki, utility bay & scissor lift tidak terbenam)",
+ "label": "Optimasi FPS: perhitungan cahaya lampu ke butiran air ±3x lebih ringan (cache lampu tetangga per sel, tabel sorot, selang-seling saat butiran >20 ribu); tampilan tidak berubah",
  "files": {
   "index.html": {
-   "sha256": "c64a8e0740d81627d71d84a65b1f97735d439b7aaf0329b84556bb092811b481",
-   "bytes": 2248612
+   "sha256": "271b42bfac52b64c0de2a5748873107f7d3ce6ad6f847047c798e2f0a9e0411f",
+   "bytes": 2250736
   }
  }
 }
