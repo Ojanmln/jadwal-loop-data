@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.8.4",
+ "version": "5.9.0",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Timeline tidak lagi terpotong di 20:00 setelah proyek dimuat ulang (batas durasi 2 jam, ikut cue terakhir)",
+ "label": "Platform grating tersembunyi ala World of Color (4 meja, tangki apung, scissor lift, 4 posisi: tersembunyi/pertunjukan/setinggi air/perawatan); ketinggian air kini menggerakkan air, bukan platform; pompa mist tidak nyangkut lagi",
  "files": {
   "index.html": {
-   "sha256": "53629687ecdb7bcc47847bf10305df568fd003985247f453f2e71dc59af234ff",
-   "bytes": 2222659
+   "sha256": "6fa74a860367ce84001332f78313acd6ed8a2c35c07de56e5bfb9f0e5a76467d",
+   "bytes": 2235191
   }
  }
 }

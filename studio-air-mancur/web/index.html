@@ -116,7 +116,7 @@ button,input,select{font:inherit;color:inherit}
     <select class="vsel" id="quality" aria-label="Kualitas"><option value="high">Kualitas tinggi</option><option value="low">Kualitas ringan</option></select>
     <select class="vsel" id="env" aria-label="Latar"><option value="gelap">Latar: gelap (studio)</option><option value="kota">Latar: kota malam</option></select>
     <div class="seg" role="group" aria-label="Waktu"><button id="tNight" aria-pressed="true" title="Pertunjukan malam">Malam</button><button id="tDay" aria-pressed="false" title="Siang hari: air tampak putih, lampu tidak dominan">Siang</button></div>
-    <button class="offchip" id="offChip" hidden title="Klik untuk membuka pengaturan di tab Layout"></button>
+    <select class="vsel" id="platSel" aria-label="Posisi platform" title="Posisi platform nozzle (ala World of Color)"><option value="show">Platform: pertunjukan</option><option value="hidden">Platform: tersembunyi</option><option value="surface">Platform: setinggi air</option><option value="maint">Platform: perawatan</option></select><span class="offchip" id="platInfo" hidden style="cursor:default"></span><button class="offchip" id="offChip" hidden title="Klik untuk membuka pengaturan di tab Layout"></button>
     <div class="seg wlv" role="group" aria-label="Ketinggian air"><button id="wlDn" aria-label="Turunkan air" title="Turunkan permukaan air 10 cm">−</button><span id="wlVal" title="Ketinggian permukaan air di atas beton fondasi. Di bawah lubang hisap pompa, pompa kering: tidak menyembur dan berasap">Air 1,0 m</span><button id="wlUp" aria-label="Naikkan air" title="Naikkan permukaan air 10 cm">+</button></div>
   </div>
   <div class="hint" id="hint"><b>Contoh layout &amp; koreo</b> (tempo 120 BPM). Upload lagu di tab Lagu untuk koreo otomatis sesuai beat.</div>
@@ -202,7 +202,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
       <label class="fld">Bentuk<select id="bShape"><option value="rect">Persegi panjang</option><option value="oval">Oval</option><option value="circle">Lingkaran</option><option value="poly">Bentuk bebas (danau)</option></select></label>
       <label class="fld">Template<select id="tpl"><option value="">Ganti template…</option><optgroup label="Air mancur nyata"><option value="gi">Waltzing Waters – Grand Indonesia</option><option value="saloka">Baru Klinthing – Saloka</option><option value="bali">Imajinasi Tirta – Taman Festival Bali</option><option value="mbs">Spectra / Wonder Full – Marina Bay Sands</option><option value="tds">BraviSEAmo! – Tokyo DisneySea</option><option value="dufan">Fantastique – Dufan Ancol</option><option value="ww">Waltzing Waters – 21 formasi standar</option><option value="wwlive">Waltzing Waters – panggung live</option><option value="tirta">Tirta Cerita – TMII</option><option value="tirtashow">Tirta Cerita – TMII + koreo asli (soundtrack 24:01)</option><option value="sentosa">Sentosa Musical Fountain (1982–2007)</option><option value="sots">Songs of the Sea – Sentosa</option><option value="woc">World of Color – DCA</option><option value="aquanura">Aquanura – Efteling</option><option value="cascade">Disney Cascade of Lights</option></optgroup><optgroup label="Contoh"><option value="lapangan">Taman multimedia</option><option value="kota">Danau kota</option><option value="bundar">Kolam bundar</option><option value="garis">Panggung garis</option><option value="kosong">Kosong</option></optgroup></select></label>
       <label class="fld" id="sysWrap" hidden>Sistem kontrol yang menyala<select id="sysMode"><option value="all">Dua-duanya (Optimum Show + Endora)</option><option value="optimum">Optimum Show saja</option><option value="endora">Endora saja</option></select></label>
-      <div class="fld" id="islWrap" hidden style="grid-column:1/-1">Lampu pinggir pulau<div class="g2" style="margin-top:6px"><label class="fld">Nyala<select id="islMode"></select></label><label class="fld">Pola<select id="islPat"></select></label></div><label class="fld">Terang: <b id="islBrV">100%</b><input type="range" id="islBr" min="0" max="150" step="5" value="100"></label></div>
+      <div class="fld" id="platWrap" style="grid-column:1/-1">Platform nozzle tersembunyi (ala World of Color)<div class="g2" style="margin-top:6px"><label class="fld">Posisi<select id="platPos"><option value="show">Pertunjukan</option><option value="hidden">Tersembunyi di bawah air</option><option value="surface">Setinggi permukaan air</option><option value="maint">Perawatan (di atas air)</option></select></label><label class="fld">Kecepatan gerak<select id="platSpd"><option value="cepat">Cepat (beberapa detik)</option><option value="nyata">Seperti aslinya (±10 menit)</option></select></label></div><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="platFollow"> Sensor hidrostatik: posisi pertunjukan ikut permukaan air</label><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="platAuto"> Naik otomatis saat Play</label></div><div class="fld" id="islWrap" hidden style="grid-column:1/-1">Lampu pinggir pulau<div class="g2" style="margin-top:6px"><label class="fld">Nyala<select id="islMode"></select></label><label class="fld">Pola<select id="islPat"></select></label></div><label class="fld">Terang: <b id="islBrV">100%</b><input type="range" id="islBr" min="0" max="150" step="5" value="100"></label></div>
       <details class="fld vdet" id="sysOffWrap" hidden style="grid-column:1/-1"><summary>Nonaktifkan per vendor (SEMUA elemen vendor sekaligus)</summary><div class="vnote">Mematikan bagian ini untuk <b>semua</b> elemen Optimum Show atau Endora. Untuk satu elemen saja (mis. mist sprayer), pilih elemennya lalu pakai kotak "Nonaktifkan" di editor elemen di bawah.</div><div class="offbox"><b style="min-width:120px">Optimum Show</b><label><input type="checkbox" data-voff="optimum:w"> Air</label><label><input type="checkbox" data-voff="optimum:m"> Gerak</label><label><input type="checkbox" data-voff="optimum:l"> Lampu</label></div><div class="offbox"><b style="min-width:120px">Endora</b><label><input type="checkbox" data-voff="endora:w"> Air</label><label><input type="checkbox" data-voff="endora:m"> Gerak</label><label><input type="checkbox" data-voff="endora:l"> Lampu</label></div></details>
       <label class="fld" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="nozOn" checked> Tampilkan bentuk nozzle &amp; pipa</label>
       <label class="fld" id="sfxWrap" hidden style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sfxOn" checked> Efek suara shooter</label>
@@ -358,7 +358,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.8.4';
+const APP_VERSION='5.9.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -888,7 +888,7 @@ function sanitize(o){
   for(const[k,n,w]of[['poles',40,4],['islets',300,4]])if(Array.isArray(b[k]))p.basin[k]=b[k].slice(0,n).filter(a=>Array.isArray(a)&&a.length>=w&&a.every(v=>isFinite(+v))).map(a=>a.slice(0,w).map(Number));
   if(Array.isArray(b.speakers))p.basin.speakers=b.speakers.slice(0,60).filter(a=>Array.isArray(a)&&a.length>=4&&a.every(v=>isFinite(+v))).map(a=>a.slice(0,4).map(Number));if(b.terrain==='tirta')p.basin.terrain='tirta';if(isFinite(+o.waterLevel))p.waterLevel=clamp(+o.waterLevel,0,2);
   if(Array.isArray(b.focus)&&b.focus.length===4&&b.focus.every(v=>isFinite(+v)))p.basin.focus=b.focus.map(v=>clamp(+v,-600,600));
-  p.id=typeof o.id==='string'?o.id.slice(0,24):null;p.fine=!!o.fine;p.sysMode=['optimum','endora'].includes(o.sysMode)?o.sysMode:'all';p.islL={mode:['auto','on','off'].includes(o.islL&&o.islL.mode)?o.islL.mode:'auto',pat:typeof(o.islL&&o.islL.pat)==='string'?o.islL.pat:'auto',br:clamp(+(o.islL&&o.islL.br)||1,0,1.5)};p.sysOff={};for(const v of['optimum','endora']){const q=o.sysOff&&o.sysOff[v]||{};p.sysOff[v]={w:!!q.w,m:!!q.m,l:!!q.l}}p.sfx=o.sfx!==false;p.showNoz=o.showNoz!==false;p.tpl=typeof o.tpl==='string'?o.tpl.slice(0,20):'';p.note=typeof o.note==='string'?o.note.slice(0,1500):'';
+  p.id=typeof o.id==='string'?o.id.slice(0,24):null;p.fine=!!o.fine;p.sysMode=['optimum','endora'].includes(o.sysMode)?o.sysMode:'all';p.plat=o.plat&&typeof o.plat==='object'?{pos:PLAT_POS[o.plat.pos]?o.plat.pos:'show',follow:o.plat.follow!==false,auto:o.plat.auto!==false,spd:o.plat.spd==='nyata'?'nyata':'cepat'}:undefined;p.islL={mode:['auto','on','off'].includes(o.islL&&o.islL.mode)?o.islL.mode:'auto',pat:typeof(o.islL&&o.islL.pat)==='string'?o.islL.pat:'auto',br:clamp(+(o.islL&&o.islL.br)||1,0,1.5)};p.sysOff={};for(const v of['optimum','endora']){const q=o.sysOff&&o.sysOff[v]||{};p.sysOff[v]={w:!!q.w,m:!!q.m,l:!!q.l}}p.sfx=o.sfx!==false;p.showNoz=o.showNoz!==false;p.tpl=typeof o.tpl==='string'?o.tpl.slice(0,20):'';p.note=typeof o.note==='string'?o.note.slice(0,1500):'';
   const v=o.view;p.view=v&&typeof v==='object'?{x:+v.x||0,y:+v.y||5,z:+v.z||50,tx:+v.tx||0,ty:+v.ty||5,tz:+v.tz||0}:null;
   p.groups=o.groups.slice(0,3000).map(g=>{const t=TYPES[g.type]?g.type:'jet';const d=G_(t,'','line',8);for(const k of Object.keys(d))if(g[k]!==undefined&&g[k]!==null&&(d[k]===null||typeof g[k]===typeof d[k]))d[k]=g[k];d.id=String(g.id||uid());d.name=String(g.name||TYPES[t].name).slice(0,60);{const q={};if(g.lampK&&typeof g.lampK==='object')for(const[k,v]of Object.entries(g.lampK)){const kk=k|0,vv=+v;if(kk>=0&&kk<5000&&Number.isFinite(vv))q[kk]=Math.max(0,Math.min(150,vv))}d.lampK=q;d.lampI=Math.max(0,Math.min(150,Number.isFinite(+d.lampI)?+d.lampI:100))}d.type=t;if(!PATTERNS[d.pattern])d.pattern='line';d.count=clamp(d.count|0,1,1000);if(!DECOR[d.deco])d.deco='kelong';d.label=String(d.label||'').slice(0,40);
     d.pts=Array.isArray(g.pts)?g.pts.filter(q=>Array.isArray(q)).slice(0,1000).map(q=>q.slice(0,5).map(v=>Number.isFinite(+v)?+v:0)):null;if(d.pattern==='custom'&&!(d.pts&&d.pts.length))d.pattern='single';
@@ -1106,7 +1106,7 @@ function sfxTick(t){if(!playing||!actx||P.sfx===false)return;
 function sfxShot(t,a,gid,rf){if(!playing||!actx||P.sfx===false)return;const lg=sfxGrp.get(gid);if(lg!==undefined&&t>=lg-.05&&t-lg<rf-.2)return;sfxGrp.set(gid,t);sfxPlay(actx.currentTime,SFX_LEAD,.4*Math.min(1,a+.2))}
 
 function now(){if(!playing)return curT;if(abuf&&src)return actx.currentTime-startCtx+startOff;return(performance.now()-clock0)/1000+startOff}
-function play(){
+function play(){{const c=platCfg();if(c.auto&&c.pos!=='show'&&P.groups.some(g=>g.hw&&!FIXHW2.has(g.hw))){P.plat=Object.assign(c,{pos:'show'});syncPlatUI();toast('Platform dinaikkan ke posisi pertunjukan')}}
   if(playing)return;if(curT>=duration()-.05)curT=0;startOff=curT;
   if(abuf){ensureCtx();actx.resume().catch(()=>{});src=actx.createBufferSource();src.buffer=abuf;src.connect(gain);src.start(0,startOff);startCtx=actx.currentTime}
   else clock0=performance.now();
@@ -1632,8 +1632,8 @@ function emit(dt){
   for(let ni=0;ni<NOZ.length;ni++){const z=NOZ[ni];
     const g=P.groups[z.gi],a=z.a,ty=g.type;
     if(NONWATER.has(ty))continue;
-    const c=lin(z.col),y0=(g.y||0)+.05+(g.hw&&HW_TIP[g.hw]&&P.showNoz!==false?HW_TIP[g.hw]-WLv():0);SPE=(ty==='fire'||ty==='pyro')?-1:ni;SPS=Math.max(1e-4,c[0]+c[1]+c[2]);
-    if(hwDry(g)){z.carry=0;if(a>.03&&g._pumps&&g._pumps.length){const p=g._pumps[z.k%g._pumps.length];z.dc=(z.dc||0)+dt*22*a*q;SPE=-1;while(z.dc>=1){z.dc--;spawn(p.x+(R()-.5)*.25,p.y+.15,p.z+(R()-.5)*.25,(R()-.5)*.3,.6+R()*.6,(R()-.5)*.3,[.22,.22,.24],.6,2.6+R(),7)}}continue}
+    const c=lin(z.col),y0=(g.y||0)+.05+(g.hw&&HW_TIP[g.hw]&&P.showNoz!==false?HW_TIP[g.hw]+(FIXHW2.has(g.hw)?envY()-1:deckNow()):0);SPE=(ty==='fire'||ty==='pyro')?-1:ni;SPS=Math.max(1e-4,c[0]+c[1]+c[2]);
+    if(hwDry(g)){z.carry=0;if(!platLow()&&a>.03&&g._pumps&&g._pumps.length){const p=g._pumps[z.k%g._pumps.length];z.dc=(z.dc||0)+dt*22*a*q;SPE=-1;while(z.dc>=1){z.dc--;spawn(p.x+(R()-.5)*.25,p.y+.15+platOff(),p.z+(R()-.5)*.25,(R()-.5)*.3,.6+R()*.6,(R()-.5)*.3,[.22,.22,.24],.6,2.6+R(),7)}}continue}
     if(ty==='screen'){
       if(a<.03)continue;z.carry+=40*q*dt*a;const r=g.rot*DEG,cx=Math.cos(r),sx=Math.sin(r);
       while(z.carry>=1){z.carry--;const u=(R()-.5)*g.width*.9;spawn(z.x+cx*u,y0+.1,z.z+sx*u,(R()-.5)*.3,.5+R()*1.2,(R()-.5)*.3,c,1.4,2+R(),1)}
@@ -2046,7 +2046,7 @@ function buildScreens(){
   }
 }
 function updScreens(tm){
-  for(const s of SCR){const z=s.z,g=P.groups[z.gi];if(!g)continue;s.mesh.position.set(z.x,(g.y||0)+(g.hw&&HW_TIP[g.hw]&&P.showNoz!==false?HW_TIP[g.hw]-WLv():0),z.z);s.mesh.rotation.y=-g.rot*DEG;s.mesh.scale.set(g.width,g.maxH,1);
+  for(const s of SCR){const z=s.z,g=P.groups[z.gi];if(!g)continue;s.mesh.position.set(z.x,(g.y||0)+(g.hw&&HW_TIP[g.hw]&&P.showNoz!==false?HW_TIP[g.hw]+deckNow():0),z.z);s.mesh.rotation.y=-g.rot*DEG;s.mesh.scale.set(g.width,g.maxH,1);
     const u=s.mat.uniforms,c=lin(z.col);u.uH.value=z.a;u.uTime.value=tm;u.uFan.value=g.shape==='flat'?0:1;u.uCol.value.setRGB(c[0],c[1],c[2]);
     s.mesh.visible=z.a>.01&&!hwDry(g);
     if(s.mesh.visible&&envMode==='siang'){u.uHas.value=0;u.uCol.value.setRGB(.55,.58,.62)}else if(s.mesh.visible){const has=drawMedia(s.cx,z.cue,curT);if(has||s.had)s.tex.needsUpdate=true;s.had=has;u.uHas.value=has?1:0}updBeam(s,g,tm)}
@@ -2178,8 +2178,8 @@ function lmTMII(B){const D=DEG;
 
 function buildEnvTMII(root,dark){const D=TMII_ENV,k=dark?.32:1;
   // tanah bertekstur citra satelit
-  {const C=D.corners,A=D.aff,pos=[],uv=[];const put=p=>{pos.push(p[0],-.012,p[1]);uv.push(A[0][0]*p[0]+A[0][1]*p[1]+A[0][2],A[1][0]*p[0]+A[1][1]*p[1]+A[1][2])};
-    for(const i of[0,3,2,0,2,1])put(C[i]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  {const C=D.corners,A=D.aff,sh0=new THREE.Shape();C.forEach((p,i)=>i?sh0.lineTo(p[0],-p[1]):sh0.moveTo(p[0],-p[1]));sh0.closePath();if(P.basin&&P.basin.shape==='poly')sh0.holes.push(basinShape(1.1));
+    const g=new THREE.ShapeGeometry(sh0,24);g.rotateX(-Math.PI/2);g.translate(0,-.012,0);{const p=g.attributes.position.array,uv=g.attributes.uv.array;for(let i=0;i<p.length/3;i++){const x=p[i*3],z=p[i*3+2];uv[i*2]=A[0][0]*x+A[0][1]*z+A[0][2];uv[i*2+1]=A[1][0]*x+A[1][1]*z+A[1][2]}}g.computeVertexNormals();
     if(g.attributes.normal.array[1]<0){const p=g.attributes.position.array;for(let t=0;t<p.length;t+=9)for(let q=0;q<3;q++){const a=p[t+3+q];p[t+3+q]=p[t+6+q];p[t+6+q]=a}const u=g.attributes.uv.array;for(let t=0;t<u.length;t+=6)for(let q=0;q<2;q++){const a=u[t+2+q];u[t+2+q]=u[t+4+q];u[t+4+q]=a}g.computeVertexNormals()}
     if(!TMII_TEX){TMII_TEX=new THREE.TextureLoader().load(TMII_SAT);TMII_TEX.colorSpace=THREE.SRGBColorSpace;TMII_TEX.anisotropy=8}
     const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:TMII_TEX,color:new THREE.Color(k,k,k),polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:4}));m.renderOrder=0;root.add(m)}
@@ -2253,7 +2253,9 @@ function buildBasin0(){
     // dasar danau (kedalaman 6 m di luar beton fondasi)
     if(P.basin.shape==='poly'){const bg=new THREE.ShapeGeometry(basinShape(0),8);bg.rotateX(-Math.PI/2);const bm2=new THREE.Mesh(bg,new THREE.MeshLambertMaterial({color:new THREE.Color(0x2c2a1e).multiplyScalar(k)}));bm2.position.y=-6;basinObj.add(bm2)}
   }
-  if(P.showNoz!==false)buildHardware(basinObj,dark);
+  {const eY=envY();for(const o of basinObj.children)if(o!==water)o.position.y+=eY}
+  if(PLAT.y==null)PLAT.y=platTgt();PLAT.d0=PLAT.y;PLAT.g=null;PLAT.sc=null;
+  if(P.showNoz!==false){buildHardware(basinObj,dark);if(PLAT.g){const bb=new THREE.Box3();PLAT.g.children.forEach(c=>{if(c.isMesh||c.isInstancedMesh){c.geometry.computeBoundingBox&&c.geometry.computeBoundingBox();}});bb.setFromObject(PLAT.g);if(isFinite(bb.max.y))PLAT.maxRel=clamp(bb.max.y-PLAT.d0,.5,4.5)}}
   scene.add(basinObj);
 }
 /* ---------- bentuk fisik nozzle: kepala nozzle + pipa header (meniru foto konstruksi) ---------- */
@@ -2266,6 +2268,78 @@ const HW_TIP={espin:1.28,echase:1.35,gchase:1.4,g2d:1.38,g3d:1.88,e3d:1.88,efan:
 const HW_INTAKE={g3d:.43,gbloom:.42,ggiant:.2,gchase:.18,escreen:.2,mist:.17,egiant:.17,esingle:.08,echase:.08,e3d:.08,g2d:.08,efan:.08,cbloom:.08,ebloom:.08,eburst:.08,espin:.08,eshoot:.08};
 const HW_LEN={g3d:.38,e3d:.38,g2d:.25};
 const WLv=()=>clamp(P&&P.waterLevel!=null?+P.waterLevel:1,0,2);
+/* platform tersembunyi ala World of Color: deck grating di atas tangki apung + scissor lift ke dasar danau.
+   Koordinat: permukaan air selalu y=0. Tepi/dasar danau & perangkat tetap digeser envY() saat ketinggian air berubah. */
+const PLAT={y:null,d0:-1,maxRel:2.5,g:null,fix:null,sc:null,lifts:[],last:null};
+const FIXHW2=new Set(['phouse','beam','lzr','sbeam','tdrone']);
+const PLAT_POS={show:'pertunjukan',hidden:'tersembunyi (di bawah air)',surface:'setinggi permukaan air',maint:'perawatan (di atas air)'};
+function platCfg(){const c=(P&&P.plat)||{};return{pos:PLAT_POS[c.pos]?c.pos:'show',follow:c.follow!==false,auto:c.auto!==false,spd:c.spd==='nyata'?'nyata':'cepat'}}
+const envY=()=>-(WLv()-1),bedY=()=>-6+envY();
+function platShowY(){return platCfg().follow?-1:-WLv()}
+function platTgt(){const c=platCfg(),sY=platShowY();if(c.pos==='hidden')return Math.max(bedY()+2.3,Math.min(sY-.8,-(PLAT.maxRel+.6)));if(c.pos==='surface')return .02;if(c.pos==='maint')return .9;return sY}
+function deckNow(){return PLAT.y==null?platTgt():PLAT.y}
+const platOff=()=>PLAT.g?PLAT.g.position.y:0;
+function platLow(){return !!PLAT.g&&deckNow()<platShowY()-.25}
+function updPlat(dt){if(!PLAT.g)return;const t=platTgt();if(PLAT.y==null)PLAT.y=t;const d=t-PLAT.y;
+  if(Math.abs(d)>1e-4){const v=platCfg().spd==='nyata'?Math.max(.004,Math.abs(d)/600):.5;PLAT.y+=Math.sign(d)*Math.min(Math.abs(d),v*dt)}
+  PLAT.g.position.y=PLAT.y-PLAT.d0;if(PLAT.last!==PLAT.y){PLAT.last=PLAT.y;platLifts()}
+  const el=document.getElementById('platInfo');if(el){const mv=Math.abs(d)>.01;el.textContent=mv?(d>0?'▲ naik…':'▼ turun…')+' '+Math.abs(d).toFixed(1).replace('.',',')+' m':'';el.hidden=!mv}}
+function hwGrateTex(){if(hwGrateTex.t)return hwGrateTex.t;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#050607';x.fillRect(0,0,128,128);
+  x.fillStyle='#2e3236';for(let i=0;i<128;i+=8)x.fillRect(i,0,3,128);x.fillStyle='#24282b';for(let j=0;j<128;j+=32)x.fillRect(0,j,128,4);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return hwGrateTex.t=t}
+// meja platform: kelompokkan titik perangkat yang berdekatan, tiap kelompok = satu meja (cembung) + margin
+function platTables(pts){const n=pts.length,par=[...Array(n).keys()],f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  const cell=new Map(),CS=6;pts.forEach((p,i)=>{const k=Math.floor(p[0]/CS)+','+Math.floor(p[1]/CS);(cell.get(k)||cell.set(k,[]).get(k)).push(i)});
+  pts.forEach((p,i)=>{const cx=Math.floor(p[0]/CS),cz=Math.floor(p[1]/CS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=cell.get((cx+a)+','+(cz+b));if(L)for(const j of L)if(j>i&&Math.hypot(pts[j][0]-p[0],pts[j][1]-p[1])<5.5){par[f(j)]=f(i)}}});
+  const G=new Map();pts.forEach((p,i)=>{const r=f(i);(G.get(r)||G.set(r,[]).get(r)).push(p)});
+  // meja panjang dipecah (seperti Table 1/2/3 World of Color), potong di celah terlebar dekat titik bagi
+  const parts=[];for(const c of G.values()){let mx=0,mz=0;for(const p of c){mx+=p[0];mz+=p[1]}mx/=c.length;mz/=c.length;let a=0,b=0,d=0;for(const p of c){a+=(p[0]-mx)**2;b+=(p[1]-mz)**2;d+=(p[0]-mx)*(p[1]-mz)}
+    const an=.5*Math.atan2(2*d,a-b),ux=Math.cos(an),uz=Math.sin(an),us=c.map(p=>[(p[0]-mx)*ux+(p[1]-mz)*uz,p]).sort((x,y)=>x[0]-y[0]),L=us[us.length-1][0]-us[0][0],k=Math.max(1,Math.round(L/34));
+    if(k<2||c.length<12){parts.push(c);continue}let st=0;for(let j=1;j<k;j++){const tu=us[0][0]+L*j/k,w=L/k*.22;let bi=-1,bg=-1;for(let i=st+1;i<us.length;i++){if(Math.abs(us[i][0]-tu)>w)continue;const g=us[i][0]-us[i-1][0];if(g>bg){bg=g;bi=i}}
+      if(bi<0)continue;parts.push(us.slice(st,bi).map(q=>q[1]));st=bi}parts.push(us.slice(st).map(q=>q[1]))}
+  return parts.filter(c=>c.length).map(c=>{let q=c;if(q.length<3){const[x,z]=q[0];q=[[x-1,z-1],[x+1,z-1],[x+1,z+1],[x-1,z+1]]}const h=hwHull(q),cx=h.reduce((a,p)=>a+p[0],0)/h.length,cz=h.reduce((a,p)=>a+p[1],0)/h.length,off=1.6;
+    const poly=h.map(([x,z],i)=>{const m=h.length,a=h[(i-1+m)%m],b=h[(i+1)%m];let nx=b[1]-a[1],nz=-(b[0]-a[0]);const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;if(nx*(x-cx)+nz*(z-cz)<0){nx=-nx;nz=-nz}return[x+nx*off,z+nz*off]});
+    let sxx=0,szz=0,sxz=0;for(const[x,z]of poly){sxx+=(x-cx)**2;szz+=(z-cz)**2;sxz+=(x-cx)*(z-cz)}const ang=.5*Math.atan2(2*sxz,sxx-szz),ux=Math.cos(ang),uz=Math.sin(ang);
+    let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const[x,z]of poly){const u=(x-cx)*ux+(z-cz)*uz,v=-(x-cx)*uz+(z-cz)*ux;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+    let A=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];A+=a[0]*b[1]-b[0]*a[1]}
+    return{poly,cx,cz,ux,uz,u0,u1,v0,v1,area:Math.abs(A)/2}})}
+// potong garis (titik o, arah d) dengan poligon cembung -> [t0,t1] atau null
+function platClip(poly,ox,oz,dx,dz){let t0=-1e9,t1=1e9;const n=poly.length;let s=0;for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];s+=a[0]*b[1]-b[0]*a[1]}const sg=s>0?1:-1;
+  for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n],ex=b[0]-a[0],ez=b[1]-a[1],nx=-ez*sg,nz=ex*sg,den=nx*dx+nz*dz,num=nx*(ox-a[0])+nz*(oz-a[1]);
+    if(Math.abs(den)<1e-9){if(num<0)return null;continue}const t=-num/den;if(den>0)t0=Math.max(t0,t);else t1=Math.min(t1,t)}return t1>t0?[t0,t1]:null}
+function buildPlatform(HG,root,pts,dark){const tabs=platTables(pts),d0=PLAT.d0,MT=hwMats(dark),B=hwBuilder();PLAT.lifts=[];
+  const gm=new THREE.MeshStandardMaterial({map:hwGrateTex(),color:dark?0x8c8c8c:0xffffff,metalness:.55,roughness:.55});
+  let big=null;for(const T of tabs){if(!big||T.area>big.area)big=T;T.off=1.6;
+    const sh=new THREE.Shape();T.poly.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();
+    const eg=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false});eg.rotateX(-Math.PI/2);eg.translate(0,d0-.06+tabs.indexOf(T)*.004,0);
+    const uv=eg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/1.0,uv.getY(i)/1.0);const dk=new THREE.Mesh(eg,gm);dk.renderOrder=0;HG.add(dk);
+    // rangka: balok keliling + balok melintang tiap 3 m (dua arah)
+    const n=T.poly.length;for(let i=0;i<n;i++){const a=T.poly[i],b=T.poly[(i+1)%n];B.T('stl',[a[0],d0-.3,a[1]],[b[0],d0-.3,b[1]],.17,4)}
+    for(const[dx,dz,ox,oz,lo,hi]of[[T.ux,T.uz,-T.uz,T.ux,T.v0,T.v1],[-T.uz,T.ux,T.ux,T.uz,T.u0,T.u1]])for(let k=Math.ceil(lo/3)*3;k<=hi;k+=3){const px=T.cx+ox*k,pz=T.cz+oz*k,r=platClip(T.poly,px,pz,dx,dz);if(!r)continue;
+      B.T('stl',[px+dx*r[0],d0-.22,pz+dz*r[0]],[px+dx*r[1],d0-.22,pz+dz*r[1]],.08,4)}
+    // tangki apung: biru besar memanjang tiap ~5 m melintang, hitam kecil di sela
+    const L=T.u1-T.u0,W=T.v1-T.v0;for(let k=T.v0+2.2;k<=T.v1-1.8;k+=5){const px=T.cx-T.uz*k,pz=T.cz+T.ux*k,r=platClip(T.poly,px,pz,T.ux,T.uz);if(!r||r[1]-r[0]<3)continue;
+      const a=r[0]+1,b=r[1]-1;B.T('tankB',[px+T.ux*a,d0-1.25,pz+T.uz*a],[px+T.ux*b,d0-1.25,pz+T.uz*b],.72,14).S('tankB',.72,px+T.ux*a,d0-1.25,pz+T.uz*a).S('tankB',.72,px+T.ux*b,d0-1.25,pz+T.uz*b);
+      for(let u=a+2;u<b-1;u+=6){const qx=px+T.ux*u-T.uz*2.5,qz=pz+T.uz*u+T.ux*2.5;if(platClip(T.poly,qx,qz,T.ux,T.uz))B.C('tankK',.4,.4,1.1,d0-1.55,qx,qz,12)}}
+    if(W<4.4){const a=T.u0+1,b=T.u1-1;if(b>a)B.T('tankB',[T.cx+T.ux*a,d0-1.1,T.cz+T.uz*a],[T.cx+T.ux*b,d0-1.1,T.cz+T.uz*b],.55,12)}
+    // 4 scissor lift per meja (2 searah memanjang, 2 melintang), dipasang di bawah deck
+    const fu=Math.min(L*.3,Math.max(1.5,L/2-2)),fv=Math.min(W*.28,Math.max(.8,W/2-1.6));
+    for(const[su,sv,rot]of[[-1,0,0],[1,0,0],[0,-1,1],[0,1,1]]){const u=su*fu,v=sv*fv,x=T.cx+T.ux*u-T.uz*v,z=T.cz+T.uz*u+T.ux*v,ang=Math.atan2(T.uz,T.ux)+(rot?Math.PI/2:0);
+      PLAT.lifts.push({x,z,ang,b:Math.min(2.6,Math.max(1.4,(rot?W:L)*.22))});B.X('stl',2.4,.12,1.6,x,d0-.5,z,-ang)}}
+  // Submersible Utility Bay di meja terbesar: kotak kedap, atasnya rata deck dengan palka
+  if(big){const yw=-Math.atan2(big.uz,big.ux);B.at(big.cx,d0,big.cz,yw).X('stl',6,2.4,3.2,0,-1.25,0).X('blk',1.1,.05,1.1,1.6,.0,0).C('ssd',.38,.38,.12,.02,1.6,0,16).X('tankK',5.6,.04,2.8,-.6,-.03,0);B.world()}
+  const M=hwMats(dark);for(const[k,list]of Object.entries(B.parts)){if(!list.length)continue;const mesh=new THREE.Mesh(hwMerge(list),M[k]);HG.add(mesh)}
+  // lengan scissor (instanced, diperbarui saat platform bergerak) + pelat dasar di dasar danau
+  const n=PLAT.lifts.length*12;if(n){const ag=new THREE.BoxGeometry(1,1,1),im=new THREE.InstancedMesh(ag,MT.stl,n);im.frustumCulled=false;PLAT.sc=im;root.add(im);
+    const bp=[];for(const l of PLAT.lifts){const g=new THREE.BoxGeometry(l.b+.8,.25,1.8);g.rotateY(-l.ang);g.translate(l.x,bedY()+.12,l.z);bp.push(g)}const bm=new THREE.Mesh(hwMerge(bp),MT.con);root.add(bm)}else PLAT.sc=null;
+  PLAT.last=null;PLAT.tabs=tabs;return tabs}
+function platLifts(){const im=PLAT.sc;if(!im)return;const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),ps=new THREE.Vector3(),sc=new THREE.Vector3();
+  const top=deckNow()-.55,bot=bedY()+.25,H=Math.max(.3,top-bot),N=3,h=H/N;let i=0;
+  for(const l of PLAT.lifts){const b=l.b,len=Math.hypot(b,h),tilt=Math.atan2(h,b),cs=Math.cos(l.ang),sn=Math.sin(l.ang);
+    for(let k=0;k<N;k++)for(const side of[-.55,.55])for(const dir of[1,-1]){const yc=bot+h*(k+.5),lx=0,lz=side;
+      ps.set(l.x+lx*cs-lz*sn,yc,l.z+lx*sn+lz*cs);e.set(0,-l.ang,dir*tilt,'YXZ');q.setFromEuler(e);sc.set(len,.14,.1);m4.compose(ps,q,sc);im.setMatrixAt(i++,m4)}}
+  im.instanceMatrix.needsUpdate=true}
+
 let HWL=null,HWP=[];
 function hwMerge(list){let n=0;const L=list.map(g=>{const h=g.index?g.toNonIndexed():g;if(h!==g)g.dispose();n+=h.attributes.position.count;return h});
   const p=new Float32Array(n*3),q=new Float32Array(n*3),uv=new Float32Array(n*2);let o=0;for(const g of L){p.set(g.attributes.position.array,o*3);q.set(g.attributes.normal.array,o*3);if(g.attributes.uv)uv.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count;g.dispose()}
@@ -2294,7 +2368,7 @@ function hwLedTex(ring){const c=document.createElement('canvas');c.width=c.heigh
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function hwMats(dark){const env=hwEnv(),ei=dark?.18:1,k=dark?.6:1,st=(c,m,r,map)=>new THREE.MeshStandardMaterial({color:new THREE.Color(c).multiplyScalar(k),metalness:m,roughness:r,envMap:env,envMapIntensity:ei,map:map||null});
   return{ss:st(0xd4d8dc,.9,.24),ssd:st(0x8f969c,.75,.5),fr:st(0x2f3133,.35,.65),pvc:st(0x6e757b,0,.55),pvw:st(0xdadcde,0,.5),blk:st(0x1c1e20,.1,.75),mot:st(0x9ea4a8,.45,.42),hou:st(0xc0c6cb,.85,.3),
-    con:st(0xb9b4a8,0,.9),turf:st(0xffffff,0,1,hwTurfTex()),grille:st(0xffffff,.6,.45,hwMeshTex()),grn:st(0x2f6b3a,.55,.45),grnglass:st(0x9fd0ff,.3,.1),wall:st(0xffffff,0,.95,hwStoneTex()),wood:st(0xffffff,0,.8,hwWoodTex()),soil:st(0x3b2f24,0,1),leaf:st(0x3f6b34,0,.9),roof:st(0x7a3b2a,0,.8),brick:st(0xa85b3a,0,.92),pave:st(0x8c8980,0,.9),pavl:st(0xc9c5bb,0,.85),wdg:st(0xc9a15a,.3,.45),wdk:st(0x6d5d50,0,.85),rfd:st(0x3a3431,.1,.6),trc:st(0xc4835a,0,.85),brn:st(0x5a3c26,.2,.7),lampw:new THREE.MeshBasicMaterial({color:dark?0xffc77a:0x8a7a62,toneMapped:false}),glass:new THREE.MeshStandardMaterial({color:0x8fb4c8,metalness:.1,roughness:.05,transparent:true,opacity:.28,envMap:env,envMapIntensity:ei})}}
+    con:st(0xb9b4a8,0,.9),turf:st(0xffffff,0,1,hwTurfTex()),grille:st(0xffffff,.6,.45,hwMeshTex()),grn:st(0x2f6b3a,.55,.45),grnglass:st(0x9fd0ff,.3,.1),wall:st(0xffffff,0,.95,hwStoneTex()),wood:st(0xffffff,0,.8,hwWoodTex()),soil:st(0x3b2f24,0,1),leaf:st(0x3f6b34,0,.9),roof:st(0x7a3b2a,0,.8),brick:st(0xa85b3a,0,.92),pave:st(0x8c8980,0,.9),pavl:st(0xc9c5bb,0,.85),stl:st(0x5b6268,.65,.45),tankB:st(0x2f6fb5,.15,.45),tankK:st(0x1b1d1f,.2,.6),wdg:st(0xc9a15a,.3,.45),wdk:st(0x6d5d50,0,.85),rfd:st(0x3a3431,.1,.6),trc:st(0xc4835a,0,.85),brn:st(0x5a3c26,.2,.7),lampw:new THREE.MeshBasicMaterial({color:dark?0xffc77a:0x8a7a62,toneMapped:false}),glass:new THREE.MeshStandardMaterial({color:0x8fb4c8,metalness:.1,roughness:.05,transparent:true,opacity:.28,envMap:env,envMapIntensity:ei})}}
 // pembangun geometri: bagian lokal (x = samping, y = atas dari beton, z = depan) diubah ke dunia
 function hwBuilder(){const parts={};let M=new THREE.Matrix4();const tmpV=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion();
   const put=(mat,geo)=>{geo.applyMatrix4(M);(parts[mat]||(parts[mat]=[])).push(geo)};
@@ -2367,11 +2441,11 @@ function updMovers(dt){if(!HWMI||!HWMI.length)return;if(!hwT)hwT={m:new THREE.Ma
     list.forEach((m,i)=>{hwPose(m,dt);T.a.makeRotationY(m.yawN).setPosition(m.p[0],m.p[1],m.p[2]);T.b.makeRotationX(m.tiltN);if(kind==='fan')T.b.multiply(T.q2.makeRotationY(m.rollN||0));T.m.makeTranslation(0,jh,0).multiply(T.b);T.b.copy(T.a).multiply(T.m);
       for(const[part,im]of meshes){if(part===0)im.setMatrixAt(i,T.a);else if(part===1)im.setMatrixAt(i,T.b);else{T.m.makeTranslation(rp[0],rp[1],rp[2]).scale(T.s.set(.075,.28,.075));T.m.premultiply(T.b);im.setMatrixAt(i,T.m)}}
       if(ring){T.m.makeTranslation(rp[0],rp[1]+.03,rp[2]).scale(T.s.set(.075,1,.075));T.m.premultiply(T.b);ring.setMatrixAt(i,T.m);const z=m.z,c=lin(z.col),on=z.li||0,off=envMode==='gelap'?.1:.75;
-        if(on>.01)T.c.setRGB(Math.min(1,c[0]*on*2.4+.35*on),Math.min(1,c[1]*on*2.4+.35*on),Math.min(1,c[2]*on*2.4+.35*on));else T.c.setRGB(off,off,off);ring.setColorAt(i,T.c);T.v.set(rp[0],rp[1]+.03,rp[2]).applyMatrix4(T.b);m.rp=[T.v.x,T.v.y,T.v.z];m.ax=[hwD[0],hwD[1],hwD[2]]}
+        if(on>.01)T.c.setRGB(Math.min(1,c[0]*on*2.4+.35*on),Math.min(1,c[1]*on*2.4+.35*on),Math.min(1,c[2]*on*2.4+.35*on));else T.c.setRGB(off,off,off);ring.setColorAt(i,T.c);T.v.set(rp[0],rp[1]+.03,rp[2]).applyMatrix4(T.b);m.rp=[T.v.x,T.v.y+platOff(),T.v.z];m.ax=[hwD[0],hwD[1],hwD[2]]}
       // ujung nozzle (asal semburan) ikut bergerak
-      const tp=HWM_TIP[kind];T.v.set(tp[0],tp[1],tp[2]).applyMatrix4(T.b);m.z.tip=[T.v.x,T.v.y,T.v.z];m.z.hd=(kind==='3d'||kind==='2d')&&m.cd?m.cd:null});
+      const tp=HWM_TIP[kind];T.v.set(tp[0],tp[1],tp[2]).applyMatrix4(T.b);m.z.tip=[T.v.x,T.v.y+platOff(),T.v.z];m.z.hd=(kind==='3d'||kind==='2d')&&m.cd?m.cd:null});
     for(const[,im]of meshes)im.instanceMatrix.needsUpdate=true;if(ring){ring.instanceMatrix.needsUpdate=true;if(ring.instanceColor)ring.instanceColor.needsUpdate=true}}}
-function hwModel(B,L,g,zs,dark){const hw=g.hw,ym=-WLv();
+function hwModel(B,L,g,zs,dark){const hw=g.hw,ym=FIXHW2.has(hw)?-1:PLAT.d0;
   const rc=hwRingC(g),dirOf=(z)=>hw==='gbloom'?-Math.atan2(z.az||0,z.ax||1):rc&&/3d|spin|single|burst|efan/.test(hw)?Math.atan2(z.x-rc[0],z.z-rc[1]):0;
   const each=(fn)=>zs.forEach(z=>{B.at(z.x,ym,z.z,dirOf(z));fn(z,z.i)});
   switch(hw){
@@ -2431,7 +2505,7 @@ function hwModel(B,L,g,zs,dark){const hw=g.hw,ym=-WLv();
     const xs=zs.map(z=>z.x),xa=Math.min(...xs),xb=Math.max(...xs),cand=[];
     if(keys.length>1){const A=rows.get(keys[0]),Bz=rows.get(keys[1]);for(const za of A){if(Math.abs(Math.round((Math.abs(za.x)-.7)/step))%2)continue;const zb=Bz.find(q=>Math.abs(q.x-za.x)<.2);if(zb)cand.push([za.x,(za.z+zb.z)/2])}}
     for(const f of[.3,.7]){const tx=xa+(xb-xa)*f;let best=null;for(const c of cand){const xm=c[0]+Math.sign(tx-c[0]||1)*1.4;if(xm<xa||xm>xb)continue;if(!best||Math.abs(xm-tx)<Math.abs(best[0]-tx))best=[xm,c[1]]}
-      const x=best?best[0]:tx,zr=best?best[1]:zs[0].z;pumpG(B,[x-.55,.17,zr],[x+.55,.17,zr],.13);B.P('ss',[[x+.55,.17,zr],[x+.72,.17,zr],[x+.72,FH-.08,zr],[x+.72,FH-.08,zr-.42],[x+.72,FH+.02,zr-.42]],.05)}}break;
+      const x=best?best[0]:tx,zr=best?best[1]:zs[0].z;pumpG(B,[x-.55,ym+.17,zr],[x+.55,ym+.17,zr],.13);B.P('ss',[[x+.55,ym+.17,zr],[x+.72,ym+.17,zr],[x+.72,ym+FH-.08,zr],[x+.72,ym+FH-.08,zr-.42],[x+.72,ym+FH+.02,zr-.42]],.05)}}break;
   case'phouse':zs.forEach(z=>{const scr=P.groups.find(q=>q.type==='screen'&&q.name===g.target);let yaw=0;if(scr)yaw=Math.atan2(scr.x-z.x,scr.z-z.z);B.at(z.x,0,z.z,yaw);
     // rumah projektor: kotak besi hijau, sisi depan kaca, di atas 1 tiang tebal hijau 3 m; isi 2 projektor bertumpuk + laser paling atas
     B.C('grn',.5,.5,.06,0).C('grn',.24,.24,3,0).C('grn',.4,.3,.12,2.95).X('grn',1.7,.08,1.3,0,3.1,0).X('grn',.08,1.45,1.3,-.81,3.86,0).X('grn',.08,1.45,1.3,.81,3.86,0).X('grn',1.7,1.45,.08,0,3.86,-.61).X('grn',1.8,.1,1.4,0,4.63,0)
@@ -2476,25 +2550,25 @@ function buildShore(B,pts){const n=pts.length;let A=0;for(let i=0;i<n;i++){const
     u=u2}}
 function buildHardware(root,dark){
   NOZ.forEach((z,i)=>{z.i=i;z.tip=null});HWP=[];HWM=[];
-  const heads=[],pipes=[],B=hwBuilder(),L=[],slab=[],WL=WLv();
+  const heads=[],pipes=[],B=hwBuilder(),BF=hwBuilder(),L=[],slab=[],WL=WLv();const HG=new THREE.Group(),FG=new THREE.Group();FG.position.y=envY();PLAT.g=HG;PLAT.fix=FG;root.add(HG,FG);const root0=root;root=HG;
   P.groups.forEach((g,gi)=>{if(HW_SKIP.has(g.type)&&!g.hw)return;const zs=NOZ.filter(z=>z.gi===gi);if(!zs.length)return;
-    if(g.hw){const p0=HWP.length;hwModel(B,L,g,zs,dark);g._pumps=HWP.slice(p0);if(g.hw==='phouse'||g.hw==='beam'||g.hw==='lzr'||g.hw==='sbeam'||g.hw==='tdrone')return;for(const z of zs){if(g.hw==='escreen'){const r=(g.rot||0)*DEG;for(const s of[-1,1])slab.push([z.x+Math.cos(r)*s*g.width/2,z.z+Math.sin(r)*s*g.width/2]);slab.push([z.x,z.z-3])}else slab.push([z.x,z.z])}return}
+    if(g.hw){const p0=HWP.length;hwModel(FIXHW2.has(g.hw)?BF:B,L,g,zs,dark);g._pumps=HWP.slice(p0);if(g.hw==='phouse'||g.hw==='beam'||g.hw==='lzr'||g.hw==='sbeam'||g.hw==='tdrone')return;for(const z of zs){if(g.hw==='escreen'){const r=(g.rot||0)*DEG;for(const s of[-1,1])slab.push([z.x+Math.cos(r)*s*g.width/2,z.z+Math.sin(r)*s*g.width/2]);slab.push([z.x,z.z-3])}else slab.push([z.x,z.z])}return}
     const y=(g.y||0);let r=HW_R[g.type]||.15;if(g.type==='jet'&&g.maxH>=18)r=.38;
     if(g.type!=='mist')for(const z of zs)heads.push([z.x,y,z.z,r]);
     if(zs.length>=3){const pr=g.type==='mist'?.11:.08;
       const d01=Math.hypot(zs[1].x-zs[0].x,zs[1].z-zs[0].z),dl=Math.hypot(zs[zs.length-1].x-zs[0].x,zs[zs.length-1].z-zs[0].z),ring=dl<d01*1.6;
       const n=zs.length;for(let i=0;i<(ring?n:n-1);i++){const a=zs[i],b=zs[(i+1)%n],L2=Math.hypot(b.x-a.x,b.z-a.z);if(L2>8||L2<.05)continue;pipes.push([a.x,b.x,a.z,b.z,y,pr])}}});
-  if(P.basin&&P.basin.edge==='tmii'&&P.basin.shape==='poly')buildShore(B,P.basin.pts);
-  if(P.basin&&Array.isArray(P.basin.poles))for(const[x,z,yw,t]of P.basin.poles){B.at(x,.62,z,yw*DEG);
-    if(t===0){B.X('con',.7,.4,.7,0,.2,0).C('blk',.09,.09,5.1,.4).X('blk',2.1,.09,.09,0,5.45,0);
-      for(const sx of[-.8,.8]){B.at(x,.62,z,yw*DEG+sx*.22);const lx=sx*Math.cos(.18),lz=sx*Math.sin(.18);B.X('blk',.04,.3,.04,sx,5.25,0).X('blk',.5,.78,.42,sx,4.72,.02).X('grille',.44,.7,.01,sx,4.72,.24);B.at(x,.62,z,yw*DEG)}}
-    else{B.C('blk',.05,.05,3.6,0).X('pvw',.26,.36,.22,0,3.35,.12).X('grille',.2,.28,.01,0,3.35,.235)}B.world()}
+  if(P.basin&&P.basin.edge==='tmii'&&P.basin.shape==='poly')buildShore(BF,P.basin.pts);
+  if(P.basin&&Array.isArray(P.basin.poles))for(const[x,z,yw,t]of P.basin.poles){BF.at(x,.62,z,yw*DEG);
+    if(t===0){BF.X('con',.7,.4,.7,0,.2,0).C('blk',.09,.09,5.1,.4).X('blk',2.1,.09,.09,0,5.45,0);
+      for(const sx of[-.8,.8]){BF.at(x,.62,z,yw*DEG+sx*.22);const lx=sx*Math.cos(.18),lz=sx*Math.sin(.18);BF.X('blk',.04,.3,.04,sx,5.25,0).X('blk',.5,.78,.42,sx,4.72,.02).X('grille',.44,.7,.01,sx,4.72,.24);BF.at(x,.62,z,yw*DEG)}}
+    else{BF.C('blk',.05,.05,3.6,0).X('pvw',.26,.36,.22,0,3.35,.12).X('grille',.2,.28,.01,0,3.35,.235)}BF.world()}
   // speaker di pulau, menghadap penonton: kotak lebar rendah, muka panel kawat berlubang hijau (agak miring), body dibungkus rumput sintetis
-  if(P.basin&&Array.isArray(P.basin.speakers))for(const[x,z,h,yw]of P.basin.speakers){B.at(x,h-.05,z,yw*DEG);
+  if(P.basin&&Array.isArray(P.basin.speakers))for(const[x,z,h,yw]of P.basin.speakers){BF.at(x,h-.05,z,yw*DEG);
     const pr=new THREE.Shape();pr.moveTo(-.45,0);pr.lineTo(.42,0);pr.lineTo(.3,.92);pr.lineTo(-.4,.98);pr.closePath();
-    const eg=new THREE.ExtrudeGeometry(pr,{depth:2.3,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:2});eg.translate(0,0,-1.15);eg.rotateY(-Math.PI/2);B.G('turf',eg);
-    const gp=new THREE.BoxGeometry(2.06,.8,.025);gp.rotateX(-.13);gp.translate(0,.47,.43);B.G('grille',gp);
-    const fr=new THREE.BoxGeometry(2.16,.06,.05);for(const yy of[.06,.87]){const q=fr.clone();q.rotateX(-.13);q.translate(0,yy,.49-yy*.13);B.G('hou',q)}}
+    const eg=new THREE.ExtrudeGeometry(pr,{depth:2.3,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:2});eg.translate(0,0,-1.15);eg.rotateY(-Math.PI/2);BF.G('turf',eg);
+    const gp=new THREE.BoxGeometry(2.06,.8,.025);gp.rotateX(-.13);gp.translate(0,.47,.43);BF.G('grille',gp);
+    const fr=new THREE.BoxGeometry(2.16,.06,.05);for(const yy of[.06,.87]){const q=fr.clone();q.rotateX(-.13);q.translate(0,yy,.49-yy*.13);BF.G('hou',q)}}
   const metal=new THREE.MeshBasicMaterial({color:dark?0x2a3036:0x4a535b}),cap=new THREE.MeshBasicMaterial({color:dark?0x5b646c:0x8a949c}),pip=new THREE.MeshBasicMaterial({color:dark?0x1c2226:0x353d43});
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
   if(heads.length){
@@ -2508,12 +2582,11 @@ function buildHardware(root,dark){
     pipes.forEach(([x0,x1,z0,z1,y,r],i)=>{const dx=x1-x0,dz=z1-z0,L2=Math.hypot(dx,dz);q.setFromUnitVectors(up,new THREE.Vector3(dx/L2,0,dz/L2));m4.compose(ps.set((x0+x1)/2,y+.02,(z0+z1)/2),q,sc.set(r,L2,r));ip.setMatrixAt(i,m4)});
     ip.renderOrder=2;root.add(ip);
   }
-  // beton fondasi air mancur (bisa dipijak saat perawatan), terendam air setinggi P.waterLevel
-  if(slab.length>=3){const h=hwHull(slab),cx=h.reduce((a,p)=>a+p[0],0)/h.length,cz=h.reduce((a,p)=>a+p[1],0)/h.length,sh=new THREE.Shape();
-    const off=2.6;h.forEach(([x,z],i)=>{const n=h.length,a=h[(i-1+n)%n],b=h[(i+1)%n];let nx=(b[1]-a[1]),nz=-(b[0]-a[0]);const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;if(nx*(x-cx)+nz*(z-cz)<0){nx=-nx;nz=-nz}const X=x+nx*off,Z=z+nz*off;i?sh.lineTo(X,-Z):sh.moveTo(X,-Z)});
-    const sg=new THREE.ExtrudeGeometry(sh,{depth:6-WL,bevelEnabled:false});sg.rotateX(-Math.PI/2);sg.translate(0,-6+.008,0);const MT0=hwMats(dark);const sm=new THREE.Mesh(sg,MT0.con);sm.renderOrder=0;root.add(sm)}
+  // platform grating tersembunyi (menggantikan beton fondasi)
+  if(slab.length)buildPlatform(HG,root0,slab,dark);
   buildMovers(root,dark);updMovers();
   const MT=hwMats(dark);for(const[k,list]of Object.entries(B.parts)){if(!list.length)continue;const mesh=new THREE.Mesh(hwMerge(list),MT[k]);mesh.renderOrder=0;root.add(mesh)}
+  for(const[k,list]of Object.entries(BF.parts)){if(!list.length)continue;const mesh=new THREE.Mesh(hwMerge(list),MT[k]);mesh.renderOrder=0;FG.add(mesh)}
   HWL=null;
   if(L.length){const dg=new THREE.CircleGeometry(1,18),rg=new THREE.RingGeometry(.62,1.18,24);dg.rotateX(-Math.PI/2);rg.rotateX(-Math.PI/2);
     if(!HW_LED){HW_LED=hwLedTex(0);HW_RING=hwLedTex(1)}
@@ -2533,7 +2606,7 @@ function buildLampLight(){const n=LGL.length;LT.n=n;if(!n){LT.own=null;return}
   LGL.forEach((L,i)=>{LT.ni[i]=L.ni;LT.ay[i]=1;const z=NOZ[L.ni],g=z&&P.groups[z.gi];LT.k[i]=(g&&(BEAM[g.hw]||(g.type==='mist'?1.4:g.type==='fan'?9:g.type==='bloom'||g.type==='dome'?6:0)))||40;const c=cnt[L.ni];LT.pw[i]=Math.pow(c,.3)/c*Math.min(1.6,Math.max(.7,(L.r/.08)));const mi=g&&(g.type==='mist'||g.hw==='mist');if(mi)LT.pw[i]*=.35;LT.nb[i]=mi?0:1;(LT.own[L.ni]||(LT.own[L.ni]=[])).push(i)})}
 function updLampLight(){const n=LT.n;if(!n)return;const cell=LT.cell,CS=LT.CS;cell.clear();
   for(let i=0;i<n;i++){const L=LGL[i],z=NOZ[L.ni];if(!z){LT.r[i]=LT.g[i]=LT.b[i]=0;continue}
-    const q=L.m?(L.m.rp||L.m.p):L.p;LT.x[i]=q[0];LT.y[i]=q[1];LT.z[i]=q[2];if(L.m&&L.m.ax){LT.ax[i]=L.m.ax[0];LT.ay[i]=L.m.ax[1];LT.az[i]=L.m.ax[2]}
+    const q=L.m?(L.m.rp||L.m.p):L.p;LT.x[i]=q[0];LT.y[i]=q[1]+(L.m&&L.m.rp?0:platOff());LT.z[i]=q[2];if(L.m&&L.m.ax){LT.ax[i]=L.m.ax[0];LT.ay[i]=L.m.ax[1];LT.az[i]=L.m.ax[2]}
     const li=z.li||0,c=lin(z.col),w=li*LT.pw[i];LT.r[i]=c[0]*w;LT.g[i]=c[1]*w;LT.b[i]=c[2]*w;
     if(li>.01&&LT.nb[i]){const key=Math.floor(q[0]/CS)*4096+Math.floor(q[2]/CS);let a=cell.get(key);if(!a)cell.set(key,a=[]);a.push(i)}}}
 const LTo=[0,0,0];
@@ -2553,7 +2626,7 @@ function updLampGlow(){if(!LG)return;LG.visible=false;return;const A=LG.geometry
 function updLamps(){updLampGlow();if(!HWL)return;if(!hwCol)hwCol=new THREE.Color();for(const{im,list}of HWL){for(let i=0;i<list.length;i++){const z=NOZ[list[i][4]];if(!z){continue}const c=lin(z.col),on=z.li||0,off=envMode==='gelap'?.1:.75;
   if(on>.01)hwCol.setRGB(Math.min(1,c[0]*on*2.4+.35*on),Math.min(1,c[1]*on*2.4+.35*on),Math.min(1,c[2]*on*2.4+.35*on));else hwCol.setRGB(off,off,off);im.setColorAt(i,hwCol)}if(im.instanceColor)im.instanceColor.needsUpdate=true}}
 // pompa kering (air di bawah lubang hisap): tidak menyembur, berasap, dan meraung
-function hwDry(g){return !!(g&&g.hw&&P.showNoz!==false&&HW_INTAKE[g.hw]!=null&&WLv()<HW_INTAKE[g.hw])}
+function hwDry(g){if(!(g&&g.hw&&P.showNoz!==false)||FIXHW2.has(g.hw))return false;if(platLow())return true;return HW_INTAKE[g.hw]!=null&&(-deckNow())<HW_INTAKE[g.hw]}
 
 function buildGlow(){
   const n=Math.max(1,NOZ.length*2),geo=new THREE.BufferGeometry();
@@ -2624,6 +2697,8 @@ function setEnv(m){envMode=dayMode?'siang':m;if(!R3.ready)return;
   else{scene.background=m==='gelap'?bgDark:bgCity;cityObj.visible=starObj.visible=m!=='gelap';if(hemi){hemi.intensity=m==='gelap'?.45:.7;sun.intensity=m==='gelap'?.3:.45;sun.position.set(-40,60,80)}
     matP.blending=THREE.AdditiveBlending;matR.uniforms.uOp.value=.26;if(bloomPass)bloomPass.strength=.42}
   matP.needsUpdate=true;buildBasin();buildDecor()}
+function platSet(k,v){P.plat=Object.assign(platCfg(),{[k]:v});syncPlatUI();commit()}
+function syncPlatUI(){const c=platCfg(),e=id=>document.getElementById(id);if(e('platSel'))e('platSel').value=c.pos;if(e('platPos'))e('platPos').value=c.pos;if(e('platSpd'))e('platSpd').value=c.spd;if(e('platFollow'))e('platFollow').checked=c.follow;if(e('platAuto'))e('platAuto').checked=c.auto}
 function setDay(on,save){dayMode=!!on;$('#tDay').setAttribute('aria-pressed',dayMode);$('#tNight').setAttribute('aria-pressed',!dayMode);setEnv($('#env').value);if(save)try{localStorage.setItem('airmancur.day',dayMode?'1':'0')}catch(_){}}
 function updOffChip(){const el=document.getElementById('offChip');if(!el||!P)return;const NM={w:'air',m:'gerak',l:'lampu'},VN={optimum:'Optimum Show',endora:'Endora'},parts=[];
   if(P.sysMode&&P.sysMode!=='all')parts.push('hanya '+VN[P.sysMode]+' yang menyala');
@@ -2644,7 +2719,7 @@ function resize3D(){
   matG.uniforms.uScale.value=sc;for(const m of[matP,matR,matB]){m.uniforms.uPx.value=sc;m.uniforms.uRes.value.set(w*pr,h*pr)}
 }
 function render3D(dt,vis){
-  updMovers(dt);updIslandLights(dt);emit(dt);stepP(dt);if(!vis)return;if(cityObj&&P.basin&&P.basin.env==='tmii')cityObj.visible=false;
+  updPlat(dt);if(platLow())for(const z of NOZ){const g=P.groups[z.gi];if(g&&g.hw&&!FIXHW2.has(g.hw)&&g.type!=='screen'){z.li=0;z.a=0}}updMovers(dt);updIslandLights(dt);emit(dt);stepP(dt);if(!vis)return;if(cityObj&&P.basin&&P.basin.env==='tmii')cityObj.visible=false;
   markAttrs(pGeo,[['ipos',3],['ivel',3],['icol',3],['isize',1],['ialpha',1]],hwm);
   const tm=(performance.now()-T0)/1000;matR.uniforms.uTime.value=tm;
   updGlow();updLamps();updBeams();updScreens(tm);updDecor();updDrones(dt);camKeys(dt);if(!FPV)controls.update();
@@ -3503,10 +3578,10 @@ async function importFile(f){
 }
 
 /* ---------- tampilan & kontrol ---------- */
-function switchMode(m){ui.mode=m;$('#stage').classList.toggle('planmode',m==='plan');$('#v3d').setAttribute('aria-pressed',m==='3d');$('#v2d').setAttribute('aria-pressed',m==='plan');for(const k of['#cam','#quality','#env'])$(k).style.display=m==='plan'?'none':'';for(const k of['#tDay','#wlVal'])$(k).parentElement.style.display=m==='plan'?'none':'';if(m==='plan')sizePlan();if(typeof renderSelTools==='function'&&P)renderSelTools()}
+function switchMode(m){ui.mode=m;$('#stage').classList.toggle('planmode',m==='plan');$('#v3d').setAttribute('aria-pressed',m==='3d');$('#v2d').setAttribute('aria-pressed',m==='plan');for(const k of['#cam','#quality','#env','#platSel'])$(k).style.display=m==='plan'?'none':'';for(const k of['#tDay','#wlVal'])$(k).parentElement.style.display=m==='plan'?'none':'';if(m==='plan')sizePlan();if(typeof renderSelTools==='function'&&P)renderSelTools()}
 $('#v3d').onclick=()=>switchMode('3d');$('#v2d').onclick=()=>switchMode('plan');
 $('#tDay').onclick=()=>setDay(true,true);$('#tNight').onclick=()=>setDay(false,true);$('#wlDn').onclick=()=>stepWL(-.1);$('#wlUp').onclick=()=>stepWL(.1);
-$('#cam').onchange=e=>setCam(e.target.value);$('#env').onchange=e=>{setEnv(e.target.value);try{localStorage.setItem('airmancur.env',e.target.value)}catch(_){}};$('#quality').onchange=e=>setQuality(e.target.value);
+$('#cam').onchange=e=>setCam(e.target.value);$('#platSel').onchange=e=>platSet('pos',e.target.value);$('#platPos').onchange=e=>platSet('pos',e.target.value);$('#platSpd').onchange=e=>platSet('spd',e.target.value);$('#platFollow').onchange=e=>{platSet('follow',e.target.checked);if(R3.ready)buildBasin()};$('#platAuto').onchange=e=>platSet('auto',e.target.checked);$('#env').onchange=e=>{setEnv(e.target.value);try{localStorage.setItem('airmancur.env',e.target.value)}catch(_){}};$('#quality').onchange=e=>setQuality(e.target.value);
 $('#btnPlay').onclick=()=>{ensureCtx();playing?pause():play()};
 $('#btnStart').onclick=()=>seek(0);
 addEventListener('keydown',e=>{
@@ -3528,7 +3603,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&!$('#projModal').hidden)closeProj();
   else if(e.key==='Home')seek(0);
 });
-function rebuild(){try{showWL();updOffChip()}catch(_){}
+function rebuild(){try{showWL();updOffChip();syncPlatUI()}catch(_){}
   {const iw=document.getElementById('islWrap');if(iw){const has=Array.isArray(P.basin.islands)&&P.basin.islands.length>0;iw.hidden=!has;if(has){const c=islCfg();$('#islMode').innerHTML=opt(ISL_MODE,c.mode);$('#islPat').innerHTML=opt(ISL_PAT,c.pat);$('#islBr').value=Math.round(c.br*100);$('#islBrV').textContent=Math.round(c.br*100)+'%'}}}
   {const w=document.getElementById('sysWrap');if(w){const has=P.groups.some(g=>g.sys);w.hidden=!has;document.getElementById('sysMode').value=P.sysMode||'all';const ow=document.getElementById('sysOffWrap');if(ow){ow.hidden=!has;if(P.sysOff&&Object.values(P.sysOff).some(q=>q&&(q.w||q.m||q.l)))ow.open=true;ow.querySelectorAll('[data-voff]').forEach(el=>{const[v,k]=el.dataset.voff.split(':');el.checked=!!(P.sysOff&&P.sysOff[v]&&P.sysOff[v][k])})}}const w2=document.getElementById('sfxWrap');if(w2){w2.hidden=!P.groups.some(g=>g.type==='shooter');document.getElementById('sfxOn').checked=P.sfx!==false}const nz=document.getElementById('nozOn');if(nz)nz.checked=P.showNoz!==false}
   if(typeof renderLyr==='function')renderLyr();
