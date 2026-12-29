@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.13.0",
+  "version": "5.13.1",
   "minShell": "4.0.0",
   "date": "2026-12-29",
-  "label": "Drone: bulan 6:41–8:14, bintang 9:15 & 9:50 (kilat putih ikut beat), matahari 11:12–11:18; after show tampil di timeline",
+  "label": "Drone: bulan/matahari muncul bertahap dari bawah + awan banyak; bintang kedua bergantian; kapal 18:03.0 lebih besar; kembang api 3D; pohon simetris; keong, tmii & tulisan after show rapi tanpa bolong",
   "files": {
     "index.html": {
-      "sha256": "6934ab5dc80f705260e3eae395d68e7782117f6bef01f534cf7356e102b1863b",
-      "bytes": 2361026
+      "sha256": "161bf18a8bf839d3c95c06a170e0d5bf819e3ca3af27fd77c002aefdcb447651",
+      "bytes": 2362077
     }
   }
 }
