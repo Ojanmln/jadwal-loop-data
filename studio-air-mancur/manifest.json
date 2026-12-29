@@ -1,13 +1,13 @@
 {
- "app": "studio-air-mancur",
- "version": "5.10.0",
- "minShell": "4.0.0",
- "date": "2026-12-29",
- "label": "Rekam video MP4 (H.264) resolusi tertinggi s.d. 4K, dirender frame-per-frame sehingga selalu mulus; tombol Buka proyek (Ctrl+O); pusat drone di tengah air mancur; lampu bollard & LED tepi danau menyala ikut aturan LED pulau; cahaya malam realistis",
- "files": {
-  "index.html": {
-   "sha256": "370ab3767eb532df7a0beacbaf320b303246ef21a728e13d234bcdd77d59b8fa",
-   "bytes": 2294417
+  "app": "studio-air-mancur",
+  "version": "5.11.0",
+  "minShell": "4.0.0",
+  "date": "2026-12-29",
+  "label": "Rekam bagian mana saja (mulai dari playhead sampai Stop); giant jet & chasing Guangdong setinggi 3D oarsman ring",
+  "files": {
+    "index.html": {
+      "sha256": "cd64d769b9ff228f03042d2efff03edaf69e16b629d91741204853e514f3c648",
+      "bytes": 2295750
+    }
   }
- }
 }
