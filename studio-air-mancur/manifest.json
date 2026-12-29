@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.8.0",
+ "version": "5.8.1",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Kamera jalan kaki orang pertama + kontrol WASD di semua kamera; ikon urungkan/ulangi/hapus; Menara Saujana & Amfiteater Panggung Budaya dibangun ulang dari foto",
+ "label": "Mist sprayer tidak lagi silau: kabut tipis yang menembus cahaya; sinar & titik lensa proyektor diredupkan",
  "files": {
   "index.html": {
-   "sha256": "742b1049c883691c3907849ef4cb063b206b749c8154a7ce398a1758b4b302f1",
-   "bytes": 2220317
+   "sha256": "333a8351330af034de38715eb455e3b8d691b9b7372837cce1c12537020a80aa",
+   "bytes": 2220459
   }
  }
 }

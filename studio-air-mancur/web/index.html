@@ -358,7 +358,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.8.0';
+const APP_VERSION='5.8.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1573,7 +1573,7 @@ void main(){
  else{float e=fb(vec2(uv.x*10.0,uTime*1.2))*0.1;m=smoothstep(uH+e,uH+e-0.07,uv.y)*smoothstep(0.0,0.05,uv.x)*smoothstep(1.0,0.95,uv.x);}
  float d=fb(vec2(uv.x*46.0,uv.y*2.5-uTime*2.6))*0.65+fb(vec2(uv.x*9.0,uv.y*1.6-uTime*1.1))*0.6;d=clamp(d,0.0,1.0);
  vec3 base=uCol*(0.05+0.22*d)*(1.25-uv.y);
- vec3 img=texture2D(uTex,uv).rgb*uHas*(0.5+0.75*d);
+ vec3 img=texture2D(uTex,uv).rgb*uHas*(0.32+0.48*d);
  gl_FragColor=vec4((base+img)*m,1.0);
 #include <colorspace_fragment>
 }`;
@@ -1593,6 +1593,7 @@ function spawn(x,y,z,vx,vy,vz,c,size,life,kind){
 }
 function kill(i){Pl[i]=0;Ps[i]=0;Pa[i]=0;FS[ftop++]=i}
 const FIRE=[[1,.85,.45],[1,.42,.08],[.55,.08,.02]];
+let MIST_K=.08;
 function stepP(dt){
   const LIT=envMode!=='siang'&&LT.n>0&&LT.own&&P.showNoz!==false;if(LIT)updLampLight();
   const dr=Math.exp(-.08*dt),dm=Math.exp(-1.3*dt),dfi=Math.exp(-1.6*dt),ds=Math.exp(-1.1*dt);let last=-1;
@@ -1601,7 +1602,8 @@ function stepP(dt){
     const j=i*3,k=Pk[i],f=age/Pl[i];
     if(Pe[i]>=0&&Pe[i]*3<NLC.length&&k!==2&&k!==4&&k!==5){const e=Pe[i]*3,m=Pm[i];
       if(LIT&&LT.own[Pe[i]]&&k!==7){lampLightAt(Pp[j],Pp[j+1],Pp[j+2],Pe[i],LTo);Pc[j]=(LTo[0]+.01)*m;Pc[j+1]=(LTo[1]+.01)*m;Pc[j+2]=(LTo[2]+.01)*m}
-      else{Pc[j]=NLC[e]*m;Pc[j+1]=NLC[e+1]*m;Pc[j+2]=NLC[e+2]*m}}
+      else{Pc[j]=NLC[e]*m;Pc[j+1]=NLC[e+1]*m;Pc[j+2]=NLC[e+2]*m}
+      if(k===1){const mk=MIST_K;Pc[j]=Math.min(Pc[j]*mk,.2);Pc[j+1]=Math.min(Pc[j+1]*mk,.2);Pc[j+2]=Math.min(Pc[j+2]*mk,.2)}}
     if(k===7){Pv[j]*=dm;Pv[j+2]*=dm;Pv[j+1]=Pv[j+1]*dm+.4*dt;Ps[i]=Pb[i]*(1+f*4);Pa[i]=.13*(1-f)*Math.min(1,f*6)}
     if(k===6){const w2=Pw[i]*Pw[i];Pv[j]-=w2*(Pp[j]-Pcx[i])*dt;Pv[j+2]-=w2*(Pp[j+2]-Pcz[i])*dt;Pv[j+1]-=G*dt;Pa[i]=.5;Pp[j]+=Pv[j]*dt;Pp[j+1]+=Pv[j+1]*dt;Pp[j+2]+=Pv[j+2]*dt;if(Pp[j+1]<Pb[i]&&Pv[j+1]<0){kill(i);continue}last=i;continue}
     if(k===0||k===3){Pv[j+1]-=G*dt;Pv[j]*=dr;Pv[j+2]*=dr;Pa[i]=k===3?.28*(1-f):.45}
@@ -2016,10 +2018,10 @@ function updBeam(s,g,tm){const b=s.beam;if(!b)return;const pj=P.groups.find(q=>q
   s.mesh.updateMatrixWorld();if(!pbV[0])for(let i=0;i<4;i++)pbV[i]=new THREE.Vector3();
   const W=(u,v,o)=>o.set(u-.5,v,0).applyMatrix4(s.mesh.matrixWorld);
   const gl=b.userData.glow,av=b.userData.avg;if(gl){if((av.n++%8)===0){try{av.cx.drawImage(s.cv,0,0,6,6);const d=av.cx.getImageData(0,0,6,6).data;let r=0,g2=0,bb=0;for(let i=0;i<d.length;i+=4){r+=d[i];g2+=d[i+1];bb+=d[i+2]}const m=Math.max(r,g2,bb,1);av.c=[.35+.65*r/m,.35+.65*g2/m,.35+.65*bb/m]}catch(_){}}
-    gl.visible=true;gl.position.set(pz.x+Math.sin(yaw)*.78,ly,pz.z+Math.cos(yaw)*.78);const sc=envMode==='gelap'?4.2:3.4;gl.scale.set(sc,sc,1);gl.material.color.setRGB(av.c[0]*1.3,av.c[1]*1.3,av.c[2]*1.3)}
+    gl.visible=true;gl.position.set(pz.x+Math.sin(yaw)*.78,ly,pz.z+Math.cos(yaw)*.78);const sc=envMode==='gelap'?2.4:2;gl.scale.set(sc,sc,1);gl.material.color.setRGB(av.c[0]*.75,av.c[1]*.75,av.c[2]*.75)}
   const pos=b.geometry.attributes.position.array,bn=b.geometry.attributes.bnum.array,n=pos.length/9;
   for(let k=0;k<n;k++){pos[k*9]=ax;pos[k*9+1]=ly;pos[k*9+2]=az;W(bn[k*9+3],bn[k*9+4],pbV[0]);W(bn[k*9+6],bn[k*9+7],pbV[1]);pos.set([pbV[0].x,pbV[0].y,pbV[0].z,pbV[1].x,pbV[1].y,pbV[1].z],k*9+3)}
-  b.geometry.attributes.position.needsUpdate=true;const u=b.material.uniforms;u.uH.value=s.mat.uniforms.uH.value;u.uFan.value=s.mat.uniforms.uFan.value;u.uTime.value=tm;u.uK.value=envMode==='gelap'?.16:.12}
+  b.geometry.attributes.position.needsUpdate=true;const u=b.material.uniforms;u.uH.value=s.mat.uniforms.uH.value;u.uFan.value=s.mat.uniforms.uFan.value;u.uTime.value=tm;u.uK.value=envMode==='gelap'?.055:.045}
 function buildScreens(){
   for(const s of SCR){scene.remove(s.mesh);s.tex.dispose();s.mat.dispose();if(s.beam){scene.remove(s.beam);if(s.beam.userData.glow)scene.remove(s.beam.userData.glow);s.beam.geometry.dispose();s.beam.material.dispose()}}SCR=[];
   for(const z of NOZ){const g=P.groups[z.gi];if(g.type!=='screen')continue;
