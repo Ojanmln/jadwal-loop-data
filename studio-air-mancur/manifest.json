@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.9.3",
+ "version": "5.9.4",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Kamera jalan kaki dirombak: kunci mouse ala game FPS (arah normal), gerak halus dengan percepatan & gravitasi, Spasi untuk lompat, pijakan di-cache supaya ringan",
+ "label": "Platform: grill besi berlubang tembus pandang, bentuk halus mengikuti layout (tidak bertangga), tidak menabrak pulau besar maupun kecil",
  "files": {
   "index.html": {
-   "sha256": "8e3e66f4a9ad149db3386509dd16d4716ece5df13f5f980138c0cccb8b6741df",
-   "bytes": 2239284
+   "sha256": "047c7e029e01f10d9f17d9a20459605f2289278d5fb779b83a7b681ccdcf9517",
+   "bytes": 2246358
   }
  }
 }

@@ -359,7 +359,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.9.3';
+const APP_VERSION='5.9.4';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2312,33 +2312,76 @@ function platTables(pts){const n=pts.length,par=[...Array(n).keys()],f=i=>par[i]
 function platClip(poly,ox,oz,dx,dz){let t0=-1e9,t1=1e9;const n=poly.length;let s=0;for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];s+=a[0]*b[1]-b[0]*a[1]}const sg=s>0?1:-1;
   for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n],ex=b[0]-a[0],ez=b[1]-a[1],nx=-ez*sg,nz=ex*sg,den=nx*dx+nz*dz,num=nx*(ox-a[0])+nz*(oz-a[1]);
     if(Math.abs(den)<1e-9){if(num<0)return null;continue}const t=-num/den;if(den>0)t0=Math.max(t0,t);else t1=Math.min(t1,t)}return t1>t0?[t0,t1]:null}
-function buildPlatform(HG,root,pts,dark){const tabs=platTables(pts),d0=PLAT.d0,MT=hwMats(dark),B=hwBuilder();PLAT.lifts=[];
-  const gm=new THREE.MeshStandardMaterial({map:hwGrateTex(),color:dark?0x8c8c8c:0xffffff,metalness:.55,roughness:.55});
-  let big=null;for(const T of tabs){if(!big||T.area>big.area)big=T;T.off=1.6;
-    // deck = modul grating persegi (6 x 2,4 m) sejajar sumbu meja, seperti modul platform World of Color; modul dipasang bila menyentuh area perangkat
-    {const MU=6,MV=2.4,ins=(x,z)=>!!platClip(T.poly,x,z,1,0)&&(()=>{const r=platClip(T.poly,x,z,1,0);return r[0]<=0&&r[1]>=0})(),mods=[],yo=d0-.06+tabs.indexOf(T)*.004,yw=-Math.atan2(T.uz,T.ux);
-      for(let u=Math.floor(T.u0/MU)*MU;u<T.u1;u+=MU)for(let v=Math.floor(T.v0/MV)*MV;v<T.v1;v+=MV){let hit=0;for(const[a2,b2]of[[.5,.5],[.1,.1],[.9,.1],[.1,.9],[.9,.9]]){const uu=u+MU*a2,vv=v+MV*b2,x=T.cx+T.ux*uu-T.uz*vv,z=T.cz+T.uz*uu+T.ux*vv;if(ins(x,z))hit++}
-        if(hit<2)continue;const uc=u+MU/2,vc=v+MV/2,x=T.cx+T.ux*uc-T.uz*vc,z=T.cz+T.uz*uc+T.ux*vc,g=new THREE.BoxGeometry(MU-.06,.06,MV-.06);
-        const uvA=g.attributes.uv;for(let i=0;i<uvA.count;i++)uvA.setXY(i,uvA.getX(i)*MU,uvA.getY(i)*MV);g.rotateY(yw);g.translate(x,yo+.03,z);mods.push(g);
-        B.T('stl',[x+T.ux*(-MU/2),d0-.12,z+T.uz*(-MU/2)],[x+T.ux*(MU/2),d0-.12,z+T.uz*(MU/2)],.05,4)}
-      if(mods.length){const dk=new THREE.Mesh(hwMerge(mods),gm);dk.renderOrder=0;HG.add(dk)}}
-    // rangka: balok keliling + balok melintang tiap 3 m (dua arah)
-    const n=T.poly.length;for(let i=0;i<n;i++){const a=T.poly[i],b=T.poly[(i+1)%n];B.T('stl',[a[0],d0-.3,a[1]],[b[0],d0-.3,b[1]],.17,4)}
-    for(const[dx,dz,ox,oz,lo,hi]of[[T.ux,T.uz,-T.uz,T.ux,T.v0,T.v1],[-T.uz,T.ux,T.ux,T.uz,T.u0,T.u1]])for(let k=Math.ceil(lo/3)*3;k<=hi;k+=3){const px=T.cx+ox*k,pz=T.cz+oz*k,r=platClip(T.poly,px,pz,dx,dz);if(!r)continue;
-      B.T('stl',[px+dx*r[0],d0-.22,pz+dz*r[0]],[px+dx*r[1],d0-.22,pz+dz*r[1]],.08,4)}
-    // tangki apung: biru besar memanjang tiap ~5 m melintang, hitam kecil di sela
-    const L=T.u1-T.u0,W=T.v1-T.v0;for(let k=T.v0+2.2;k<=T.v1-1.8;k+=5){const px=T.cx-T.uz*k,pz=T.cz+T.ux*k,r=platClip(T.poly,px,pz,T.ux,T.uz);if(!r||r[1]-r[0]<3)continue;
-      const a=r[0]+1,b=r[1]-1;B.T('tankB',[px+T.ux*a,d0-1.25,pz+T.uz*a],[px+T.ux*b,d0-1.25,pz+T.uz*b],.72,14).S('tankB',.72,px+T.ux*a,d0-1.25,pz+T.uz*a).S('tankB',.72,px+T.ux*b,d0-1.25,pz+T.uz*b);
-      for(let u=a+2;u<b-1;u+=6){const qx=px+T.ux*u-T.uz*2.5,qz=pz+T.uz*u+T.ux*2.5;if(platClip(T.poly,qx,qz,T.ux,T.uz))B.C('tankK',.4,.4,1.1,d0-1.55,qx,qz,12)}}
-    if(W<4.4){const a=T.u0+1,b=T.u1-1;if(b>a)B.T('tankB',[T.cx+T.ux*a,d0-1.1,T.cz+T.uz*a],[T.cx+T.ux*b,d0-1.1,T.cz+T.uz*b],.55,12)}
-    // 4 scissor lift per meja (2 searah memanjang, 2 melintang), dipasang di bawah deck
-    const fu=Math.min(L*.3,Math.max(1.5,L/2-2)),fv=Math.min(W*.28,Math.max(.8,W/2-1.6));
-    for(const[su,sv,rot]of[[-1,0,0],[1,0,0],[0,-1,1],[0,1,1]]){const u=su*fu,v=sv*fv,x=T.cx+T.ux*u-T.uz*v,z=T.cz+T.uz*u+T.ux*v,ang=Math.atan2(T.uz,T.ux)+(rot?Math.PI/2:0);
-      PLAT.lifts.push({x,z,ang,b:Math.min(2.6,Math.max(1.4,(rot?W:L)*.22))});B.X('stl',2.4,.12,1.6,x,d0-.5,z,-ang)}}
-  // Submersible Utility Bay di meja terbesar: kotak kedap, atasnya rata deck dengan palka
-  if(big){const yw=-Math.atan2(big.uz,big.ux);B.at(big.cx,d0,big.cz,yw).X('stl',6,2.4,3.2,0,-1.25,0).X('blk',1.1,.05,1.1,1.6,.0,0).C('ssd',.38,.38,.12,.02,1.6,0,16).X('tankK',5.6,.04,2.8,-.6,-.03,0);B.world()}
+// pulau (besar & kecil) yang tidak boleh ditabrak platform
+function islandHit(x,z,m){const b=P.basin||{};const isl=b.islands;if(Array.isArray(isl))for(const r of isl){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of r){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<z0)z0=p[1];if(p[1]>z1)z1=p[1]}
+    if(x<x0-m||x>x1+m||z<z0-m||z>z1+m)continue;let c=false,dm=1e9;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],q=r[j];if((a[1]>z)!=(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c;
+      const ex=q[0]-a[0],ez=q[1]-a[1],L2=ex*ex+ez*ez||1,t=clamp(((x-a[0])*ex+(z-a[1])*ez)/L2,0,1),d=Math.hypot(a[0]+ex*t-x,a[1]+ez*t-z);if(d<dm)dm=d}if(c||dm<m)return true}
+  if(Array.isArray(b.islets))for(const[ix,iz,s2,t]of b.islets){if(t===0){if(Math.abs(x-ix)<s2/2+m&&Math.abs(z-iz)<s2/2+m)return true}else if(Math.hypot(x-ix,z-iz)<s2*1.05+m)return true}return false}
+function hwGrillTex(){if(hwGrillTex.t)return hwGrillTex.t;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  // kisi besi tuang: lubang persegi ~10x12 px tiap sel 16 px (batang ±0,37 jarak) -> dari jauh tetap tampak permukaan gelap
+  x.fillStyle='#16181a';x.fillRect(0,0,128,128);x.clearRect(0,0,0,0);for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.clearRect(i*16+3,j*16+2,10,12)}
+  x.strokeStyle='rgba(70,74,78,.9)';x.lineWidth=1;for(let i=0;i<8;i++)for(let j=0;j<8;j++)x.strokeRect(i*16+2.5,j*16+1.5,11,13);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return hwGrillTex.t=t}
+// jarak bertanda ke pulau terdekat (negatif = di dalam pulau), dibatasi lim
+function islandDist(x,z,lim){const b=P.basin||{};let best=lim;const isl=b.islands;
+  if(Array.isArray(isl))for(const r of isl){if(!r._bb){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of r){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<z0)z0=p[1];if(p[1]>z1)z1=p[1]}Object.defineProperty(r,'_bb',{value:[x0,x1,z0,z1],enumerable:false})}const bb=r._bb;
+    if(x<bb[0]-best||x>bb[1]+best||z<bb[2]-best||z>bb[3]+best)continue;let c=false,dm=1e9;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],q=r[j];if((a[1]>z)!=(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c;
+      const ex=q[0]-a[0],ez=q[1]-a[1],L2=ex*ex+ez*ez||1,t=clamp(((x-a[0])*ex+(z-a[1])*ez)/L2,0,1),d=Math.hypot(a[0]+ex*t-x,a[1]+ez*t-z);if(d<dm)dm=d}const sd=c?-dm:dm;if(sd<best)best=sd}
+  if(Array.isArray(b.islets))for(const[ix,iz,s2,t]of b.islets){let d;if(t===0){const dx=Math.abs(x-ix)-s2/2,dz=Math.abs(z-iz)-s2/2;d=dx>0||dz>0?Math.hypot(Math.max(dx,0),Math.max(dz,0)):Math.max(dx,dz)}else d=Math.hypot(x-ix,z-iz)-s2*1.05;if(d<best)best=d}
+  return best}
+// platform halus mengikuti layout: medan jarak (R di sekitar tiap perangkat) dikurangi pulau, garis tepi = iso-0 (marching squares) lalu dihaluskan
+function buildPlatform(HG,root,pts,dark){const d0=PLAT.d0,MT=hwMats(dark),B=hwBuilder();PLAT.lifts=[];if(!pts.length)return[];
+  const R=1.9,GS=.4,IM=.5;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,z]of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}x0-=R+1;x1+=R+1;z0-=R+1;z1+=R+1;
+  const nx=Math.ceil((x1-x0)/GS)+1,nz=Math.ceil((z1-z0)/GS)+1,F=new Float32Array(nx*nz).fill(-9);
+  // jarak ke perangkat terdekat (hash grid)
+  const CS=4,H=new Map();for(const p of pts){const k=Math.floor(p[0]/CS)+','+Math.floor(p[1]/CS);(H.get(k)||H.set(k,[]).get(k)).push(p)}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*GS,z=z0+j*GS,cx=Math.floor(x/CS),cz=Math.floor(z/CS);let dm=9;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=H.get((cx+a)+','+(cz+b));if(L)for(const p of L){const d=Math.hypot(p[0]-x,p[1]-z);if(d<dm)dm=d}}
+    let f=R-dm;if(f>-1)f=Math.min(f,islandDist(x,z,4)-IM);F[j*nx+i]=f}
+  // tutup lubang kecil & haluskan medan (rata-rata 3x3, 2 kali)
+  for(let it=0;it<2;it++){const G=F.slice();for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){let s=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)s+=G[(j+b)*nx+i+a];F[j*nx+i]=Math.min(s/9,G[j*nx+i]+.35)}}
+  const fAt=(x,z)=>{const i=clamp(Math.round((x-x0)/GS),0,nx-1),j=clamp(Math.round((z-z0)/GS),0,nz-1);return F[j*nx+i]};
+  // marching squares -> segmen -> loop
+  const segs=[],P2=(i,j)=>[x0+i*GS,z0+j*GS],lerp=(a,fa,b,fb)=>{const t=fa/(fa-fb);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
+  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const f0=F[j*nx+i],f1=F[j*nx+i+1],f2=F[(j+1)*nx+i+1],f3=F[(j+1)*nx+i];const c=(f0>0?1:0)|(f1>0?2:0)|(f2>0?4:0)|(f3>0?8:0);if(c===0||c===15)continue;
+    const A=P2(i,j),Bp=P2(i+1,j),C=P2(i+1,j+1),D=P2(i,j+1),e0=()=>lerp(A,f0,Bp,f1),e1=()=>lerp(Bp,f1,C,f2),e2=()=>lerp(C,f2,D,f3),e3=()=>lerp(D,f3,A,f0);
+    const T={1:[[e3,e0]],2:[[e0,e1]],3:[[e3,e1]],4:[[e1,e2]],5:[[e3,e0],[e1,e2]],6:[[e0,e2]],7:[[e3,e2]],8:[[e2,e3]],9:[[e2,e0]],10:[[e0,e1],[e2,e3]],11:[[e2,e1]],12:[[e1,e3]],13:[[e1,e0]],14:[[e0,e3]]}[c];for(const[a,b]of T)segs.push([a(),b()])}
+  const key=p=>Math.round(p[0]*500)+','+Math.round(p[1]*500),adj=new Map();segs.forEach((sg,k)=>{for(const e of[0,1]){const kk=key(sg[e]);(adj.get(kk)||adj.set(kk,[]).get(kk)).push(k)}});
+  const used=new Uint8Array(segs.length),loops=[];for(let k=0;k<segs.length;k++){if(used[k])continue;used[k]=1;const lp=[segs[k][0],segs[k][1]];let cur=segs[k][1];
+    for(let g=0;g<20000;g++){const cand=adj.get(key(cur))||[];let nk=-1;for(const c of cand)if(!used[c]){nk=c;break}if(nk<0)break;used[nk]=1;const sg=segs[nk],nxt=key(sg[0])===key(cur)?sg[1]:sg[0];lp.push(nxt);cur=nxt}
+    if(lp.length>6)loops.push(lp)}
+  // sederhanakan (jarak min 0,3 m) & haluskan Chaikin 2x
+  const smooth=lp=>{let q=[lp[0]];for(const p of lp)if(Math.hypot(p[0]-q[q.length-1][0],p[1]-q[q.length-1][1])>.3)q.push(p);for(let it=0;it<2;it++){const o=[];for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}q=o}return q};
+  const area=lp=>{let A=0;for(let i=0;i<lp.length;i++){const a=lp[i],b=lp[(i+1)%lp.length];A+=a[0]*b[1]-b[0]*a[1]}return A/2};
+  const pip=(lp,x,z)=>{let c=false;for(let i=0,j=lp.length-1;i<lp.length;j=i++){const a=lp[i],b=lp[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+  const L2=loops.map(smooth).filter(l=>Math.abs(area(l))>2).sort((a,b)=>Math.abs(area(b))-Math.abs(area(a)));const outers=[];
+  for(const l of L2){const depth=L2.filter(o=>o!==l&&Math.abs(area(o))>Math.abs(area(l))&&pip(o,l[0][0],l[0][1])).length;if(depth%2===0)outers.push({o:l,h:[]});else{const par=outers.find(q=>pip(q.o,l[0][0],l[0][1]));if(par)par.h.push(l)}}
+  const gm=new THREE.MeshStandardMaterial({map:hwGrillTex(),color:dark?0x9a9a9a:0xffffff,metalness:.6,roughness:.5,alphaTest:.5,side:THREE.DoubleSide}),TS=.4;
+  for(const{o,h}of outers){const toS=l=>{const sh=new THREE.Shape();l.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();return sh};const sh=toS(o);for(const hl of h){const p=new THREE.Path();hl.forEach(([x,z],i)=>i?p.lineTo(x,-z):p.moveTo(x,-z));p.closePath();sh.holes.push(p)}
+    const eg=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false});eg.rotateX(-Math.PI/2);eg.translate(0,d0-.06,0);const pa=eg.attributes.position,uv=eg.attributes.uv;
+    for(let k=0;k<uv.count;k++){const x=pa.getX(k),y=pa.getY(k),z=pa.getZ(k),top=Math.abs(eg.attributes.normal.getY(k))>.5;uv.setXY(k,top?x/TS:(x+z)/TS,top?z/TS:y/TS)}
+    const dk=new THREE.Mesh(eg,gm);dk.renderOrder=0;HG.add(dk);
+    // balok tepi mengikuti garis tepi (luar & lubang)
+    for(const l of[o,...h])for(let k=0;k<l.length;k+=2){const a=l[k],b=l[(k+2)%l.length];B.T('stl',[a[0],d0-.24,a[1]],[b[0],d0-.24,b[1]],.12,4)}}
+  // sumbu utama layout (untuk balok, tangki, lift)
+  let mx=0,mz=0;for(const p of pts){mx+=p[0];mz+=p[1]}mx/=pts.length;mz/=pts.length;let sa=0,sb=0,sc=0;for(const p of pts){sa+=(p[0]-mx)**2;sb+=(p[1]-mz)**2;sc+=(p[0]-mx)*(p[1]-mz)}
+  const an=.5*Math.atan2(2*sc,sa-sb),ux=Math.cos(an),uz=Math.sin(an);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const p of pts){const u=(p[0]-mx)*ux+(p[1]-mz)*uz,v=-(p[0]-mx)*uz+(p[1]-mz)*ux;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+  u0-=R;u1+=R;v0-=R;v1+=R;const W2=(u,v)=>[mx+ux*u-uz*v,mz+uz*u+ux*v],inF=(u,v,t)=>{const[x,z]=W2(u,v);return fAt(x,z)>t};
+  const runs=(fixed,alongU,lo,hi,th,cb)=>{let st=null;for(let t=lo;t<=hi+.2;t+=.4){const ok=t<=hi&&(alongU?inF(t,fixed,th):inF(fixed,t,th));if(ok&&st==null)st=t;if(!ok&&st!=null){cb(st,t-.4);st=null}}};
+  // balok melintang tiap 3 m (dua arah) di dalam area deck
+  for(let v=Math.ceil(v0/3)*3;v<=v1;v+=3)runs(v,true,u0,u1,.15,(a,b)=>{if(b-a<.8)return;const A=W2(a,v),Bq=W2(b,v);B.T('stl',[A[0],d0-.18,A[1]],[Bq[0],d0-.18,Bq[1]],.07,4)});
+  for(let u=Math.ceil(u0/3)*3;u<=u1;u+=3)runs(u,false,v0,v1,.15,(a,b)=>{if(b-a<.8)return;const A=W2(u,a),Bq=W2(u,b);B.T('stl',[A[0],d0-.18,A[1]],[Bq[0],d0-.18,Bq[1]],.07,4)});
+  // tangki apung biru memanjang tiap 4,8 m, hanya di bagian deck yang cukup lebar
+  for(let v=Math.ceil(v0/4.8)*4.8;v<=v1;v+=4.8)runs(v,true,u0,u1,.95,(a,b)=>{a+=.6;b-=.6;if(b-a<2)return;const A=W2(a,v),Bq=W2(b,v);B.T('tankB',[A[0],d0-1.25,A[1]],[Bq[0],d0-1.25,Bq[1]],.72,14).S('tankB',.72,A[0],d0-1.25,A[1]).S('tankB',.72,Bq[0],d0-1.25,Bq[1]);
+    for(let u=a+2.5;u<b-1;u+=6)if(inF(u,v+2.4,.8)){const[qx,qz]=W2(u,v+2.4);B.C('tankK',.4,.4,1.1,d0-1.55,qx,qz,12)}});
+  // scissor lift: layout dibagi ±34 m sepanjang sumbu, tiap bagian 4 lift (2 memanjang, 2 melintang) di titik deck terdekat
+  const Lu=u1-u0,nk=Math.max(1,Math.round(Lu/34)),cand=[];for(let u=u0;u<=u1;u+=1)for(let v=v0;v<=v1;v+=1)if(inF(u,v,1.2))cand.push([u,v]);
+  const tabs=[];for(let k=0;k<nk;k++){const a=u0+Lu*k/nk,b=u0+Lu*(k+1)/nk,cu=(a+b)/2,cs=cand.filter(c=>c[0]>=a&&c[0]<b);if(!cs.length)continue;let vv0=1e9,vv1=-1e9;for(const c of cs){vv0=Math.min(vv0,c[1]);vv1=Math.max(vv1,c[1])}const cv=(vv0+vv1)/2,fu=(b-a)*.3,fv=(vv1-vv0)*.3;tabs.push({cu,cv});
+    for(const[su,sv,rot]of[[-1,0,0],[1,0,0],[0,-1,1],[0,1,1]]){const tu=cu+su*fu,tv=cv+sv*fv;let best=null,bd=1e9;for(const c of cs){const d=Math.hypot(c[0]-tu,c[1]-tv);if(d<bd){bd=d;best=c}}if(!best)continue;
+      const[x,z]=W2(best[0],best[1]),ang=an+(rot?Math.PI/2:0);PLAT.lifts.push({x,z,ang,b:rot?1.7:2.4});B.X('stl',2.4,.12,1.6,x,d0-.5,z,-ang)}}
+  // Submersible Utility Bay di titik deck terdalam dekat pusat
+  {let best=null,bs=-1e9;for(const c of cand){const[x,z]=W2(c[0],c[1]),sc2=fAt(x,z)-Math.hypot(c[0]-(u0+u1)/2,c[1]-(v0+v1)/2)*.05;if(sc2>bs){bs=sc2;best=[x,z]}}
+    if(best){B.at(best[0],d0,best[1],-an).X('stl',5.6,2.4,2.2,0,-1.32,0).X('blk',1.1,.05,1.1,1.6,-.07,0).C('ssd',.38,.38,.1,-.06,1.6,0,16);B.world()}}
   const M=hwMats(dark);for(const[k,list]of Object.entries(B.parts)){if(!list.length)continue;const mesh=new THREE.Mesh(hwMerge(list),M[k]);HG.add(mesh)}
-  // lengan scissor (instanced, diperbarui saat platform bergerak) + pelat dasar di dasar danau
   const n=PLAT.lifts.length*12;if(n){const ag=new THREE.BoxGeometry(1,1,1),im=new THREE.InstancedMesh(ag,MT.stl,n);im.frustumCulled=false;PLAT.sc=im;root.add(im);
     const bp=[];for(const l of PLAT.lifts){const g=new THREE.BoxGeometry(l.b+.8,.25,1.8);g.rotateY(-l.ang);g.translate(l.x,bedY()+.12,l.z);bp.push(g)}const bm=new THREE.Mesh(hwMerge(bp),MT.con);root.add(bm)}else PLAT.sc=null;
   PLAT.last=null;PLAT.tabs=tabs;return tabs}
