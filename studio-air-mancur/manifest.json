@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.8.3",
+ "version": "5.8.4",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Drone tidak berpendar lagi (cahaya tajam, tetap rapat); gedung hitam latar kota disembunyikan di lingkungan TMII",
+ "label": "Timeline tidak lagi terpotong di 20:00 setelah proyek dimuat ulang (batas durasi 2 jam, ikut cue terakhir)",
  "files": {
   "index.html": {
-   "sha256": "1bdad83da15a7247610244cbd6c39cba371206d8354686c26c42bd4d44156543",
-   "bytes": 2222593
+   "sha256": "53629687ecdb7bcc47847bf10305df568fd003985247f453f2e71dc59af234ff",
+   "bytes": 2222659
   }
  }
 }

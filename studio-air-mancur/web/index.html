@@ -251,7 +251,7 @@ input[type=range]{width:100%;accent-color:var(--aqua);min-height:30px}
     <h3>Tempo &amp; durasi</h3>
     <div class="g2">
       <label class="fld">Tempo (BPM)<input type="number" id="bpm" min="40" max="220" step="1"></label>
-      <label class="fld">Durasi (detik)<input type="number" id="dur" min="5" max="1200" step="1"></label>
+      <label class="fld">Durasi (detik)<input type="number" id="dur" min="5" max="7200" step="1"></label>
     </div>
     <p class="note" id="tempoNote"></p>
     <h3>Proyek</h3>
@@ -358,7 +358,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.8.3';
+const APP_VERSION='5.8.4';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -896,7 +896,7 @@ function sanitize(o){
     d.hide=Array.isArray(g.hide)?g.hide.map(n=>n|0).filter(n=>n>=0).slice(0,1000):[];return d});
   const ids=new Set(p.groups.map(g=>g.id));
   p.cues=(Array.isArray(o.cues)?o.cues:[]).filter(c=>c&&ids.has(String(c.g))).slice(0,80000).map(c=>({...(c.pm?{pm:clamp(c.pm|0,0,3),psw:clamp(+c.psw||0,-60,60),ptw:clamp(+c.ptw||0,-90,90)}:{}),...(c.li!=null&&c.li!==''?{li:clamp(+c.li,0,1)}:{}),...(c.bm!=null&&isFinite(+c.bm)?{bm:clamp(+c.bm,0,1)}:{}),...(+c.bs>0?{bs:clamp(+c.bs,0,10)}:{}),...(LFX[c.lfx]?{lfx:c.lfx}:{}),...(Array.isArray(c.ks)&&c.ks.length?{ks:[...new Set(c.ks.map(x=>x|0).filter(x=>x>=0&&x<5000))].sort((a,b)=>a-b).slice(0,5000)}:{}),...(Array.isArray(c.kf)&&c.kf.length>=3?{kf:c.kf.slice(0,60000-(c.kf.length%3)).map(x=>+x||0)}:{}),id:String(c.id||uid()),g:String(c.g),s:Math.max(0,+c.s||0),d:Math.max(.05,+c.d||1),fx:EFFECTS[c.fx]?c.fx:'hold',h:clamp(+c.h||0,0,1),sp:clamp(+c.sp||1,.125,8),cm:CMODES[c.cm]?c.cm:'solid',c:/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#46dcff',c2:/^#[0-9a-f]{6}$/i.test(c.c2)?c.c2:'#ffffff',band:BANDS[c.band]?c.band:'low',md:typeof c.md==='string'&&(MEDIA[c.md]||DSHAPES[c.md]||/^a:[a-z0-9]{1,20}$/.test(c.md))?c.md:'none',tx:typeof c.tx==='string'?c.tx.slice(0,120):''}));
-  p.bpm=clamp(+o.bpm||120,40,220);p.down=clamp(o.down|0,0,3);p.duration=clamp(+o.duration||64,5,1200);
+  p.bpm=clamp(+o.bpm||120,40,220);p.down=clamp(o.down|0,0,3);p.duration=clamp(Math.max(+o.duration||64,p.cues.reduce((m,c)=>Math.max(m,(+c.s||0)+(+c.d||0)),0)),5,7200);
   p.beats=Array.isArray(o.beats)&&o.beats.length>2?o.beats.map(Number).filter(Number.isFinite):null;
   p.song=o.song?String(o.song).slice(0,120):null;
   if(o.lyrics&&Array.isArray(o.lyrics.lines)){p.lyrics={src:String(o.lyrics.src||'text').slice(0,8),lines:o.lyrics.lines.slice(0,600).map(l=>({s:Math.max(0,+l.s||0),e:Math.max(0,+l.e||0),t:String(l.t||'').slice(0,200),w:Array.isArray(l.w)?l.w.slice(0,60).map(w=>[+w[0]||0,+w[1]||0,String(w[2]||'').slice(0,40)]):null})).filter(l=>l.t.trim())}}
@@ -3163,7 +3163,7 @@ $('#pList').addEventListener('click',e=>{const o=e.target.closest('[data-open]')
 
 function renderTempo(){$('#bpm').value=Math.round(P.bpm);$('#dur').value=Math.round(duration());const has=!!abuf;$('#bpm').disabled=$('#dur').disabled=has||!!(P.beats&&P.beats.length);$('#tempoNote').textContent=has||P.beats?'Tempo dan durasi diambil dari lagu.':'Tanpa lagu, timeline memakai grid tempo ini.'}
 $('#bpm').onchange=e=>{const v=+e.target.value;if(v>=40&&v<=220){P.bpm=v;indexCues();sizeTL();commit()}};
-$('#dur').onchange=e=>{const v=+e.target.value;if(v>=5&&v<=1200){P.duration=v;sizeTL();fitTL();commit()}};
+$('#dur').onchange=e=>{const v=+e.target.value;if(v>=5&&v<=7200){P.duration=v;sizeTL();fitTL();commit()}};
 $('#pname').onchange=e=>{P.name=e.target.value.slice(0,80);commit()};
 
 /* ---------- lagu ---------- */
