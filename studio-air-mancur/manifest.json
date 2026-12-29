@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.11.0",
+  "version": "5.11.1",
   "minShell": "4.0.0",
   "date": "2026-12-29",
-  "label": "Rekam bagian mana saja (mulai dari playhead sampai Stop); giant jet & chasing Guangdong setinggi 3D oarsman ring",
+  "label": "Rekam langsung: mulai dari playhead, show & lagu berjalan normal, dialog simpan muncul setelah Stop; video selalu sinkron dengan lagu; pilihan resolusi 1080p/1440p/4K",
   "files": {
     "index.html": {
-      "sha256": "cd64d769b9ff228f03042d2efff03edaf69e16b629d91741204853e514f3c648",
-      "bytes": 2295750
+      "sha256": "0919a6f32c84e18fa904880224885e471dcaa5c5c4cb4ee41c73e9a3d9554a3f",
+      "bytes": 2299678
     }
   }
 }

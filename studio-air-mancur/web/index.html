@@ -52,7 +52,7 @@ select:focus,select:focus-visible,button:focus:not(:focus-visible),input:focus:n
     <button class="ib play" id="btnPlay" title="Putar / jeda (Spasi)" aria-label="Putar"><svg id="icoPlay" width="18" height="18" viewBox="0 0 18 18"><path d="M5 3l10 6-10 6z" fill="currentColor"/></svg></button>
     <div class="time" id="time">0:00.0 <small>/ 1:04</small></div>
     <button class="btn" id="btnOpen" title="Buka proyek yang sudah dibuat (Ctrl+O)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Buka</button><button class="btn" id="btnProj" title="Simpan & buka proyek (Ctrl+S untuk simpan)">Proyek</button><span class="savestate" id="saveState">Belum disimpan</span>
-    <button class="btn rec" id="btnRec" title="Rekam pertunjukan sebagai video">Rekam video</button>
+    <select id="recRes" class="recres" title="Resolusi rekaman (makin tinggi makin berat)" aria-label="Resolusi rekaman"><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select><button class="btn rec" id="btnRec" title="Rekam mulai dari posisi playhead; tekan lagi untuk berhenti & menyimpan">Rekam video</button>
     <button class="btn" id="btnUpd" title="Cek pembaruan aplikasi" hidden>Pembaruan</button>
   </div>
 </header>
@@ -71,6 +71,8 @@ select:focus,select:focus-visible,button:focus:not(:focus-visible),input:focus:n
 #fpvPad .u{grid-column:2}#fpvPad .l{grid-column:1;grid-row:2}#fpvPad .d{grid-column:2;grid-row:2}#fpvPad .r{grid-column:3;grid-row:2}
 #plan{display:none;touch-action:none;cursor:grab}
 .stage.planmode #plan{display:block}
+.recres{background:#101820;color:inherit;border:1px solid #2a3a46;border-radius:10px;min-height:38px;padding:0 6px;margin-right:4px}
+.recpill .btn+.btn{margin-left:-2px}
 .recpill{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;background:rgba(10,14,20,.82);border:1px solid #5a2328;color:#fff;padding:6px 8px 6px 12px;border-radius:999px;font-size:13px}.recpill .dot{width:10px;height:10px;border-radius:50%;background:#ff3b3b;animation:recb 1s infinite}.recpill small{color:#9fb0ba}.recpill .btn{min-height:30px;padding:2px 12px}@keyframes recb{50%{opacity:.25}}
 .recov{position:fixed;inset:0;background:rgba(3,8,12,.62);display:grid;place-items:center;z-index:9999}.recbox{background:#0f1d23;border:1px solid var(--line);padding:18px 22px;border-radius:14px;min-width:360px;display:grid;gap:10px;color:#e8eef5}.recinfo{font-size:13px;color:#a9bcc6}.recbar{height:8px;background:#22343c;border-radius:4px;overflow:hidden}.recbar i{display:block;height:100%;width:0;background:var(--aqua)}
 .viewbar{position:absolute;top:10px;left:10px;right:10px;z-index:7;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
@@ -374,7 +376,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.11.0';
+const APP_VERSION='5.11.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2835,7 +2837,7 @@ function setQuality(v){
   alloc(v==='low'?36000:90000);resize3D();
 }
 function resize3D(){
-  if(!R3.ready)return;const el=$('#view3d'),w=el.clientWidth||1,h=el.clientHeight||1;
+  if(!R3.ready)return;if(LREC&&!LREC.stopping){recSize(LREC.vc.width,LREC.vc.height);return}const el=$('#view3d'),w=el.clientWidth||1,h=el.clientHeight||1;
   renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
   const pr=renderer.getPixelRatio(),sc=h*pr/(2*Math.tan(camera.fov*Math.PI/360));
   matG.uniforms.uScale.value=sc;for(const m of[matP,matR,matB]){m.uniforms.uPx.value=sc;m.uniforms.uRes.value.set(w*pr,h*pr)}
@@ -3622,44 +3624,76 @@ let OFFREC=null;
 async function recPick(maxH){for(const[w,h,codec,br]of REC_RES){if(h>maxH)continue;for(const hw of['prefer-hardware','no-preference']){try{const c={codec,width:w,height:h,bitrate:br,framerate:30,hardwareAcceleration:hw,avc:{format:'avc'}};const r=await VideoEncoder.isConfigSupported(c);if(r&&r.supported)return c}catch(_){}}}return null}
 async function recAudioCfg(){if(!abuf||!window.AudioEncoder)return null;const ch=Math.min(2,abuf.numberOfChannels),sr=abuf.sampleRate;
   for(const[codec,mx]of[['mp4a.40.2','aac'],['opus','opus']]){try{const c={codec,sampleRate:sr,numberOfChannels:ch,bitrate:192000};const r=await AudioEncoder.isConfigSupported(c);if(r&&r.supported)return{c,mx}}catch(_){}}return null}
-// rekam dari posisi playhead sampai tombol Stop ditekan (atau akhir show); tampilan tetap terlihat, kecepatan maks = waktu nyata
-async function recordMP4(){
-  const dur=duration(),FPS=30;let start=curT>=dur-.05?0:curT;let ws=null;
-  if(window.showSaveFilePicker){try{const fh=await showSaveFilePicker({suggestedName:fname()+' '+fmt0(start).replace(/:/g,'.')+'.mp4',types:[{description:'Video MP4',accept:{'video/mp4':['.mp4']}}]});ws=await fh.createWritable()}catch(e){if(e&&e.name==='AbortError'){toast('Rekam dibatalkan.');return true}ws=null}}
-  const vc=await recPick(ws?2160:1440);if(!vc){if(ws)try{await ws.abort()}catch(_){}return false}
-  if(!ws)vc.bitrate=Math.min(vc.bitrate,10e6);
-  const ac=await recAudioCfg(),target=ws?new Mp4Muxer.FileSystemWritableFileStreamTarget(ws):new Mp4Muxer.ArrayBufferTarget();
-  const mux=new Mp4Muxer.Muxer({target,fastStart:ws?false:'in-memory',firstTimestampBehavior:'offset',video:{codec:'avc',width:vc.width,height:vc.height,frameRate:FPS},audio:ac?{codec:ac.mx,sampleRate:ac.c.sampleRate,numberOfChannels:ac.c.numberOfChannels}:undefined});
-  let err=null;const ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>{err=e}});ve.configure(vc);
-  let ae=null;if(ac){ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>{err=e}});ae.configure(ac.c)}
-  const bar=document.createElement('div');bar.className='recpill';bar.innerHTML='<span class="dot"></span><b>REC</b> <span class="rt">0:00</span> <small>'+vc.width+'×'+vc.height+' · MP4</small><button class="btn" id="recStop">■ Stop</button>';document.getElementById('view3d').appendChild(bar);
-  const rt=bar.querySelector('.rt');let stop=false;bar.querySelector('#recStop').onclick=()=>{stop=true};
-  pause();if(ui.mode!=='3d')switchMode('3d');const prevPR=renderer.getPixelRatio(),q0=q;OFFREC={stop:()=>{stop=true}};q=1;$('#btnRec').classList.add('on');$('#btnRec').textContent='Stop rekam';
-  renderer.setPixelRatio(1);renderer.setSize(vc.width,vc.height,false);composer.setSize(vc.width,vc.height);camera.aspect=vc.width/vc.height;camera.updateProjectionMatrix();
-  {const sc=vc.height/(2*Math.tan(camera.fov*Math.PI/360));matG.uniforms.uScale.value=sc;for(const m of[matP,matR,matB]){m.uniforms.uPx.value=sc;m.uniforms.uRes.value.set(vc.width,vc.height)}}
-  let ok=false,f=0,aDone=0;
-  try{
-    // pemanasan 3 s sebelum titik mulai supaya air sudah tersembur penuh
-    for(let i=0;i<hwm;i++)if(Pl[i]>0)kill(i);hwm=0;for(let t=Math.max(0,start-3);t<start;t+=1/FPS){curT=t;evaluate(t,1/FPS,false);render3D(1/FPS,false)}
-    const ch=ac?ac.c.numberOfChannels:0,sr=ac?ac.c.sampleRate:0,CH=ac?[...Array(ch)].map((_,i)=>abuf.getChannelData(Math.min(i,abuf.numberOfChannels-1))):null,vol=gain?gain.gain.value:1,s0=Math.round(start*sr);
-    const audioTo=tEnd=>{if(!ae)return;const tot=Math.min(abuf.length-s0,Math.round((tEnd-start)*sr));while(aDone<tot){const n=Math.min(2048,tot-aDone);if(n<=0)break;const d=new Float32Array(n*ch);for(let c=0;c<ch;c++){const src=CH[c],o=s0+aDone;for(let i=0;i<n;i++)d[c*n+i]=(src[o+i]||0)*vol}
-      const a=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:ch,timestamp:Math.round(aDone/sr*1e6),data:d});ae.encode(a);a.close();aDone+=n}};
-    const w0=performance.now();
-    while(!stop&&!err){const t=start+f/FPS;if(t>=dur)break;curT=t;evaluate(t,1/FPS,false);render3D(1/FPS,true);
-      const fr=new VideoFrame(renderer.domElement,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(fr,{keyFrame:f%(FPS*2)===0});fr.close();audioTo(t+1/FPS);f++;
-      while(ve.encodeQueueSize>6&&!err)await new Promise(r=>setTimeout(r,1));
-      if(f%6===0){rt.textContent=fmt0(f/FPS)+'  ('+fmt0(t)+')';tlDirty=true;drawTL();$('#time').innerHTML=fmt(curT)+' <small>/ '+fmt0(dur)+'</small>'}
-      const ahead=(f/FPS)*1000-(performance.now()-w0);await new Promise(r=>setTimeout(r,ahead>2?ahead:0))}
-    if(f>0&&!err){rt.textContent='menyimpan…';await ve.flush();if(ae)await ae.flush();mux.finalize();
-      if(ws)await ws.close();else await saveFile(fname()+' '+fmt0(start).replace(/:/g,'.')+'.mp4',new Blob([target.buffer],{type:'video/mp4'}),'video/mp4');ok=true;toast('Video MP4 tersimpan: '+fmt0(start)+'–'+fmt0(start+f/FPS)+' ('+vc.width+'×'+vc.height+').')}
-    else{if(ws)try{await ws.abort()}catch(_){}toast(err?'Perekaman gagal: '+(err.message||err):'Tidak ada yang direkam.')}
-  }catch(e){if(ws)try{await ws.abort()}catch(_){}toast(e&&e.code==='declined'?'Penyimpanan video dibatalkan.':'Perekaman gagal: '+(e&&e.message||e))}
-  finally{try{ve.close()}catch(_){}try{ae&&ae.close()}catch(_){}q=q0;renderer.setPixelRatio(prevPR);OFFREC=null;resize3D();tlDirty=true;bar.remove();$('#btnRec').classList.remove('on');$('#btnRec').textContent='Rekam video'}
-  return true}
+// Rekam langsung: show diputar normal bersama lagu, yang tampil direkam. Cap waktu tiap frame = posisi lagu, jadi video selalu sinkron.
+// Data ditulis sementara ke penyimpanan lokal browser (OPFS) bila ada, kalau tidak di memori. Dialog simpan muncul setelah Stop.
+let LREC=null,LASTREC=null;
+function recPicked(){try{const v=localStorage.getItem('airmancur.recres');return v==='1440'||v==='2160'?+v:1080}catch(e){return 1080}}
+function recSize(w,h){renderer.setPixelRatio(1);renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+  const sc=h/(2*Math.tan(camera.fov*Math.PI/360));matG.uniforms.uScale.value=sc;for(const m of[matP,matR,matB]){m.uniforms.uPx.value=sc;m.uniforms.uRes.value.set(w,h)}}
+function memTarget(){const segs=[];return{segs,t:new Mp4Muxer.StreamTarget({onData:(d,pos)=>{d=new Uint8Array(d);const e=pos+d.length;let rest=[[pos,e]];
+  for(const sg of segs){const a=Math.max(pos,sg.p),b=Math.min(e,sg.p+sg.d.length);if(a<b){sg.d.set(d.subarray(a-pos,b-pos),a-sg.p);const nr=[];for(const[x,y]of rest){if(b<=x||a>=y){nr.push([x,y]);continue}if(x<a)nr.push([x,a]);if(b<y)nr.push([b,y])}rest=nr}}
+  for(const[x,y]of rest)segs.push({p:x,d:d.slice(x-pos,y-pos)})}}),blob(){segs.sort((a,b)=>a.p-b.p);return new Blob(segs.map(s=>s.d),{type:'video/mp4'})}}}
+async function liveRecStart(){
+  const dur=duration();if(curT>=dur-.05)seek(0);
+  const vc=await recPick(recPicked());if(!vc)return false;
+  const ac=await recAudioCfg();let opfs=null,ws=null,mem=null,target;
+  try{if(navigator.storage&&navigator.storage.getDirectory){const dir=await navigator.storage.getDirectory();try{await dir.removeEntry('rekaman-sementara.mp4')}catch(_){}const fh=await dir.getFileHandle('rekaman-sementara.mp4',{create:true});ws=await fh.createWritable();opfs={dir,fh};target=new Mp4Muxer.FileSystemWritableFileStreamTarget(ws)}}catch(e){opfs=null;ws=null}
+  if(!target){mem=memTarget();target=mem.t;vc.bitrate=Math.min(vc.bitrate,vc.height>1080?14e6:8e6)}
+  const mux=new Mp4Muxer.Muxer({target,fastStart:false,firstTimestampBehavior:'offset',video:{codec:'avc',width:vc.width,height:vc.height,frameRate:30},audio:ac?{codec:ac.mx,sampleRate:ac.c.sampleRate,numberOfChannels:ac.c.numberOfChannels}:undefined});
+  const R={vc,ac,mux,opfs,ws,mem,err:null,start:curT,lastT:-1,lastKey:-9,f:0,drop:0,aDone:0,stopping:false};
+  R.ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>{R.err=e}});R.ve.configure(vc);
+  if(ac){R.ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>{R.err=e}});R.ae.configure(ac.c);
+    R.ch=ac.c.numberOfChannels;R.sr=ac.c.sampleRate;R.CH=[...Array(R.ch)].map((_,i)=>abuf.getChannelData(Math.min(i,abuf.numberOfChannels-1)));R.s0=Math.round(R.start*R.sr)}
+  if(ui.mode!=='3d')switchMode('3d');
+  const bar=document.createElement('div');bar.className='recpill';bar.innerHTML='<span class="dot"></span><b>REC</b> <span class="rt">0:00</span> <small>'+vc.width+'×'+vc.height+' · MP4</small><button class="btn" id="recStop">■ Stop</button>';$('#view3d').appendChild(bar);
+  bar.querySelector('#recStop').onclick=()=>liveRecStop(true);R.bar=bar;R.rt=bar.querySelector('.rt');
+  R.pr=renderer.getPixelRatio();renderer.domElement.style.objectFit='contain';recSize(vc.width,vc.height);
+  if(!playing){// pemanasan 3 s sebelum titik mulai supaya air sudah tersembur penuh
+    for(let i=0;i<hwm;i++)if(Pl[i]>0)kill(i);hwm=0;const t0=R.start;for(let t=Math.max(0,t0-3);t<t0;t+=1/30){curT=t;evaluate(t,1/30,false);render3D(1/30,false)}curT=t0}
+  LREC=R;$('#btnRec').classList.add('on');$('#btnRec').textContent='Stop rekam';if(!playing)play();
+  toast('Merekam dari '+fmt0(R.start)+'… tekan Stop untuk berhenti & menyimpan.');return true}
+function liveRecAudio(R,tEnd){if(!R.ae)return;const tot=Math.min(abuf.length-R.s0,Math.round((tEnd-R.start)*R.sr));
+  while(R.aDone<tot){const n=Math.min(4096,tot-R.aDone);const d=new Float32Array(n*R.ch),vol=gain?gain.gain.value:1;for(let c=0;c<R.ch;c++){const src=R.CH[c],o=R.s0+R.aDone;for(let i=0;i<n;i++)d[c*n+i]=(src[o+i]||0)*vol}
+    const a=new AudioData({format:'f32-planar',sampleRate:R.sr,numberOfFrames:n,numberOfChannels:R.ch,timestamp:Math.round(R.aDone/R.sr*1e6),data:d});R.ae.encode(a);a.close();R.aDone+=n}}
+function liveRecFrame(){const R=LREC;if(!R||R.stopping||!playing)return;if(R.err){liveRecStop(false);return}
+  const t=curT-R.start;
+  if(R.lastT>=0&&(t<R.lastT-.05||t-R.lastT>1.5)){toast('Playhead dipindah — rekaman dihentikan.');liveRecStop(false);return}
+  if(R.lastT>=0&&t-R.lastT<1/30-.004)return;
+  if(R.ve.encodeQueueSize>4){R.drop++;return}// encoder sibuk: lewati frame ini supaya show tetap real-time
+  const key=t-R.lastKey>=2;const fr=new VideoFrame(renderer.domElement,{timestamp:Math.round(t*1e6),duration:33333});R.ve.encode(fr,{keyFrame:key});fr.close();if(key)R.lastKey=t;
+  R.lastT=t;R.f++;liveRecAudio(R,curT);if(R.f%10===0)R.rt.textContent=fmt0(t)}
+async function liveRecStop(gesture){const R=LREC;if(!R||R.stopping)return;R.stopping=true;
+  const name=fname()+' '+fmt0(R.start).replace(/:/g,'.')+'.mp4';
+  // dialog simpan dipanggil langsung saat tombol Stop ditekan (butuh klik pengguna)
+  let pick=null;if(gesture&&window.showSaveFilePicker){pick=showSaveFilePicker({suggestedName:name,types:[{description:'Video MP4',accept:{'video/mp4':['.mp4']}}]}).catch(e=>e)}
+  pause();const len=Math.max(0,R.lastT);
+  renderer.domElement.style.objectFit='';renderer.setPixelRatio(R.pr);resize3D();
+  R.rt.textContent='menyelesaikan…';R.bar.querySelector('#recStop').remove();
+  let file=null;
+  try{if(R.f===0)throw new Error('Tidak ada frame yang terekam');await R.ve.flush();if(R.ae)await R.ae.flush();R.mux.finalize();
+    if(R.ws){await R.ws.close();file=await R.opfs.fh.getFile()}else file=R.mem.blob()}
+  catch(e){try{R.ve.close()}catch(_){}try{R.ae&&R.ae.close()}catch(_){}R.bar.remove();LREC=null;recBtnReset();toast('Perekaman gagal: '+(e&&e.message||e));return}
+  try{R.ve.close()}catch(_){}try{R.ae&&R.ae.close()}catch(_){}R.bar.remove();LREC=null;recBtnReset();
+  LASTREC={file,name,len,res:R.vc.width+'×'+R.vc.height};
+  let fh=pick?await pick:null;if(fh instanceof Error||(fh&&fh.name==='AbortError'))fh=fh&&fh.name==='AbortError'?'batal':null;
+  if(fh==='batal'){recSavePill();return}
+  await recSaveTo(fh)}
+async function recSaveTo(fh){const L=LASTREC;if(!L)return;
+  try{if(fh&&fh.createWritable){const w=await fh.createWritable();await L.file.stream().pipeTo(w)}else await saveFile(L.name,L.file,'video/mp4');
+    toast('Video MP4 tersimpan ('+fmt0(L.len)+', '+L.res+').');LASTREC=null;recCleanup()}
+  catch(e){if(e&&(e.name==='AbortError'||e.code==='declined')){recSavePill();return}toast('Video gagal disimpan: '+(e&&e.message||e));recSavePill()}}
+function recSavePill(){const L=LASTREC;if(!L)return;document.querySelectorAll('.recpill').forEach(e=>e.remove());const bar=document.createElement('div');bar.className='recpill';
+  bar.innerHTML='<b>Rekaman '+fmt0(L.len)+'</b> <small>belum disimpan</small><button class="btn" data-a="s">Simpan…</button><button class="btn" data-a="x">Buang</button>';$('#view3d').appendChild(bar);
+  bar.onclick=async e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;if(a==='x'){if(!confirm('Buang rekaman ini?'))return;bar.remove();LASTREC=null;recCleanup();return}
+    bar.remove();let fh=null;if(window.showSaveFilePicker){try{fh=await showSaveFilePicker({suggestedName:L.name,types:[{description:'Video MP4',accept:{'video/mp4':['.mp4']}}]})}catch(err){if(err&&err.name==='AbortError'){recSavePill();return}fh=null}}await recSaveTo(fh)}}
+function recCleanup(){(async()=>{try{const d=await navigator.storage.getDirectory();await d.removeEntry('rekaman-sementara.mp4')}catch(_){}})()}
+function recBtnReset(){$('#btnRec').classList.remove('on');$('#btnRec').textContent='Rekam video'}
 $('#btnRec').onclick=async()=>{
-  if(rec){stopRec();return}if(OFFREC){OFFREC.stop();return}
+  if(rec){stopRec();return}if(LREC){liveRecStop(true);return}
+  if(LASTREC&&!confirm('Rekaman sebelumnya belum disimpan dan akan dibuang. Lanjut merekam baru?'))return;
+  if(LASTREC){LASTREC=null;document.querySelectorAll('.recpill').forEach(e=>e.remove())}
   if(!R3.ready){toast('Tampilan 3D belum siap.');return}
-  if(window.VideoEncoder&&window.Mp4Muxer){try{if(await recordMP4())return}catch(e){console.warn(e)}}
+  if(window.VideoEncoder&&window.Mp4Muxer){try{if(await liveRecStart())return}catch(e){console.warn(e);if(LREC){LREC=null;recBtnReset()}}}
   // cadangan: rekam real-time dengan MediaRecorder (MP4 bila didukung)
   if(!window.MediaRecorder||!renderer.domElement.captureStream){toast('Perekaman video tidak didukung di perangkat ini.');return}
   if(ui.mode!=='3d')switchMode('3d');
@@ -3668,11 +3702,12 @@ $('#btnRec').onclick=async()=>{
   const mime=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'',isMp4=mime.startsWith('video/mp4'),ext=isMp4?'.mp4':'.webm',bt=isMp4?'video/mp4':'video/webm';
   const chunks=[];rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:16e6}:{});
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  rec.onstop=async()=>{if(recDest){try{gain.disconnect(recDest)}catch(e){}recDest=null}stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:bt});rec=null;$('#btnRec').classList.remove('on');$('#btnRec').textContent='Rekam video';
+  rec.onstop=async()=>{if(recDest){try{gain.disconnect(recDest)}catch(e){}recDest=null}stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:bt});rec=null;recBtnReset();
     try{await saveFile(fname()+ext,blob,bt);toast('Video tersimpan'+(isMp4?' (MP4).':' (WebM — MP4 tidak didukung di perangkat ini).'))}catch(e){toast(e&&e.code==='declined'?'Penyimpanan video dibatalkan.':'Video gagal disimpan.')}};
-  pause();rec.start(500);play();$('#btnRec').classList.add('on');$('#btnRec').textContent='Stop rekam';toast('Merekam dari '+fmt0(curT)+'… tekan Stop rekam untuk berhenti.');
+  rec.start(500);if(!playing)play();$('#btnRec').classList.add('on');$('#btnRec').textContent='Stop rekam';toast('Merekam dari '+fmt0(curT)+'… tekan Stop rekam untuk berhenti.');
 };
 function stopRec(){if(rec&&rec.state!=='inactive'){pause();rec.stop()}}
+{const rs=$('#recRes');rs.value=String(recPicked());rs.onchange=()=>{try{localStorage.setItem('airmancur.recres',rs.value)}catch(e){}}}
 
 /* ---------- media (gambar/video) ---------- */
 const IDB={db:null,async open(){if(this.db)return this.db;return new Promise(res=>{try{const r=indexedDB.open('airmancur',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('assets'))d.createObjectStore('assets',{keyPath:'id'});if(!d.objectStoreNames.contains('projects'))d.createObjectStore('projects',{keyPath:'id'})};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}})},
@@ -3790,12 +3825,13 @@ let lastTs=0,lastTxt='';
 function frame(ts){
   requestAnimationFrame(frame);if(OFFREC)return;
   const dt=Math.min(.05,lastTs?(ts-lastTs)/1000:.016);lastTs=ts;
-  if(playing){curT=now();const d=duration();if(curT>=d){curT=d;pause();if(rec)stopRec()}
+  if(playing){curT=now();const d=duration();if(curT>=d){curT=d;if(LREC){liveRecFrame();liveRecStop(false)}pause();if(rec)stopRec()}
     const vis=(tW-LW)/pps;if(!tdrag&&(curT>tlS+vis*.95||curT<tlS)){tlS=Math.max(0,curT-vis*.05)}tlDirty=true}
   if(LIVE.on.size||ui.tab==='live'){if(!playing)LIVE.t+=dt;else LIVE.t=curT}
   const lvMode=ui.tab==='live';evaluate(lvMode&&!playing?LIVE.t:curT,dt,lvMode&&(!playing||LIVE.solo));
   sfxTick(curT);
   if(R3.ready)render3D(dt,ui.mode==='3d');
+  if(LREC)liveRecFrame();
   if(ui.mode==='plan')drawPlan();
   if(tlDirty)drawTL();updLyrLive();
   const txt=fmt(curT)+' <small>/ '+fmt0(duration())+'</small>';if(txt!==lastTxt){$('#time').innerHTML=txt;lastTxt=txt}
