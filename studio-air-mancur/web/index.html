@@ -358,7 +358,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.8.1';
+const APP_VERSION='5.8.2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1593,7 +1593,7 @@ function spawn(x,y,z,vx,vy,vz,c,size,life,kind){
 }
 function kill(i){Pl[i]=0;Ps[i]=0;Pa[i]=0;FS[ftop++]=i}
 const FIRE=[[1,.85,.45],[1,.42,.08],[.55,.08,.02]];
-let MIST_K=.08;
+let MIST_K=.55;
 function stepP(dt){
   const LIT=envMode!=='siang'&&LT.n>0&&LT.own&&P.showNoz!==false;if(LIT)updLampLight();
   const dr=Math.exp(-.08*dt),dm=Math.exp(-1.3*dt),dfi=Math.exp(-1.6*dt),ds=Math.exp(-1.1*dt);let last=-1;
@@ -1603,7 +1603,7 @@ function stepP(dt){
     if(Pe[i]>=0&&Pe[i]*3<NLC.length&&k!==2&&k!==4&&k!==5){const e=Pe[i]*3,m=Pm[i];
       if(LIT&&LT.own[Pe[i]]&&k!==7){lampLightAt(Pp[j],Pp[j+1],Pp[j+2],Pe[i],LTo);Pc[j]=(LTo[0]+.01)*m;Pc[j+1]=(LTo[1]+.01)*m;Pc[j+2]=(LTo[2]+.01)*m}
       else{Pc[j]=NLC[e]*m;Pc[j+1]=NLC[e+1]*m;Pc[j+2]=NLC[e+2]*m}
-      if(k===1){const mk=MIST_K;Pc[j]=Math.min(Pc[j]*mk,.2);Pc[j+1]=Math.min(Pc[j+1]*mk,.2);Pc[j+2]=Math.min(Pc[j+2]*mk,.2)}}
+      if(k===1){const mk=MIST_K;Pc[j]=Math.min(Pc[j]*mk,.3);Pc[j+1]=Math.min(Pc[j+1]*mk,.3);Pc[j+2]=Math.min(Pc[j+2]*mk,.3)}}
     if(k===7){Pv[j]*=dm;Pv[j+2]*=dm;Pv[j+1]=Pv[j+1]*dm+.4*dt;Ps[i]=Pb[i]*(1+f*4);Pa[i]=.13*(1-f)*Math.min(1,f*6)}
     if(k===6){const w2=Pw[i]*Pw[i];Pv[j]-=w2*(Pp[j]-Pcx[i])*dt;Pv[j+2]-=w2*(Pp[j+2]-Pcz[i])*dt;Pv[j+1]-=G*dt;Pa[i]=.5;Pp[j]+=Pv[j]*dt;Pp[j+1]+=Pv[j+1]*dt;Pp[j+2]+=Pv[j+2]*dt;if(Pp[j+1]<Pb[i]&&Pv[j+1]<0){kill(i);continue}last=i;continue}
     if(k===0||k===3){Pv[j+1]-=G*dt;Pv[j]*=dr;Pv[j+2]*=dr;Pa[i]=k===3?.28*(1-f):.45}
@@ -1858,7 +1858,21 @@ function tdComet(k,t,o){if(k>=30)return false;for(const[t0,du,cu,cv,R]of TDS.com
 const TD_LIGHT=[1070.5,1085.5,1089.7,1093.1,1102.4];
 const tdH=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
 const tdE=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
-function tdData(){if(TDD)return TDD;TDD={};for(const[k,v]of Object.entries(TDRONE)){const n=v.p.length/3,p=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n*3;i++){p[i]=v.p[i]/10;c[i]=v.c[i]/9}TDD[k]={n,p,c}}
+// sebar ulang drone merata di sepanjang goresan formasi (bentuk & jumlah tetap): rantai tetangga terdekat, putus bila lompatan jauh
+function tdEven(p,c,n){if(n<8)return;const D=(a,b)=>Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2]);
+  const nn=[];for(let a=0;a<n;a++){let m=1e9;for(let b=0;b<n;b++)if(b!==a){const d=D(a,b);if(d<m)m=d}nn.push(m)}const med=nn.slice().sort((x,y)=>x-y)[n>>1],J=med*2.4;
+  const used=new Uint8Array(n),ord=[];let cur=0;for(let i=1;i<n;i++)if(p[i*3]<p[cur*3])cur=i;
+  for(let r=0;r<n;r++){used[cur]=1;ord.push(cur);let b=-1,bd=1e9;for(let j=0;j<n;j++)if(!used[j]){const d=D(cur,j);if(d<bd){bd=d;b=j}}if(b<0)break;cur=b}
+  const strokes=[];let st=[ord[0]];for(let i=1;i<ord.length;i++){if(D(ord[i-1],ord[i])>J){strokes.push(st);st=[]}st.push(ord[i])}strokes.push(st);
+  const segs=[];let tot=0;for(const S of strokes){if(S.length<2){segs.push({S,L:[0],len:0});continue}const L=[0];for(let i=1;i<S.length;i++)L.push(L[i-1]+D(S[i-1],S[i]));segs.push({S,L,len:L[L.length-1]});tot+=L[L.length-1]}
+  if(tot<=0)return;const iso=segs.filter(q=>q.len===0).length,m=n-iso,sp=tot/m;const P2=new Float32Array(n*3),C2=new Float32Array(n*3);let o=0,acc=0;
+  for(const q of segs){if(o>=n)break;const S=q.S;if(q.len===0){P2.set(p.subarray(S[0]*3,S[0]*3+3),o*3);C2.set(c.subarray(S[0]*3,S[0]*3+3),o*3);o++;continue}
+    let k=Math.max(1,Math.round((acc+q.len)/sp)-Math.round(acc/sp));if(o+k>n)k=n-o;acc+=q.len;
+    for(let e=0;e<k;e++){const d=k===1?q.len/2:e*q.len/(k-1);let i=1;while(i<S.length-1&&q.L[i]<d)i++;const a=S[i-1],b=S[i],g=(d-q.L[i-1])/((q.L[i]-q.L[i-1])||1);
+      for(let x=0;x<3;x++){P2[o*3+x]=p[a*3+x]+(p[b*3+x]-p[a*3+x])*g;C2[o*3+x]=g<.5?c[a*3+x]:c[b*3+x]}o++}}
+  while(o<n){const r=ord[o%ord.length];P2.set(p.subarray(r*3,r*3+3),o*3);C2.set(c.subarray(r*3,r*3+3),o*3);o++}
+  p.set(P2);c.set(C2)}
+function tdData(){if(TDD)return TDD;TDD={};for(const[k,v]of Object.entries(TDRONE)){const n=v.p.length/3,p=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n*3;i++){p[i]=v.p[i]/10;c[i]=v.c[i]/9}tdEven(p,c,n);TDD[k]={n,p,c}}
   // urutan x untuk transisi rapi
   return TDD}
 function tdHold(k,o){o[0]=((k%25)-12)*3.2;o[1]=(Math.floor(k/25)-10)*3.2;o[2]=-18;return o}
@@ -1866,8 +1880,9 @@ function tdHold(k,o){o[0]=((k%25)-12)*3.2;o[1]=(Math.floor(k/25)-10)*3.2;o[2]=-1
 function tdForm(F,k,t,o){const d=tdData()[F];if(!d||k>=d.n)return tdHold(k,o);let u=d.p[k*3],v=d.p[k*3+1],w=d.p[k*3+2];
   if(F==='ship'){const yw=(t<TDS.yaw0?0:tdE((t-TDS.yaw0)/(TDS.yaw1-TDS.yaw0))*35)*DEG,rl=3*DEG*Math.sin(t*1.05),cy=Math.cos(yw),sy=Math.sin(yw);
     let u2=u*cy-w*sy,w2=u*sy+w*cy;const v2=v*Math.cos(rl)-w2*Math.sin(rl);w2=v*Math.sin(rl)+w2*Math.cos(rl);u=u2;v=v2+1.2*Math.sin(t*.8);w=w2}
-  else if(F==='garuda'){const sh=9,au=Math.abs(u);if(au>sh){const th=(22*Math.exp(-Math.max(0,t-TDS.gar0)/9)+7)*DEG*Math.sin((t-TDS.gar0)*2.1)*Math.sign(u),ru=u-Math.sign(u)*sh,vy=v-6;
-      u=Math.sign(u)*sh+ru*Math.cos(th)-vy*Math.sin(th);v=6+ru*Math.sin(th)+vy*Math.cos(th)}v+=1.5*Math.sin(t*.7)}
+  else if(F==='garuda'){const sh=4,au=Math.abs(u);if(au>sh){const sg=Math.sign(u),A=(22*Math.exp(-Math.max(0,t-TDS.gar0)/9)+7)*DEG*Math.sin((t-TDS.gar0)*2.1),
+      wf=Math.min(1,(au-sh)/48),th=A*sg*wf*wf*(3-2*wf),ru=u-sg*sh,vy=v-6;
+      u=sg*sh+ru*Math.cos(th)-vy*Math.sin(th);v=6+ru*Math.sin(th)+vy*Math.cos(th)}v+=1.5*Math.sin(t*.7)}
   else if(F==='tree'){const yw=((t-TDS.tree0)/(TDS.tree1-TDS.tree0))*Math.PI*2,cy=Math.cos(yw),sy=Math.sin(yw);const u2=u*cy-w*sy;w=u*sy+w*cy;u=u2}
   else if(F==='keong'){u+=6*clamp((t-TDS.keo0)/(TDS.keoOff-TDS.keo0),0,1)}
   o[0]=u;o[1]=v;o[2]=w;return o}
@@ -1944,7 +1959,7 @@ function buildDrones(){
 function updDrones(dt){
   if(!DRN.length)return;const geo=droneObj.geometry,p=geo.attributes.position.array,c=geo.attributes.acol.array,s=geo.attributes.size.array,al=geo.attributes.alpha.array,tm=curT,kk=1-Math.exp(-dt/1.1);
   DRN.forEach((z,i)=>{const g=P.groups[z.gi],water=(g.y||0)<3,on=z.a>.02&&z.cue;let tx,ty,tz;
-    if(g.hw==='tdrone'){const o=tdState(g,z.k,z.n,tm,tdO);let w=o;if(!o[7])w=tdW(g,o,tdA);p[i*3]=w[0];p[i*3+1]=w[1];p[i*3+2]=w[2];const a=o[6]*2.3;c[i*3]=o[3]**2.2*a;c[i*3+1]=o[4]**2.2*a;c[i*3+2]=o[5]**2.2*a;s[i]=1.6;al[i]=o[6]>0?1:(P.droneGhost?.25:0);if(!(o[6]>0)&&P.droneGhost){c[i*3]=.25;c[i*3+1]=.05;c[i*3+2]=.05}return}
+    if(g.hw==='tdrone'){const o=tdState(g,z.k,z.n,tm,tdO);let w=o;if(!o[7])w=tdW(g,o,tdA);p[i*3]=w[0];p[i*3+1]=w[1];p[i*3+2]=w[2];const a=o[6]*2.3;c[i*3]=o[3]**2.2*a;c[i*3+1]=o[4]**2.2*a;c[i*3+2]=o[5]**2.2*a;s[i]=3.1;al[i]=o[6]>0?1:(P.droneGhost?.25:0);if(!(o[6]>0)&&P.droneGhost){c[i*3]=.25;c[i*3+1]=.05;c[i*3+2]=.05}return}
     if(on){const sh=z.cue.md&&DSHAPES[z.cue.md]?z.cue.md:'grid',[u,v,w]=droneTarget(sh,z.k,z.n,tm,z.cue.tx||P.name),S=g.width/2,r=g.rot*DEG,cr=Math.cos(r),sr=Math.sin(r);
       if(water){const lx=u*S,lz=-v*S;tx=g.x+lx*cr-lz*sr;tz=g.z+lx*sr+lz*cr;ty=.35}else{const lx=u*S,lz=w*S;tx=g.x+lx*cr-lz*sr;tz=g.z+lx*sr+lz*cr;ty=g.y+v*S}}
     else{tx=z.x;tz=z.z;ty=water?.35:.6}
@@ -2512,20 +2527,20 @@ let LG=null,LGL=[];
    Air diterangi semua lampu di sekitarnya; lampu nozzle sendiri paling kuat, lampu tetangga memberi cahaya tepi yang redup. */
 const LT={n:0,x:null,y:null,z:null,ax:null,ay:null,az:null,ni:null,pw:null,r:null,g:null,b:null,own:null,cell:new Map(),CS:6};
 function buildLampLight(){const n=LGL.length;LT.n=n;if(!n){LT.own=null;return}
-  for(const k of['x','y','z','ax','ay','az','pw','r','g','b','k'])LT[k]=new Float32Array(n);LT.ni=new Int32Array(n);
+  for(const k of['x','y','z','ax','ay','az','pw','r','g','b','k'])LT[k]=new Float32Array(n);LT.ni=new Int32Array(n);LT.nb=new Uint8Array(n);
   const cnt={};LGL.forEach(L=>{cnt[L.ni]=(cnt[L.ni]||0)+1});LT.own=new Array(NOZ.length);
   const BEAM={mist:1.4,gbloom:6,efan:9,escreen:3,espin:14,g2d:30,g3d:30,e3d:30,eshoot:60,ggiant:24,egiant:24,esingle:44};
-  LGL.forEach((L,i)=>{LT.ni[i]=L.ni;LT.ay[i]=1;const z=NOZ[L.ni],g=z&&P.groups[z.gi];LT.k[i]=(g&&(BEAM[g.hw]||(g.type==='mist'?1.4:g.type==='fan'?9:g.type==='bloom'||g.type==='dome'?6:0)))||40;if(g&&g.type==='mist')LT.pw[i]*=.3;const c=cnt[L.ni];LT.pw[i]=Math.pow(c,.3)/c*Math.min(1.6,Math.max(.7,(L.r/.08)));(LT.own[L.ni]||(LT.own[L.ni]=[])).push(i)})}
+  LGL.forEach((L,i)=>{LT.ni[i]=L.ni;LT.ay[i]=1;const z=NOZ[L.ni],g=z&&P.groups[z.gi];LT.k[i]=(g&&(BEAM[g.hw]||(g.type==='mist'?1.4:g.type==='fan'?9:g.type==='bloom'||g.type==='dome'?6:0)))||40;const c=cnt[L.ni];LT.pw[i]=Math.pow(c,.3)/c*Math.min(1.6,Math.max(.7,(L.r/.08)));const mi=g&&(g.type==='mist'||g.hw==='mist');if(mi)LT.pw[i]*=.35;LT.nb[i]=mi?0:1;(LT.own[L.ni]||(LT.own[L.ni]=[])).push(i)})}
 function updLampLight(){const n=LT.n;if(!n)return;const cell=LT.cell,CS=LT.CS;cell.clear();
   for(let i=0;i<n;i++){const L=LGL[i],z=NOZ[L.ni];if(!z){LT.r[i]=LT.g[i]=LT.b[i]=0;continue}
     const q=L.m?(L.m.rp||L.m.p):L.p;LT.x[i]=q[0];LT.y[i]=q[1];LT.z[i]=q[2];if(L.m&&L.m.ax){LT.ax[i]=L.m.ax[0];LT.ay[i]=L.m.ax[1];LT.az[i]=L.m.ax[2]}
     const li=z.li||0,c=lin(z.col),w=li*LT.pw[i];LT.r[i]=c[0]*w;LT.g[i]=c[1]*w;LT.b[i]=c[2]*w;
-    if(li>.01){const key=Math.floor(q[0]/CS)*4096+Math.floor(q[2]/CS);let a=cell.get(key);if(!a)cell.set(key,a=[]);a.push(i)}}}
+    if(li>.01&&LT.nb[i]){const key=Math.floor(q[0]/CS)*4096+Math.floor(q[2]/CS);let a=cell.get(key);if(!a)cell.set(key,a=[]);a.push(i)}}}
 const LTo=[0,0,0];
 function lampAdd(i,x,y,z,o){const dx=x-LT.x[i],dy=y-LT.y[i],dz=z-LT.z[i],d2=dx*dx+dy*dy+dz*dz+.01,d=Math.sqrt(d2),c=(dx*LT.ax[i]+dy*LT.ay[i]+dz*LT.az[i])/d;if(c<=0)return;
   const k=1-c,K=LT.k[i],w=(Math.exp(-K*k)+.07*Math.exp(-K*.11*k))/(1+d2/420);o[0]+=LT.r[i]*w;o[1]+=LT.g[i]*w;o[2]+=LT.b[i]*w}
 function lampLightAt(x,y,z,ni,o){o[0]=o[1]=o[2]=0;const own=LT.own&&LT.own[ni];if(own)for(const i of own)lampAdd(i,x,y,z,o);
-  const CS=LT.CS,cx=Math.floor(x/CS),cz=Math.floor(z/CS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=LT.cell.get((cx+a)*4096+cz+b);if(L)for(const i of L)if(LT.ni[i]!==ni)lampAdd(i,x,y,z,o)}return o}
+  const CS=LT.CS,cx=Math.floor(x/CS),cz=Math.floor(z/CS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=LT.cell.get((cx+a)*4096+cz+b);if(L)for(const i of L)if(LT.ni[i]!==ni)lampAdd(i,x,y,z,o)}const m=Math.max(o[0],o[1],o[2]);if(m>1.8){const f=(1.8+(m-1.8)*.12)/m;o[0]*=f;o[1]*=f;o[2]*=f}return o}
 function buildLampGlow(root){LGL=[];if(HWL)for(const{list}of HWL)for(const l of list)LGL.push({ni:l[4],p:[l[0],l[1],l[2]],r:l[3]});
   if(HWMI)for(const{list,ring}of HWMI)if(ring)for(const m of list)LGL.push({ni:m.z.i,m,r:.08});
   if(!LGL.length){LG=null;LT.n=0;LT.own=null;return}const n=LGL.length,geo=new THREE.BufferGeometry();

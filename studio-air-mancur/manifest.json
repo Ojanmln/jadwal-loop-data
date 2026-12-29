@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.8.1",
+ "version": "5.8.2",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Mist sprayer tidak lagi silau: kabut tipis yang menembus cahaya; sinar & titik lensa proyektor diredupkan",
+ "label": "Adegan Malin Kundang tidak silau & lebih ringan (lampu mist tidak lagi menyinari jet tetangga, cahaya air dibatasi); formasi drone rapat merata; sayap garuda melengkung tanpa terbelah",
  "files": {
   "index.html": {
-   "sha256": "333a8351330af034de38715eb455e3b8d691b9b7372837cce1c12537020a80aa",
-   "bytes": 2220459
+   "sha256": "3cb96db59b201da0a7a7723da356593ad39f09c970c14614937add7c6a27593a",
+   "bytes": 2222528
   }
  }
 }
