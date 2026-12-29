@@ -1,13 +1,13 @@
 {
  "app": "studio-air-mancur",
- "version": "5.9.1",
+ "version": "5.9.2",
  "minShell": "4.0.0",
  "date": "2026-12-29",
- "label": "Ketinggian air: kamera ikut daratan, yang naik-turun airnya (pulau diam); deck platform dari modul grating persegi seperti WoC; garis fokus biru setelah klik dihilangkan",
+ "label": "LED tepi untuk 102 pulau kecil (kotak & tiang batu), ikut semua pola lampu pulau",
  "files": {
   "index.html": {
-   "sha256": "c8f81be313d7c9638d61118612a23938063ce34def65c4dd1a2607704a37582a",
-   "bytes": 2236608
+   "sha256": "4a2c4c7c32fc8fa15cd100c0d6c4a468d1d852820b73984499cb863455a7bc87",
+   "bytes": 2237095
   }
  }
 }

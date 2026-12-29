@@ -359,7 +359,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.9.1';
+const APP_VERSION='5.9.2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -2066,11 +2066,13 @@ const ISL_PAT={auto:'Bergantian otomatis',rainbow:'Pelangi berjalan',merahputih:
 const ISL_CYC=['bendera','rainbow','merahputih','laut','emas','napas','kejar'];
 let ISLL=null;
 function islCfg(){const c=P.islL||{};return{mode:ISL_MODE[c.mode]?c.mode:'auto',pat:ISL_PAT[c.pat]?c.pat:'auto',br:clamp(c.br??1,0,1.5)}}
-function buildIslandLights(root,top,dark){ISLL=null;const isl=P.basin.islands;if(!Array.isArray(isl)||!isl.length)return;
-  const S=[],per=[],B=hwBuilder();
-  isl.forEach((r,ii)=>{let A=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];A+=a[0]*b[1]-b[0]*a[1]}const sg=A>0?1:-1;let s0=0;
+function buildIslandLights(root,top0,dark){ISLL=null;const isl0=P.basin.islands;if(!Array.isArray(isl0)||!isl0.length)return;
+  const S=[],per=[],B=hwBuilder(),isl=isl0.map(r=>[r,top0]);
+  // pulau kecil (kotak & tiang batu bulat) ikut diberi LED tepi
+  if(Array.isArray(P.basin.islets))for(const[x,z,s2,t]of P.basin.islets){if(t===0){const h=s2/2;isl.push([[[x-h,z-h],[x+h,z-h],[x+h,z+h],[x-h,z+h]],.55])}else{const r=[],n=Math.max(10,Math.round(s2*2*Math.PI/.6));for(let i=0;i<n;i++){const a=i/n*Math.PI*2;r.push([x+Math.cos(a)*s2*1.05,z+Math.sin(a)*s2*1.05])}isl.push([r,.6])}}
+  isl.forEach(([r,top],ii)=>{let A=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];A+=a[0]*b[1]-b[0]*a[1]}const sg=A>0?1:-1;let s0=0;
     for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;let nx=dz/L*sg,nz=-dx/L*sg;
-      const n=Math.max(1,Math.round(L/.6));for(let j=0;j<n;j++){const q=j/n;S.push([a[0]+dx*q,a[1]+dz*q,nx,nz,s0+L*q,ii])}
+      const n=Math.max(1,Math.round(L/.6));for(let j=0;j<n;j++){const q=j/n;S.push([a[0]+dx*q,a[1]+dz*q,nx,nz,s0+L*q,ii,top])}
       // rel pipa besi (sedikit masuk ke daratan pulau) + tiang
       const ax=a[0]-nx*.32,az=a[1]-nz*.32,bx=b[0]-nx*.32,bz=b[1]-nz*.32;B.T('ss',[ax,top+.2,az],[bx,top+.2,bz],.028,6);
       for(let d=0;d<L;d+=2.6){const q=d/L;B.X('ss',.04,.2,.04,ax+(bx-ax)*q,top+.1,az+(bz-az)*q)}
@@ -2078,15 +2080,15 @@ function buildIslandLights(root,top,dark){ISLL=null;const isl=P.basin.islands;if
   if(!S.length)return;const MT=hwMats(dark);for(const[k,list]of Object.entries(B.parts)){if(!list.length)continue;const m=new THREE.Mesh(hwMerge(list),MT[k]);m.renderOrder=0;root.add(m)}
   const n=S.length;
   // strip LED (di bawah pipa, menghadap keluar) & sapuan cahaya di dinding batu
-  const mk=(y0,y1,off,add)=>{const pos=new Float32Array(n*6),col=new Float32Array(n*6),idx=[];S.forEach(([x,z,nx,nz],i)=>{const X=x+nx*off,Z=z+nz*off;pos.set([X,y0,Z,X,y1,Z],i*6)});
+  const mk=(y0,y1,off,add)=>{const pos=new Float32Array(n*6),col=new Float32Array(n*6),idx=[];S.forEach(([x,z,nx,nz,,,tp],i)=>{const X=x+nx*off,Z=z+nz*off,f=v=>typeof v==='function'?v(tp):v;pos.set([X,f(y0),Z,X,f(y1),Z],i*6)});
     let start=0;for(let i=0;i<n;i++){const last=i===n-1||S[i+1][5]!==S[i][5];const j=last?start:i+1;idx.push(i*2,j*2,i*2+1,i*2+1,j*2,j*2+1);if(last)start=i+1}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3).setUsage(THREE.DynamicDrawUsage));g.setIndex(idx);
     const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:THREE.DoubleSide,transparent:!!add,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:!add}));m.renderOrder=add?2:1;m.frustumCulled=false;root.add(m);return m};
-  const strip=mk(top+.1,top+.16,-.3,false),wash=mk(.02,top-.01,.03,true);
+  const strip=mk(t=>t+.1,t=>t+.16,-.3,false),wash=mk(.02,t=>t-.01,.03,true);
   // halo cahaya
   const gi=[];for(let i=0;i<n;i+=3)gi.push(i);const gg=new THREE.BufferGeometry();
   for(const[k,d]of[['position',3],['acol',3],['size',1],['alpha',1]])gg.setAttribute(k,new THREE.BufferAttribute(new Float32Array(gi.length*d),d).setUsage(THREE.DynamicDrawUsage));
-  gi.forEach((i,j)=>{const[x,z,nx,nz]=S[i];gg.attributes.position.array.set([x-nx*.25,top+.13,z-nz*.25],j*3)});gg.attributes.alpha.array.fill(.55);
+  gi.forEach((i,j)=>{const[x,z,nx,nz,,,tp]=S[i];gg.attributes.position.array.set([x-nx*.25,tp+.13,z-nz*.25],j*3)});gg.attributes.alpha.array.fill(.55);
   const pts=new THREE.Points(gg,matG);pts.frustumCulled=false;pts.renderOrder=3;root.add(pts);
   let zc=0;for(const p of S)zc+=p[1];zc/=n;
   ISLL={S,per,strip,wash,pts,gi,zc,I:ISLL_I,t0:0}}
