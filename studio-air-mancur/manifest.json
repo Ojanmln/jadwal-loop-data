@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.12.1",
+  "version": "5.12.2",
   "minShell": "4.0.0",
   "date": "2026-12-29",
-  "label": "Bintang kuning 3D dari drone di Kisah 3 (9:15–9:23); kapal kembali putih-merah",
+  "label": "Kapal menyala saat petir 18:03.3; garuda oranye-merah muda; pohon menyala dari bawah; keong warna semula; tmii & after show lurus, di tengah, lebih besar, 500 drone; bintang Kisah 3 500 drone",
   "files": {
     "index.html": {
-      "sha256": "f65f8731eeae8ab410a8eeba437dbd583a6b50197c6ac5a2eefe2c9de9027754",
-      "bytes": 2310862
+      "sha256": "cbe4fcb84bd62731e3f14dccfc831312be71c7aa137ae2d077f1d8e82bff1a01",
+      "bytes": 2339827
     }
   }
 }
