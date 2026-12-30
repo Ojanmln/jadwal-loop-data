@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.13.4",
+  "version": "5.14.0",
   "minShell": "4.0.0",
-  "date": "2026-12-29",
-  "label": "Awan bulan & matahari masuk sendiri dari kiri/kanan, tidak ikut naik",
+  "date": "2026-12-30",
+  "label": "Drone Tirta Cerita baru: petir & kapal ikut beat, sparkle, keong & logo tmii, after show; laser hanya tampak di air",
   "files": {
     "index.html": {
-      "sha256": "b8865b76185f8272618e68c01409ba92141782ba0bceeb8aa8c94ae37bc6fb9a",
-      "bytes": 2364661
+      "sha256": "8d4398f610c5f16e7819f796f0a329b02a2e0d6b2c2da678dbd07fa8d6a4f002",
+      "bytes": 2398033
     }
   }
 }
