@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.15.0",
+  "version": "5.16.0",
   "minShell": "4.0.0",
   "date": "2026-12-30",
-  "label": "Kembang api drone, garuda, keong emas, dan penutup tmii baru",
+  "label": "Pergerakan drone lebih halus, drone tetap di langit setelah matahari",
   "files": {
     "index.html": {
-      "sha256": "d3d2fe60afb550a750d28533fb71676a0effaef16c85a89ca28a0ea545de537a",
-      "bytes": 2415577
+      "sha256": "d26168c2e9634237fdd3062d085431119c959c01099048a2a69c132858815570",
+      "bytes": 2422347
     }
   }
 }
