@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.14.1",
+  "version": "5.15.0",
   "minShell": "4.0.0",
   "date": "2026-12-30",
-  "label": "Lampu drone tidak lagi silau dari jauh",
+  "label": "Kembang api drone, garuda, keong emas, dan penutup tmii baru",
   "files": {
     "index.html": {
-      "sha256": "7423fc6fd4427225b040ad96e054336e2cb93302c168797d55e91f7da757d43d",
-      "bytes": 2399215
+      "sha256": "d3d2fe60afb550a750d28533fb71676a0effaef16c85a89ca28a0ea545de537a",
+      "bytes": 2415577
     }
   }
 }
