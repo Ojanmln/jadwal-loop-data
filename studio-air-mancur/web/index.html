@@ -376,7 +376,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r3=v=>Math.round(v*1000)/1000;
 const G=9.81;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const APP_VERSION='5.14.0';
+const APP_VERSION='5.14.1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmt0=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -1539,8 +1539,8 @@ let THREE,renderer,scene,camera,controls,composer,bloomPass,pGeo,pMesh,rMesh,gGe
 let Pe,Pm,Pcx,Pcz,Pw,SPE=-1,SPS=1,NLC=new Float32Array(3);let MAX=0,Pp,Pv,Pc,Ps,Pa,Pg,Pl,Pk,Pb,FS,ftop=0,hwm=0,q=1,envMode='gelap';
 const MAXB=2600,Ba=new Float32Array(MAXB*3),Bb=new Float32Array(MAXB*3),Bw=new Float32Array(MAXB*2),Bc=new Float32Array(MAXB*3),Bf=new Float32Array(MAXB*2);let nB=0;
 const T0=performance.now();
-const DVS=`attribute float size;attribute float alpha;attribute vec3 acol;uniform float uScale;varying vec3 vC;varying float vA;varying float vCore;
-void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;vC=acol;vA=alpha;float ps=size*uScale/max(0.3,-mv.z);float pc=max(ps,2.2);float spr=pc*1.6+8.0+min(ps,30.0)*0.6;vCore=clamp(pc/spr,0.12,0.42);gl_PointSize=size>0.0&&alpha>0.0?spr:0.0;}`;
+const DVS=`attribute float size;attribute float gap;attribute float alpha;attribute vec3 acol;uniform float uScale;varying vec3 vC;varying float vA;varying float vCore;
+void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;vC=acol;vA=alpha;float ps=size*uScale/max(0.3,-mv.z);float pc=max(ps,clamp(gap*0.7,1.5,2.2));float spr=pc*1.6+clamp(gap*1.35,2.0,8.0)+min(ps,30.0)*0.6;vCore=clamp(pc/spr,0.12,0.42);gl_PointSize=size>0.0&&alpha>0.0?spr:0.0;}`;
 const DFS=`varying vec3 vC;varying float vA;varying float vCore;
 void main(){float d=length(gl_PointCoord-0.5)*2.0;if(d>1.0)discard;float core=1.0-smoothstep(vCore*0.75,vCore,d);float halo=exp(-d*d*6.0)*0.9*(1.0-core);vec3 c=vC*(core*1.7+halo)+vec3(core*0.12)*step(0.001,dot(vC,vec3(1.0)));gl_FragColor=vec4(c,vA*max(core,halo));
 #include <colorspace_fragment>
@@ -2172,13 +2172,21 @@ function buildDrones(){
   if(droneBody){scene.remove(droneBody,droneDome);droneBody.geometry.dispose();droneDome.geometry.dispose();droneBody=droneDome=null}
   if(!matD)matD=new THREE.ShaderMaterial({uniforms:{uScale:{value:matG.uniforms.uScale.value}},vertexShader:DVS,fragmentShader:DFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   DRN=NOZ.filter(z=>P.groups[z.gi].type==='drone');TD_ON=DRN.some(z=>P.groups[z.gi].hw==='tdrone');const n=Math.max(1,DRN.length),geo=new THREE.BufferGeometry();
-  for(const[k,s]of[['position',3],['acol',3],['size',1],['alpha',1]])geo.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*s),s).setUsage(THREE.DynamicDrawUsage));
+  for(const[k,s]of[['position',3],['acol',3],['size',1],['alpha',1],['gap',1]])geo.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*s),s).setUsage(THREE.DynamicDrawUsage));
   droneObj=new THREE.Points(geo,matD);droneObj.frustumCulled=false;droneObj.renderOrder=6;scene.add(droneObj);
   const nb=DRN.filter(z=>P.groups[z.gi].hw==='tdrone').length;
   if(nb){droneBody=new THREE.InstancedMesh(droneBodyGeo(),new THREE.MeshStandardMaterial({color:0x3a3f48,roughness:.45,metalness:.35}),nb);
     const dg=new THREE.SphereGeometry(.042,12,6,0,Math.PI*2,Math.PI/2,Math.PI/2);droneDome=new THREE.InstancedMesh(dg,new THREE.MeshBasicMaterial({color:0xffffff}),nb);
     for(const m of[droneBody,droneDome]){m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)}droneDome.setColorAt(0,new THREE.Color(1,1,1));scene.add(droneBody,droneDome)}
 }
+// dari jauh lampu drone saling menumpuk di piksel yang sama dan jadi silau: ukur jarak antar-lampu di layar,
+// kecilkan pendarnya sesuai jarak itu dan bagi terang menurut banyaknya lampu yang menumpuk (dari dekat tidak berubah)
+const TDG={x:new Float32Array(600),y:new Float32Array(600),i:new Int32Array(600)};
+function tdGlare(geo,p,c,al){const G=geo.attributes.gap.array;G.fill(99);camera.updateMatrixWorld();const e=camera.matrixWorldInverse.elements,U=matD.uniforms.uScale.value;let n=0;
+  for(let i=0;i<DRN.length&&n<600;i++){if(!(al[i]>0)||P.groups[DRN[i].gi].hw!=='tdrone')continue;const x=p[i*3],y=p[i*3+1],z=p[i*3+2],w=-(e[2]*x+e[6]*y+e[10]*z+e[14]);if(w<1)continue;
+    TDG.x[n]=(e[0]*x+e[4]*y+e[8]*z+e[12])/w*U;TDG.y[n]=(e[1]*x+e[5]*y+e[9]*z+e[13])/w*U;TDG.i[n++]=i}
+  for(let a=0;a<n;a++){let m=1e9,S=0;const xa=TDG.x[a],ya=TDG.y[a];for(let b=0;b<n;b++){if(a===b)continue;const dx=TDG.x[b]-xa,dy=TDG.y[b]-ya,d=dx*dx+dy*dy;if(d<m)m=d;if(d<100)S+=Math.exp(-d/14)}
+    const i=TDG.i[a];G[i]=Math.min(99,Math.sqrt(m));const f=1/(1+.16*S);c[i*3]*=f;c[i*3+1]*=f;c[i*3+2]*=f}}
 function updDrones(dt){
   if(!DRN.length)return;const geo=droneObj.geometry,p=geo.attributes.position.array,c=geo.attributes.acol.array,s=geo.attributes.size.array,al=geo.attributes.alpha.array,tm=curT,kk=1-Math.exp(-dt/1.1);
   DRN.forEach((z,i)=>{const g=P.groups[z.gi],water=(g.y||0)<3,on=z.a>.02&&z.cue;let tx,ty,tz;
@@ -2188,7 +2196,8 @@ function updDrones(dt){
     else{tx=z.x;tz=z.z;ty=water?.35:.6}
     if(!z.dp)z.dp=[tx,ty,tz];const d=z.dp;d[0]+=(tx-d[0])*kk;d[1]+=(ty-d[1])*kk;d[2]+=(tz-d[2])*kk;
     p[i*3]=d[0];p[i*3+1]=d[1];p[i*3+2]=d[2];const col=lin(z.col),a=on?z.a:0;c[i*3]=col[0]*a*1.4;c[i*3+1]=col[1]*a*1.4;c[i*3+2]=col[2]*a*1.4;s[i]=water?1.1:.9;al[i]=a>0?1:0});
-  for(const k of['position','acol','size','alpha'])geo.attributes[k].needsUpdate=true;
+  tdGlare(geo,p,c,al);
+  for(const k of['position','acol','size','alpha','gap'])geo.attributes[k].needsUpdate=true;
   if(droneBody){const cp=camera.position,M=updDrones.M||(updDrones.M=new THREE.Matrix4()),Q=updDrones.Q||(updDrones.Q=new THREE.Quaternion()),S1=updDrones.S||(updDrones.S=new THREE.Vector3(1,1,1)),V=updDrones.V||(updDrones.V=new THREE.Vector3()),C=updDrones.C||(updDrones.C=new THREE.Color());let m=0;
     DRN.forEach((z,i)=>{const g=P.groups[z.gi];if(g.hw!=='tdrone')return;const x=p[i*3],y=p[i*3+1],zz=p[i*3+2],dx=x-cp.x,dy=y-cp.y,dz=zz-cp.z;if(dx*dx+dy*dy+dz*dz>120*120)return;
       Q.setFromAxisAngle(V.set(0,1,0),-(g.rot||0)*DEG+tdH(z.k,81)*.3);M.compose(V.set(x,y+.045,zz),Q,S1);droneBody.setMatrixAt(m,M);M.compose(V.set(x,y+.008,zz),Q,S1);droneDome.setMatrixAt(m,M);

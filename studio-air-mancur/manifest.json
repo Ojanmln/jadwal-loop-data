@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.14.0",
+  "version": "5.14.1",
   "minShell": "4.0.0",
   "date": "2026-12-30",
-  "label": "Drone Tirta Cerita baru: petir & kapal ikut beat, sparkle, keong & logo tmii, after show; laser hanya tampak di air",
+  "label": "Lampu drone tidak lagi silau dari jauh",
   "files": {
     "index.html": {
-      "sha256": "8d4398f610c5f16e7819f796f0a329b02a2e0d6b2c2da678dbd07fa8d6a4f002",
-      "bytes": 2398033
+      "sha256": "7423fc6fd4427225b040ad96e054336e2cb93302c168797d55e91f7da757d43d",
+      "bytes": 2399215
     }
   }
 }
