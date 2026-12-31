@@ -683,6 +683,12 @@ button.ka:active{transform:scale(.95)}
 .totop.on{opacity:1;transform:none;pointer-events:auto}
 .totop:active{transform:scale(.9)}
 #dnTop{bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:3}
+/* v7.8.27: perubahan jadwal otomatis */
+#ajList{display:grid;gap:14px}.aj-g{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px;min-width:0}.aj-h{display:flex;gap:12px;align-items:center;cursor:pointer}.aj-h input{width:22px;height:22px;flex:none;accent-color:var(--green)}.aj-h b{display:block;font-size:16px;font-weight:900}.aj-h small{color:var(--mut);font-weight:700;font-size:12.5px;line-height:1.35;display:block}
+.aj-g summary{cursor:pointer;font-weight:800;font-size:13.5px;padding:4px 0}.aj-g ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}.aj-g li{background:var(--chip);border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.aj-g li b{font-family:var(--mono);font-weight:800;font-size:14px}.aj-lp{color:var(--mut);font-size:12px;font-weight:800;margin-left:8px}.aj-o{color:var(--mut);text-decoration:line-through}.aj-n{color:var(--green)}
+.aj-w{color:var(--amber);font-weight:800;font-size:12.5px;line-height:1.4;margin:0}.aj-s{font-size:12.5px}.aj-b{display:flex;flex-wrap:wrap;gap:8px}.aj-b .bbtn,.aj-f .bbtn{min-height:46px;height:auto;padding:8px 14px;font-size:14px}.aj-b .bbtn{flex:1 1 140px}
+.aj-f{display:grid;gap:8px;padding-top:14px}.aj-f>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aj-f .bbtn{width:100%}#ajBox{display:grid;gap:10px}#ajBox p{margin:0;font-weight:700;color:var(--mut);line-height:1.45}#ajBox p b{color:var(--fg)}
+.ajdot::after{content:'';position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:var(--red);border:2px solid var(--card)}
 /* v7.8.26: Antrean di halaman Dinasan + halaman sensus per pengguna (dari Ranking) */
 .pg-list[hidden],.dns-row[hidden],.qlist[hidden],.us-f[hidden]{display:none}
 #dnsSeg{grid-template-columns:repeat(2,minmax(0,1fr))}#dqList{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}#dqList .pg-msg{margin:0}
@@ -1233,8 +1239,23 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
         <button class="xbtn" type="button" id="setX" aria-label="Tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="set-sec"><h3>Versi</h3><div class="set-kv" id="setVer"></div></div>
+      <div class="set-sec" id="ajBox" aria-live="polite"></div>
       <div class="set-sec up-web" id="webBox" aria-live="polite" hidden></div>
     </div>
+  </section>
+</div>
+<div class="ov center" id="ajOv" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="ajT">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sh-body">
+      <div class="sh-head">
+        <div class="sh-ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4M12 13v3l2 1.200"/></svg></div>
+        <div><h2 id="ajT">Ada perubahan jadwal</h2><p>Dari jadwal 168railway hari ini. Bisa jadi cuma sementara, jadi cek dulu.</p></div>
+        <button class="xbtn" type="button" id="ajX" aria-label="Tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div id="ajList"></div>
+    </div>
+    <div class="aj-f"><button class="bbtn go" type="button" id="ajGo">Pasang</button><div><button class="bbtn" type="button" id="ajNo">Abaikan</button><button class="bbtn" type="button" id="ajLt">Nanti</button></div></div>
   </section>
 </div>
 <div class="ov center" id="paOv" hidden>
@@ -1585,7 +1606,7 @@ async function pendCheck(force){if(!HAS_API||!RAWJ||PKC.busy)return;const P=RAWJ
     if(changed)setTrips(RAWJ,true);}
   catch(e){}finally{PKC.busy=0;}}
 let RAWJ=null;
-function setTrips(j,keep){RAWJ=j;j=tglApply(pendApply(lrtApply(j)));const prev=$('moda').value;
+function setTrips(j,keep){RAWJ=j;j=ajApply(tglApply(pendApply(lrtApply(j))));const prev=$('moda').value;
   D=j.filter(r=>!(r.gapeka==='2025'&&today>='2026-12-01')).map(r=>r.gapeka?{...r,_m:r.moda,moda:r.moda+' · GAPEKA '+r.gapeka}:{...r,_m:r.moda});
   const modas=uniq(D.map(r=>r.moda));
   const cur=today<'2026-12-01'?'KRL Commuter Line · GAPEKA 2025':'KRL Commuter Line · GAPEKA 2026';
@@ -2138,7 +2159,7 @@ $('bootK').addEventListener('click',()=>bootEnd('Membuka aplikasi…'));
 setTimeout(()=>{bootRun().catch(()=>bootEnd());},60);
 /* jaga-jaga: jangan pernah tertahan di layar loading lebih dari 3 menit */
 setTimeout(()=>bootEnd(),180000);
-const lockBody=()=>document.body.classList.toggle('lock',['dinOv','pgTrain','pgLoco','dupOv','pgKA','setOv','paOv','pgDns','pgUsr'].some(id=>!$(id).hidden));
+const lockBody=()=>document.body.classList.toggle('lock',['dinOv','pgTrain','pgLoco','dupOv','pgKA','setOv','paOv','pgDns','pgUsr','ajOv'].some(id=>!$(id).hidden));
 function setInfo(kind,html){const el=$('dinInfo');el.classList.toggle('bad',kind==='bad');el.innerHTML=html;}
 const INFO0=$('dinInfo').innerHTML;
 function paintFields(){
@@ -5526,7 +5547,101 @@ function kaSensusBox(){const btn=$('kaLapor');if(!btn||$('kaSar'))return;const t
   btn.outerHTML=`<div class="kaSar" id="kaSar"><div class="ks-l">Sudah disensus hari ini</div><div class="ks-s">${esc(x.sarana||'-')}${(()=>{/* v7.8.21: jumlah SF trainset yang dipakai, sama seperti di PIDS */if(!x.sarana||/\bsf\b/i.test(x.sarana))return '';let n=0;try{n=sfOf(x.sarana);}catch(e){}return n?' ('+n+' SF)':'';})()}</div><div class="ks-m">${esc([h.lintas,h.loop].filter(Boolean).join(' · '))}${x.via?' · lapor via KA '+esc(x.via):''}${x.lapor?' ±'+esc(x.lapor):''}${who?' · '+esc(who):''}</div><button class="ks-b" type="button" id="kaLapor">Lapor ulang / koreksi</button></div>`;}
 {const _rk45=renderKA;renderKA=function(force){_rk45(force);try{if(!PST.t0)PST.t0=performance.now();p2Mount();kaSensusBox();}catch(e){console.error(e);}};}
 /* v7.4.1: menu Pengaturan (tombol roda gigi kanan atas): versi aplikasi/tampilan/data + pembaruan tampilan */
-function setPaint(){const inf=webNat(),run=inf&&webVerOk(inf.running)?inf.running:WEB.ver,plat=window.Android&&typeof window.Android.platform==='function'&&window.Android.platform()==='pc'?'PC (Windows)':HAS_API?'Android':'Browser';
+/* ===================== v7.8.27: pantau perubahan jadwal semua layanan (otomatis tiap hari) =====================
+   Jadwal 168railway hari ini dibandingkan dengan catatan pemeriksaan sebelumnya (S). Yang dilaporkan hanya KA yang jadwalnya BERUBAH di 168railway
+   dan belum sama dengan aplikasi. Tidak ada yang berubah di Jadwal per Loop sebelum pengguna menekan Pasang; hasil Pasang disimpan sebagai lapisan (OV)
+   di atas trips.json dan gugur sendiri kalau data GitHub untuk KA itu sudah berubah. */
+const AJ={st:lsG('aj_st',null)||{at:0,day:'',S:{},n:0,msg:''},ch:null,busy:false,err:''};
+const ajSig=r=>[r.ka,r.relasi,r.ber,r.dat,r.loop].join('|'),ajHM=m=>mxHM(m).replace(':','.'),ajK=(m,ka)=>m+'|'+kaKey(ka),ajDay=()=>isWeekend()?'we':'wk';
+const ajSave=()=>lsS('aj_st',AJ.st);
+function ajOv(){return lsG('aj_ov',[])||[];}
+/* lapisan perubahan yang sudah dipasang pengguna */
+function ajApply(j){const O=ajOv();if(!O.length)return j;const by=new Map(),base=new Set(j.map(r=>r.moda+'|'+r.hari+'|'+kaKey(r.ka))),live=[];
+  O.forEach(o=>{if(o.t==='add'){if(!base.has(o.row.moda+'|'+o.row.hari+'|'+kaKey(o.row.ka)))live.push(o);}else by.set(o.m+'|'+o.h+'|'+o.was,o);});
+  const out=[];j.forEach(r=>{const o=r.tgl?null:by.get(r.moda+'|'+r.hari+'|'+ajSig(r));if(!o){out.push(r);return;}live.push(o);if(o.t==='del')return;out.push({...r,...o.set,_ov:o.id});});
+  live.forEach(o=>{if(o.t==='add')out.push({...o.row,_ov:o.id});});if(live.length!==O.length&&!j.some(r=>r.tgl))lsS('aj_ov',live);return out;}
+/* jadwal 168railway -> Map kunci -> {ka,o,d,dep,arr,moda,lintas}; nomor yang muncul lebih dari sekali dilewati */
+function ajRead(T){const M=new Map(),dup=new Set();T.forEach(t=>{const nm=String(t[1]||'');if(/Palembang/i.test(nm))return;const v=svc(nm);if(!v||!v.moda)return;const P=t[4]||[];if(P.length<2)return;const a=P[0],z=P[P.length-1],dep=mxMin(a[2]??a[1]),arr=mxMin(z[1]??z[2]);
+    if(typeof dep!=='number'||typeof arr!=='number')return;const ka=String(t[0]||'').replace(/^KA\s*/i,'').trim(),k=ajK(v.moda,ka);if(!ka)return;const x={ka,o:String(a[0]),d:String(z[0]),dep,arr:arr<dep?arr+1440:arr,moda:v.moda,lintas:v.lintas||''};if(M.has(k)){if(ajV(M.get(k))!==ajV(x))dup.add(k);return;}
+    M.set(k,x);});dup.forEach(k=>M.delete(k));return M;}
+const ajV=x=>[x.o,x.dep,x.d,x.arr].join(',');
+const ajRow=r=>{const [o,d]=String(r.relasi||'').split(' - ').map(s=>s.trim());let a=mins(r.dat);const b=mins(r.ber);if(a<b)a+=1440;return {o:stn(r.ber)||o||'',d:stn(r.dat)||d||'',dep:b,arr:a};};
+const ajTx=v=>{const p=String(v).split(',');return `${p[0]} ${ajHM(+p[1])} → ${p[2]} ${ajHM(+p[3])}`;};
+const AJN={'KRL Commuter Line':'Commuter Line','KA Lokal KAI':'KA Lokal'},ajName=m=>AJN[m]||m;
+/* bandingkan; hasil: daftar perubahan per layanan */
+function ajDiff(C){const S=AJ.st.S[ajDay()]||{},A=new Map(),nApp={},nC={},nS={};
+  const tg=new Set(D.filter(r=>r.tgl).map(r=>r._m));
+  D.filter(r=>hariMatch(r,'__today')).forEach(r=>{const k=ajK(r._m,r.ka);if(!A.has(k))A.set(k,r);nApp[r._m]=(nApp[r._m]||0)+1;});
+  C.forEach(x=>{nC[x.moda]=(nC[x.moda]||0)+1;});Object.keys(S).forEach(k=>{const m=k.split('|')[0];nS[m]=(nS[m]||0)+1;});
+  const L=[],NS={...S},skip=[],first=new Set(Object.keys(nC).filter(m=>!nS[m]));
+  const same=(r,x)=>{const y=ajRow(r);return y.o===x.o&&y.d===x.d&&y.dep===x.dep&&y.arr===x.arr;};
+  Object.keys(nS).forEach(m=>{if((nC[m]||0)<nS[m]*.7)skip.push(m);});
+  /* hari libur di hari kerja: 168railway memakai jadwal akhir pekan -> bukan perubahan jadwal */
+  const hr=isWeekend()?'Akhir Pekan/Libur':'Hari Biasa (Senin-Jumat)',hit={};D.forEach(r=>{if(r.hari==='Semua hari'||r.tgl)return;const x=C.get(ajK(r._m,r.ka)),h=hit[r._m]=hit[r._m]||[0,0];if(x&&same(r,x))h[r.hari===hr?0:1]++;});
+  Object.entries(hit).forEach(([m,h])=>{if(h[1]>h[0]&&h[1]>=(nC[m]||0)*.5&&!skip.includes(m))skip.push(m);});
+  /* layanan yang jadwalnya khusus tanggal ini, atau datanya belum lengkap (mis. belum login), tidak dinilai */
+  const off=m=>tg.has(m)||skip.includes(m);
+  C.forEach((x,k)=>{if(off(x.moda))return;const v=ajV(x),r=A.get(k);if(first.has(x.moda)||S[k]===v||(r&&same(r,x))){NS[k]=v;return;}
+    if(r)L.push({t:'ubah',k,m:x.moda,x,r,old:S[k]||ajV(ajRow(r)),v});else if(!S[k])L.push({t:'baru',k,m:x.moda,x,v});else NS[k]=v;});
+  Object.keys(S).forEach(k=>{const m=k.split('|')[0];if(C.has(k)||off(m))return;const r=A.get(k);if(r)L.push({t:'hilang',k,m,r,old:S[k]});else delete NS[k];});
+  /* KA hilang + KA baru dengan relasi dan jam yang sama = ganti nomor (loop tetap) */
+  L.filter(a=>a.t==='hilang').forEach(a=>{const y=ajRow(a.r),b=L.find(b=>b.t==='baru'&&b.m===a.m&&!b.used&&b.x.o===y.o&&b.x.d===y.d&&Math.abs(b.x.dep-y.dep)<=5);if(!b)return;b.used=1;a.t='nomor';a.x=b.x;a.k2=b.k;a.v=b.v;});
+  const R=L.filter(a=>!a.used),G={};R.forEach(a=>{(G[a.m]=G[a.m]||{m:a.m,L:[],on:true}).L.push(a);});
+  Object.values(G).forEach(g=>{const n=g.L.filter(a=>a.t==='baru'||a.t==='hilang').length;g.big=n>Math.max(12,(nApp[g.m]||0)*.15);if(g.big)g.on=false;ajPlace(g);});
+  return {G:Object.values(G),NS,skip};}
+/* usulan loop: KA lama tetap di loopnya; KA baru disisipkan ke loop yang ujung sebelum/sesudahnya nyambung dengan waktu balik paling pendek */
+function ajPlace(g){const rows=D.filter(r=>r._m===g.m&&hariMatch(r,'__today')).map(r=>({r,...ajRow(r)})),del=new Set(),W=[];
+  g.L.forEach(a=>{if(a.t==='hilang')del.add(a.r);});rows.forEach(w=>{if(del.has(w.r))return;const a=g.L.find(a=>(a.t==='ubah'||a.t==='nomor')&&a.r===w.r);W.push(a?{r:w.r,a,o:a.x.o,d:a.x.d,dep:a.x.dep,arr:a.x.arr}:w);});
+  const lp=w=>(w.r.lintas||'')+'|'+w.r.loop,LG={};W.forEach(w=>(LG[lp(w)]=LG[lp(w)]||[]).push(w));
+  const so=l=>l.sort((x,y)=>x.dep-y.dep);
+  g.L.filter(a=>a.t==='baru').sort((a,b)=>a.x.dep-b.x.dep).forEach(a=>{const x=a.x;let best=null;
+    Object.entries(LG).forEach(([k,l])=>{if(!l.length||(x.lintas&&l[0].r.lintas&&l[0].r.lintas!==x.lintas))return;so(l);let p=null,n=null;for(const w of l){if(w.dep<=x.dep)p=w;else{n=w;break;}}
+      const gp=p?x.dep-p.arr:null,gn=n?n.dep-x.arr:null;if(p&&(p.d!==x.o||gp<3))return;if(n&&(n.o!==x.d||gn<3))return;if(!p&&!n)return;const c=Math.min(p?gp:999,240)+(n?Math.min(gn,240)*.25:20);if(c<200&&(!best||c<best.c))best={c,k,l};});
+    if(best){a.loop=best.l[0].r.loop;a.like=best.l[0].r;best.l.push({r:best.l[0].r,a,o:x.o,d:x.d,dep:x.dep,arr:x.arr});}});
+  /* KA yang jam barunya bentrok dengan KA sebelum/sesudahnya di loop yang sama diberi tanda */
+  Object.values(LG).forEach(l=>{so(l);for(let i=1;i<l.length;i++){const p=l[i-1],n=l[i];if((p.a||n.a)&&n.dep<p.arr)[p.a,n.a].forEach(a=>{if(a)a.warn=1;});}});}
+async function ajCheck(manual){if(AJ.busy||!HAS_API||!D.length)return;const day=opDay();if(!manual&&AJ.st.day===day&&Date.now()-AJ.st.at<20*3600e3&&(!AJ.st.n||AJ.ch))return;
+  if(!manual&&Date.now()-(AJ.st.try||0)<30*60e3)return;AJ.busy=true;AJ.err='';AJ.st.try=Date.now();ajSave();ajBox();
+  try{const R=[];for(const q of ['1','jab']){const r=await api('GET','/api/web/simulation/trains?mtx='+q,null,180000);if(!r.ok||r.status>=400||!r.json||!Array.isArray(r.json.trains)){AJ.err=r.reason==='login'?'Login 168railway dulu supaya jadwal bisa dicek.':((r.json&&r.json.message)||r.message||'Jadwal 168railway belum bisa dibaca.');continue;}R.push(...r.json.trains);if(r.json.limited)AJ.err='Sebagian layanan butuh login 168railway supaya ikut dicek.';}
+    if(!R.length)return;const C=ajRead(R),f=!AJ.st.S[ajDay()],x=ajDiff(C);AJ.st.S[ajDay()]=x.NS;AJ.ch=x.G.length?x:null;const n=x.G.reduce((s,g)=>s+g.L.length,0);
+    AJ.st.at=Date.now();AJ.st.day=day;AJ.st.n=n;AJ.st.tot=C.size;AJ.st.f=f?1:0;ajSave();
+    if(n&&(manual||AJ.st.seen!==day)){AJ.st.seen=day;ajSave();const id=['setOv','paOv','stOv','dupOv','dinOv','pgLoco','pgTrain','pgKA','pgUsr','pgDns'];if(manual||!id.some(i=>$(i)&&isOpen($(i))))ajOpen();else toast(`Ada perubahan jadwal di ${n} KA. Buka Pengaturan untuk melihatnya.`);}
+    else if(manual)toast(f?`Catatan awal ${C.size} KA disimpan. Mulai sekarang perubahannya dipantau.`:'Tidak ada perubahan jadwal.');}
+  catch(e){AJ.err='Pengecekan jadwal gagal. Coba lagi nanti.';}finally{AJ.busy=false;ajBox();}}
+/* pasang atau abaikan */
+function ajDo(ok){if(!AJ.ch)return;const O=ajOv(),S=AJ.st.S[ajDay()]||{},left=[];let n=0;
+  AJ.ch.G.forEach(g=>{if(!g.on){left.push(g);return;}
+    const un=ok?g.L.filter(a=>a.t==='baru'&&!a.like):[];if(un.length)left.push({...g,L:un,on:false});
+    g.L.forEach(a=>{if(un.includes(a))return;if(ok){const nid='o'+Date.now().toString(36)+(n++).toString(36);
+        if(a.t==='baru'){{const q=a.like,row={moda:q._m,lintas:q.lintas,hari:q.hari,ka:a.x.ka,relasi:a.x.o+' - '+a.x.d,ber:ajHM(a.x.dep)+' '+a.x.o,dat:ajHM(a.x.arr)+' '+a.x.d,loop:a.loop,sarana:q.sarana,lanjutan:'-'};if(q.gapeka)row.gapeka=q.gapeka;O.push({id:nid,t:'add',row});}}
+        else{const r=a.r,i=O.findIndex(o=>o.id===r._ov),set=a.t==='hilang'?null:{ka:a.t==='nomor'?a.x.ka:r.ka,relasi:a.x.o+' - '+a.x.d,ber:ajHM(a.x.dep)+' '+a.x.o,dat:ajHM(a.x.arr)+' '+a.x.d};
+          if(i>=0){if(O[i].t==='add'){if(set)Object.assign(O[i].row,set);else O.splice(i,1);}else if(set)O[i].set=set;else{O[i].t='del';delete O[i].set;}}
+          else O.push({id:nid,t:set?'set':'del',m:r._m,h:r.hari,was:ajSig(r),...(set?{set}:{})});}}
+      if(a.t==='hilang'||a.t==='nomor')delete S[a.k];if(a.k2)S[a.k2]=a.v;else if(a.v)S[a.k]=a.v;});});
+  if(ok)lsS('aj_ov',O);AJ.st.S[ajDay()]=S;AJ.ch=left.length?{...AJ.ch,G:left}:null;AJ.st.n=left.reduce((s,g)=>s+g.L.length,0);ajSave();
+  if(ok&&RAWJ){const h=$('hari').value,l=$('lintas').value;setTrips(RAWJ,true);if([...$('lintas').options].some(o=>o.value===l))$('lintas').value=l;if([...$('hari').options].some(o=>o.value===h))$('hari').value=h;MXLOOP=null;KRT.clear();render();}
+  closeEl($('ajOv'));ajBox();toast(ok?'Jadwal baru dipasang di perangkat ini.':'Perubahan diabaikan. Aplikasi tetap memakai jadwal lama.');}
+function ajUndo(){lsS('aj_ov',[]);if(RAWJ){setTrips(RAWJ,true);MXLOOP=null;KRT.clear();render();}ajBox();toast('Jadwal kembali ke data asli aplikasi.');}
+const AJT={ubah:'Jam/relasi berubah',nomor:'Ganti nomor KA',baru:'KA baru',hilang:'KA dihapus'};
+function ajItem(a){const lp=a.r?((a.r.lintas?a.r.lintas+' ':'')+a.r.loop):a.loop?((a.like.lintas?a.like.lintas+' ':'')+a.loop):'';
+  return `<li><b>KA ${esc(a.r?a.r.ka:a.x.ka)}${a.t==='nomor'?' → '+esc(a.x.ka):''}</b>${lp?`<span class="aj-lp">${esc(lp)}${a.t==='baru'?' (usulan)':''}</span>`:''}${a.old&&a.t!=='nomor'?`<div class="aj-o">${esc(ajTx(a.old))}</div>`:''}${a.x?`<div class="aj-n">${esc(ajTx(ajV(a.x)))}</div>`:''}${a.t==='baru'&&!a.loop?'<div class="aj-w">Belum ketemu loop yang cocok, jadi belum ikut dipasang.</div>':''}${a.warn?'<div class="aj-w">Jam barunya bentrok dengan KA lain di loop ini.</div>':''}</li>`;}
+function ajPaint(){const c=AJ.ch;if(!c){$('ajList').innerHTML='<div class="pg-msg">Tidak ada perubahan jadwal.</div>';$('ajGo').hidden=$('ajNo').hidden=true;return;}$('ajGo').hidden=$('ajNo').hidden=false;
+  $('ajList').innerHTML=c.G.map((g,i)=>`<section class="aj-g"><label class="aj-h"><input type="checkbox" data-aj="${i}"${g.on?' checked':''}><span><b>${esc(ajName(g.m))}</b><small>${Object.keys(AJT).map(t=>[t,g.L.filter(a=>a.t===t).length]).filter(x=>x[1]).map(x=>x[1]+' '+{ubah:'jam/relasi berubah',nomor:'ganti nomor',baru:'KA baru',hilang:'KA dihapus'}[x[0]]).join(' · ')}</small></span></label>${g.big?'<p class="aj-w">Perubahannya besar, jadi susunan loop kemungkinan ikut berubah. Sebaiknya kirim PDF jadwal resminya ke Claude dulu.</p>':''}
+${Object.keys(AJT).map(t=>{const l=g.L.filter(a=>a.t===t);return l.length?`<details${l.length<=6?' open':''}><summary>${AJT[t]} (${l.length})</summary><ul>${l.slice(0,150).map(ajItem).join('')}</ul></details>`:'';}).join('')}</section>`).join('');ajBtn();}
+function ajBtn(){const n=AJ.ch?AJ.ch.G.filter(g=>g.on).reduce((s,g)=>s+g.L.length,0):0,k=AJ.ch?AJ.ch.G.filter(g=>g.on).reduce((s,g)=>s+g.L.filter(a=>a.t!=='baru'||a.like).length,0):0;$('ajGo').textContent=k?`Pasang ${k} perubahan`:n?'Belum ada yang bisa dipasang':'Pilih layanan dulu';$('ajGo').disabled=!k;$('ajNo').disabled=!n;}
+function ajOpen(){ajPaint();openEl($('ajOv'));$('ajOv').querySelector('.sh-body').scrollTop=0;}
+function ajBox(){const b=$('ajBox');if(!b)return;const s=AJ.st,ov=ajOv().length,dot=$('setOpen');if(dot)dot.classList.toggle('ajdot',!!s.n);
+  b.innerHTML=`<h3>Perubahan jadwal otomatis</h3><p>${AJ.busy?'Sedang mengecek jadwal semua layanan…':!HAS_API?'Hanya jalan di aplikasi Railoop.':s.at?`Terakhir dicek ${esc(qDay(s.at))}, ${esc(hm(s.at))} WIB · ${esc(String(s.tot||0))} KA. ${s.n?`<b>Ada ${s.n} perubahan.</b>`:s.f?'Catatan awal sudah disimpan.':'Tidak ada perubahan.'}`:'Belum pernah dicek.'}${AJ.err?` <span class="aj-w">${esc(AJ.err)}</span>`:''}</p>
+<p class="aj-s">Dicek sekali sehari saat aplikasi dibuka, dari jadwal 168railway. Perubahan baru dipakai setelah kamu tekan Pasang.${ov?` ${ov} perubahan sedang dipakai di perangkat ini.`:''}</p>
+<div class="aj-b"><button class="bbtn" type="button" id="ajNow"${AJ.busy||!HAS_API?' disabled':''}>Cek sekarang</button>${s.n?`<button class="bbtn go" type="button" id="ajSee">Lihat perubahan</button>`:''}${ov?'<button class="bbtn" type="button" id="ajUn">Kembalikan jadwal asli</button>':''}</div>`;}
+$('ajBox').addEventListener('click',e=>{if(e.target.closest('#ajNow'))ajCheck(true);else if(e.target.closest('#ajSee')){if(AJ.ch){closeEl($('setOv'));ajOpen();}else ajCheck(true);}else if(e.target.closest('#ajUn')){const b=e.target.closest('#ajUn');if(b.dataset.c)ajUndo();else{b.dataset.c=1;b.textContent='Yakin kembalikan?';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Kembalikan jadwal asli';}},4000);}}});
+$('ajList').addEventListener('change',e=>{const c=e.target.closest('[data-aj]');if(c&&AJ.ch){AJ.ch.G[+c.dataset.aj].on=c.checked;ajBtn();}});
+$('ajGo').addEventListener('click',()=>ajDo(true));$('ajNo').addEventListener('click',()=>ajDo(false));$('ajX').addEventListener('click',()=>closeEl($('ajOv')));$('ajLt').addEventListener('click',()=>closeEl($('ajOv')));
+$('ajOv').addEventListener('click',e=>{if(e.target===$('ajOv'))closeEl($('ajOv'));});
+{const _ab=window.__appBack;window.__appBack=()=>{if(isOpen($('ajOv'))){closeEl($('ajOv'));return true;}return _ab?_ab():false;};}
+setTimeout(()=>ajCheck(false),25e3);setInterval(()=>{if(document.visibilityState==='visible')ajCheck(false);},3600e3);
+{const _r=window.__appResume;window.__appResume=()=>{if(_r)_r();setTimeout(()=>ajCheck(false),5000);};}
+function setPaint(){try{ajBox();}catch(e){}const inf=webNat(),run=inf&&webVerOk(inf.running)?inf.running:WEB.ver,plat=window.Android&&typeof window.Android.platform==='function'&&window.Android.platform()==='pc'?'PC (Windows)':HAS_API?'Android':'Browser';
   $('setVer').innerHTML=`<b>Aplikasi</b><span>${esc(JDAT.app)} · ${esc(plat)}</span><b>Tampilan</b><span>${esc(run)}${inf?(inf.ota?' · dari GitHub':' · bawaan aplikasi'):''}</span><b>Data jadwal</b><span>${esc(JDAT.ver||JDAT.built)}${JDAT.ver&&JDAT.lbl?' · '+esc(JDAT.lbl):''}</span>`;
   webPaint();}
 $('setOpen').addEventListener('click',()=>{setPaint();openEl($('setOv'));setTimeout(()=>{try{$('setX').focus();}catch(e){}},50);});
@@ -5534,7 +5649,7 @@ $('setX').addEventListener('click',()=>closeEl($('setOv'),()=>{try{$('setOpen').
 $('setOv').addEventListener('click',e=>{if(e.target===$('setOv'))closeEl($('setOv'));});
 {const _ab=window.__appBack;window.__appBack=()=>{if(isOpen($('setOv'))){closeEl($('setOv'));return true;}return _ab?_ab():false;};}
 /* v7.8.10: tombol back HP — tutup tampilan paling atas / kembali ke tampilan sebelumnya; di halaman utama tampilkan konfirmasi keluar */
-(()=>{const prev=window.__appBack,OVS=['setOv','paOv','stOv','dupOv','dinOv','pgLoco','pgTrain','pgKA','pgUsr','pgDns'];
+(()=>{const prev=window.__appBack,OVS=['ajOv','setOv','paOv','stOv','dupOv','dinOv','pgLoco','pgTrain','pgKA','pgUsr','pgDns'];
   let arm=0;
   function exitClose(){const d=document.getElementById('exitOv');if(!d)return;d.classList.remove('on');setTimeout(()=>d.remove(),250);}
   function exitAsk(){if(document.getElementById('exitOv'))return;const d=document.createElement('div');d.id='exitOv';d.className='updov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','exitT');

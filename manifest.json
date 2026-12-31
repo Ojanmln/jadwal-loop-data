@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.26",
+    "version": "7.8.27",
     "minNative": 5,
-    "label": "Antrean pindah ke halaman Dinasan; nama di Ranking bisa diketuk untuk melihat sensus pengguna itu; jadwal khusus tanggal tertentu (perpanjangan LRT Jakarta 31 Des)",
+    "label": "Pantau perubahan jadwal semua layanan otomatis tiap hari (dari 168railway), dipasang setelah disetujui; ada di Pengaturan",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "b97f241f9c75aa02ef5651994ef74be24df7ac84f32b04d793687e10e25b0042",
-        "bytes": 868191
+        "sha256": "9a94d38c5b75dfd4e327b3c5ab5ec887a25dd217ddd42fb853726ac537b81be5",
+        "bytes": 885597
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "dc5199ff8742cc9c9279c1950eab87a44cc9c3ec6491e5868f3f86351068acc8",
-        "bytes": 868681
+        "sha256": "8097980f6c015989ec9d257659af8add1cdba7a5924dca7cf7e5ac5bdb012111",
+        "bytes": 886087
       }
     }
   }
