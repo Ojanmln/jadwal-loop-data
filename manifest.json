@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.27",
+    "version": "7.8.28",
     "minNative": 5,
-    "label": "Pantau perubahan jadwal semua layanan otomatis tiap hari (dari 168railway), dipasang setelah disetujui; ada di Pengaturan",
+    "label": "Antrean: relasi (Via MRI/PSE untuk Cikarang Line) serta jam berangkat dan tiba tiap KA",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "9a94d38c5b75dfd4e327b3c5ab5ec887a25dd217ddd42fb853726ac537b81be5",
-        "bytes": 885597
+        "sha256": "d581e366c2e284bb6e7bda1af3293c1cd0442381d0fb4a5bcc69bd1a0692cfe6",
+        "bytes": 886340
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "8097980f6c015989ec9d257659af8add1cdba7a5924dca7cf7e5ac5bdb012111",
-        "bytes": 886087
+        "sha256": "760405f5206455319686529a289aead548d93061b1d060fd89c05f6a7379d5b8",
+        "bytes": 886830
       }
     }
   }
