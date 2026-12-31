@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "version": "2026.12.25.01",
-  "label": "R6070A-1 diganti R6070-1 (sesuai 168railway)",
-  "updated": "2026-12-25T05:12:00+07:00",
+  "version": "2026.12.31.01",
+  "label": "Loop LRT Jakarta sesuai jadwal 28 Desember 2026 (172 KA) + perpanjangan operasi 31 Desember 2026",
+  "updated": "2026-12-31T14:16:25+07:00",
   "minApp": "7.1",
   "files": {
     "trips.json": {
-      "bytes": 696910
+      "bytes": 742504
     },
     "sarana.json": {
       "bytes": 154677
@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.25",
+    "version": "7.8.26",
     "minNative": 5,
-    "label": "Antrean: tombol ke paling atas; filter layanan & line (bawaan Semua layanan) di Dinasan, Pilih Kereta, dan Antrean",
+    "label": "Antrean pindah ke halaman Dinasan; nama di Ranking bisa diketuk untuk melihat sensus pengguna itu; jadwal khusus tanggal tertentu (perpanjangan LRT Jakarta 31 Des)",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "64c5de09ff4110c093ad2923c0d53a77113c0b6c37bd8fa989ba52429162807c",
-        "bytes": 856853
+        "sha256": "b97f241f9c75aa02ef5651994ef74be24df7ac84f32b04d793687e10e25b0042",
+        "bytes": 868191
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "f5cee18e887411f01acf15f30483468865db0a671add9c30c1c1981de21d3639",
-        "bytes": 857343
+        "sha256": "dc5199ff8742cc9c9279c1950eab87a44cc9c3ec6491e5868f3f86351068acc8",
+        "bytes": 868681
       }
     }
   }
