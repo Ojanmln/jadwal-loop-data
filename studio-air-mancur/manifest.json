@@ -1,13 +1,13 @@
 {
   "app": "studio-air-mancur",
-  "version": "5.16.0",
+  "version": "5.17.0",
   "minShell": "4.0.0",
-  "date": "2026-12-30",
-  "label": "Pergerakan drone lebih halus, drone tetap di langit setelah matahari",
+  "date": "2026-12-31",
+  "label": "TMII lengkap: seluruh kawasan, anjungan, museum; danau & tribun baru, malam lebih gelap",
   "files": {
     "index.html": {
-      "sha256": "d26168c2e9634237fdd3062d085431119c959c01099048a2a69c132858815570",
-      "bytes": 2422347
+      "sha256": "0fd5d92eb35ad65c27df26a422bf9b6c430605ccd405e5bb591e05de7fe499d0",
+      "bytes": 2914326
     }
   }
 }
