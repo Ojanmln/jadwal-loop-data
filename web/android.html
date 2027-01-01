@@ -2264,7 +2264,9 @@ async function loadModels(){LC.model=null;LC.units=null;LC.fresh=true;$('lq').pl
 async function loadUnits(m){LC.model=m;LC.sf='';LC.units=null;LC.err=null;LC.loading=true;$('lq').placeholder='Cari nomor, mis. TS3 atau 205-28';const seq=++LC.seq;paintLoco();
   const r=await getJ('/api/mobile/assignments/locomotives',{per_page:200,model:m});if(seq!==LC.seq)return;LC.loading=false;LC.fresh=true;
   if(r.err){LC.err=r.err;paintLoco();return;}
-  const d=(r.j.data&&r.j.data.data)||r.j.data||[];const sid=String((DIN.loco&&DIN.loco.id)||'');LC.units=(Array.isArray(d)?d:[]).slice().sort((a,b)=>(String(b.id)===sid)-(String(a.id)===sid)||(b.active_assignment?1:0)-(a.active_assignment?1:0));paintLoco();}
+  const d=(r.j.data&&r.j.data.data)||r.j.data||[];const sid=String((DIN.loco&&DIN.loco.id)||'');LC.units=(Array.isArray(d)?d:[]).slice().sort((a,b)=>(String(b.id)===sid)-(String(a.id)===sid)||(b.active_assignment?1:0)-(a.active_assignment?1:0)||(a.active_assignment?0:UNC.compare(unNm(a),unNm(b))));paintLoco();}
+/* v7.8.30: unit yang belum disensus diurutkan menurut nomor (TS1, TS2, … TS10, TS11); yang sedang dinas tetap di atas dengan urutan dari 168railway */
+const UNC=new Intl.Collator('id',{numeric:true}),unNm=u=>String(u.display_name||u.model_number||'');
 /* v7.5.4: jumlah SF (kereta) per rangkaian di daftar Pilih Lokomotif: KRL/LRT/MRT dari data Sarana, KRD dari GM-MarKA/168, cadangan dari rentang nomor [1001-1012] */
 const SFC={};function unitSF(nm){nm=String(nm||'');if(nm in SFC)return SFC[nm];let n=0;
   try{n=sfOf(nm);}catch(e){}

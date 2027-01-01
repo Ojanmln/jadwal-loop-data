@@ -16,19 +16,19 @@
     }
   },
   "web": {
-    "version": "7.8.29",
+    "version": "7.8.30",
     "minNative": 5,
-    "label": "Tanggal merah, cuti bersama & akhir pekan otomatis pakai jadwal akhir pekan, kalender libur dicek tiap hari",
+    "label": "Pilih EMU/Lokomotif/DMU: trainset yang belum disensus urut nomor (TS1, TS2 … TS10, TS11)",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "71d2710ab826de008a50d910a5af3858ef92ac48eebaccdee9b4388f001a5e18",
-        "bytes": 892614
+        "sha256": "b2424004e7610fb35436a03e79fd0ac119f546b08f3f4d1b946777d335e96b27",
+        "bytes": 892923
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "1784619abe465ff819d6e24488ccf17ba831448feba8d502d3d6280f8d6389ac",
-        "bytes": 893104
+        "sha256": "3c4a12cd44c1e8f11639ddd36d23765624c753c207fae9fefbe3f414244f5404",
+        "bytes": 893413
       }
     }
   },
