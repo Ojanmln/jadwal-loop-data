@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "version": "2026.12.31.01",
-  "label": "Loop LRT Jakarta sesuai jadwal 28 Desember 2026 (172 KA) + perpanjangan operasi 31 Desember 2026",
-  "updated": "2026-12-31T14:16:25+07:00",
+  "version": "2027.01.01.01",
+  "label": "29 KA Commuter Line (Bogor & Rangkasbitung) tidak jalan hari Sabtu, Minggu & libur nasional",
+  "updated": "2027-01-01T10:18:00+07:00",
   "minApp": "7.1",
   "files": {
     "trips.json": {
-      "bytes": 742504
+      "bytes": 743548
     },
     "sarana.json": {
       "bytes": 154677
@@ -16,20 +16,53 @@
     }
   },
   "web": {
-    "version": "7.8.28",
+    "version": "7.8.29",
     "minNative": 5,
-    "label": "Antrean: relasi (Via MRI/PSE untuk Cikarang Line) serta jam berangkat dan tiba tiap KA",
+    "label": "Tanggal merah, cuti bersama & akhir pekan otomatis pakai jadwal akhir pekan, kalender libur dicek tiap hari",
     "files": {
       "android": {
         "path": "web/android.html",
-        "sha256": "d581e366c2e284bb6e7bda1af3293c1cd0442381d0fb4a5bcc69bd1a0692cfe6",
-        "bytes": 886340
+        "sha256": "71d2710ab826de008a50d910a5af3858ef92ac48eebaccdee9b4388f001a5e18",
+        "bytes": 892614
       },
       "pc": {
         "path": "web/pc.html",
-        "sha256": "760405f5206455319686529a289aead548d93061b1d060fd89c05f6a7379d5b8",
-        "bytes": 886830
+        "sha256": "1784619abe465ff819d6e24488ccf17ba831448feba8d502d3d6280f8d6389ac",
+        "bytes": 893104
       }
     }
+  },
+  "libur": {
+    "n": {
+      "2027-01-01": "Tahun Baru 2027",
+      "2027-01-05": "Isra Mikraj",
+      "2027-02-06": "Tahun Baru Imlek",
+      "2027-03-08": "Hari Suci Nyepi",
+      "2027-03-10": "Idulfitri",
+      "2027-03-11": "Idulfitri",
+      "2027-03-26": "Wafat Yesus Kristus",
+      "2027-03-28": "Paskah",
+      "2027-05-01": "Hari Buruh",
+      "2027-05-06": "Kenaikan Yesus Kristus",
+      "2027-05-17": "Iduladha",
+      "2027-05-20": "Waisak",
+      "2027-06-01": "Hari Lahir Pancasila",
+      "2027-06-06": "Tahun Baru Islam",
+      "2027-08-15": "Maulid Nabi",
+      "2027-08-17": "Hari Kemerdekaan",
+      "2027-12-25": "Natal",
+      "2027-12-26": "Isra Mikraj"
+    },
+    "c": {
+      "2027-02-05": "Imlek",
+      "2027-03-09": "Idulfitri",
+      "2027-03-12": "Idulfitri",
+      "2027-03-15": "Idulfitri",
+      "2027-03-25": "Wafat Yesus Kristus",
+      "2027-05-18": "Iduladha",
+      "2027-05-19": "Waisak",
+      "2027-12-24": "Natal"
+    },
+    "cek": "2027-01-01"
   }
 }

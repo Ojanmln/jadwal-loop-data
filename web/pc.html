@@ -72,7 +72,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);ove
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;min-width:118px;text-align:center}
 .stat b{display:block;font:800 26px/1.15 var(--mono);font-variant-numeric:tabular-nums}
 .stat.g b{color:var(--green)} .stat.b b{color:var(--blue)} .stat.a b{color:var(--amber)}
-.stat.clock{text-align:left;min-width:150px}
+.stat.clock{text-align:left;min-width:150px}.stat.clock:has(#clkL:not([hidden])){flex-wrap:wrap}.stat #clkL{display:block;flex:0 0 100%;color:var(--red);font-weight:900;margin-top:3px;line-height:1.35}.stat #clkL[hidden]{display:none}
 .stat.clock b{font-size:28px;color:var(--fg);letter-spacing:.02em}
 .stat.clock b small{font-size:.55em;color:var(--mut);margin-left:2px}
 .stat.clock b .tz{font:800 .5em var(--sans);font-style:normal;color:var(--mut);margin-left:7px;letter-spacing:.04em;vertical-align:.15em}
@@ -687,7 +687,7 @@ button.ka:active{transform:scale(.95)}
 #ajList{display:grid;gap:14px}.aj-g{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px;min-width:0}.aj-h{display:flex;gap:12px;align-items:center;cursor:pointer}.aj-h input{width:22px;height:22px;flex:none;accent-color:var(--green)}.aj-h b{display:block;font-size:16px;font-weight:900}.aj-h small{color:var(--mut);font-weight:700;font-size:12.5px;line-height:1.35;display:block}
 .aj-g summary{cursor:pointer;font-weight:800;font-size:13.5px;padding:4px 0}.aj-g ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}.aj-g li{background:var(--chip);border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.aj-g li b{font-family:var(--mono);font-weight:800;font-size:14px}.aj-lp{color:var(--mut);font-size:12px;font-weight:800;margin-left:8px}.aj-o{color:var(--mut);text-decoration:line-through}.aj-n{color:var(--green)}
 .aj-w{color:var(--amber);font-weight:800;font-size:12.5px;line-height:1.4;margin:0}.aj-s{font-size:12.5px}.aj-b{display:flex;flex-wrap:wrap;gap:8px}.aj-b .bbtn,.aj-f .bbtn{min-height:46px;height:auto;padding:8px 14px;font-size:14px}.aj-b .bbtn{flex:1 1 140px}
-.aj-f{display:grid;gap:8px;padding-top:14px}.aj-f>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aj-f .bbtn{width:100%}#ajBox{display:grid;gap:10px}#ajBox p{margin:0;font-weight:700;color:var(--mut);line-height:1.45}#ajBox p b{color:var(--fg)}
+.aj-f{display:grid;gap:8px;padding-top:14px}.aj-f>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aj-f .bbtn{width:100%}#lbBox{display:grid;gap:10px}#lbBox p{margin:0;font-weight:700;color:var(--mut);line-height:1.45}#lbBox p b{color:var(--fg)}.lb-l{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13.5px}.lb-l li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}.lb-l span{color:var(--mut)}#ajBox{display:grid;gap:10px}#ajBox p{margin:0;font-weight:700;color:var(--mut);line-height:1.45}#ajBox p b{color:var(--fg)}
 .ajdot::after{content:'';position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:var(--red);border:2px solid var(--card)}
 /* v7.8.26: Antrean di halaman Dinasan + halaman sensus per pengguna (dari Ranking) */
 .pg-list[hidden],.dns-row[hidden],.qlist[hidden],.us-f[hidden]{display:none}
@@ -979,7 +979,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
       <p id="hP">Satu loop, satu rangkaian sepanjang hari. Lihat rangkaian yang sudah disensus dan putarannya hari ini.</p>
     </div>
     <div class="stats">
-      <div class="stat clock" role="timer" aria-label="Jam perangkat"><b class="mono" id="clk">--:--<small>:--</small></b><span><i class="live" aria-hidden="true"></i><span id="clkd">–</span></span></div>
+      <div class="stat clock" role="timer" aria-label="Jam perangkat"><b class="mono" id="clk">--:--<small>:--</small></b><span><i class="live" aria-hidden="true"></i><span id="clkd">–</span></span><span id="clkL" hidden></span></div>
       <div class="stat g"><b id="sLoop">–</b><span>Loop tersensus</span></div>
       <div class="stat b"><b id="sKa">–</b><span>KA dilaporkan</span></div>
       <div class="stat a"><b id="sSoon">–</b><span>Berangkat 60 mnt</span></div>
@@ -1240,6 +1240,7 @@ html.pc .car2{width:128px}html.pc .car2 svg{width:128px;height:39px}
       </div>
       <div class="set-sec"><h3>Versi</h3><div class="set-kv" id="setVer"></div></div>
       <div class="set-sec" id="ajBox" aria-live="polite"></div>
+      <div class="set-sec" id="lbBox" aria-live="polite"></div>
       <div class="set-sec up-web" id="webBox" aria-live="polite" hidden></div>
     </div>
   </section>
@@ -1303,13 +1304,25 @@ F='all';/* v7.5.7: filter selalu mulai dari Semua saat aplikasi dibuka */
 try{history.scrollRestoration='manual';}catch(e){}window.scrollTo(0,0);
 window.addEventListener('pageshow',e=>{if(e.persisted){try{resetViews();}catch(x){}window.scrollTo(0,0);}});
 const fill=(el,vals,labels,keep)=>{const cur=keep?el.value:'';el.innerHTML=vals.map((v,i)=>`<option value="${esc(v)}">${esc(labels?labels[i]:v)}</option>`).join('');if(vals.includes(cur))el.value=cur;};
-const isWeekend=()=>['Sat','Sun'].includes(nowParts().wd);
+/* v7.8.29: tanggal merah & cuti bersama 2027 (SKB 3 Menteri). Pada tanggal ini semua layanan memakai jadwal Akhir Pekan/Libur walau hari Senin-Jumat.
+   Hari operasi berganti pukul 03.00, jadi KA lewat tengah malam tetap ikut jadwal hari sebelumnya. Tambah tahun berikutnya di sini. */
+const LIBUR={n:{"2027-01-01":"Tahun Baru 2027","2027-01-05":"Isra Mikraj","2027-02-06":"Tahun Baru Imlek","2027-03-08":"Hari Suci Nyepi","2027-03-10":"Idulfitri","2027-03-11":"Idulfitri","2027-03-26":"Wafat Yesus Kristus","2027-03-28":"Paskah","2027-05-01":"Hari Buruh","2027-05-06":"Kenaikan Yesus Kristus","2027-05-17":"Iduladha","2027-05-20":"Waisak","2027-06-01":"Hari Lahir Pancasila","2027-06-06":"Tahun Baru Islam","2027-08-15":"Maulid Nabi","2027-08-17":"Hari Kemerdekaan","2027-12-25":"Natal","2027-12-26":"Isra Mikraj"},c:{"2027-02-05":"Imlek","2027-03-09":"Idulfitri","2027-03-12":"Idulfitri","2027-03-15":"Idulfitri","2027-03-25":"Wafat Yesus Kristus","2027-05-18":"Iduladha","2027-05-19":"Waisak","2027-12-24":"Natal"}};
+/* daftar terbaru dari GitHub (dicek otomatis) menggantikan daftar bawaan untuk tahun yang isinya lengkap */
+const lbOk=j=>!!j&&['n','c'].every(k=>j[k]&&typeof j[k]==='object'&&Object.entries(j[k]).every(([d,v])=>/^20\d\d-\d\d-\d\d$/.test(d)&&typeof v==='string'&&v&&v.length<=60));
+const LB0=JSON.stringify(LIBUR),lbYears=o=>{const y={};[...Object.keys(o.n),...Object.keys(o.c)].forEach(d=>{y[d.slice(0,4)]=(y[d.slice(0,4)]||0)+1;});return y;};
+function lbUse(j){const o=JSON.parse(LB0);if(lbOk(j)){const a=lbYears(j),b=lbYears(o);Object.keys(a).forEach(y=>{if(b[y]&&a[y]<15)return;['n','c'].forEach(k=>{Object.keys(o[k]).forEach(d=>{if(d.startsWith(y))delete o[k][d];});Object.keys(j[k]).forEach(d=>{if(d.startsWith(y))o[k][d]=j[k][d];});});});}
+  const ch=JSON.stringify([LIBUR.n,LIBUR.c].map(x=>Object.entries(x).sort()))!==JSON.stringify([o.n,o.c].map(x=>Object.entries(x).sort()));LIBUR.n=o.n;LIBUR.c=o.c;HRC={k:-1};return ch;}
+let HRC={k:-1};
+try{lbUse(JSON.parse(localStorage.getItem('lb_dat')||'null'));}catch(e){}
+const hariOp=()=>{const k=Math.floor(Date.now()/3e4);if(HRC.k!==k){const d=opDay(),w=new Date(d+'T12:00:00Z').getUTCDay(),n=LIBUR.n[d],c=LIBUR.c[d];HRC={k,d,sun:w===0,sw:w===0||w===6,lib:n||c?{t:n?'Libur nasional':'Cuti bersama',n:n||c}:null};}return HRC;};
+const isWeekend=()=>{const h=hariOp();return h.sw||!!h.lib;};/* akhir pekan ATAU tanggal merah/cuti bersama */
+const hariLbl=()=>{const h=hariOp();return h.lib?h.lib.t.toLowerCase():h.sw?'akhir pekan':'hari biasa';};
 /* v6.0: KA dengan kecuali:'Minggu' (mis. Whoosh G1003–G1008) tidak jalan pada hari Minggu */
-const isSunday=()=>nowParts().wd==='Sun';
+const isSunday=()=>hariOp().sun;
 /* v7.8.26: jadwal khusus tanggal tertentu (baris ber-"tgl", mis. perpanjangan operasi LRT Jakarta 31 Des 2026): pada tanggal itu menggantikan jadwal biasa layanan yang sama, di luar tanggal itu tidak dipakai. Hari operasi berganti pukul 03.00 */
 const opDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(Date.now()-3*3600e3));let TGL_DAY='';
 const tglApply=j=>{TGL_DAY=opDay();const on=r=>r.tgl&&r.tgl.includes(TGL_DAY),M=new Set(j.filter(on).map(r=>r.moda+'|'+r.lintas));return j.filter(r=>r.tgl?on(r):!M.has(r.moda+'|'+r.lintas));};
-const hariMatch=(r,h)=>h==='__today'?((r.tgl||r.hari==='Semua hari'||r.hari===(isWeekend()?'Akhir Pekan/Libur':'Hari Biasa (Senin-Jumat)'))&&!(r.kecuali==='Minggu'&&isSunday())):r.hari===h;
+const hariMatch=(r,h)=>h==='__today'?((r.tgl||r.hari==='Semua hari'||r.hari===(isWeekend()?'Akhir Pekan/Libur':'Hari Biasa (Senin-Jumat)'))&&!(r.kecuali&&(r.kecuali==='Minggu'?isSunday():isWeekend()))):r.hari===h;
 const lk=r=>[r._m,r.lintas,r.hari,r.loop].join('|'),kk=r=>[r._m,r.lintas,r.hari,r.ka].join('|');
 /* v5.5: Cikarang Line punya dua jalur: Via MRI (Matraman–Manggarai–Sudirman–BNI City–Tanah Abang–Duri–Angke)
    dan Via PSE (Pondok Jati–Kramat–Gang Sentiong–Pasar Senen–Kemayoran–Rajawali). Dipakai untuk menulis tujuan "… Via MRI/PSE". */
@@ -1399,7 +1412,7 @@ const refresh=()=>{
   $('lintasWrap').hidden=lin.length<2;
   const days=uniq(sub.map(r=>r.hari));
   const opts=['__today',...days];
-  fill($('hari'),opts,['Hari ini ('+(isWeekend()?'akhir pekan':'hari biasa')+')',...days],true);
+  fill($('hari'),opts,['Hari ini ('+hariLbl()+')',...days],true);
   render();
 };
 const LASTR={all:[],now:0};
@@ -1614,7 +1627,7 @@ function setTrips(j,keep){RAWJ=j;j=ajApply(tglApply(pendApply(lrtApply(j))));con
   if(keep&&modas.includes(prev))$('moda').value=prev;else if(modas.includes(cur))$('moda').value=cur;
   buildS();
   refresh();}
-setInterval(()=>{try{if(RAWJ&&TGL_DAY!==opDay()&&RAWJ.some(r=>r.tgl)){const h=$('hari').value;setTrips(RAWJ,true);if(h==='__today'&&$('hari').value!==h){$('hari').value=h;render();}MXLOOP=null;buildS();render();}}catch(e){}},30e3);
+const hariTick=()=>{try{if(RAWJ&&TGL_DAY!==opDay()){HRC={k:-1};const h=$('hari').value;setTrips(RAWJ,true);if(h==='__today'&&$('hari').value!==h){$('hari').value=h;render();}MXLOOP=null;buildS();render();}}catch(e){}};setInterval(hariTick,30e3);
 fetch('trips.json').then(r=>r.json()).then(j=>{
   setTrips(j);
   /* v7.6.3: tiap aplikasi dimuat ulang: semua tampilan kembali bawaan (Commuter Line · Bogor Line) dan mulai dari paling atas */
@@ -4630,7 +4643,7 @@ const fmtDay=new Intl.DateTimeFormat('en-CA',{timeZone:TZ});
 /* v7.8.4: jam & tanggal di header mengikuti jam perangkat; zona waktu di samping jam; tanggal "Kamis, 17 Desember 2026" */
 const fmtTL=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}),fmtDL=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const devTZ=d=>{const o=-d.getTimezoneOffset();if(o===420)return 'WIB';if(o===480)return 'WITA';if(o===540)return 'WIT';const h=Math.trunc(Math.abs(o)/60),m=Math.abs(o)%60;return 'GMT'+(o<0?'−':'+')+h+(m?':'+String(m).padStart(2,'0'):'');};
-const tick=()=>{if(fmtDay.format(new Date())!==today&&!document.body.classList.contains('lock')){location.reload();return;}const d=new Date(),p=fmtT.format(d).replace(/^24/,'00').split(':');{const q=fmtTL.format(d).replace(/^24/,'00').split(':');$('clk').innerHTML=`${q[0]}:${q[1]}<small>:${q[2]}</small><em class="tz">${devTZ(d)}</em>`;$('clkd').textContent=fmtDL.format(d);}const m=+p[0]*60+ +p[1];if(lastMin!==-1&&m!==lastMin&&D.length)render();lastMin=m;};
+const tick=()=>{if(fmtDay.format(new Date())!==today&&!document.body.classList.contains('lock')){location.reload();return;}const d=new Date(),p=fmtT.format(d).replace(/^24/,'00').split(':');{const q=fmtTL.format(d).replace(/^24/,'00').split(':');$('clk').innerHTML=`${q[0]}:${q[1]}<small>:${q[2]}</small><em class="tz">${devTZ(d)}</em>`;$('clkd').textContent=fmtDL.format(d);{const l=hariOp().lib,e=$('clkL'),x=l?(l.t==='Cuti bersama'?'Cuti bersama '+l.n:l.n)+' · jadwal akhir pekan':'';if(e&&e.textContent!==x){e.textContent=x;e.hidden=!x;}}}const m=+p[0]*60+ +p[1];if(lastMin!==-1&&m!==lastMin&&D.length)render();lastMin=m;};
 tick();setInterval(tick,1000);
 /* ===================== v4.5: PIDS pilihan — CLI-125 (bawaan), CLI-225, LRT Jabodebek, LRT Jakarta ===================== */
 const PSTYLES=[['c125','CLI-125'],['c225','CLI-225'],['jbd','iE203'],['jkt','LRV 1100'],['mrt','MRTJ 1000']];
@@ -5648,6 +5661,24 @@ setTimeout(()=>ajCheck(false),25e3);setInterval(()=>{if(document.visibilityState
 function setPaint(){try{ajBox();}catch(e){}const inf=webNat(),run=inf&&webVerOk(inf.running)?inf.running:WEB.ver,plat=window.Android&&typeof window.Android.platform==='function'&&window.Android.platform()==='pc'?'PC (Windows)':HAS_API?'Android':'Browser';
   $('setVer').innerHTML=`<b>Aplikasi</b><span>${esc(JDAT.app)} · ${esc(plat)}</span><b>Tampilan</b><span>${esc(run)}${inf?(inf.ota?' · dari GitHub':' · bawaan aplikasi'):''}</span><b>Data jadwal</b><span>${esc(JDAT.ver||JDAT.built)}${JDAT.ver&&JDAT.lbl?' · '+esc(JDAT.lbl):''}</span>`;
   webPaint();}
+/* ====== v7.8.29: kalender libur otomatis. Daftar tanggal merah/cuti bersama dicek tiap hari di GitHub (manifest.json -> libur) ====== */
+const LB={busy:false,err:''},LBF=new Intl.DateTimeFormat('id-ID',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}),lbTgl=d=>LBF.format(new Date(d+'T12:00:00Z'));
+function lbBox(){const b=$('lbBox');if(!b)return;const h=hariOp(),y=h.d.slice(0,4),at=+localStorage.getItem('lb_at')||0,nx=[...Object.entries(LIBUR.n).map(([d,n])=>[d,n]),...Object.entries(LIBUR.c).map(([d,n])=>[d,'Cuti bersama '+n])].filter(x=>x[0]>h.d).sort((p,q)=>p[0]<q[0]?-1:1).slice(0,3);
+  b.innerHTML=`<h3>Kalender libur otomatis</h3><p>Hari ini: <b>${esc(h.lib?(h.lib.t==='Cuti bersama'?'Cuti bersama '+h.lib.n:h.lib.n)+', pakai jadwal akhir pekan':h.sw?'Akhir pekan':'Hari biasa')}</b></p>${nx.length?`<ul class="lb-l">${nx.map(x=>`<li><span>${esc(lbTgl(x[0]))}</span><b>${esc(x[1])}</b></li>`).join('')}</ul>`:''}${(lbYears(LIBUR)[y]||0)<15?`<p class="aj-w">Daftar libur ${esc(y)} belum lengkap.</p>`:''}
+<p class="aj-s">${LB.busy?'Sedang mengecek kalender libur…':!HAS_API?'Pengecekan otomatis hanya jalan di aplikasi Railoop.':at?`Terakhir dicek ${esc(qDay(at))}, ${esc(hm(at))} WIB.`:'Belum pernah dicek.'} Dicek otomatis tiap hari. Kalau ada libur baru, jadwalnya langsung menyesuaikan.${LB.err?` <span class="aj-w">${esc(LB.err)}</span>`:''}</p>
+<div class="aj-b"><button class="bbtn" type="button" id="lbNow"${LB.busy||!HAS_API?' disabled':''}>Cek sekarang</button></div>`;}
+async function lbCheck(manual){if(LB.busy||!HAS_API)return;try{if(!manual&&(Date.now()-(+localStorage.getItem('lb_at')||0)<6*3600e3||Date.now()-(+localStorage.getItem('lb_try')||0)<15*60e3))return;localStorage.setItem('lb_try',String(Date.now()));}catch(e){return;}
+  LB.busy=true;LB.err='';if(manual)lbBox();let msg='';
+  try{const r=await api('GET','/__ghdata/manifest.json',null,30000),j=r.ok&&r.status===200&&r.json&&r.json.libur;
+    if(!lbOk(j))LB.err='Kalender libur belum bisa dicek. Coba lagi nanti.';
+    else{const was=hariOp(),wk=was.sw||!!was.lib;localStorage.setItem('lb_dat',JSON.stringify({n:j.n,c:j.c}));localStorage.setItem('lb_at',String(Date.now()));const ch=lbUse(j),now=isWeekend();
+      if(wk!==now){TGL_DAY='';hariTick();msg=now?'Hari ini libur, jadwal pindah ke akhir pekan.':'Hari ini bukan libur, jadwal kembali ke hari biasa.';}else{if(ch)refreshHari();msg=ch?'Kalender libur diperbarui.':manual?'Kalender libur sudah yang terbaru.':'';}}
+  }catch(e){LB.err='Kalender libur belum bisa dicek. Coba lagi nanti.';}finally{LB.busy=false;lbBox();}
+  if(msg)toast(msg);}
+function refreshHari(){const o=$('hari').options[0];if(o&&o.value==='__today')o.textContent='Hari ini ('+hariLbl()+')';}
+$('lbBox').addEventListener('click',e=>{if(e.target.closest('#lbNow'))lbCheck(true);});
+$('setOpen').addEventListener('click',lbBox);setTimeout(()=>lbCheck(false),9000);setInterval(()=>lbCheck(false),10*60e3);
+{const _r=window.__appResume;window.__appResume=()=>{if(_r)_r();try{hariTick();}catch(e){}lbCheck(false);};}
 $('setOpen').addEventListener('click',()=>{setPaint();openEl($('setOv'));setTimeout(()=>{try{$('setX').focus();}catch(e){}},50);});
 $('setX').addEventListener('click',()=>closeEl($('setOv'),()=>{try{$('setOpen').focus();}catch(e){}}));
 $('setOv').addEventListener('click',e=>{if(e.target===$('setOv'))closeEl($('setOv'));});

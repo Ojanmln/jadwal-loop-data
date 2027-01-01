@@ -1,0 +1,30 @@
+name: Kalender libur
+# Tiap hari mengecek tanggal merah dan cuti bersama; manifest.json hanya diubah kalau dua sumber kalender sepakat ada perubahan.
+on:
+  schedule:
+    - cron: '17 18 * * *' # 01.17 WIB, sebelum hari operasi berganti pukul 03.00
+    - cron: '43 5 * * *' # 12.43 WIB
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: olah-jadwal
+  cancel-in-progress: false
+jobs:
+  libur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/libur.py
+      - name: Simpan hasil
+        run: |
+          git config user.name "jadwal-loop-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if git diff --cached --quiet; then echo "tidak ada perubahan"; exit 0; fi
+          git commit -m "Kalender libur diperbarui otomatis"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
